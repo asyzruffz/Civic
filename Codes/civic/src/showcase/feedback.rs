@@ -38,7 +38,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
             ));
             r.spawn(ui::text("75%", assets.medium.clone(), 11.0, ui::MUTED));
         });
-        p.spawn(ui::progress(0.75));
+        p.spawn(ui::progress(assets, 0.75));
         p.spawn(row()).with_children(|r| {
             r.spawn(ui::spinner());
             r.spawn(ui::text("Loading", assets.regular.clone(), 12.0, ui::MUTED));

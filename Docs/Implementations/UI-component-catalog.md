@@ -4,7 +4,7 @@ The components interpret the warm neutral surfaces, rounded corners, green accen
 
 ## Assets and rendering
 
-The eight 64 × 64 RGBA files in `Assets/UI/surfaces` are the surface textures used by the Rust UI: `base`, `raised`, `inset`, `pressed`, `primary`, `primary-hover`, `primary-pressed`, and `secondary`. They contain directional highlights and bevels. Use a 20 px nine-slice and Bevy's `VisualBox::BorderBox` so the texture covers the component's padding. Raised components add soft, opposing light and dark shadows; the inset and pressed textures reverse the bevel shading. Generate the surfaces with `python Assets/UI/generate-neumorphic.py`.
+The nine 64 × 64 RGBA files in `Assets/UI/surfaces` are the surface textures used by the Rust UI: `base`, `raised`, `inset`, `pressed`, `primary`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. They contain directional highlights and bevels. Use a 20 px nine-slice and Bevy's `VisualBox::BorderBox` so the texture covers the component's padding. Raised components add soft, opposing light and dark shadows; the inset and pressed textures reverse the bevel shading. Slider and switch knobs use a dark contact shadow. Generate the surfaces with `python Assets/UI/generate-neumorphic.py`.
 
 The retained icons are `icons/calendar.png`, `icons/info.png`, `icons/search.png`, and `icons-light/check.png`. They are transparent 64 × 64 PNGs, normally rendered in 20–36 px boxes. Generate them on Windows with `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1`.
 

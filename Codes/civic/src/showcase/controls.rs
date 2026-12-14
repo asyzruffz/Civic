@@ -45,7 +45,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
             10.0,
             ui::MUTED,
         ));
-        p.spawn((ui::slider(0.7), TabIndex(0)));
+        p.spawn((ui::slider(assets, 0.7), TabIndex(0)));
         p.spawn((
             ui::button(assets, "Try an action", ButtonStyle::Secondary),
             TabIndex(0),

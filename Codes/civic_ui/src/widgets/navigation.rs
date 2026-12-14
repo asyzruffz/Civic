@@ -1,4 +1,4 @@
-use crate::{INK, TEAL, UiAssets, WHITE, text};
+use crate::{INK, TEAL, UiAssets, WHITE, raised_shadow, text};
 use bevy::{
     prelude::*,
     ui_widgets::{Activate, Button, observe},
@@ -41,6 +41,11 @@ pub fn navigation_item(
             ..default()
         },
         BackgroundColor(if selected { TEAL } else { Color::NONE }),
+        if selected {
+            raised_shadow(2.0, 5.0)
+        } else {
+            BoxShadow::default()
+        },
         observe(
             |event: On<Activate>,
              parents: Query<&ChildOf>,
@@ -66,15 +71,20 @@ pub fn navigation_item(
 pub(crate) fn sync_navigation(
     groups: Query<(&NavigationSelection, &Children), Changed<NavigationSelection>>,
     items: Query<(&NavigationItem, &Children)>,
-    mut backgrounds: Query<&mut BackgroundColor>,
+    mut backgrounds: Query<(&mut BackgroundColor, &mut BoxShadow)>,
     mut colors: Query<&mut TextColor>,
 ) {
     for (selection, children) in &groups {
         for child in children.iter() {
             if let Ok((item, labels)) = items.get(child) {
                 let active = item.0 == selection.0;
-                if let Ok(mut bg) = backgrounds.get_mut(child) {
-                    bg.0 = if active { TEAL } else { Color::NONE };
+                if let Ok((mut background, mut shadow)) = backgrounds.get_mut(child) {
+                    background.0 = if active { TEAL } else { Color::NONE };
+                    *shadow = if active {
+                        raised_shadow(2.0, 5.0)
+                    } else {
+                        BoxShadow::default()
+                    };
                 }
                 for label in labels.iter() {
                     if let Ok(mut color) = colors.get_mut(label) {

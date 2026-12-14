@@ -1,4 +1,4 @@
-use crate::{Checked, INK, TEAL, UiAssets, WHITE, raised_shadow, text};
+use crate::{Checked, INK, TEAL, UiAssets, WHITE, knob_shadow, raised_shadow, surface, text};
 use bevy::{
     prelude::*,
     ui::Checked as RadioChecked,
@@ -47,6 +47,13 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                 } else {
                     Color::srgb(0.78, 0.75, 0.70)
                 }),
+                BoxShadow::new(
+                    Color::srgba(0.30, 0.25, 0.20, 0.25),
+                    px(1),
+                    px(1),
+                    px(0),
+                    px(4)
+                ),
                 children![(
                     Node {
                         width: px(18),
@@ -55,7 +62,7 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                         ..default()
                     },
                     BackgroundColor(WHITE),
-                    raised_shadow(2.0, 4.0)
+                    knob_shadow()
                 )]
             ),
             text(label, assets.regular.clone(), 13.0, INK)
@@ -103,7 +110,9 @@ pub fn radio_option(assets: &UiAssets, label: impl Into<String>, selected: bool)
                     justify_content: JustifyContent::Center,
                     ..default()
                 },
+                BackgroundColor(WHITE),
                 BorderColor::all(TEAL),
+                raised_shadow(1.0, 3.0),
                 children![(
                     RadioDot,
                     Node {
@@ -129,7 +138,7 @@ pub(crate) struct SliderKnob;
 
 /// Slider with a normalized value in the inclusive range 0–1.
 /// Read or write Bevy's `SliderValue`; pointer and keyboard interaction update it automatically.
-pub fn slider(value: f32) -> impl Bundle {
+pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
     let value = if value.is_finite() {
         value.clamp(0.0, 1.0)
     } else {
@@ -157,7 +166,7 @@ pub fn slider(value: f32) -> impl Bundle {
                     border_radius: BorderRadius::MAX,
                     ..default()
                 },
-                BackgroundColor(Color::srgb(0.84, 0.81, 0.77)),
+                surface(assets.inset.clone(), 16.0),
                 children![(
                     SliderFill,
                     Node {
@@ -191,7 +200,7 @@ pub fn slider(value: f32) -> impl Bundle {
                     },
                     BackgroundColor(WHITE),
                     BorderColor::all(Color::srgb(0.77, 0.74, 0.69)),
-                    raised_shadow(2.0, 5.0)
+                    knob_shadow()
                 )]
             )
         ],

@@ -57,10 +57,11 @@ def surface(name, base, radius, relief, strength):
 
 
 surface("base", (241, 235, 225), 14, 1, 12)
-surface("raised", (245, 239, 229), 14, 1, 28)
-surface("inset", (234, 226, 214), 12, -1, 39)
-surface("pressed", (220, 209, 194), 12, -1, 48)
+surface("raised", (245, 239, 229), 14, 1, 34)
+surface("inset", (234, 226, 214), 12, -1, 48)
+surface("pressed", (220, 209, 194), 12, -1, 58)
 surface("primary", (14, 98, 95), 14, 1, 40)
 surface("primary-hover", (22, 118, 109), 14, 1, 42)
 surface("primary-pressed", (9, 75, 73), 14, -1, 35)
-surface("secondary", (245, 239, 229), 14, 1, 28)
+surface("secondary", (245, 239, 229), 14, 1, 34)
+surface("secondary-hover", (252, 248, 240), 14, 1, 40)

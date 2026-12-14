@@ -67,11 +67,14 @@ pub(crate) fn update_buttons(
     for (style, hover, pressed, mut image, mut shadow) in &mut buttons {
         *shadow = if pressed {
             BoxShadow::default()
+        } else if hover.get() {
+            raised_shadow(5.0, 10.0)
         } else {
             raised_shadow(3.0, 7.0)
         };
         image.image = match style {
             ButtonStyle::Secondary if pressed => assets.pressed.clone(),
+            ButtonStyle::Secondary if hover.get() => assets.secondary_hover.clone(),
             ButtonStyle::Secondary => assets.outline.clone(),
             ButtonStyle::Primary if pressed => assets.primary_pressed.clone(),
             ButtonStyle::Primary if hover.get() => assets.primary_hover.clone(),
@@ -109,15 +112,24 @@ pub fn checkbox(assets: &UiAssets, label: impl Into<String>, checked: bool) -> i
                 Node {
                     width: px(20),
                     height: px(20),
-                    border: UiRect::all(px(1)),
                     border_radius: BorderRadius::all(px(5)),
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
                     ..default()
                 },
-                BackgroundColor(if checked { TEAL } else { WHITE }),
-                BorderColor::all(TEAL),
-                raised_shadow(2.0, 4.0),
+                surface(
+                    if checked {
+                        assets.primary.clone()
+                    } else {
+                        assets.inset.clone()
+                    },
+                    20.0
+                ),
+                if checked {
+                    raised_shadow(2.0, 4.0)
+                } else {
+                    BoxShadow::default()
+                },
                 children![(
                     icon(assets.check.clone(), 19.0),
                     if checked {
@@ -133,14 +145,25 @@ pub fn checkbox(assets: &UiAssets, label: impl Into<String>, checked: bool) -> i
 }
 
 pub(crate) fn update_checks(
+    assets: Option<Res<UiAssets>>,
     checks: Query<(&Checked, &Children), Changed<Checked>>,
-    mut marks: Query<(&mut BackgroundColor, &Children), With<CheckMark>>,
+    mut marks: Query<(&mut ImageNode, &mut BoxShadow, &Children), With<CheckMark>>,
     mut visibility: Query<&mut Visibility>,
 ) {
+    let Some(assets) = assets else { return };
     for (checked, children) in &checks {
         for child in children.iter() {
-            if let Ok((mut background, descendants)) = marks.get_mut(child) {
-                *background = BackgroundColor(if checked.0 { TEAL } else { WHITE });
+            if let Ok((mut image, mut shadow, descendants)) = marks.get_mut(child) {
+                image.image = if checked.0 {
+                    assets.primary.clone()
+                } else {
+                    assets.inset.clone()
+                };
+                *shadow = if checked.0 {
+                    raised_shadow(2.0, 4.0)
+                } else {
+                    BoxShadow::default()
+                };
                 for descendant in descendants.iter() {
                     if let Ok(mut visible) = visibility.get_mut(descendant) {
                         *visible = if checked.0 {
@@ -164,12 +187,13 @@ pub fn badge(assets: &UiAssets, label: impl Into<String>, color: Color) -> impl 
             ..default()
         },
         BackgroundColor(color),
+        raised_shadow(2.0, 5.0),
         children![text(label, assets.semibold.clone(), 11.0, WHITE)],
     )
 }
 
 /// A progress indicator with its value clamped to 0–1.
-pub fn progress(value: f32) -> impl Bundle {
+pub fn progress(assets: &UiAssets, value: f32) -> impl Bundle {
     let value = if value.is_finite() {
         value.clamp(0.0, 1.0)
     } else {
@@ -183,7 +207,7 @@ pub fn progress(value: f32) -> impl Bundle {
             overflow: Overflow::clip(),
             ..default()
         },
-        BackgroundColor(Color::srgb(0.84, 0.81, 0.77)),
+        surface(assets.inset.clone(), 16.0),
         children![(
             Node {
                 width: percent(value * 100.0),
@@ -203,7 +227,7 @@ pub fn field_display(assets: &UiAssets, value: impl Into<String>) -> impl Bundle
         Node {
             width: percent(100),
             height: px(40),
-            padding: UiRect::horizontal(px(12)),
+            padding: UiRect::axes(px(14), px(10)),
             align_items: AlignItems::Center,
             border_radius: BorderRadius::all(px(8)),
             ..default()
@@ -230,7 +254,7 @@ pub fn text_input(assets: &UiAssets, initial: &str) -> impl Bundle {
         Node {
             width: percent(100),
             height: px(40),
-            padding: UiRect::horizontal(px(12)),
+            padding: UiRect::axes(px(14), px(10)),
             align_items: AlignItems::Center,
             border_radius: BorderRadius::all(px(8)),
             ..default()
@@ -262,6 +286,7 @@ pub fn alert(
             ..default()
         },
         BackgroundColor(color),
+        raised_shadow(2.0, 6.0),
         children![
             icon(assets.info.clone(), 26.0),
             (

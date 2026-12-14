@@ -21,6 +21,7 @@ pub fn table(columns: Vec<String>, rows: Vec<Vec<String>>) -> impl Bundle {
         },
         BorderColor::all(Color::srgb(0.88, 0.85, 0.81)),
         BackgroundColor(WHITE),
+        raised_shadow(3.0, 7.0),
     )
 }
 
@@ -135,6 +136,7 @@ pub fn avatar(assets: &UiAssets, initials: impl Into<String>) -> impl Bundle {
         },
         BackgroundColor(Color::srgb(0.84, 0.89, 0.83)),
         BorderColor::all(TEAL),
+        raised_shadow(2.0, 5.0),
         children![text(initials, assets.semibold.clone(), 11.0, INK)],
     )
 }

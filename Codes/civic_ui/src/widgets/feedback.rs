@@ -137,6 +137,7 @@ pub fn tooltip(assets: &UiAssets, message: impl Into<String>) -> impl Bundle {
             ..default()
         },
         BackgroundColor(Color::srgb(0.21, 0.20, 0.18)),
+        raised_shadow(2.0, 5.0),
         children![text(message, assets.regular.clone(), 11.0, WHITE)],
     )
 }

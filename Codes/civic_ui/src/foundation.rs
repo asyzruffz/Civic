@@ -25,6 +25,7 @@ pub struct UiAssets {
     pub primary_hover: Handle<Image>,
     pub primary_pressed: Handle<Image>,
     pub outline: Handle<Image>,
+    pub secondary_hover: Handle<Image>,
     pub check: Handle<Image>,
     pub search: Handle<Image>,
     pub calendar: Handle<Image>,
@@ -47,6 +48,7 @@ impl UiAssets {
             primary_hover: server.load("UI/surfaces/primary-hover.png"),
             primary_pressed: server.load("UI/surfaces/primary-pressed.png"),
             outline: server.load("UI/surfaces/secondary.png"),
+            secondary_hover: server.load("UI/surfaces/secondary-hover.png"),
             check: server.load("UI/icons-light/check.png"),
             search: server.load("UI/icons/search.png"),
             calendar: server.load("UI/icons/calendar.png"),
@@ -88,6 +90,17 @@ pub fn raised_shadow(distance: f32, blur: f32) -> BoxShadow {
             blur_radius: px(blur),
         },
     ])
+}
+
+/// A dark contact shadow for light knobs on colored or inset tracks.
+pub fn knob_shadow() -> BoxShadow {
+    BoxShadow::new(
+        Color::srgba(0.27, 0.22, 0.17, 0.48),
+        px(1),
+        px(2),
+        px(0),
+        px(5),
+    )
 }
 
 pub fn text(value: impl Into<String>, font: Handle<Font>, size: f32, color: Color) -> impl Bundle {
