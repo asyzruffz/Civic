@@ -4,7 +4,7 @@
 
 ## From resident to professional
 
-The player starts by choosing a profession and taking an introductory job with a mentor. The first job teaches the profession's distinctive decision through a small neighborhood problem. The player gets to commit a choice, see who uses the result, and return to a changed street or relationship. The opening follows the same job rules as the rest of the game and supplies the tools the player needs.
+Everyone starts as a [Student](Professions/Student.md) and takes an introductory job with a mentor. The first job teaches decision-making through a small neighborhood problem. The player commits a choice, sees who uses the result, and returns to a changed street or relationship. The opening follows the same job rules as the rest of the game and supplies the tools the player needs. Afterward, the player chooses a first profession through the [career graph](Professions/Index.md).
 
 1. **Find work.** Explore the district, talk to residents, or consult the job board. Offers show the requester, the requested result, the start window, expected pay, available colleagues, and known dependencies.
 2. **Prepare.** Pick a qualified role, choose equipment, and review any work already handed over. Accepting reserves a start window and makes the commitment visible in the schedule.

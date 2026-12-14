@@ -44,10 +44,10 @@ The market's delivered scope and the music job's outcome are tracked separately.
 
 ## Music career follow-up
 
-After a delivered set, the venue asks whether the performer can help with its next showcase. This is an optional chain that visits each of the [musician's roles](../Professions/Musician.md#career-roles) in different windows.
+After a delivered set, the venue asks whether the performer can help with its next showcase. This optional chain visits three distinct professions in different windows. The [career graph](../Professions/Index.md) gives the player several routes to the final role.
 
-1. **Play the market.** The Session Musician chooses and adapts the set during the show. The Audience Notice establishes which audience and style the venue wants to bring back.
-2. **Rehearse for a duo.** In the supervised Arranger placement, a third performer cancels. The player redistributes the parts and tests the result in rehearsal. A usable Performance Chart gives the players material for the showcase and qualifies the player for arranging work.
-3. **Programme the showcase.** In the supervised Music Director placement, the player books acts and rehearsal windows and chooses a running order. The Show Programme becomes the venue's commitment. The chart from the arrangement job expands what the duo can perform. An available house arrangement gives the director a fallback if the player's chart expires with a lineup change.
+1. **Play the market.** The Musician chooses and adapts the set during the show. The Audience Notice establishes which audience and style the venue wants to bring back.
+2. **Rehearse a scene.** In the supervised Actor placement, the player interprets a scene with a partner after a cast change. The Rehearsed Performance gives the showcase a short scene to include and unlocks Actor assignments.
+3. **Host the showcase.** In the supervised Entertainer placement, the player introduces the acts, reads the audience, and makes transitions as the live show changes. The rehearsed scene is one available segment. A house act covers it if the scene is unavailable.
 
-An experienced director can accept a separate performance booking when it fits the schedule. The market quest stays available to an entry-role musician, and the venue can book another worker for the later roles.
+A player who reaches Entertainer from Chef or Social Worker can take the same hosting placement. Once unlocked, each profession remains playable. The venue can book another worker for any step the player leaves unattended.

@@ -1,31 +1,29 @@
 # Progression
 
-[Design overview](Overview.md) · [Professions](Professions/Index.md) · [Work and Skills](WorkAndSkills.md)
+[Design overview](Overview.md) · [Career graph and professions](Professions/Index.md) · [Work and Skills](WorkAndSkills.md)
 
-## Profession ranks
+## A shared beginning
 
-Each profession has three permanent career stages and its own experience. Each stage qualifies the player for a distinct role in that profession. A new role changes what the player is responsible for, the actions on the job, and who uses the finished work. The character sheet shows the latest title and previously earned roles. The job board shows the role each assignment needs, and the company roster lists the roles each worker can fill. Each [profession page](Professions/Index.md) owns its role titles, work, deliverables, and promotion assignments.
+Every player begins as a **Student**, helping at a neighborhood learning hub. Short placements introduce creative work, practical repairs, public service, and business. The student completes a shared opening assignment and earns enough Career Experience to choose a first profession from the graph. Each choice offers a supervised placement and loan kit that introduce its work.
 
-| Stage | How the player earns it | What it opens |
-| --- | --- | --- |
-| 1 | Complete the supervised introduction. | The entry role's workspace, routine assignments, and loan kit. |
-| 2 | Earn the first experience milestone and pass a supervised placement in the next role. | A different set of assignments with its own decisions, tools, and deliverable. |
-| 3 | Earn the second experience milestone and pass a supervised placement in the final role. | A third assignment type, with responsibility for the decisions stated on those offers. |
+## Branches and convergence
 
-The career panel previews the next role, a sample assignment, and the experience milestone. The supervised placement teaches the new role's actions and lends any required equipment. Its offer states the objectives that the supervisor will review at closeout. Passing adds the new title and role. A player who falls short can retry with their current experience and qualifications. In institution-led work, the assignment issuer defines the specific decisions the role can make and what still needs independent sign-off.
+The [career graph](Professions/Index.md) owns the available professions and their connections. Arrows represent routes to unlock a new profession. A profession can have several outgoing arrows and several incoming arrows. Unlocking any one incoming predecessor meets the path prerequisite. Each predecessor independently opens the same placement and profession.
 
-The player stays qualified to take earlier roles. Accepting an assignment opens that role's workspace and actions, along with any shared tools it supports. For example, a Music Director can still book a shift playing a set. On a directing assignment they plan the programme and book other performers. Higher stages can create work for earlier roles or use their deliverables as inputs. The board shows qualified colleagues when a job offers delegation.
+To unlock an adjacent profession, the player earns the required cumulative Career Experience, then completes its supervised introduction. Career Experience is shared across the character, retained when choosing paths, and earned through meaningful job objectives. The game previews the experience threshold, all possible predecessors, placement objectives, and sample jobs. Exact thresholds are a balancing decision for the prototype. A failed placement preserves accumulated experience and can be retried.
 
-Experience comes from meaningful work demonstrated at closeout. Full and Partial outcomes award experience for completed objectives. A Deferred outcome can award experience for the first completion of a documented training objective, such as correctly diagnosing the issue before time runs out. Repeating the same unresolved objective gives no additional training credit. A recurring job instance can award normal experience for a new case.
+Unlocks are permanent. The player may return to any previously unlocked profession and revisit an earlier branch point to unlock another adjacent profession. Career Experience earned anywhere counts toward later opportunities. The player can eventually explore the entire connected graph. Converging routes grant a profession once.
 
-A specialty changes how the player approaches jobs in the current role. A forensic accountant can specialize in tracing related entries or in finding stronger evidence for a disputed record. A training desk lets the player change specialties between jobs and previews which actions will change.
+The game has three broad stages after Student. Stage describes where a profession appears in the graph and the breadth of its assignments. Each profession has its own workspace, actions, equipment, jobs, and outputs. An assignment names the eligible profession. The player selects one unlocked eligible profession for that job and uses its actions until closeout. Existing unlocks remain available on future jobs.
 
-## Cross-training
+## Skills and experience
 
-The player can add a profession by completing its supervised introductory job and earning that profession's first title. Experience, roles, and specialties belong to the profession that earned them. The player picks one qualified role when accepting a job and uses that role through closeout. A multi-job quest can let the same character take another role in a later window. When work overlaps or the issuer requires independent sign-off, another qualified worker handles the second job.
+Full and Partial results award Career Experience for completed objectives. A Deferred result can award experience for the first completion of a documented learning objective. Repeating the same unresolved objective gives no additional learning credit. A new instance of a recurring job can award normal experience. Each profession also tracks its own practice for unlocking optional skills and equipment suited to that profession. Practice does not block graph connections once the shared experience threshold is met.
+
+Skills change how a profession approaches its work. The career panel previews the available choices, and the training desk lets players change equipped choices between jobs. The job board shows eligible professions, missing unlocks, and available colleagues before acceptance.
 
 ## Reputation
 
 Neighborhood reputation tracks how residents and institutions respond to delivered work, promises kept, and outcomes they experienced. It opens referrals, offers, and dialogue opportunities. An explained partial outcome can protect or build trust with a requester who values the work preserved. An unexplained missed commitment can reduce trust with the party affected. The closeout screen and schedule show known reputation consequences at the point where the player can act on them.
 
-Company reputation belongs to the firm that accepted the contract and concerns delivery across its workers. Personal reputation follows the character's own work and commitments. Legal or institutional authority follows the assignment and the character's qualification.
+Company reputation belongs to the firm that accepted the contract and concerns delivery across its workers. Personal reputation follows the character's own work and commitments. Authority follows the assignment and the fictional institution offering it.

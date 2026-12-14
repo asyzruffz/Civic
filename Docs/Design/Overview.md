@@ -2,11 +2,11 @@
 
 Civic is a modern urban RPG about making a neighborhood work. Players build careers across public service, trades, care, business, and culture. A tense shift might mean keeping a public venue usable, finding missing money before a deadline, restoring the only usable registration desk, or winning back a restless audience. The player's decisions leave visible traces in the city and create opportunities for other professions.
 
-The initial design targets a single-player PC game in a fictional city. Players explore compact districts from an overhead view and make deliberate, readable decisions during jobs. They start in one profession and can learn others over time. Colleagues and local institutions can carry out work the player leaves to them.
+The initial design targets a single-player PC game in a fictional city. Players explore compact districts from an overhead view and make deliberate, readable decisions during jobs. Everyone begins as a Student and branches into professions across the city. Colleagues and local institutions can carry out work the player leaves to them.
 
 ## Design pillars
 
-- **Grow into a different role.** Each career has three playable roles. A cook can move from running a station to developing menus to directing a kitchen, with different decisions and deliverables at each stage.
+- **Discover unexpected careers.** A Student can become a Musician, then an Actor, and eventually an Entertainer. Paths branch and converge, opening distinct work and different ways to contribute to the city.
 - **See who uses your work.** A job can produce a plan, clearance, or piece of information another worker can act on. The result matters at street level and carries through to later jobs.
 - **Work under pressure.** Time, incomplete information, competing needs, and limited equipment create tradeoffs. A partial result can keep a neighborhood functioning and open a follow-up.
 - **Grow from a worker into an owner.** Personal advancement opens specializations. A company lets the player build a team, take on joint contracts, and choose what work the team is known for.
@@ -17,7 +17,7 @@ The initial design targets a single-player PC game in a fictional city. Players 
 | --- | --- |
 | [Play Loop](PlayLoop.md) | The player journey, district exploration, schedule, interface, and saves |
 | [Work and Skills](WorkAndSkills.md) | Job resolution, work turns, action rules, outcomes, and profession handoffs |
-| [Progression](Progression.md) | Profession ranks, skill unlocks, cross-training, and reputation |
+| [Progression](Progression.md) | Career branches, experience, unlocks, skills, and reputation |
 | [Equipment and Buffs](EquipmentAndBuffs.md) | Inventory, loadouts, supplies, and temporary effects |
 | [Economy](Economy.md) | Earnings, expenses, household and company funds, and recovery from shortfalls |
 | [Companies](Companies.md) | Business ownership, staffing, expenses as commitments, and joint contracts |
