@@ -1,5 +1,6 @@
 //! Composable Civic UI components for Bevy.
 use bevy::prelude::*;
+use bevy::ui::UiSystems;
 
 mod basic;
 mod foundation;
@@ -25,6 +26,21 @@ impl Plugin for CivicUiPlugin {
                 widgets::animate_spinners,
                 widgets::close_modal_on_escape,
             ),
+        );
+        app.add_systems(
+            PostUpdate,
+            widgets::constrain_tooltips
+                .after(UiSystems::Layout)
+                .before(UiSystems::PostLayout),
+        );
+        app.add_systems(
+            Update,
+            (
+                widgets::cleanup_tooltips,
+                widgets::prepare_tooltips,
+                widgets::update_tooltips,
+            )
+                .chain(),
         );
     }
 }

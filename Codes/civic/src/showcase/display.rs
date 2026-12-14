@@ -36,7 +36,11 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
             r.spawn(ui::avatar(assets, "AL"));
             r.spawn(ui::avatar(assets, "MK"));
             r.spawn(ui::badge(assets, "Popular", Color::srgb(0.40, 0.56, 0.41)));
-            r.spawn(ui::tooltip(assets, "More info"));
+            r.spawn((
+                ui::button(assets, "More info", ButtonStyle::Secondary),
+                ui::Tooltip::new("Community events are open to everyone."),
+                TabIndex(0),
+            ));
         });
         p.spawn(ui::list_item(
             assets,

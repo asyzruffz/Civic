@@ -33,7 +33,7 @@ Paths are relative to the repository's `Assets` directory, which is configured a
 | Tabs and pagination | Tabs sit on a raised group surface. Pagination has numbered square selections and previous/next controls sharing a `NavigationSelection` value. |
 | Breadcrumbs and stepper | Breadcrumbs sit on a raised surface; the stepper shows numbered circles, connectors, and a highlighted current step. Applications provide navigation behavior where needed. |
 | Card, list item, avatar and badge | Raised card or compact text/shape primitives for application-provided content. |
-| Tooltip and compact table | Tooltip is a dark label; the table rebuilds from `TableData` when its columns or rows change. |
+| Tooltip and compact table | `Tooltip` attaches a raised dark label on hover or focus and keeps its bubble within the camera viewport; the table rebuilds from `TableData` when its columns or rows change. |
 | Confirmation modal | Raised panel and dim overlay with cancel and confirm actions. Focus moves into the dialog and returns on close. |
 | Toast and alert | Rounded status panels with an icon and message. |
 | Progress, spinner and skeleton | A green fill, rotating indicator, and muted placeholder bars communicate loading. |

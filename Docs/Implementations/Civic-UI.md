@@ -10,7 +10,18 @@ The reusable surfaces use the 64 × 64 textures in `Assets/UI/surfaces`, with a 
 - `slider(&assets, value)` uses Bevy's `SliderValue` and `SliderRange` and handles pointer and keyboard changes; `progress(&assets, value)` uses the same inset track. `radio_group` owns direct `radio_option` children; the selected option carries Bevy's `ui::Checked` marker.
 - `tabs_group`, `navigation_group`, `navigation_item`, `pagination_item`, and `pagination_step` provide selectable tabs and pagination via `NavigationSelection`. Breadcrumbs and the numbered process stepper are presentation components.
 - `table` displays `TableData`; changing its columns or rows rebuilds the table. Cards, list items, avatars, badges, and tooltips can be composed independently.
+- Add `Tooltip::new("Helpful text")` to a UI control to show a matching tooltip on hover or keyboard focus. Add `TabIndex` to keyboard-focusable targets. Escape dismisses the tooltip until hover and focus leave; changing `Tooltip::message` updates the text, and removing the component removes its generated bubble. The bubble ignores pointer input and can extend past ancestor clips. It prefers above the target, flips to another side when necessary, and shifts and wraps within the target camera's viewport. Keep messages short: if a message cannot physically fit in an exceptionally small viewport, its excess content is clipped. Provide an accessible label or description separately for essential information.
 - `confirmation_modal` exposes `ModalState`. Set `open`, then read `result` after confirmation, cancellation, or Escape. Focus moves into the dialog and returns to the previous control on close. The calling application must apply its action and provide any additional focus trapping required by its interface. Toasts, alerts, progress bars, an animated spinner, skeletons, and empty states are available separately.
+
+For example, attach a tooltip when spawning a button:
+
+```rust
+parent.spawn((
+    civic_ui::button(&assets, "More info", civic_ui::ButtonStyle::Secondary),
+    civic_ui::Tooltip::new("Community events are open to everyone."),
+    TabIndex(0),
+));
+```
 
 The showcase includes live examples of the slider, switch, radio group, tabs, pagination, editable field, modal, and table updates. Applications should supply semantic labels and application actions for their controls. Bevy's default clipboard is in-memory unless system clipboard support is enabled. The screen is designed for the initial window size; a production application should adapt or scroll the layout for smaller windows and larger text scales.
 
