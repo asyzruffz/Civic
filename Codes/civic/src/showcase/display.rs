@@ -14,7 +14,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
             "Data display",
             "Cards, lists, badges, avatars and a dynamic table",
         );
-        p.spawn(ui::card()).with_children(|card| {
+        p.spawn(ui::card(assets)).with_children(|card| {
             card.spawn(row()).with_children(|r| {
                 r.spawn(ui::icon(assets.calendar.clone(), 28.0));
                 r.spawn(ui::badge(assets, "NEW", ui::TEAL));

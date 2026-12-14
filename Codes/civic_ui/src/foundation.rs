@@ -1,4 +1,7 @@
-use bevy::{prelude::*, ui::widget::NodeImageMode};
+use bevy::{
+    prelude::*,
+    ui::{ShadowStyle, VisualBox, widget::NodeImageMode},
+};
 
 pub const INK: Color = Color::srgb(0.125, 0.208, 0.184);
 pub const MUTED: Color = Color::srgb(0.43, 0.42, 0.38);
@@ -14,13 +17,14 @@ pub struct UiAssets {
     pub semibold: Handle<Font>,
     pub bold: Handle<Font>,
     pub raised: Handle<Image>,
+    pub base: Handle<Image>,
+    pub inset: Handle<Image>,
+    pub pressed: Handle<Image>,
     pub field: Handle<Image>,
     pub primary: Handle<Image>,
     pub primary_hover: Handle<Image>,
     pub primary_pressed: Handle<Image>,
     pub outline: Handle<Image>,
-    pub success: Handle<Image>,
-    pub warning: Handle<Image>,
     pub check: Handle<Image>,
     pub search: Handle<Image>,
     pub calendar: Handle<Image>,
@@ -34,14 +38,15 @@ impl UiAssets {
             medium: server.load("Fonts/Inter/Inter-Medium.ttf"),
             semibold: server.load("Fonts/Inter/Inter-SemiBold.ttf"),
             bold: server.load("Fonts/Inter/Inter-Bold.ttf"),
+            base: server.load("UI/surfaces/base.png"),
             raised: server.load("UI/surfaces/raised.png"),
-            field: server.load("UI/surfaces/field.png"),
+            inset: server.load("UI/surfaces/inset.png"),
+            pressed: server.load("UI/surfaces/pressed.png"),
+            field: server.load("UI/surfaces/inset.png"),
             primary: server.load("UI/surfaces/primary.png"),
             primary_hover: server.load("UI/surfaces/primary-hover.png"),
             primary_pressed: server.load("UI/surfaces/primary-pressed.png"),
-            outline: server.load("UI/surfaces/outline.png"),
-            success: server.load("UI/surfaces/success.png"),
-            warning: server.load("UI/surfaces/warning.png"),
+            outline: server.load("UI/surfaces/secondary.png"),
             check: server.load("UI/icons-light/check.png"),
             search: server.load("UI/icons/search.png"),
             calendar: server.load("UI/icons/calendar.png"),
@@ -54,6 +59,7 @@ impl UiAssets {
 pub fn surface(image: Handle<Image>, border: f32) -> ImageNode {
     ImageNode {
         image,
+        visual_box: VisualBox::BorderBox,
         image_mode: NodeImageMode::Sliced(TextureSlicer {
             border: BorderRect::all(border),
             center_scale_mode: SliceScaleMode::Stretch,
@@ -62,6 +68,26 @@ pub fn surface(image: Handle<Image>, border: f32) -> ImageNode {
         }),
         ..default()
     }
+}
+
+/// Soft opposing shadows that lift a surface from the warm background.
+pub fn raised_shadow(distance: f32, blur: f32) -> BoxShadow {
+    BoxShadow(vec![
+        ShadowStyle {
+            color: Color::srgba(0.45, 0.36, 0.25, 0.32),
+            x_offset: px(distance),
+            y_offset: px(distance),
+            spread_radius: px(0),
+            blur_radius: px(blur),
+        },
+        ShadowStyle {
+            color: Color::srgba(1.0, 1.0, 0.98, 0.82),
+            x_offset: px(-distance),
+            y_offset: px(-distance),
+            spread_radius: px(0),
+            blur_radius: px(blur),
+        },
+    ])
 }
 
 pub fn text(value: impl Into<String>, font: Handle<Font>, size: f32, color: Color) -> impl Bundle {
@@ -89,25 +115,17 @@ pub fn icon(image: Handle<Image>, size: f32) -> impl Bundle {
 }
 
 /// Standard vertical panel. Attach children to this bundle with `with_children`.
-pub fn panel(_assets: &UiAssets) -> impl Bundle {
+pub fn panel(assets: &UiAssets) -> impl Bundle {
     (
+        surface(assets.raised.clone(), 20.0),
         Node {
             width: percent(100),
             padding: UiRect::all(px(18)),
             flex_direction: FlexDirection::Column,
             row_gap: px(12),
-            border: UiRect::all(px(1)),
             border_radius: BorderRadius::all(px(16)),
             ..default()
         },
-        BackgroundColor(Color::srgb(0.973, 0.957, 0.929)),
-        BorderColor::all(Color::srgb(0.90, 0.87, 0.82)),
-        BoxShadow::new(
-            Color::srgba(0.38, 0.31, 0.23, 0.15),
-            px(0),
-            px(4),
-            px(0),
-            px(10),
-        ),
+        raised_shadow(6.0, 12.0),
     )
 }

@@ -6,7 +6,6 @@ mod foundation;
 mod widgets;
 
 pub use basic::*;
-pub(crate) use basic::{FocusRing, focus_outline};
 pub use foundation::*;
 pub use widgets::*;
 
@@ -20,7 +19,6 @@ impl Plugin for CivicUiPlugin {
             (
                 basic::update_buttons,
                 basic::update_checks,
-                basic::update_focus,
                 widgets::sync_widgets,
                 widgets::sync_navigation,
                 widgets::sync_tables,

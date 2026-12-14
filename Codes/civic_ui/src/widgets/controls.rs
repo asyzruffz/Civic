@@ -1,4 +1,4 @@
-use crate::{Checked, FocusRing, INK, TEAL, UiAssets, WHITE, focus_outline, text};
+use crate::{Checked, INK, TEAL, UiAssets, WHITE, raised_shadow, text};
 use bevy::{
     prelude::*,
     ui::Checked as RadioChecked,
@@ -16,8 +16,6 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
     (
         Button,
         Checked(checked),
-        FocusRing,
-        focus_outline(),
         Node {
             align_items: AlignItems::Center,
             column_gap: px(8),
@@ -56,7 +54,8 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    BackgroundColor(WHITE)
+                    BackgroundColor(WHITE),
+                    raised_shadow(2.0, 4.0)
                 )]
             ),
             text(label, assets.regular.clone(), 13.0, INK)
@@ -143,8 +142,6 @@ pub fn slider(value: f32) -> impl Bundle {
         },
         SliderRange::new(0.0, 1.0),
         SliderValue(value),
-        FocusRing,
-        focus_outline(),
         observe(slider_self_update),
         Node {
             width: percent(100),
@@ -193,7 +190,8 @@ pub fn slider(value: f32) -> impl Bundle {
                         ..default()
                     },
                     BackgroundColor(WHITE),
-                    BorderColor::all(Color::srgb(0.77, 0.74, 0.69))
+                    BorderColor::all(Color::srgb(0.77, 0.74, 0.69)),
+                    raised_shadow(2.0, 5.0)
                 )]
             )
         ],

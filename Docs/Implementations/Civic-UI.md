@@ -4,6 +4,8 @@ Run `cargo run --manifest-path Codes/Cargo.toml -p civic` from the repository ro
 
 The reusable code is split into `foundation.rs`, `basic.rs`, and the `widgets/` modules for controls, navigation, data display, and feedback. The executable's `showcase/` modules compose the same components into one screen. Add `CivicUiPlugin`, load `UiAssets` with `AssetServer`, and insert the asset resource before spawning components.
 
+The reusable surfaces use the 64 × 64 textures in `Assets/UI/surfaces`, with a 20 px nine-slice and Bevy's `VisualBox::BorderBox` so the bevel extends behind component padding. The textures contain directional raised or recessed edge shading; raised panels, cards, controls, and dialog surfaces also use opposing light and dark drop shadows. Regenerate these textures with `python Assets/UI/generate-neumorphic.py`. Interactive controls retain keyboard focus behavior without drawing a focus border.
+
 - Buttons emit Bevy's `Activate` event. Checkboxes and switches expose `Checked`; text inputs expose Bevy's `EditableText`.
 - `slider` uses Bevy's `SliderValue` and `SliderRange` and handles pointer and keyboard changes. `radio_group` owns direct `radio_option` children; the selected option carries Bevy's `ui::Checked` marker.
 - `navigation_group` and `navigation_item` provide selectable tabs or pagination via `NavigationSelection`. Breadcrumbs and the process stepper are presentation components.

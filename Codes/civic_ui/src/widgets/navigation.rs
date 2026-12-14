@@ -1,4 +1,4 @@
-use crate::{FocusRing, INK, TEAL, UiAssets, WHITE, focus_outline, text};
+use crate::{INK, TEAL, UiAssets, WHITE, text};
 use bevy::{
     prelude::*,
     ui_widgets::{Activate, Button, observe},
@@ -33,8 +33,6 @@ pub fn navigation_item(
     (
         Button,
         NavigationItem(index),
-        FocusRing,
-        focus_outline(),
         Node {
             padding: UiRect::axes(px(12), px(6)),
             border_radius: BorderRadius::MAX,

@@ -1,4 +1,6 @@
-use crate::{ButtonStyle, INK, MUTED, TEAL, UiAssets, WHITE, button, icon, text};
+use crate::{
+    ButtonStyle, INK, MUTED, TEAL, UiAssets, WHITE, button, icon, raised_shadow, surface, text,
+};
 use bevy::{
     input_focus::{
         FocusCause, InputFocus,
@@ -32,7 +34,7 @@ pub fn confirmation_modal(
     detail: impl Into<String>,
 ) -> impl Bundle {
     (ModalState::default(), ModalFocus::default(), TabGroup::default(), Visibility::Hidden, GlobalZIndex(100), Node { position_type: PositionType::Absolute, left: px(0), top: px(0), width: percent(100), height: percent(100), align_items: AlignItems::Center, justify_content: JustifyContent::Center, ..default() }, BackgroundColor(Color::srgba(0.12,0.16,0.14,0.45)), children![
-        (Node { width: px(360), padding: UiRect::all(px(22)), flex_direction: FlexDirection::Column, row_gap: px(14), border: UiRect::all(px(1)), border_radius: BorderRadius::all(px(16)), ..default() }, BackgroundColor(WHITE), BorderColor::all(Color::srgb(0.85,0.82,0.77)), children![
+        (Node { width: px(360), padding: UiRect::all(px(22)), flex_direction: FlexDirection::Column, row_gap: px(14), border_radius: BorderRadius::all(px(16)), ..default() }, surface(assets.raised.clone(), 20.0), raised_shadow(7.0, 15.0), children![
             text(title,assets.bold.clone(),20.0,INK), text(detail,assets.regular.clone(),14.0,MUTED),
             (Node { column_gap: px(8), justify_content: JustifyContent::FlexEnd, ..default() }, children![
                 (button(assets,"Cancel",ButtonStyle::Secondary), ModalInitialFocus, TabIndex(0), observe(|event: On<Activate>, parents: Query<&ChildOf>, mut modals: Query<&mut ModalState>| { resolve_modal(event.entity, false, &parents, &mut modals); })),

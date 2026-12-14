@@ -11,11 +11,11 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
             "Warm surfaces, soft depth and a calm green accent",
         );
         p.spawn(row()).with_children(|r| {
-            for (name, color) in [
-                ("Base", ui::PAPER),
-                ("Raised", ui::WHITE),
-                ("Inset", Color::srgb(0.91, 0.88, 0.83)),
-                ("Pressed", Color::srgb(0.84, 0.80, 0.74)),
+            for (name, image, raised) in [
+                ("Base", assets.base.clone(), false),
+                ("Raised", assets.raised.clone(), true),
+                ("Inset", assets.inset.clone(), false),
+                ("Pressed", assets.pressed.clone(), false),
             ] {
                 r.spawn(Node {
                     flex_grow: 1.0,
@@ -30,11 +30,14 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
                             width: percent(100),
                             height: px(43),
                             border_radius: BorderRadius::all(px(10)),
-                            border: UiRect::all(px(1)),
                             ..default()
                         },
-                        BackgroundColor(color),
-                        BorderColor::all(Color::srgb(0.84, 0.81, 0.76)),
+                        ui::surface(image, 20.0),
+                        if raised {
+                            ui::raised_shadow(4.0, 8.0)
+                        } else {
+                            BoxShadow::default()
+                        },
                     ));
                     tile.spawn(ui::text(name, assets.medium.clone(), 10.0, ui::MUTED));
                 });

@@ -1,6 +1,5 @@
-use crate::{INK, MUTED, TEAL, UiAssets, WHITE, icon, surface, text};
+use crate::{INK, MUTED, TEAL, UiAssets, WHITE, icon, raised_shadow, surface, text};
 use bevy::{
-    input_focus::InputFocus,
     picking::hover::Hovered,
     prelude::*,
     text::{EditableText, TextCursorStyle},
@@ -14,27 +13,6 @@ pub enum ButtonStyle {
     Secondary,
 }
 
-#[derive(Component)]
-pub(crate) struct FocusRing;
-
-pub(crate) fn focus_outline() -> Outline {
-    Outline::new(px(2), px(2), Color::NONE)
-}
-
-pub(crate) fn update_focus(
-    focus: Option<Res<InputFocus>>,
-    mut controls: Query<(Entity, &mut Outline), With<FocusRing>>,
-) {
-    let focused = focus.as_ref().and_then(|focus| focus.get());
-    for (entity, mut outline) in &mut controls {
-        outline.color = if focused == Some(entity) {
-            TEAL
-        } else {
-            Color::NONE
-        };
-    }
-}
-
 /// A button that emits `Activate`; attach an observer to perform an action.
 pub fn button(assets: &UiAssets, label: impl Into<String>, style: ButtonStyle) -> impl Bundle {
     let (image, color) = match style {
@@ -45,9 +23,8 @@ pub fn button(assets: &UiAssets, label: impl Into<String>, style: ButtonStyle) -
         Button,
         Hovered::default(),
         style,
-        FocusRing,
-        focus_outline(),
-        surface(image, 16.0),
+        surface(image, 20.0),
+        raised_shadow(3.0, 7.0),
         Node {
             min_width: px(145),
             height: px(40),
@@ -78,11 +55,23 @@ pub fn disabled_button(assets: &UiAssets, label: impl Into<String>) -> impl Bund
 
 pub(crate) fn update_buttons(
     assets: Option<Res<UiAssets>>,
-    mut buttons: Query<(&ButtonStyle, &Hovered, Has<Pressed>, &mut ImageNode)>,
+    mut buttons: Query<(
+        &ButtonStyle,
+        &Hovered,
+        Has<Pressed>,
+        &mut ImageNode,
+        &mut BoxShadow,
+    )>,
 ) {
     let Some(assets) = assets else { return };
-    for (style, hover, pressed, mut image) in &mut buttons {
+    for (style, hover, pressed, mut image, mut shadow) in &mut buttons {
+        *shadow = if pressed {
+            BoxShadow::default()
+        } else {
+            raised_shadow(3.0, 7.0)
+        };
         image.image = match style {
+            ButtonStyle::Secondary if pressed => assets.pressed.clone(),
             ButtonStyle::Secondary => assets.outline.clone(),
             ButtonStyle::Primary if pressed => assets.primary_pressed.clone(),
             ButtonStyle::Primary if hover.get() => assets.primary_hover.clone(),
@@ -103,8 +92,6 @@ pub fn checkbox(assets: &UiAssets, label: impl Into<String>, checked: bool) -> i
     (
         Button,
         Checked(checked),
-        FocusRing,
-        focus_outline(),
         Node {
             align_items: AlignItems::Center,
             column_gap: px(8),
@@ -130,6 +117,7 @@ pub fn checkbox(assets: &UiAssets, label: impl Into<String>, checked: bool) -> i
                 },
                 BackgroundColor(if checked { TEAL } else { WHITE }),
                 BorderColor::all(TEAL),
+                raised_shadow(2.0, 4.0),
                 children![(
                     icon(assets.check.clone(), 19.0),
                     if checked {
@@ -217,12 +205,10 @@ pub fn field_display(assets: &UiAssets, value: impl Into<String>) -> impl Bundle
             height: px(40),
             padding: UiRect::horizontal(px(12)),
             align_items: AlignItems::Center,
-            border: UiRect::all(px(1)),
             border_radius: BorderRadius::all(px(8)),
             ..default()
         },
-        BackgroundColor(WHITE),
-        BorderColor::all(Color::srgb(0.78, 0.75, 0.70)),
+        surface(assets.field.clone(), 16.0),
         children![text(value, assets.regular.clone(), 14.0, MUTED)],
     )
 }
@@ -232,8 +218,6 @@ pub fn field_display(assets: &UiAssets, value: impl Into<String>) -> impl Bundle
 pub fn text_input(assets: &UiAssets, initial: &str) -> impl Bundle {
     (
         TextInput,
-        FocusRing,
-        focus_outline(),
         EditableText::new(initial),
         TextLayout::no_wrap(),
         TextFont {
@@ -248,12 +232,10 @@ pub fn text_input(assets: &UiAssets, initial: &str) -> impl Bundle {
             height: px(40),
             padding: UiRect::horizontal(px(12)),
             align_items: AlignItems::Center,
-            border: UiRect::all(px(1)),
             border_radius: BorderRadius::all(px(8)),
             ..default()
         },
-        BackgroundColor(WHITE),
-        BorderColor::all(Color::srgb(0.78, 0.75, 0.70)),
+        surface(assets.field.clone(), 16.0),
     )
 }
 

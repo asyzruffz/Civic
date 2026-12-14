@@ -1,4 +1,4 @@
-use crate::{INK, MUTED, TEAL, UiAssets, WHITE, text};
+use crate::{INK, MUTED, TEAL, UiAssets, WHITE, raised_shadow, surface, text};
 use bevy::prelude::*;
 
 /// Data for a compact table. Modify this component to rebuild its rows.
@@ -86,19 +86,18 @@ pub(crate) fn sync_tables(
 }
 
 /// General card container; attach arbitrary content as children.
-pub fn card() -> impl Bundle {
+pub fn card(assets: &UiAssets) -> impl Bundle {
     (
+        surface(assets.raised.clone(), 20.0),
         Node {
             width: percent(100),
             padding: UiRect::all(px(12)),
             flex_direction: FlexDirection::Column,
             row_gap: px(6),
             border_radius: BorderRadius::all(px(12)),
-            border: UiRect::all(px(1)),
             ..default()
         },
-        BackgroundColor(WHITE),
-        BorderColor::all(Color::srgb(0.90, 0.87, 0.82)),
+        raised_shadow(4.0, 8.0),
     )
 }
 
