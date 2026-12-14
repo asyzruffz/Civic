@@ -43,6 +43,47 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
                 });
             }
         });
+        p.spawn(ui::text(
+            "ELEVATION",
+            assets.semibold.clone(),
+            10.0,
+            ui::MUTED,
+        ));
+        p.spawn(row()).with_children(|r| {
+            for (label, level) in [
+                ("1 Flat", ui::Elevation::Flat),
+                ("2 Hover", ui::Elevation::Hover),
+                ("3 Raised", ui::Elevation::Raised),
+                ("4 Modal", ui::Elevation::Modal),
+                ("5 Popover", ui::Elevation::Popover),
+            ] {
+                r.spawn((
+                    Node {
+                        flex_grow: 1.0,
+                        flex_basis: px(0),
+                        height: px(32),
+                        align_items: AlignItems::Center,
+                        justify_content: JustifyContent::Center,
+                        border_radius: BorderRadius::all(px(6)),
+                        ..default()
+                    },
+                    ui::surface(assets.raised.clone(), 20.0),
+                    ui::elevation_shadow(level),
+                    children![ui::text(label, assets.medium.clone(), 9.0, ui::INK)],
+                ));
+            }
+        });
+        p.spawn(ui::text(
+            "TYPOGRAPHY",
+            assets.semibold.clone(),
+            10.0,
+            ui::MUTED,
+        ));
+        p.spawn(row()).with_children(|r| {
+            r.spawn(ui::text("H1 32", assets.bold.clone(), 32.0, ui::INK));
+            r.spawn(ui::text("H2 24", assets.semibold.clone(), 24.0, ui::INK));
+            r.spawn(ui::text("Body 16", assets.regular.clone(), 16.0, ui::MUTED));
+        });
         p.spawn(row()).with_children(|r| {
             for color in [
                 ui::TEAL,
@@ -61,12 +102,33 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
                     BackgroundColor(color),
                 ));
             }
-            r.spawn(ui::text(
-                "  Inter · 4 / 8 / 12 / 16 / 24 px",
-                assets.medium.clone(),
-                11.0,
-                ui::MUTED,
+            r.spawn((
+                ui::text("Inter ", assets.medium.clone(), 11.0, ui::MUTED),
+                children![
+                    size_span(assets, "4", 4.0),
+                    size_span(assets, "  ", 11.0),
+                    size_span(assets, "8", 8.0),
+                    size_span(assets, "  ", 11.0),
+                    size_span(assets, "12", 12.0),
+                    size_span(assets, "  ", 11.0),
+                    size_span(assets, "16", 16.0),
+                    size_span(assets, "  ", 11.0),
+                    size_span(assets, "24", 24.0),
+                    size_span(assets, " px", 11.0),
+                ],
             ));
         });
     });
+}
+
+fn size_span(assets: &UiAssets, value: &'static str, size: f32) -> impl Bundle {
+    (
+        TextSpan::new(value),
+        TextFont {
+            font: assets.medium.clone().into(),
+            font_size: FontSize::Px(size),
+            ..default()
+        },
+        TextColor(ui::MUTED),
+    )
 }

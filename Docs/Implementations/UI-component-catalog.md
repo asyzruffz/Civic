@@ -4,7 +4,7 @@ The components interpret the warm neutral surfaces, rounded corners, green accen
 
 ## Assets and rendering
 
-The nine 64 × 64 RGBA files in `Assets/UI/surfaces` are the surface textures used by the Rust UI: `base`, `raised`, `inset`, `pressed`, `primary`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. They contain directional highlights and bevels. Use a 20 px nine-slice and Bevy's `VisualBox::BorderBox` so the texture covers the component's padding. Raised components add soft, opposing light and dark shadows; the inset and pressed textures reverse the bevel shading. Slider and switch knobs use a dark contact shadow. Generate the surfaces with `python Assets/UI/generate-neumorphic.py`.
+The nine 64 × 64 RGBA files in `Assets/UI/surfaces` are the surface textures used by the Rust UI: `base`, `raised`, `inset`, `pressed`, `primary`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. They contain directional highlights and bevels. Use a 20 px nine-slice and Bevy's `VisualBox::BorderBox` so the texture covers the component's padding. Raised components use a shared dark contact and diffuse shadow; the inset and pressed textures reverse the bevel shading. Generate the surfaces with `python Assets/UI/generate-neumorphic.py`.
 
 The retained icons are `icons/calendar.png`, `icons/info.png`, `icons/search.png`, and `icons-light/check.png`. They are transparent 64 × 64 PNGs, normally rendered in 20–36 px boxes. Generate them on Windows with `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1`.
 
@@ -30,8 +30,8 @@ Paths are relative to the repository's `Assets` directory, which is configured a
 | Checkbox, radio, switch | Rounded controls with green selection indicators; checkbox and switch expose `Checked`, while radio options use Bevy's checked marker. |
 | Text field | Recessed texture with editable text and cursor; the host supplies a label and validation. |
 | Slider | Neutral track, green fill, and raised circular thumb. Bevy's slider behavior handles pointer and keyboard changes. |
-| Tabs and pagination | Selectable labels share a `NavigationSelection` value; the current item uses a green pill. |
-| Breadcrumbs and stepper | Compact text presentations of the current route and workflow; applications provide navigation behavior where needed. |
+| Tabs and pagination | Tabs sit on a raised group surface. Pagination has numbered square selections and previous/next controls sharing a `NavigationSelection` value. |
+| Breadcrumbs and stepper | Breadcrumbs sit on a raised surface; the stepper shows numbered circles, connectors, and a highlighted current step. Applications provide navigation behavior where needed. |
 | Card, list item, avatar and badge | Raised card or compact text/shape primitives for application-provided content. |
 | Tooltip and compact table | Tooltip is a dark label; the table rebuilds from `TableData` when its columns or rows change. |
 | Confirmation modal | Raised panel and dim overlay with cancel and confirm actions. Focus moves into the dialog and returns on close. |

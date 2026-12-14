@@ -1,4 +1,4 @@
-use crate::{Checked, INK, TEAL, UiAssets, WHITE, knob_shadow, raised_shadow, surface, text};
+use crate::{Checked, INK, TEAL, UiAssets, WHITE, raised_shadow, surface, text};
 use bevy::{
     prelude::*,
     ui::Checked as RadioChecked,
@@ -47,13 +47,7 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                 } else {
                     Color::srgb(0.78, 0.75, 0.70)
                 }),
-                BoxShadow::new(
-                    Color::srgba(0.30, 0.25, 0.20, 0.25),
-                    px(1),
-                    px(1),
-                    px(0),
-                    px(4)
-                ),
+                raised_shadow(1.0, 4.0),
                 children![(
                     Node {
                         width: px(18),
@@ -62,7 +56,7 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                         ..default()
                     },
                     BackgroundColor(WHITE),
-                    knob_shadow()
+                    raised_shadow(2.0, 5.0)
                 )]
             ),
             text(label, assets.regular.clone(), 13.0, INK)
@@ -200,7 +194,7 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
                     },
                     BackgroundColor(WHITE),
                     BorderColor::all(Color::srgb(0.77, 0.74, 0.69)),
-                    knob_shadow()
+                    raised_shadow(2.0, 5.0)
                 )]
             )
         ],

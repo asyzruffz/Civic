@@ -72,35 +72,44 @@ pub fn surface(image: Handle<Image>, border: f32) -> ImageNode {
     }
 }
 
-/// Soft opposing shadows that lift a surface from the warm background.
+/// Dark contact and diffuse shadows that lift a surface from the warm background.
 pub fn raised_shadow(distance: f32, blur: f32) -> BoxShadow {
     BoxShadow(vec![
         ShadowStyle {
-            color: Color::srgba(0.45, 0.36, 0.25, 0.32),
+            color: Color::srgba(0.27, 0.22, 0.17, 0.22),
             x_offset: px(distance),
             y_offset: px(distance),
             spread_radius: px(0),
             blur_radius: px(blur),
         },
         ShadowStyle {
-            color: Color::srgba(1.0, 1.0, 0.98, 0.82),
-            x_offset: px(-distance),
-            y_offset: px(-distance),
+            color: Color::srgba(0.27, 0.22, 0.17, 0.28),
+            x_offset: px(distance * 0.3),
+            y_offset: px(distance * 0.45),
             spread_radius: px(0),
-            blur_radius: px(blur),
+            blur_radius: px((blur * 0.4).max(2.0)),
         },
     ])
 }
 
-/// A dark contact shadow for light knobs on colored or inset tracks.
-pub fn knob_shadow() -> BoxShadow {
-    BoxShadow::new(
-        Color::srgba(0.27, 0.22, 0.17, 0.48),
-        px(1),
-        px(2),
-        px(0),
-        px(5),
-    )
+/// Standard levels of elevation for neutral surfaces.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Elevation {
+    Flat,
+    Hover,
+    Raised,
+    Modal,
+    Popover,
+}
+
+pub fn elevation_shadow(level: Elevation) -> BoxShadow {
+    match level {
+        Elevation::Flat => BoxShadow::default(),
+        Elevation::Hover => raised_shadow(2.0, 5.0),
+        Elevation::Raised => raised_shadow(4.0, 8.0),
+        Elevation::Modal => raised_shadow(6.0, 12.0),
+        Elevation::Popover => raised_shadow(9.0, 18.0),
+    }
 }
 
 pub fn text(value: impl Into<String>, font: Handle<Font>, size: f32, color: Color) -> impl Bundle {
