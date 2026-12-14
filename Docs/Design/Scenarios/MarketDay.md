@@ -4,6 +4,8 @@
 
 Alder Market's organizer wants to reopen the covered arcade for Saturday's neighborhood market and pay for a live set. Vendors need access to their stalls, two street entrances are under review, and a promised sponsor payment has yet to clear. The courtyard can host a smaller programme while the arcade remains closed.
 
+This scenario is a recurring public project on the home world's published calendar. Its Friday and Saturday windows refer to that world's shared schedule. Each occurrence has its own commitments and outcome. The board shows available contribution slots, eligible professions, timing, and rewards before acceptance. Personal career cases use an independent case and remain available after the public slots fill. The shared market's announced outcome comes from its public project and applies to the whole home world.
+
 ## Job chain
 
 | Window | Job and worker | Result and dependency |
@@ -15,7 +17,9 @@ Alder Market's organizer wants to reopen the covered arcade for Saturday's neigh
 
 The organizer commits to the advertised scope at the end of Friday. The main programme requires arcade readiness and clearance for both staging and performance. The organizer switches to the courtyard if only that site is ready or the staging line is unavailable. The short set still needs a cleared performance line. Without any performance clearance, the organizer can open a vendor-only courtyard if it has Site Readiness.
 
-The Friday morning offers overlap. The market office can book a public liaison for a courtyard-only Route Plan and a bookkeeper for the basic performance line. The organizer offers a house musician for the approved short set. As part of Thursday's planning, the player can reserve providers for the extended liaison shift, full-file bookkeeping review, full site inspection, or main-stage performance. Those bookings show their costs and inputs before confirmation. The city fire desk holds the extended inspection slot pending a Route Plan for both entrances and can fall back to the courtyard check. A player firm can assign its own eligible workers to private roles instead of booking those providers. The job board shows these choices before the player commits to a conflicting shift. Public sign-off stays with the relevant institution.
+The Friday morning offers overlap, so different players can accept the route and bookkeeping jobs. The public organizer has a city liaison and bookkeeper ready for the stated reduced scope if no player accepts the relevant slot by its deadline. The city fire desk holds the extended inspection slot pending a Route Plan for both entrances and falls back to the courtyard check when its published deadline passes. A house musician can cover the short set if the performance slot remains unfilled. The board shows each provider and fallback before players commit. Public sign-off stays with the relevant institution.
+
+A player company can accept the bookkeeping or performance contract and invite its members to those roles. Players accept their own assignments. The firefighter's inspection can be a party work session with one required Firefighter and one optional support role. Both players propose their own actions using the shared planning rules. The inspection still has the same five-turn budget. Only a completed public-project inspection publishes Site Readiness for that occurrence. Personal and party practice cases produce scoped results for their own cases.
 
 ## Playable encounter · Ready the arcade
 
@@ -40,11 +44,11 @@ Full requires both zone checks. With a complete Route Plan, a player can inspect
 | Reduced market opens | The courtyard opens with the confirmed programme. Stalls in the closed arcade get a follow-up offer to reschedule or move. |
 | Market deferred | The old barriers stay up and the organizer posts a new date. The journal preserves completed checks and flags any approvals that expire before the next event. |
 
-The market's delivered scope and the music job's outcome are tracked separately. If a confirmed venue opens but a set is Deferred, the stalls still open and the bulletin lists the actual programme. The organizer can offer a new performance date using any clearance that remains valid.
+The market's delivered scope and the music job's outcome are tracked separately. If a confirmed venue opens but a set is Deferred, the stalls still open and the bulletin lists the actual programme. The organizer can offer a new performance date using any clearance that remains valid. The public bulletin and world state reflect the shared project's outcome. Each eligible contributor receives their stated individual reward once, including when a different contributor finishes another part of the project.
 
 ## Music career follow-up
 
-After a delivered set, the venue asks whether the performer can help with its next showcase. This optional chain visits three distinct professions in different windows. The [career graph](../Professions/Index.md) gives the player several routes to the final role.
+After a delivered set, the venue offers an optional personal career chain in a later window. Each eligible character can pursue it independently. Its jobs can also invite an eligible party when the offer supports one. The chain visits three distinct professions. The [career graph](../Professions/Index.md) gives the player several routes to the final role.
 
 1. **Play the market.** The Musician chooses and adapts the set during the show. The Audience Notice establishes which audience and style the venue wants to bring back.
 2. **Rehearse a scene.** In the supervised Actor placement, the player interprets a scene with a partner after a cast change. The Rehearsed Performance gives the showcase a short scene to include and unlocks Actor assignments.

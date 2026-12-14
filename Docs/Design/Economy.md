@@ -6,11 +6,21 @@
 
 Personal funds pay for the character's tools, supplies, training where applicable, and optional conveniences. Company funds receive contract payments and pay the firm's crew, rentals, supplies, and overhead. The player can make a deliberate contribution from personal funds. Owner draws are available after the company reserves money for accepted obligations. Confirmed transfers appear in both ledgers.
 
+Each home world has its own shared economy. Player characters have separate personal accounts. A company holds its own funds, and access to those funds follows [company permissions](Companies.md#membership-and-permissions). Accepted wages, project costs, and other promised funds are reserved until their agreed settlement or cancellation. Both parties see the terms before a player accepts paid work.
+
 ## Job payments
 
 The offer lists the payer, guaranteed components, outcome payments, any quality bonus, and known costs. A routine shift can pay an attendance component when its stated conditions are met. Result-based contracts pay the full quoted fee on Full, the disclosed reduced fee on Partial, and any explicitly guaranteed component on Deferred. A declined or expired offer produces no new charge unless the player already accepted a stated cancellation term. Completion pay and quality bonuses are credited at closeout. The ledger groups earnings and expenses by job or contract so the player can trace why the balance changed.
 
 Public-service shifts may have a steady attendance component. Private work can offer more variable bonuses and require the player to factor in supplies or crew costs. Pay should give both routes viable advancement opportunities. Shortcuts become interesting when they preserve time or supplies at a visible cost to scope or quality.
+
+Group and public-project offers disclose how participants qualify for individual rewards and how any shared contract budget is divided. The game records eligible contributions and settles each participant once. Company-paid work is funded from the reserved company budget. [Multiplayer and Shared World](Multiplayer.md) owns participation and group closeout.
+
+## Player exchange
+
+Players can offer eligible equipment and supplies for sale on a world marketplace or trade directly. A listing shows the item, quantity, price, fees, and duration. A direct trade shows both players the complete exchange and requires each to confirm before it settles. The offered items and currency are reserved during confirmation, and both sides receive the agreed exchange together. Canceled, expired, or unavailable offers return their reserved property to its owner. Learned skills, career progress, and quest-specific handoffs remain with their owner or authorized scope.
+
+The marketplace shows current offers and recent completed prices so players can make informed decisions. Company purchases and sales follow the firm's permissions and ledger. NPC work and city-funded services remain available as sources of earnings and basic supplies, including when few players are online.
 
 ## What earnings enable
 

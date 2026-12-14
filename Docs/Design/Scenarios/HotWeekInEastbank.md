@@ -4,6 +4,8 @@
 
 Eastbank plans to open two public cooling hubs during an unusually hot week. The library already has staff and a usable lobby. The community hall could bring the service closer to residents across the canal, but it needs a working layout, services, and scheduled transport. The district coordinator asks the player to make as much of the network usable as the available crews can support.
 
+This is a world event with a published calendar. Players and companies can accept its available contributions, with each role's scope and deadline shown on the public board. The coordinator's named NPC providers cover their stated reduced assignments when the corresponding player slots remain unfilled at the deadline. Personal practice cases remain available independently. The public opening and service coverage apply once to the home world.
+
 ## Job chain
 
 | Window | Job and worker | Result and dependency |

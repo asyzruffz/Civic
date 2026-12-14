@@ -18,7 +18,7 @@ The game has three broad stages after Student. Stage describes where a professio
 
 ## Skills and experience
 
-Full and Partial results award Career Experience for completed objectives. A Deferred result can award experience for the first completion of a documented learning objective. Repeating the same unresolved objective gives no additional learning credit. A new instance of a recurring job can award normal experience. Each profession also tracks its own practice for unlocking optional skills and equipment suited to that profession. Practice does not block graph connections once the shared experience threshold is met.
+Full and Partial results award Career Experience for completed objectives. A Deferred result can award experience for the first completion of a documented learning objective. Repeating the same unresolved objective gives no additional learning credit. A new instance of a recurring job can award normal experience. Each profession also tracks its own practice for unlocking optional skills and equipment suited to that profession. Practice does not block graph connections once the shared experience threshold is met. Progress and learned skills belong to each character, including during group jobs. [Multiplayer and Shared World](Multiplayer.md) defines participation and individual credit.
 
 ## Combining profession skills
 
