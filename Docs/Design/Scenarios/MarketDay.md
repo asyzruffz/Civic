@@ -50,4 +50,4 @@ After a delivered set, the venue asks whether the performer can help with its ne
 2. **Rehearse a scene.** In the supervised Actor placement, the player interprets a scene with a partner after a cast change. The Rehearsed Performance gives the showcase a short scene to include and unlocks Actor assignments.
 3. **Host the showcase.** In the supervised Entertainer placement, the player introduces the acts, reads the audience, and makes transitions as the live show changes. The rehearsed scene is one available segment. A house act covers it if the scene is unavailable.
 
-A player who reaches Entertainer from Chef or Social Worker can take the same hosting placement. Once unlocked, each profession remains playable. The venue can book another worker for any step the player leaves unattended.
+A player who reaches Entertainer from Event Planner can take the same hosting placement. Once unlocked, each profession remains playable. The venue can book another worker for any step the player leaves unattended.

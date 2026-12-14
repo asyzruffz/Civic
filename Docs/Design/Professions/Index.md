@@ -1,22 +1,55 @@
-# Professions
+# Professions and career graph
 
-[Design overview](../Overview.md) · [Shared work rules](../WorkAndSkills.md) · [Career progression](../Progression.md)
+[Design overview](../Overview.md) · [Progression rules](../Progression.md) · [Rationale for every node and connection](../CareerRationale.md)
 
-The roster spans public service, hands-on trades, care, business, and culture. Each profession page describes three playable roles, the work that makes each distinct, and the placements that qualify the player for them. The [prototype](../Prototype.md) sets the implementation order.
+This graph is proposed for review. Everyone begins as a Student. Any one incoming arrow qualifies as the path prerequisite for the destination's placement. See [Progression](../Progression.md) for experience, branching, and switching rules.
 
-| Profession | The distinctive decision | Published result |
+```mermaid
+flowchart LR
+    Student --> Musician & Cook & Paramedic & Technician & Clerk & Courier
+    Musician --> Actor & Journalist & EventPlanner
+    Cook --> Actor & EventPlanner
+    Paramedic --> Firefighter & Doctor
+    Technician --> Electrician & Dispatcher & Designer
+    Clerk --> Accountant & Journalist
+    Courier --> SocialWorker & Dispatcher
+    Actor --> Entertainer & Producer
+    EventPlanner --> Entertainer & Entrepreneur
+    Designer --> Inventor & Producer
+    Journalist --> Producer & Politician
+    Firefighter --> PoliceOfficer & Engineer
+    Doctor --> Inventor & Politician
+    Electrician --> Engineer & Inventor
+    Dispatcher --> Engineer & PoliceOfficer
+    Accountant --> Entrepreneur & Politician
+    SocialWorker --> Politician & Entrepreneur
+```
+
+| Stage | Profession | Work and result |
 | --- | --- | --- |
-| [Firefighter](Firefighter.md) | Which areas can be cleared for use before conditions or crowds change? | Site Readiness |
-| [Police Officer](PoliceOfficer.md) | What can be verified from conflicting reports, and which route serves the people affected? | Route Plan |
-| [Accountant](Accountant.md) | Which costs can be substantiated before the approval window closes? | Budget Clearance |
-| [Musician](Musician.md) | Which set sequence fits this audience and venue as the room changes? | Audience Notice |
-| [Electrician](Electrician.md) | Which services can share limited capacity, and which need a different sequence? | Power Availability |
-| [Transit Dispatcher](TransitDispatcher.md) | How should scarce vehicles and drivers cover connections and access needs? | Service Schedule |
-| [Nurse](Nurse.md) | Which support requests can the team take now, and which can another service receive? | Clinic Capacity |
-| [Cook](Cook.md) | Which dishes should enter a shared kitchen's preparation queues and in what order? | Meal Service Plan |
-| [Journalist](Journalist.md) | Which claims meet the deadline with enough independent support to publish? | Verified Bulletin |
-| [Civil Engineer](CivilEngineer.md) | Which site layout best serves access, capacity, and the people using the space? | Site Layout |
-| [IT Support Technician](ITSupportTechnician.md) | Which service dependency should be restored or bypassed first? | Service Status |
-| [Social Worker](SocialWorker.md) | Which available referrals fit a resident's priorities, consent, and practical constraints? | Referral Coverage |
+| Start | [Student](Student.md) | Try community assignments and publish a Learning Portfolio. |
+| First | [Musician](Musician.md) | Perform for an audience and publish an Audience Notice. |
+| First | [Cook](Cook.md) | Prepare food for a service and publish a Meal Service Plan. |
+| First | [Paramedic](Paramedic.md) | Coordinate a fictional response and publish a Response Handoff. |
+| First | [Technician](Technician.md) | Restore services and publish Service Status. |
+| First | [Clerk](Clerk.md) | Organize requests and records and publish a Service Ticket. |
+| First | [Courier](Courier.md) | Plan routes and deliver goods and messages, producing a Delivery Record. |
+| Second | [Actor](Actor.md) | Interpret a scene and deliver a Rehearsed Performance. |
+| Second | [Event Planner](EventPlanner.md) | Coordinate a public gathering and publish an Event Plan. |
+| Second | [Designer](Designer.md) | Design a solution around a user's needs and publish a Design Brief. |
+| Second | [Journalist](Journalist.md) | Verify claims and publish a Verified Bulletin. |
+| Second | [Firefighter](Firefighter.md) | Coordinate a site response and publish Site Readiness. |
+| Second | [Doctor](Doctor.md) | Diagnose fictional cases and publish a Care Plan. |
+| Second | [Electrician](Electrician.md) | Plan usable power and publish Power Availability. |
+| Second | [Dispatcher](Dispatcher.md) | Coordinate people, vehicles, and requests and publish a Dispatch Schedule. |
+| Second | [Accountant](Accountant.md) | Reconcile finances and publish Budget Clearance. |
+| Second | [Social Worker](SocialWorker.md) | Help residents navigate services and publish Referral Coverage. |
+| Third | [Entertainer](Entertainer.md) | Lead a live show and publish a Show Programme. |
+| Third | [Producer](Producer.md) | Assemble a creative project and publish a Production Plan. |
+| Third | [Entrepreneur](Entrepreneur.md) | Shape a venture and publish a Business Plan. |
+| Third | [Police Officer](PoliceOfficer.md) | Investigate reports and coordinate access through a Route Plan. |
+| Third | [Engineer](Engineer.md) | Design solutions for public spaces and systems and publish a Design Plan. |
+| Third | [Inventor](Inventor.md) | Combine tools and requirements into a Prototype Design. |
+| Third | [Politician](Politician.md) | Negotiate public priorities and publish a Community Agreement. |
 
-For each new career, define an entry workspace with sample actions and two further roles with their own workspaces and decisions. Give each role a deliverable and a recipient. Include promotion placements and a job that shows what a limited result means. Give the career its own file and add it here.
+The diagram omits spaces in multiword titles. Each profession page owns its work and outputs. The rationale document explains why the graph includes each profession and connection. Update it when revising the graph.

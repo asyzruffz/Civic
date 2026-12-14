@@ -2,7 +2,7 @@
 
 [Professions](Index.md) · [Shared work rules](../WorkAndSkills.md)
 
-## Entry workspace
+## Work
 
 Police officers take public assignments focused on coordination, conflicting reports, and access to shared streets. The workspace pairs a street map with dated accounts from residents, organizers, and city workers. Reports have a source and a stated level of certainty. The challenge is to establish which parts can be acted on while keeping shops, residents, and public services moving.
 
@@ -13,19 +13,9 @@ Police officers take public assignments focused on coordination, conflicting rep
 | Compare accounts | Mark where accounts corroborate each other or where a question remains open. |
 | Coordinate crossing | Commit a verified crossing to a route while accounting for access needs. |
 
-## Career roles
+## Placement and skills
 
-### Patrol Officer
-
-Work from accounts and street observations. Verify a crossing, check who relies on it, and record a Route Plan that responders and site organizers can use during the assignment's window.
-
-### Community Liaison Officer
-
-Work a mediation table with residents, shopkeepers, and institutions. Learn which times or kinds of access each party can change, bring forward proposals, and record only the commitments people accept. An **Access Agreement** gives city staff and organizers agreed delivery, resident, and event access windows. The placement asks the player to broker an agreement for a street shared by a market and a neighborhood clinic.
-
-### District Operations Lead
-
-Plan the district's coverage for overlapping public events on a staffing and partnership board. Choose which responsibilities the department can cover, request support from transport or site teams, and designate who can revise the plan as events change. Publish a **District Coverage Plan** for city dispatchers and partner institutions. The placement asks the player to staff two events with shared staff and preserve an agreed access window for residents.
+The placement asks the player to reconcile conflicting reports and publish a route that keeps a neighborhood crossing usable. Practice unlocks skills and equipment choices. Community Liaison reveals overlapping needs in accounts. Street Coordination highlights commitments that depend on a route. The [career graph](Index.md) shows paths into and out of this profession.
 
 ## Handoffs
 

@@ -24,6 +24,7 @@ The initial design targets a single-player PC game in a fictional city. Players 
 | [World and Story](WorldAndStory.md) | The city, district identities, recurring characters, and the long-form story |
 | [Districts and Quests](DistrictsAndQuests.md) | Neighborhood state, quest authoring, and follow-up rules |
 | [Professions](Professions/Index.md) | Profession roster and links to individual career designs |
+| [Career rationale](CareerRationale.md) | Reasons for each proposed profession and career connection |
 | [Market Day](Scenarios/MarketDay.md) | An event quest chain that ties the first playable professions together |
 | [A Hot Week in Eastbank](Scenarios/HotWeekInEastbank.md) | A district service quest chain that exercises the broader roster |
 | [Prototype](Prototype.md) | First playable scope, acceptance checks, and decisions to test |

@@ -8,12 +8,12 @@ Eastbank plans to open two public cooling hubs during an unusually hot week. The
 
 | Window | Job and worker | Result and dependency |
 | --- | --- | --- |
-| Monday morning | **Lay out the two hubs** · [Civil Engineer](../Professions/CivilEngineer.md) | A Site Layout for the library and hall or for the library alone. The layout assigns space to queues, desks, meals, and movement through each venue. |
+| Monday morning | **Lay out the two hubs** · [Engineer](../Professions/Engineer.md) | A Site Layout for the library and hall or for the library alone. The layout assigns space to queues, desks, meals, and movement through each venue. |
 | Monday afternoon | **Confirm building capacity** · [Electrician](../Professions/Electrician.md) | Power Availability for the modeled equipment groups on the layout. Limited coverage keeps the library's core room active and moves registration to a mobile desk. |
-| Tuesday morning | **Keep the links running** · [Transit Dispatcher](../Professions/TransitDispatcher.md) | A Service Schedule serving both ready venues or one accessible route to the library. The dispatcher needs confirmed sites before publishing trips. |
+| Tuesday morning | **Keep the links running** · [Dispatcher](../Professions/Dispatcher.md) | A Dispatch Schedule serving both ready venues or one accessible route to the library. The dispatcher needs confirmed sites before publishing trips. |
 | Tuesday morning | **Open the welcome desks** · [Technician](../Professions/Technician.md) | Service Status for shared registration or a staffed offline library desk. The layout and equipment availability determine which desks are eligible. |
 | Tuesday morning | **Prepare a pickup service** · [Cook](../Professions/Cook.md) | A Meal Service Plan based on usable pickup space, kitchen capacity, and vendor deliveries booked before Tuesday. A smaller menu can preserve the library pickup. |
-| Tuesday afternoon | **Set up intake** · [Nurse](../Professions/Nurse.md) | Clinic Capacity for staffed spaces and intake windows. A limited result keeps a library slot open and arranges cover for the rest at the existing clinic. |
+| Tuesday afternoon | **Set up intake** · [Doctor](../Professions/Doctor.md) | Clinic Capacity for staffed spaces and intake windows. A limited result keeps a library slot open and arranges cover for the rest at the existing clinic. |
 | Tuesday evening | **Connect households** · [Social Worker](../Professions/SocialWorker.md) | Referral Coverage based on residents' preferences, service capacity, and usable routes. The office keeps a follow-up window for anyone waiting on access. |
 | Tuesday evening | **Publish the service update** · [Journalist](../Professions/Journalist.md) | A Verified Bulletin with confirmed hours and travel details. The journalist can publish the library plan while hall details are pending. |
 
