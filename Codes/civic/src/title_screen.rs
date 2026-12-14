@@ -34,6 +34,12 @@ enum MenuView {
 struct MenuPanel(MenuView);
 
 #[derive(Component)]
+struct PlayButton;
+
+#[derive(Component)]
+struct SettingsButton;
+
+#[derive(Component)]
 struct AboutButton;
 
 #[derive(Component)]
@@ -122,8 +128,18 @@ fn setup(mut commands: Commands, server: Res<AssetServer>) {
 }
 
 fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
-    panel.spawn(ui::disabled_button(assets, "New game"));
-    panel.spawn(ui::disabled_button(assets, "Continue"));
+    panel.spawn((
+        ui::button(assets, "Play", ButtonStyle::Primary),
+        PlayButton,
+        TabIndex(0),
+        observe(|_: On<Activate>, mut view: ResMut<MenuView>| *view = MenuView::About),
+    ));
+    panel.spawn((
+        ui::button(assets, "Settings", ButtonStyle::Secondary),
+        SettingsButton,
+        TabIndex(0),
+        observe(|_: On<Activate>, mut view: ResMut<MenuView>| *view = MenuView::About),
+    ));
     panel
         .spawn(Node {
             width: percent(100),
@@ -172,22 +188,41 @@ fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
         12.0,
         ui::MUTED,
     ));
-    panel.spawn(ui::text(
-        format!("{} · {}", app_info::WEBSITE, app_info::SUPPORT_EMAIL),
-        assets.regular.clone(),
-        12.0,
-        ui::MUTED,
-    ));
-    panel.spawn(ui::text(
-        format!(
-            "{} · {}",
-            app_info::PRIVACY_POLICY,
-            app_info::TERMS_OF_SERVICE
-        ),
-        assets.regular.clone(),
-        12.0,
-        ui::MUTED,
-    ));
+    panel
+        .spawn(Node {
+            column_gap: px(8),
+            row_gap: px(4),
+            flex_wrap: FlexWrap::Wrap,
+            ..default()
+        })
+        .with_children(|contact| {
+            contact.spawn((
+                ui::browser_link(assets, "Website", app_info::WEBSITE),
+                TabIndex(0),
+            ));
+            contact.spawn(ui::text("·", assets.regular.clone(), 12.0, ui::MUTED));
+            contact.spawn((
+                ui::browser_link(assets, "Support Email", app_info::SUPPORT_EMAIL),
+                TabIndex(0),
+            ));
+        });
+    panel
+        .spawn(Node {
+            column_gap: px(8),
+            flex_wrap: FlexWrap::Wrap,
+            ..default()
+        })
+        .with_children(|links| {
+            links.spawn((
+                ui::browser_link(assets, "Privacy Policy", app_info::PRIVACY_POLICY),
+                TabIndex(0),
+            ));
+            links.spawn(ui::text("·", assets.regular.clone(), 12.0, ui::MUTED));
+            links.spawn((
+                ui::browser_link(assets, "Terms of Service", app_info::TERMS_OF_SERVICE),
+                TabIndex(0),
+            ));
+        });
     panel.spawn((
         ui::button(assets, "Back", ButtonStyle::Secondary),
         BackButton,

@@ -4,10 +4,12 @@ use bevy::ui::UiSystems;
 
 mod basic;
 mod foundation;
+mod text_link;
 mod widgets;
 
 pub use basic::*;
 pub use foundation::*;
+pub use text_link::*;
 pub use widgets::*;
 
 /// Installs the shared component update systems.
@@ -20,6 +22,7 @@ impl Plugin for CivicUiPlugin {
             (
                 basic::update_buttons,
                 basic::update_checks,
+                text_link::update_text_links,
                 widgets::sync_widgets,
                 widgets::sync_navigation,
                 widgets::sync_tables,

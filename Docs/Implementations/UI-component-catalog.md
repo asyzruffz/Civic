@@ -27,6 +27,7 @@ Paths are relative to the repository's `Assets` directory, which is configured a
 | Component | Composition and behavior |
 | --- | --- |
 | Buttons | Primary and secondary bevel textures with raised shadows; pressed state switches to an inset texture. Disabled buttons use a muted pill. Buttons emit Bevy `Activate` events. |
+| Text link | Underlined text action with hover, pressed, and disabled states. The host can attach an `Activate` observer or use `browser_link` to open a URL or local path in the default browser. |
 | Checkbox, radio, switch | Rounded controls with green selection indicators; checkbox and switch expose `Checked`, while radio options use Bevy's checked marker. |
 | Text field | Recessed texture with editable text and cursor; the host supplies a label and validation. |
 | Slider | Neutral track, green fill, and raised circular thumb. Bevy's slider behavior handles pointer and keyboard changes. |

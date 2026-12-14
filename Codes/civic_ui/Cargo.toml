@@ -5,6 +5,7 @@ edition.workspace = true
 
 [dependencies]
 bevy.workspace = true
+webbrowser = "1.2"
 
 [dev-dependencies]
 

@@ -46,10 +46,17 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
             ui::MUTED,
         ));
         p.spawn((ui::slider(assets, 0.7), TabIndex(0)));
-        p.spawn((
-            ui::button(assets, "Try an action", ButtonStyle::Secondary),
-            TabIndex(0),
-            observe(|_: On<Activate>| info!("Showcase action activated")),
-        ));
+        p.spawn(row()).with_children(|r| {
+            r.spawn((
+                ui::button(assets, "Try an action", ButtonStyle::Secondary),
+                TabIndex(0),
+                observe(|_: On<Activate>| info!("Showcase action activated")),
+            ));
+            r.spawn((
+                ui::text_link(assets, "Text link"),
+                TabIndex(0),
+                observe(|_: On<Activate>| info!("Showcase text link activated")),
+            ));
+        });
     });
 }
