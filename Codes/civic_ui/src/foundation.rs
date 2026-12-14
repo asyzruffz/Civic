@@ -148,6 +148,6 @@ pub fn panel(assets: &UiAssets) -> impl Bundle {
             border_radius: BorderRadius::all(px(16)),
             ..default()
         },
-        raised_shadow(6.0, 12.0),
+        elevation_shadow(Elevation::Flat),
     )
 }

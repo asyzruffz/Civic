@@ -6,6 +6,7 @@ use bevy::{
 };
 use civic_ui::CivicUiPlugin;
 
+mod app_info;
 mod title_screen;
 
 fn main() {
@@ -18,7 +19,7 @@ fn main() {
                 })
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        title: "Civic".into(),
+                        title: app_info::NAME.into(),
                         resolution: WindowResolution::new(1440, 900),
                         resize_constraints: WindowResizeConstraints {
                             min_width: 960.0,

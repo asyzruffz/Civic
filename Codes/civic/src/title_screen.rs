@@ -11,6 +11,8 @@ use bevy::{
 };
 use civic_ui::{self as ui, ButtonStyle, UiAssets};
 
+use crate::app_info;
+
 pub struct TitleScreenPlugin;
 
 impl Plugin for TitleScreenPlugin {
@@ -104,7 +106,7 @@ fn setup(mut commands: Commands, server: Res<AssetServer>) {
             });
             root.spawn((
                 ui::text(
-                    concat!("v", env!("CARGO_PKG_VERSION")),
+                    format!("v{}", app_info::VERSION),
                     assets.medium.clone(),
                     11.0,
                     ui::MUTED,
@@ -147,10 +149,44 @@ fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
 
 fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
     panel.spawn(ui::text(
-        "Civic is an urban RPG about building a career and making a neighborhood work.",
+        format!("About {}", app_info::NAME),
+        assets.bold.clone(),
+        20.0,
+        ui::INK,
+    ));
+    panel.spawn(ui::text(
+        format!("{} {}", app_info::NAME, app_info::DESCRIPTION),
         assets.regular.clone(),
         14.0,
         ui::INK,
+    ));
+    panel.spawn(ui::text(
+        format!("Version {}", app_info::VERSION),
+        assets.medium.clone(),
+        12.0,
+        ui::MUTED,
+    ));
+    panel.spawn(ui::text(
+        format!("© {} {}", app_info::COPYRIGHT_YEAR, app_info::DEVELOPER),
+        assets.regular.clone(),
+        12.0,
+        ui::MUTED,
+    ));
+    panel.spawn(ui::text(
+        format!("{} · {}", app_info::WEBSITE, app_info::SUPPORT_EMAIL),
+        assets.regular.clone(),
+        12.0,
+        ui::MUTED,
+    ));
+    panel.spawn(ui::text(
+        format!(
+            "{} · {}",
+            app_info::PRIVACY_POLICY,
+            app_info::TERMS_OF_SERVICE
+        ),
+        assets.regular.clone(),
+        12.0,
+        ui::MUTED,
     ));
     panel.spawn((
         ui::button(assets, "Back", ButtonStyle::Secondary),
