@@ -7,10 +7,10 @@
 Everyone starts as a [Student](Professions/Student.md) and takes an introductory job with a mentor. The first job teaches decision-making through a small neighborhood problem. The player commits a choice, sees who uses the result, and returns to a changed street or relationship. The opening follows the same job rules as the rest of the game and supplies the tools the player needs. Afterward, the player chooses a first profession through the [career graph](Professions/Index.md).
 
 1. **Find work.** Explore the district, talk to residents, or consult the job board. Offers show the requester, the requested result, the start window, expected pay, available colleagues, and known dependencies.
-2. **Prepare.** Pick a qualified role, choose equipment, and review any work already handed over. Accepting reserves a start window and makes the commitment visible in the schedule.
+2. **Prepare.** Pick a qualified role, equip learned skills from any career, choose equipment, and review any work already handed over. If the job supports a colleague, choose an available worker. Accepting reserves the required windows and makes the commitment visible in the schedule.
 3. **Do the job.** Enter the site or workspace and use the profession's actions to deal with competing priorities. [Work and Skills](WorkAndSkills.md) defines how choices advance the job.
 4. **Close out.** The result screen shows the outcome, pay, advancement, and what changed for the requester. It links straight to a resulting handoff or follow-up when one exists.
-5. **Choose what comes next.** Spend earnings, cross-train, follow local stories, or take on longer commitments through a [company](Companies.md).
+5. **Choose what comes next.** Spend earnings, cross-train, follow local stories, or create and take on longer commitments through a [company](Companies.md). District needs and service changes create further opportunities in the [city simulation](CitySimulation.md).
 
 ## Exploration and schedule
 

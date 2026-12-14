@@ -1,8 +1,8 @@
 # Career graph rationale
 
-[Career graph](Index.md) · [Progression rules](../Progression.md)
+[Career graph](Professions/Index.md) · [Progression rules](Progression.md)
 
-This is the reasoning behind the proposed graph. The game uses recognizable professions as RPG classes, and a placement introduces each new class. A connection represents an interesting change in the player's work with a theme that connects the two classes. The full graph, including all connections, lives in the [profession index](Index.md).
+This is the reasoning behind the proposed graph. The game uses recognizable professions as RPG classes, and a placement introduces each new class. A connection represents an interesting change in the player's work with a theme that connects the two classes. The full graph, including all connections, lives in the [profession index](Professions/Index.md).
 
 ## Why each profession exists
 

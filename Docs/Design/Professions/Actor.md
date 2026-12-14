@@ -9,4 +9,4 @@ Actors interpret scenes for theater, street performances, and recordings. The wo
 - **Respond to partner** adapts the scene to a fellow performer's choice.
 - **Rehearse transition** prepares a later beat at the cost of rehearsal time.
 
-The placement asks the player to rehearse a two-person scene after a change in casting. A partial result produces a shorter scene that still reaches its central beat. A **Rehearsed Performance** gives a producer or entertainer a scene that can be scheduled in a programme. Practice opens alternative interpretations and ways to recover a missed cue.
+The placement asks the player to rehearse a two-person scene after a change in casting. It includes a hidden partner cue that the Musician's transferable Read the Room skill can reveal. A partial result produces a shorter scene that still reaches its central beat. A **Rehearsed Performance** gives a producer or entertainer a scene that can be scheduled in a programme. Practice opens alternative interpretations and ways to recover a missed cue.

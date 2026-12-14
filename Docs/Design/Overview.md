@@ -6,10 +6,12 @@ The initial design targets a single-player PC game in a fictional city. Players 
 
 ## Design pillars
 
-- **Discover unexpected careers.** A Student can become a Musician, then an Actor, and eventually an Entertainer. Paths branch and converge, opening distinct work and different ways to contribute to the city.
-- **See who uses your work.** A job can produce a plan, clearance, or piece of information another worker can act on. The result matters at street level and carries through to later jobs.
+- **Build a unique career.** A Student can become a Musician, then an Actor, and eventually an Entertainer. Skills earned along the way combine into a personal toolkit that carries between professions.
+- **Work together.** Colleagues contribute to the same job, build on one another's work, and form a company that can pursue its own projects.
 - **Work under pressure.** Time, incomplete information, competing needs, and limited equipment create tradeoffs. A partial result can keep a neighborhood functioning and open a follow-up.
 - **Grow from a worker into an owner.** Personal advancement opens specializations. A company lets the player build a team, take on joint contracts, and choose what work the team is known for.
+
+The long-term game is an open-ended city and company simulation played through the work of individual characters. Players choose which needs to address, careers to develop, and ventures to pursue. Story milestones change the city and create opportunities to continue playing.
 
 ## Design index
 
@@ -23,11 +25,17 @@ The initial design targets a single-player PC game in a fictional city. Players 
 | [Companies](Companies.md) | Business ownership, staffing, expenses as commitments, and joint contracts |
 | [World and Story](WorldAndStory.md) | The city, district identities, recurring characters, and the long-form story |
 | [Districts and Quests](DistrictsAndQuests.md) | Neighborhood state, quest authoring, and follow-up rules |
+| [City Simulation](CitySimulation.md) | District needs, service coverage, city changes, and long-term play |
 | [Professions](Professions/Index.md) | Profession roster and links to individual career designs |
 | [Career rationale](CareerRationale.md) | Reasons for each proposed profession and career connection |
 | [Market Day](Scenarios/MarketDay.md) | An event quest chain that ties the first playable professions together |
 | [A Hot Week in Eastbank](Scenarios/HotWeekInEastbank.md) | A district service quest chain that exercises the broader roster |
 | [Prototype](Prototype.md) | First playable scope, acceptance checks, and decisions to test |
+
+## Kept in view
+
+- **Profession feel.** Revisit the distinctive moment-to-moment experience of each profession after the shared systems have a direction.
+- **Life outside work.** Decide later whether home, leisure, personal projects, or other activities have a place in Civic.
 
 ## Maintaining the design
 

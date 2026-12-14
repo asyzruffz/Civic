@@ -12,6 +12,8 @@ Build the [music career follow-up](Scenarios/MarketDay.md#music-career-follow-up
 
 After validating the quest on the individual route, add the company path through the same market. A prequalified starter firm exercises the roster, reservations, delegation, outside sign-off, and settlement. Founding and growing a firm can follow once the contract and staffing decisions work in play.
 
+Use the market to test a transferable Musician skill on an Actor job and an optional colleague contribution on a shared job. Add one company-created food-service venture and one visible district need with a review window. Confirm that staff, funds, and coverage are committed when the player opens the service, and that an unfinished venture can be revised without duplicating jobs or money. The proposed skill slot count and city values are tuning decisions.
+
 ## Acceptance checks
 
 | Area | The build passes when |
@@ -23,6 +25,8 @@ After validating the quest on the individual route, add the company path through
 | Single-career route | A single-career player can get a meaningful result through visible NPC cover. The player can also see which assignments compete for the same window before accepting them. |
 | Company route | A delegated job appears on the roster and produces its promised scoped result. Funds and crew time are reserved and settled once. The public sign-off is still issued by the city assignment. |
 | Career progression | Every player begins as Student. Musician can branch into Actor or Journalist, Actor and Event Planner independently lead to the same Entertainer placement, and a player can return to a prior branch without losing unlocks. Test each route through a new game and confirm that earlier professions remain playable. |
+| Shared skills and teams | A learned Musician skill works on an eligible Actor job after a profession change. A character without that skill can complete the core job. A booked colleague can affect a shared job without granting their skills to the player. |
+| City and company projects | A company-funded venture produces its agreed jobs and reserves staff and costs. A confirmed service changes district coverage for its operating window. Internal work pays no revenue from itself, and a missed review produces a visible follow-up. |
 | Recovery | A player with an empty account can still take paid work and borrow the required kit. |
 | Readability | A tester can finish with audio disabled and distinguish deadlines, outcomes, and temporary effects without relying on color. |
 
