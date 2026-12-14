@@ -2,11 +2,11 @@ use bevy::{
     asset::AssetPlugin,
     input_focus::tab_navigation::TabNavigationPlugin,
     prelude::*,
-    window::{Window, WindowPlugin, WindowResolution},
+    window::{Window, WindowPlugin, WindowResizeConstraints, WindowResolution},
 };
 use civic_ui::CivicUiPlugin;
 
-mod showcase;
+mod title_screen;
 
 fn main() {
     App::new()
@@ -18,15 +18,22 @@ fn main() {
                 })
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        title: "Civic UI — Component Showcase".into(),
+                        title: "Civic".into(),
                         resolution: WindowResolution::new(1440, 900),
+                        resize_constraints: WindowResizeConstraints {
+                            min_width: 960.0,
+                            min_height: 640.0,
+                            ..default()
+                        },
                         ..default()
                     }),
                     ..default()
                 }),
         )
-        .add_plugins((TabNavigationPlugin, CivicUiPlugin))
-        .add_systems(Startup, showcase::setup)
-        .add_systems(Update, showcase::update_showcase)
+        .add_plugins((
+            TabNavigationPlugin,
+            CivicUiPlugin,
+            title_screen::TitleScreenPlugin,
+        ))
         .run();
 }

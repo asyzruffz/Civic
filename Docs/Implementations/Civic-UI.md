@@ -1,6 +1,6 @@
 # Civic UI implementation
 
-Run `cargo run --manifest-path Codes/Cargo.toml -p civic` from the repository root. The showcase opens a 1440 × 900 window and loads `Assets` relative to the executable crate's build-time manifest directory. Packaged applications should configure their own asset root. Cargo uses the workspace's normal `Codes/target` directory.
+Run `cargo run --manifest-path Codes/Cargo.toml -p civic --example ui_showcase` from the repository root. The showcase opens a 1440 × 900 window and loads `Assets` relative to the executable crate's build-time manifest directory. Packaged applications should configure their own asset root. Cargo uses the workspace's normal `Codes/target` directory. The main executable opens the [title screen](Title-screen.md).
 
 The reusable code is split into `foundation.rs`, `basic.rs`, and the `widgets/` modules for controls, navigation, data display, and feedback. The executable's `showcase/` modules compose the same components into one screen. Add `CivicUiPlugin`, load `UiAssets` with `AssetServer`, and insert the asset resource before spawning components.
 

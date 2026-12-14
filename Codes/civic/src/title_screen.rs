@@ -1,0 +1,189 @@
+//! The application's opening scene and its local menu state.
+use bevy::{
+    app::AppExit,
+    input_focus::{
+        FocusCause, InputFocus,
+        tab_navigation::{TabGroup, TabIndex},
+    },
+    picking::Pickable,
+    prelude::*,
+    ui_widgets::{Activate, observe},
+};
+use civic_ui::{self as ui, ButtonStyle, UiAssets};
+
+pub struct TitleScreenPlugin;
+
+impl Plugin for TitleScreenPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuView>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, sync_menu_view);
+    }
+}
+
+#[derive(Resource, Default, Clone, Copy, PartialEq, Eq)]
+enum MenuView {
+    #[default]
+    Main,
+    About,
+}
+
+#[derive(Component)]
+struct MenuPanel(MenuView);
+
+#[derive(Component)]
+struct AboutButton;
+
+#[derive(Component)]
+struct BackButton;
+
+fn setup(mut commands: Commands, server: Res<AssetServer>) {
+    let assets = UiAssets::load(&server);
+    let logo = server.load("Images/Title.png");
+    commands.insert_resource(assets.clone());
+    commands.spawn(Camera2d);
+
+    commands
+        .spawn((
+            TabGroup::default(),
+            Node {
+                width: percent(100),
+                height: percent(100),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                padding: UiRect::all(px(32)),
+                row_gap: px(32),
+                ..default()
+            },
+            BackgroundColor(ui::PAPER),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                ImageNode::new(logo),
+                Pickable::IGNORE,
+                Node {
+                    width: percent(100),
+                    max_width: px(560),
+                    aspect_ratio: Some(777.0 / 276.0),
+                    ..default()
+                },
+            ));
+            root.spawn(Node {
+                width: px(340),
+                max_width: percent(100),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            })
+            .with_children(|menu| {
+                menu.spawn((
+                    MenuPanel(MenuView::Main),
+                    Node {
+                        width: percent(100),
+                        ..default()
+                    },
+                ))
+                .with_children(|container| {
+                    container
+                        .spawn(ui::panel(&assets))
+                        .with_children(|panel| spawn_main_menu(panel, &assets));
+                });
+                menu.spawn((
+                    MenuPanel(MenuView::About),
+                    Node {
+                        width: percent(100),
+                        display: Display::None,
+                        ..default()
+                    },
+                ))
+                .with_children(|container| {
+                    container
+                        .spawn(ui::panel(&assets))
+                        .with_children(|panel| spawn_about(panel, &assets));
+                });
+            });
+            root.spawn((
+                ui::text(
+                    concat!("v", env!("CARGO_PKG_VERSION")),
+                    assets.medium.clone(),
+                    11.0,
+                    ui::MUTED,
+                ),
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: px(24),
+                    bottom: px(20),
+                    ..default()
+                },
+            ));
+        });
+}
+
+fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
+    panel.spawn(ui::disabled_button(assets, "New game"));
+    panel.spawn(ui::disabled_button(assets, "Continue"));
+    panel
+        .spawn(Node {
+            width: percent(100),
+            column_gap: px(10),
+            ..default()
+        })
+        .with_children(|actions| {
+            actions.spawn((
+                ui::button(assets, "About", ButtonStyle::Secondary),
+                AboutButton,
+                TabIndex(0),
+                observe(|_: On<Activate>, mut view: ResMut<MenuView>| *view = MenuView::About),
+            ));
+            actions.spawn((
+                ui::button(assets, "Quit", ButtonStyle::Secondary),
+                TabIndex(0),
+                observe(|_: On<Activate>, mut commands: Commands| {
+                    commands.write_message(AppExit::Success);
+                }),
+            ));
+        });
+}
+
+fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
+    panel.spawn(ui::text(
+        "Civic is an urban RPG about building a career and making a neighborhood work.",
+        assets.regular.clone(),
+        14.0,
+        ui::INK,
+    ));
+    panel.spawn((
+        ui::button(assets, "Back", ButtonStyle::Secondary),
+        BackButton,
+        TabIndex(0),
+        observe(|_: On<Activate>, mut view: ResMut<MenuView>| *view = MenuView::Main),
+    ));
+}
+
+fn sync_menu_view(
+    view: Res<MenuView>,
+    mut panels: Query<(&MenuPanel, &mut Node)>,
+    about: Query<Entity, With<AboutButton>>,
+    back: Query<Entity, With<BackButton>>,
+    mut focus: ResMut<InputFocus>,
+) {
+    if !view.is_changed() {
+        return;
+    }
+    for (panel, mut node) in &mut panels {
+        node.display = if panel.0 == *view {
+            Display::Flex
+        } else {
+            Display::None
+        };
+    }
+    if !view.is_added() {
+        let target = match *view {
+            MenuView::Main => about.single(),
+            MenuView::About => back.single(),
+        };
+        if let Ok(entity) = target {
+            focus.set(entity, FocusCause::Navigated);
+        }
+    }
+}
