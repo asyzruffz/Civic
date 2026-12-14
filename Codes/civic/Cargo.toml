@@ -4,7 +4,9 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+bevy.workspace = true
 
+civic_ui = { path = "../civic_ui" }
 
 [dev-dependencies]
 
