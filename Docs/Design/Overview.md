@@ -1,0 +1,33 @@
+# Civic
+
+Civic is a modern urban RPG about making a neighborhood work. Players build careers across public service, trades, care, business, and culture. A tense shift might mean keeping a public venue usable, finding missing money before a deadline, restoring the only usable registration desk, or winning back a restless audience. The player's decisions leave visible traces in the city and create opportunities for other professions.
+
+The initial design targets a single-player PC game in a fictional city. Players explore compact districts from an overhead view and make deliberate, readable decisions during jobs. They start in one profession and can learn others over time. Colleagues and local institutions can carry out work the player leaves to them.
+
+## Design pillars
+
+- **Grow into a different role.** Each career has three playable roles. A cook can move from running a station to developing menus to directing a kitchen, with different decisions and deliverables at each stage.
+- **See who uses your work.** A job can produce a plan, clearance, or piece of information another worker can act on. The result matters at street level and carries through to later jobs.
+- **Work under pressure.** Time, incomplete information, competing needs, and limited equipment create tradeoffs. A partial result can keep a neighborhood functioning and open a follow-up.
+- **Grow from a worker into an owner.** Personal advancement opens specializations. A company lets the player build a team, take on joint contracts, and choose what work the team is known for.
+
+## Design index
+
+| Document | Owns |
+| --- | --- |
+| [Play Loop](PlayLoop.md) | The player journey, district exploration, schedule, interface, and saves |
+| [Work and Skills](WorkAndSkills.md) | Job resolution, work turns, action rules, outcomes, and profession handoffs |
+| [Progression](Progression.md) | Profession ranks, skill unlocks, cross-training, and reputation |
+| [Equipment and Buffs](EquipmentAndBuffs.md) | Inventory, loadouts, supplies, and temporary effects |
+| [Economy](Economy.md) | Earnings, expenses, household and company funds, and recovery from shortfalls |
+| [Companies](Companies.md) | Business ownership, staffing, expenses as commitments, and joint contracts |
+| [World and Story](WorldAndStory.md) | The city, district identities, recurring characters, and the long-form story |
+| [Districts and Quests](DistrictsAndQuests.md) | Neighborhood state, quest authoring, and follow-up rules |
+| [Professions](Professions/Index.md) | Profession roster and links to individual career designs |
+| [Market Day](Scenarios/MarketDay.md) | An event quest chain that ties the first playable professions together |
+| [A Hot Week in Eastbank](Scenarios/HotWeekInEastbank.md) | A district service quest chain that exercises the broader roster |
+| [Prototype](Prototype.md) | First playable scope, acceptance checks, and decisions to test |
+
+## Maintaining the design
+
+Edit a rule in the document that owns it and link there from examples and related systems. A profession page owns that career's actions and outputs. A scenario owns its local schedule, cast, and outcomes. Put a new quest or profession in its own file and add it to the closest index. Check linked examples when changing a rule they depend on.
