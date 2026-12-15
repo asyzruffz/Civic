@@ -66,6 +66,19 @@ fn rigs_bind_separate_hierarchies_and_do_not_restart_unchanged_requests() {
             .seek_time(),
         0.4
     );
+    app.world_mut()
+        .get_mut::<AnimationRequest>(first)
+        .unwrap()
+        .speed = 1.75;
+    app.update();
+    let active = app
+        .world()
+        .get::<AnimationPlayer>(first)
+        .unwrap()
+        .animation(idle)
+        .unwrap();
+    assert_eq!(active.seek_time(), 0.4);
+    assert_eq!(active.speed(), 1.75);
     *app.world_mut().get_mut::<AnimationRequest>(first).unwrap() = AnimationRequest::looping(walk);
     app.update();
     assert!(

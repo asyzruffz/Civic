@@ -21,10 +21,17 @@ pub(super) fn play_requests(mut commands: Commands, mut rigs: Query<Playback, Wi
         mut transitions,
     } in &mut rigs
     {
-        if playing.is_some_and(|playing| playing.0 == *request) {
+        if let Some(playing) = playing
+            && playing.0.node == request.node
+            && playing.0.repeating == request.repeating
+        {
+            if let Some(active) = player.animation_mut(request.node) {
+                active.set_speed(request.speed);
+            }
             continue;
         }
         let animation = transitions.play(&mut player, request.node, request.fade);
+        animation.set_speed(request.speed);
         if request.repeating {
             animation.repeat();
         }

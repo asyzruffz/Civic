@@ -9,7 +9,7 @@ use crate::{
     input::{ControlSystems, PlayerInput},
 };
 use bevy::prelude::*;
-use civic_game::{Character, MoveIntent, Position, Velocity};
+use civic_game::{Character, MoveIntent, Position, RunIntent, Velocity};
 
 pub struct CharacterPresentationPlugin;
 
@@ -26,11 +26,29 @@ struct Locomotion {
     owner: Entity,
     idle: bevy::animation::graph::AnimationNodeIndex,
     walk: bevy::animation::graph::AnimationNodeIndex,
+    run: bevy::animation::graph::AnimationNodeIndex,
+}
+
+/// World speed represented by each locomotion clip at playback rate 1.
+#[derive(Resource)]
+pub struct AnimationSpeedSettings {
+    pub walk_reference: f32,
+    pub run_reference: f32,
+}
+
+impl Default for AnimationSpeedSettings {
+    fn default() -> Self {
+        Self {
+            walk_reference: 2.0,
+            run_reference: 6.0,
+        }
+    }
 }
 
 impl Plugin for CharacterPresentationPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PreUpdate, control.in_set(ControlSystems::Character))
+        app.init_resource::<AnimationSpeedSettings>()
+            .add_systems(PreUpdate, control.in_set(ControlSystems::Character))
             .add_systems(
                 Update,
                 locomotion.in_set(crate::animation::AnimationControlSystems::Select),
@@ -71,6 +89,7 @@ pub fn spawn_character(
                 owner,
                 idle: assets.idle,
                 walk: assets.walk,
+                run: assets.run,
             },
         ));
     });
@@ -80,12 +99,13 @@ pub fn spawn_character(
 fn control(
     input: Res<PlayerInput>,
     cameras: Query<&OrbitCamera>,
-    mut characters: Query<(&LocallyControlled, &mut MoveIntent)>,
+    mut characters: Query<(&LocallyControlled, &mut MoveIntent, &mut RunIntent)>,
 ) {
-    for (controller, mut intent) in &mut characters {
+    for (controller, mut intent, mut run) in &mut characters {
         intent.0 = cameras
             .get(controller.camera)
             .map_or(Vec2::ZERO, |camera| camera.world_direction(input.movement));
+        run.0 = input.run;
     }
 }
 
@@ -99,14 +119,30 @@ fn synchronize(mut characters: Query<(&Position, &Velocity, &mut Transform), Wit
 }
 
 fn locomotion(
-    characters: Query<&Velocity>,
+    characters: Query<(&Velocity, &RunIntent)>,
+    settings: Res<AnimationSpeedSettings>,
     mut models: Query<(&Locomotion, &mut AnimationRequest)>,
 ) {
     for (model, mut request) in &mut models {
-        let moving = characters
-            .get(model.owner)
-            .is_ok_and(|velocity| velocity.0.length_squared() > 0.001);
-        let next = AnimationRequest::looping(if moving { model.walk } else { model.idle });
+        let Ok((velocity, run)) = characters.get(model.owner) else {
+            continue;
+        };
+        let speed = velocity.0.length();
+        let mut next = AnimationRequest::looping(if speed < 0.01 {
+            model.idle
+        } else if run.0 {
+            model.run
+        } else {
+            model.walk
+        });
+        if speed >= 0.01 {
+            next.speed = speed
+                / if run.0 {
+                    settings.run_reference
+                } else {
+                    settings.walk_reference
+                };
+        }
         if *request != next {
             *request = next;
         }

@@ -28,6 +28,7 @@ pub struct AnimationRequest {
     pub node: AnimationNodeIndex,
     pub repeating: bool,
     pub fade: Duration,
+    pub speed: f32,
 }
 
 impl AnimationRequest {
@@ -36,6 +37,7 @@ impl AnimationRequest {
             node,
             repeating: true,
             fade: Duration::from_millis(180),
+            speed: 1.0,
         }
     }
 }

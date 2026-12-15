@@ -7,6 +7,7 @@ pub struct CharacterAssets {
     pub graph: Handle<AnimationGraph>,
     pub idle: AnimationNodeIndex,
     pub walk: AnimationNodeIndex,
+    pub run: AnimationNodeIndex,
     pub scale: f32,
     pub skeleton_root: String,
 }
@@ -17,6 +18,7 @@ pub struct ClientAssets {
     pub character: CharacterAssets,
     idle: Handle<AnimationClip>,
     walk: Handle<AnimationClip>,
+    run: Handle<AnimationClip>,
     skin: Handle<Image>,
     ui: UiAssets,
 }
@@ -28,6 +30,7 @@ impl ClientAssets {
             ("player character", self.character.scene.id().untyped()),
             ("idle animation", self.idle.id().untyped()),
             ("walk animation", self.walk.id().untyped()),
+            ("run animation", self.run.id().untyped()),
             ("adventurer skin", self.skin.id().untyped()),
         ];
         dependencies.extend(
@@ -71,6 +74,7 @@ impl ClientAssets {
         request(server, &self.character.scene);
         request(server, &self.idle);
         request(server, &self.walk);
+        request(server, &self.run);
         request(server, &self.skin);
         let _ = UiAssets::load(server);
     }
@@ -83,7 +87,9 @@ impl FromWorld for ClientAssets {
             .load(GltfAssetLabel::Animation(1).from_asset("3D/characters/animations/idle.glb"));
         let walk = server
             .load(GltfAssetLabel::Animation(1).from_asset("3D/characters/animations/walk.glb"));
-        let (graph, nodes) = AnimationGraph::from_clips([idle.clone(), walk.clone()]);
+        let run = server
+            .load(GltfAssetLabel::Animation(1).from_asset("3D/characters/animations/run.glb"));
+        let (graph, nodes) = AnimationGraph::from_clips([idle.clone(), walk.clone(), run.clone()]);
         let ui = UiAssets::load(&server);
         world.insert_resource(ui.clone());
         let graph = world.resource_mut::<Assets<AnimationGraph>>().add(graph);
@@ -96,11 +102,13 @@ impl FromWorld for ClientAssets {
                 graph,
                 idle: nodes[0],
                 walk: nodes[1],
+                run: nodes[2],
                 scale: 0.48,
                 skeleton_root: "Root".into(),
             },
             idle,
             walk,
+            run,
             skin: server.load("3D/characters/textures/adventurer.png"),
             ui,
         }

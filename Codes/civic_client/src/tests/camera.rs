@@ -6,6 +6,7 @@ fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
     app.insert_resource(PlayerInput {
         movement: Vec2::ZERO,
         orbit_delta: 100.0,
+        run: false,
     })
     .add_systems(Update, (rotate, follow).chain());
     let first = app.world_mut().spawn(Position(Vec2::new(3.0, 4.0))).id();

@@ -65,7 +65,7 @@ def main():
     write_glb(destination / "player-character.glb", model, binary)
     (destination / "textures").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.source / "Skins/adventurer.png", destination / "textures/adventurer.png")
-    for name in ("idle", "walk"):
+    for name in ("idle", "walk", "run"):
         clip, binary = read_glb(args.source / f"Animations/GLB format/{name}.glb")
         if clip["animations"][1]["name"].lower() != name:
             raise ValueError(f"Expected Animation1 to contain {name}, after the targeting pose")

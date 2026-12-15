@@ -4,6 +4,25 @@ use bevy::prelude::*;
 #[derive(Component, Default)]
 pub struct MoveIntent(pub Vec2);
 
+#[derive(Component, Default)]
+pub struct RunIntent(pub bool);
+
+/// Movement speeds in world units per second.
+#[derive(Resource)]
+pub struct MovementSettings {
+    pub walk_speed: f32,
+    pub run_speed: f32,
+}
+
+impl Default for MovementSettings {
+    fn default() -> Self {
+        Self {
+            walk_speed: 3.5,
+            run_speed: 6.0,
+        }
+    }
+}
+
 /// Actual velocity after world constraints, suitable for presentation and replication.
 #[derive(Component, Default)]
 pub struct Velocity(pub Vec2);
@@ -17,6 +36,7 @@ pub struct SimulationPlugin;
 impl Plugin for SimulationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<WalkingArea>()
+            .init_resource::<MovementSettings>()
             .init_resource::<SimulationPaused>()
             .add_systems(FixedUpdate, move_characters);
     }
@@ -26,16 +46,22 @@ fn move_characters(
     time: Res<Time<Fixed>>,
     area: Res<WalkingArea>,
     paused: Res<SimulationPaused>,
-    mut characters: Query<(&mut Position, &MoveIntent, &mut Velocity), With<Character>>,
+    settings: Res<MovementSettings>,
+    mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
     let limit = (area.half_size - Vec2::splat(area.character_radius)).max(Vec2::ZERO);
-    for (mut position, intent, mut velocity) in &mut characters {
+    for (mut position, intent, run, mut velocity) in &mut characters {
         if paused.0 {
             velocity.0 = Vec2::ZERO;
             continue;
         }
         let previous = position.0;
-        position.0 = (position.0 + intent.0.clamp_length_max(1.0) * 3.5 * time.delta_secs())
+        let speed = if run.0 {
+            settings.run_speed
+        } else {
+            settings.walk_speed
+        };
+        position.0 = (position.0 + intent.0.clamp_length_max(1.0) * speed * time.delta_secs())
             .clamp(-limit, limit);
         velocity.0 = (position.0 - previous) / time.delta_secs().max(f32::EPSILON);
     }
@@ -101,5 +127,27 @@ mod tests {
         app.world_mut().resource_mut::<SimulationPaused>().0 = false;
         app.world_mut().run_schedule(FixedUpdate);
         assert!(app.world().get::<Position>(entity).unwrap().0.x > 0.0);
+    }
+
+    #[test]
+    fn running_uses_tuned_speed_and_stops_at_boundary() {
+        let mut app = App::new();
+        app.insert_resource(Time::<Fixed>::from_seconds(0.1))
+            .add_plugins(SimulationPlugin);
+        let player = app
+            .world_mut()
+            .spawn((Character, MoveIntent(Vec2::X), RunIntent(true)))
+            .id();
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(std::time::Duration::from_millis(100));
+        app.world_mut().run_schedule(FixedUpdate);
+        assert!((app.world().get::<Velocity>(player).unwrap().0.x - 6.0).abs() < 0.001);
+        app.world_mut().resource_mut::<MovementSettings>().run_speed = 8.0;
+        app.world_mut().run_schedule(FixedUpdate);
+        assert!((app.world().get::<Velocity>(player).unwrap().0.x - 8.0).abs() < 0.001);
+        app.world_mut().get_mut::<Position>(player).unwrap().0.x = 9.15;
+        app.world_mut().run_schedule(FixedUpdate);
+        assert_eq!(app.world().get::<Velocity>(player).unwrap().0, Vec2::ZERO);
     }
 }

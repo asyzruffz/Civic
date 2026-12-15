@@ -24,6 +24,7 @@ pub enum ControlSystems {
 pub struct PlayerInput {
     pub movement: Vec2,
     pub orbit_delta: f32,
+    pub run: bool,
 }
 
 impl Plugin for PlayerInputPlugin {
@@ -65,6 +66,7 @@ fn sample(
         f32::from(keys.pressed(KeyCode::KeyD)) - f32::from(keys.pressed(KeyCode::KeyA)),
         f32::from(keys.pressed(KeyCode::KeyS)) - f32::from(keys.pressed(KeyCode::KeyW)),
     );
+    input.run = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
     if mouse.pressed(MouseButton::Middle) {
         input.orbit_delta = -motion.delta.x;
     }
