@@ -9,6 +9,10 @@ use bevy::{
 
 pub struct PlayerInputPlugin;
 
+/// Blocks local gameplay devices while a menu or another client overlay is active.
+#[derive(Resource, Default)]
+pub struct GameplayInputBlocked(pub bool);
+
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ControlSystems {
     Sample,
@@ -25,6 +29,7 @@ pub struct PlayerInput {
 impl Plugin for PlayerInputPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PlayerInput>()
+            .init_resource::<GameplayInputBlocked>()
             .configure_sets(
                 PreUpdate,
                 (
@@ -46,9 +51,11 @@ fn sample(
     windows: Query<&Window, With<PrimaryWindow>>,
     ui: Query<(&Hovered, Has<Pressed>)>,
     mut input: ResMut<PlayerInput>,
+    blocked: Res<GameplayInputBlocked>,
 ) {
     *input = PlayerInput::default();
-    if !windows.single().is_ok_and(|window| window.focused)
+    if blocked.0
+        || !windows.single().is_ok_and(|window| window.focused)
         || ui.iter().any(|(hovered, pressed)| hovered.get() || pressed)
         || keys.pressed(KeyCode::Escape)
     {

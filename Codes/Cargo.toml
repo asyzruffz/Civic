@@ -15,6 +15,9 @@ unsafe_code = "forbid"
 [profile.dev]
 debug = "line-tables-only"
 
+[profile.test]
+debug = false
+
 [profile.dev.package."*"]
 debug = false
 

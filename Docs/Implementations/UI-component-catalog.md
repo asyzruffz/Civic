@@ -36,6 +36,7 @@ Paths are relative to the repository's `Assets` directory, which is configured a
 | Card, list item, avatar and badge | Raised card or compact text/shape primitives for application-provided content. |
 | Tooltip and compact table | `Tooltip` attaches a raised dark label on hover or focus and keeps its bubble within the camera viewport; the table rebuilds from `TableData` when its columns or rows change. |
 | Confirmation modal | Raised panel and dim overlay with cancel and confirm actions. Focus moves into the dialog and returns on close. |
+| Modal dialog | Composable dimmed backdrop and raised panel with caller-provided content, modal keyboard navigation, and focus restoration. |
 | Toast and alert | Rounded status panels with an icon and message. |
 | Progress, spinner and skeleton | A green fill, rotating indicator, and muted placeholder bars communicate loading. |
 | Empty state | Search icon and explanatory text, with any action composed by the caller. |

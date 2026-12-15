@@ -3,11 +3,13 @@ use bevy::prelude::*;
 use bevy::ui::UiSystems;
 
 mod basic;
+mod dialog;
 mod foundation;
 mod text_link;
 mod widgets;
 
 pub use basic::*;
+pub use dialog::{DialogInitialFocus, DialogState, dialog, dialog_panel};
 pub use foundation::*;
 pub use text_link::*;
 pub use widgets::*;
@@ -28,6 +30,7 @@ impl Plugin for CivicUiPlugin {
                 widgets::sync_tables,
                 widgets::animate_spinners,
                 widgets::close_modal_on_escape,
+                dialog::sync_dialogs,
             ),
         );
         app.add_systems(

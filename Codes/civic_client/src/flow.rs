@@ -7,3 +7,9 @@ pub(crate) enum Screen {
     Loading,
     Sandbox,
 }
+
+impl Screen {
+    pub(crate) fn is_gameplay(self) -> bool {
+        matches!(self, Self::Sandbox)
+    }
+}

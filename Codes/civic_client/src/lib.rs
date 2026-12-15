@@ -8,6 +8,7 @@ pub mod character;
 mod flow;
 pub mod input;
 mod loading_screen;
+mod pause_menu;
 mod sandbox;
 mod title_screen;
 
@@ -28,6 +29,7 @@ impl Plugin for CivicClientPlugin {
             character::CharacterPresentationPlugin,
             animation::AnimationPlaybackPlugin,
             loading_screen::LoadingScreenPlugin,
+            pause_menu::PauseMenuPlugin,
             title_screen::TitleScreenPlugin {
                 version: self.version,
             },

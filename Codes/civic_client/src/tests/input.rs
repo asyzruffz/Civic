@@ -7,6 +7,7 @@ fn focus_loss_and_ui_press_clear_held_controls() {
         .init_resource::<ButtonInput<MouseButton>>()
         .init_resource::<AccumulatedMouseMotion>()
         .init_resource::<PlayerInput>()
+        .init_resource::<GameplayInputBlocked>()
         .add_systems(Update, sample);
     let window = app
         .world_mut()
