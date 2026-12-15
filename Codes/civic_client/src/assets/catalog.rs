@@ -25,7 +25,7 @@ impl ClientAssets {
     pub fn dependencies(&self) -> Vec<(&'static str, UntypedAssetId)> {
         let mut dependencies = vec![
             ("title image", self.title.id().untyped()),
-            ("medium protagonist", self.character.scene.id().untyped()),
+            ("player character", self.character.scene.id().untyped()),
             ("idle animation", self.idle.id().untyped()),
             ("walk animation", self.walk.id().untyped()),
             ("adventurer skin", self.skin.id().untyped()),
@@ -91,7 +91,7 @@ impl FromWorld for ClientAssets {
             title: server.load("Images/Title.png"),
             character: CharacterAssets {
                 scene: server.load(
-                    GltfAssetLabel::Scene(0).from_asset("3D/characters/protagonist-medium.glb"),
+                    GltfAssetLabel::Scene(0).from_asset("3D/characters/player-character.glb"),
                 ),
                 graph,
                 idle: nodes[0],

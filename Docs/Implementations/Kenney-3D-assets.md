@@ -35,12 +35,12 @@ Models are under each kit's `Models\GLB format\` folder, except Furniture Kit an
 
 | Runtime resource | Source | Use |
 | --- | --- | --- |
-| `Assets/3D/characters/protagonist-medium.glb` | Animated Characters Protagonists, `Models/GLB format/character-medium.glb` | Medium character with the adventurer skin assigned during import. |
+| `Assets/3D/characters/player-character.glb` | Animated Characters Protagonists, `Models/GLB format/character-medium.glb` | Player character with the adventurer skin assigned during import. |
 | `Assets/3D/characters/textures/adventurer.png` | Animated Characters Protagonists, `Skins/adventurer.png` | Character skin. |
 | `Assets/3D/characters/animations/idle.glb` | Animated Characters Protagonists, `Animations/GLB format/idle.glb` | Idle clip, index 1 after the targeting pose. |
 | `Assets/3D/characters/animations/walk.glb` | Animated Characters Protagonists, `Animations/GLB format/walk.glb` | Walk clip, index 1 after the targeting pose. |
 
-The shared [asset notice](../../Assets/3D/NOTICE.md) records the source and CC0 terms. Reimport with `python Assets/3D/import-protagonist.py "E:/Data/Kenney/Animated Characters Protagonists"`. The script validates the license and each locomotion clip's bone paths against the medium model, assigns the skin, and strips unused reference meshes from the animation files. The reusable [client systems](Client-systems.md) load and bind these assets.
+The shared [asset notice](../../Assets/3D/NOTICE.md) records the source and CC0 terms. Reimport with `python Assets/3D/import-protagonist.py "E:/Data/Kenney/Animated Characters Protagonists"`. The script validates the license and each locomotion clip's bone paths against the player model, assigns the skin, and strips unused reference meshes from the animation files. The reusable [client systems](Client-systems.md) load and bind these assets.
 
 ## License
 

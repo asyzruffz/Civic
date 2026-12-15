@@ -15,7 +15,7 @@ For each commissioned or imported resource, record its owner, source, license/pe
 | UI surfaces | Nine PNG files in `Assets/UI/surfaces/` and generation scripts. | Map to game screens and verify scaling, focus, and accessibility. |
 | UI icons | 15 named icons in each of `Assets/UI/icons/` and `Assets/UI/icons-light/`. | Map to actions and identify missing game-specific icons. |
 | UI implementation | `civic_ui`, UI showcase, title screen, and walking sandbox HUD. | Integrate later game screens; Continue is absent. |
-| Kenney 3D library | [Source inventory](../Implementations/Kenney-3D-assets.md) records the medium protagonist, adventurer skin, and idle/walk animations from Animated Characters Protagonists. | Verify each future selection and retain the shared asset notice. |
+| Kenney 3D library | [Source inventory](../Implementations/Kenney-3D-assets.md) records the player character, adventurer skin, and idle/walk animations from Animated Characters Protagonists. | Verify each future selection and retain the shared asset notice. |
 
 ## Authored content packages
 

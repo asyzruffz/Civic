@@ -1,4 +1,4 @@
-"""Import the medium protagonist and compatible locomotion assets from a local Kenney library."""
+"""Import the player character and compatible locomotion assets from a local Kenney library."""
 import argparse
 import json
 from pathlib import Path
@@ -48,6 +48,11 @@ def main():
         raise ValueError("Expected source license to identify CC0")
     destination = Path(__file__).resolve().parent / "characters"
     model, binary = read_glb(args.source / "Models/GLB format/character-medium.glb")
+    for node in model["nodes"]:
+        if node.get("mesh") is not None:
+            node["name"] = "PlayerCharacter"
+    for mesh in model["meshes"]:
+        mesh["name"] = "PlayerCharacter"
     paths = set(skeleton_paths(model).values())
     model["images"] = [{"uri": "textures/adventurer.png"}]
     model["textures"] = [{"source": 0}]
@@ -57,7 +62,7 @@ def main():
     for mesh in model["meshes"]:
         for primitive in mesh["primitives"]:
             primitive["attributes"].pop("COLOR_1", None)
-    write_glb(destination / "protagonist-medium.glb", model, binary)
+    write_glb(destination / "player-character.glb", model, binary)
     (destination / "textures").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.source / "Skins/adventurer.png", destination / "textures/adventurer.png")
     for name in ("idle", "walk"):
@@ -67,7 +72,7 @@ def main():
         clip_paths = skeleton_paths(clip)
         for channel in clip["animations"][1]["channels"]:
             if clip_paths[channel["target"]["node"]] not in paths:
-                raise ValueError(f"Animation skeleton does not match medium model: {name}")
+                raise ValueError(f"Animation skeleton does not match player character: {name}")
         # Animation-only runtime files avoid loading duplicate reference meshes/materials.
         for field in ("meshes", "materials", "skins"):
             clip.pop(field, None)
