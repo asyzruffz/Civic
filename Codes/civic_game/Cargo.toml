@@ -1,0 +1,10 @@
+[package]
+name = "civic_game"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["std"] }
+
+[lints]
+workspace = true

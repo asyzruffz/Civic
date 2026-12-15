@@ -1,6 +1,6 @@
 # Kenney 3D asset source
 
-The local Kenney library is at `E:\Data\Kenney\`. It is an external source, not part of the repository or the game's runtime assets. No models have been imported from it yet. The kits below are candidates for Civic's urban districts and prototype; counts refer to model files in the source library.
+The local Kenney library is at `E:\Data\Kenney\`. It is an external source, not part of the repository. Selected runtime files are imported as described below. The kits below are candidates for Civic's urban districts and prototype; counts refer to model files in the source library.
 
 ## Available kits
 
@@ -29,11 +29,16 @@ Models are under each kit's `Models\GLB format\` folder, except Furniture Kit an
 2. Give imported files descriptive, lowercase, hyphen-separated names that identify their role and distinguish variants, such as `buildings/market-stall.glb` or `vehicles/ambulance.glb`. Resolve collisions in the destination using meaningful feature or variant names rather than source kit names.
 3. Include any required textures, skins, and animations, updating references if renaming requires it. Check the selected files' dependencies and appearance after copying; do not assume that character animations or skins work with every model without testing.
 4. Maintain one shared license notice for assets from this library, rather than copying a `License.txt` into each asset folder.
-5. Load from a path relative to `Assets`, which the game configures as its asset root. The current Bevy configuration enables UI and PNG support; 3D/glTF support and any related rendering features must be enabled and verified when a feature actually uses these models.
+5. Load from a path relative to `Assets`, which the game configures as its asset root. The client enables Bevy's 3D, glTF, and PNG support. Verify any additional rendering requirements when a feature uses new models.
 
 ## Imported resources
 
-None yet.
+| Runtime resource | Source | Use |
+| --- | --- | --- |
+| `Assets/3D/characters/resident.glb` | Mini Characters, `character-male-a.glb` | Walking sandbox character; static model scaled by the client. |
+| `Assets/3D/characters/textures/colormap.png` | Mini Characters, `Textures/colormap.png` | Character material; the model URI was updated to the renamed directory. |
+
+The shared [asset notice](../../Assets/3D/NOTICE.md) records the source and CC0 terms. No animation files are imported for this iteration.
 
 ## License
 

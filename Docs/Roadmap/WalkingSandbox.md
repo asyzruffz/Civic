@@ -23,14 +23,16 @@ Follow the [game systems architecture](../Design/GameArchitecture.md): introduce
 
 ## Implementation plan
 
-- [ ] Connect Play on the title screen to the sandbox. It currently opens About as a placeholder. Starting play must not create or modify a save.
-- [ ] Introduce `civic_game` and feature plugins, and extend `civic_client` for gameplay presentation. `civic` composes the application; the title screen and UI showcase already live in their respective libraries.
-- [ ] Add application states and scene setup/cleanup so title-screen UI is removed when the sandbox opens and sandbox entities belong to the sandbox state. Provide a way to return to the title screen and start again without duplicated entities.
-- [ ] Build a small, lit 3D ground area with visible boundaries, a player spawn point, and the elevated following camera. Implement horizontal rotation around the player and tune framing for visibility.
-- [ ] Implement camera-relative WASD movement on the ground plane, with consistent speed across frame rates and diagonal directions. Stop on release and keep the player within the playable area. Orient the character in the direction of movement if the chosen representation makes facing visible.
-- [ ] Add minimal on-screen control guidance and a return-to-title action using `civic_ui`. Support mouse activation and preserve usable keyboard navigation. Prevent UI interaction from triggering camera or movement input.
-- [ ] Enable the Bevy rendering features needed for the selected scene and assets. If importing models, follow the [3D asset guidance](../Implementations/Kenney-3D-assets.md), including dependencies and license notices; placeholders are acceptable.
-- [ ] Verify the end-to-end flow and update implementation notes to reflect the actual controls, assets, and title-screen behavior. Leave broader prototype checklist items unchecked until their full acceptance criteria are met.
+- [x] Connect Play on the title screen to the sandbox. Starting play must not create or modify a save.
+- [x] Introduce `civic_game` and feature plugins, and extend `civic_client` for gameplay presentation. `civic` composes the application; the title screen and UI showcase already live in their respective libraries.
+- [x] Add application states and scene setup/cleanup so title-screen UI is removed when the sandbox opens and sandbox entities belong to the sandbox state. Provide a way to return to the title screen and start again without duplicated entities.
+- [x] Build a small, lit 3D ground area with visible boundaries, a player spawn point, and the elevated following camera. Implement horizontal rotation around the player and tune framing for visibility.
+- [x] Implement camera-relative WASD movement on the ground plane, with consistent speed across frame rates and diagonal directions. Stop on release and keep the player within the playable area. Orient the character in the direction of movement if the chosen representation makes facing visible.
+- [x] Add minimal on-screen control guidance and a return-to-title action using `civic_ui`. Support mouse activation and preserve usable keyboard navigation. Prevent UI interaction from triggering camera or movement input.
+- [x] Enable the Bevy rendering features needed for the selected scene and assets. If importing models, follow the [3D asset guidance](../Implementations/Kenney-3D-assets.md), including dependencies and license notices; placeholders are acceptable.
+- [x] Verify the end-to-end flow and update implementation notes to reflect the actual controls, assets, and title-screen behavior. Leave broader prototype checklist items unchecked until their full acceptance criteria are met.
+
+Implementation notes: [walking sandbox](../Implementations/Walking-sandbox.md). Automated checks cover movement speed, bounds, rotated input, focus/UI suppression, and mouse-driven rotation. The running client was checked for scene entry, character/texture rendering, repeat entry, Escape, and the return button. Physical middle-mouse dragging and extended movement at different display frame rates still need a manual playtest.
 
 ## Acceptance checks
 

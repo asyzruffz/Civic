@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["civic", "civic_client", "civic_ui"]
+members = ["civic", "civic_client", "civic_game", "civic_ui"]
 
 [workspace.package]
 version = "0.1.0"

@@ -4,9 +4,10 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-bevy = { workspace = true, features = ["ui", "png"] }
+bevy = { workspace = true, features = ["ui", "png", "3d", "bevy_gltf", "bevy_state"] }
 
 civic_ui = { path = "../civic_ui" }
+civic_game = { path = "../civic_game" }
 
 [lints]
 workspace = true

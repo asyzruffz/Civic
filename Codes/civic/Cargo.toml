@@ -7,6 +7,7 @@ edition.workspace = true
 bevy = { workspace = true, features = ["ui", "png"] }
 
 civic_client = { path = "../civic_client" }
+civic_game = { path = "../civic_game" }
 civic_ui = { path = "../civic_ui" }
 
 [dev-dependencies]

@@ -4,7 +4,8 @@ use bevy::{
     prelude::*,
     window::{Window, WindowPlugin, WindowResizeConstraints, WindowResolution},
 };
-use civic_client::{NAME, TitleScreenPlugin};
+use civic_client::{CivicClientPlugin, NAME};
+use civic_game::SimulationPlugin;
 use civic_ui::CivicUiPlugin;
 
 fn main() {
@@ -32,7 +33,8 @@ fn main() {
         .add_plugins((
             TabNavigationPlugin,
             CivicUiPlugin,
-            TitleScreenPlugin {
+            SimulationPlugin,
+            CivicClientPlugin {
                 version: env!("CARGO_PKG_VERSION"),
             },
         ))

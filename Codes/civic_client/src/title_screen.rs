@@ -12,6 +12,7 @@ use bevy::{
 use civic_ui::{self as ui, ButtonStyle, UiAssets};
 
 use crate::app_info;
+use crate::flow::Screen;
 
 pub struct TitleScreenPlugin {
     pub version: &'static str,
@@ -20,12 +21,16 @@ pub struct TitleScreenPlugin {
 #[derive(Resource)]
 struct AppVersion(&'static str);
 
+#[derive(Component)]
+struct TitleEntity;
+
 impl Plugin for TitleScreenPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(AppVersion(self.version))
             .init_resource::<MenuView>()
-            .add_systems(Startup, setup)
-            .add_systems(Update, sync_menu_view);
+            .add_systems(OnEnter(Screen::Title), setup)
+            .add_systems(OnExit(Screen::Title), cleanup)
+            .add_systems(Update, sync_menu_view.run_if(in_state(Screen::Title)));
     }
 }
 
@@ -55,10 +60,12 @@ fn setup(mut commands: Commands, server: Res<AssetServer>, version: Res<AppVersi
     let assets = UiAssets::load(&server);
     let logo = server.load("Images/Title.png");
     commands.insert_resource(assets.clone());
-    commands.spawn(Camera2d);
+    commands.insert_resource(MenuView::Main);
+    commands.spawn((Camera2d, TitleEntity));
 
     commands
         .spawn((
+            TitleEntity,
             TabGroup::default(),
             Node {
                 width: percent(100),
@@ -138,7 +145,7 @@ fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
         ui::button(assets, "Play", ButtonStyle::Primary),
         PlayButton,
         TabIndex(0),
-        observe(|_: On<Activate>, mut view: ResMut<MenuView>| *view = MenuView::About),
+        observe(|_: On<Activate>, mut next: ResMut<NextState<Screen>>| next.set(Screen::Sandbox)),
     ));
     panel.spawn((
         ui::button(assets, "Settings", ButtonStyle::Secondary),
@@ -167,6 +174,17 @@ fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
                 }),
             ));
         });
+}
+
+fn cleanup(
+    mut commands: Commands,
+    entities: Query<Entity, With<TitleEntity>>,
+    mut focus: ResMut<InputFocus>,
+) {
+    focus.clear();
+    for entity in &entities {
+        commands.entity(entity).despawn();
+    }
 }
 
 fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets, version: &str) {
