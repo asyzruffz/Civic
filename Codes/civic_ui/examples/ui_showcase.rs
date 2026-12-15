@@ -1,5 +1,5 @@
 //! Component catalog, kept as a developer example.
-#[path = "../src/showcase/mod.rs"]
+#[path = "showcase/mod.rs"]
 mod showcase;
 
 use bevy::{

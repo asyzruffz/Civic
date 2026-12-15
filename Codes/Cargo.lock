@@ -2121,6 +2121,15 @@ name = "civic"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "civic_client",
+ "civic_ui",
+]
+
+[[package]]
+name = "civic_client"
+version = "0.1.0"
+dependencies = [
+ "bevy",
  "civic_ui",
 ]
 

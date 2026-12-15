@@ -8,8 +8,8 @@ Use this as an implementation checklist. An unchecked item is not verified as co
 
 ## Verified starting point
 
-- Rust 2024 Cargo workspace at `Codes/` with `civic` and `civic_ui`, using Bevy. `Assets/` is the configured development asset root.
-- Title screen, reusable UI components, and a UI showcase exist. New game and Continue are disabled. Existing UI components still need game-specific wiring and accessibility validation.
+- Rust 2024 Cargo workspace at `Codes/` with `civic`, `civic_client`, and `civic_ui`, using Bevy. `Assets/` is the configured development asset root.
+- Title screen, reusable UI components, and a UI showcase exist. Play and Settings currently open the About panel; there is no Continue action. Existing UI components still need game-specific wiring and accessibility validation.
 - The repository contains no visible gameplay, networking, economy, or city-simulation modules in the current source inventory. Treat all such systems as unverified until implemented and tested.
 - Reuse existing UI resources where suitable. Source and import status are tracked in [Content and resource inventory](ContentResources.md).
 

@@ -1,13 +1,13 @@
 [workspace]
 resolver = "3"
-members = ["civic", "civic_ui"]
+members = ["civic", "civic_client", "civic_ui"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
-bevy = { version = "0.20", default-features = false, features = ["ui", "png"] }
+bevy = { version = "0.20", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

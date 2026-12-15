@@ -1,7 +1,6 @@
 //! Information shared by the application window and title screen.
 
 pub const NAME: &str = "Civic";
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COPYRIGHT_YEAR: &str = "2027";
 pub const DEVELOPER: &str = "Ruffz Studios";
 pub const WEBSITE: &str = "https://civic.play";

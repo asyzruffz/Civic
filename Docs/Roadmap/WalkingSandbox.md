@@ -8,7 +8,7 @@ Deliver a small, single-player sandbox that opens from the title screen and lets
 
 Include one small 3D area, one visible player character, keyboard and mouse controls, and a rotatable camera that keeps the character and surrounding space visible. Use simple placeholder geometry or suitable imported assets; a finished district and polished art are not prerequisites. Keep the area traversable and its edges clear, with boundaries that prevent the character from leaving the playable space. Show the controls to the player.
 
-Do not include multiplayer, accounts, persistence or save loading, quests, jobs, progression, interactions, NPCs, economy, or a gameplay loop in this iteration. Continue remains disabled until save loading exists.
+Do not include multiplayer, accounts, persistence or save loading, quests, jobs, progression, interactions, NPCs, economy, or a gameplay loop in this iteration. Continue remains unavailable until save loading exists.
 
 ## Camera, controls, and interface
 
@@ -23,8 +23,8 @@ Follow the [game systems architecture](../Design/GameArchitecture.md): introduce
 
 ## Implementation plan
 
-- [ ] Connect an enabled Play action on the title screen to the sandbox. The current title screen has a disabled New game action; adapt its label and behavior for this entry point. Starting play must not create or modify a save.
-- [ ] Introduce `civic_game` and `civic_client` with feature plugins and make `civic` the application composition root. Move title-screen behavior into the client library and showcase composition alongside `civic_ui`, preserving runnable entry points.
+- [ ] Connect Play on the title screen to the sandbox. It currently opens About as a placeholder. Starting play must not create or modify a save.
+- [ ] Introduce `civic_game` and feature plugins, and extend `civic_client` for gameplay presentation. `civic` composes the application; the title screen and UI showcase already live in their respective libraries.
 - [ ] Add application states and scene setup/cleanup so title-screen UI is removed when the sandbox opens and sandbox entities belong to the sandbox state. Provide a way to return to the title screen and start again without duplicated entities.
 - [ ] Build a small, lit 3D ground area with visible boundaries, a player spawn point, and the elevated following camera. Implement horizontal rotation around the player and tune framing for visibility.
 - [ ] Implement camera-relative WASD movement on the ground plane, with consistent speed across frame rates and diagonal directions. Stop on release and keep the player within the playable area. Orient the character in the direction of movement if the chosen representation makes facing visible.
@@ -34,7 +34,7 @@ Follow the [game systems architecture](../Design/GameArchitecture.md): introduce
 
 ## Acceptance checks
 
-- Launch the game using the documented command. Play is enabled and opens the sandbox; Continue remains disabled.
+- Launch the game using the documented command. Play opens the sandbox; Continue remains unavailable.
 - The title UI disappears and a visible character appears on a lit ground area with the camera showing enough space to navigate.
 - WASD moves the character in the displayed screen-relative directions before and after camera rotation; movement stops on release, diagonal movement is not faster, and movement remains consistent at different frame rates.
 - Middle-mouse dragging rotates the elevated camera around the player. The character remains visible and the ground remains readable during movement and rotation.

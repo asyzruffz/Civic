@@ -1,8 +1,8 @@
 # Civic UI implementation
 
-Run `cargo run --manifest-path Codes/Cargo.toml -p civic --example ui_showcase` from the repository root. The showcase opens a 1440 × 900 window and loads `Assets` relative to the executable crate's build-time manifest directory. Packaged applications should configure their own asset root. Cargo uses the workspace's normal `Codes/target` directory. The main executable opens the [title screen](Title-screen.md).
+Run `cargo run --manifest-path Codes/Cargo.toml -p civic_ui --example ui_showcase` from the repository root. The showcase opens a 1440 × 900 window and loads `Assets` relative to the UI crate's build-time manifest directory. Packaged applications should configure their own asset root. Cargo uses the workspace's normal `Codes/target` directory. The main executable opens the [title screen](Title-screen.md).
 
-The reusable code is split into `foundation.rs`, `basic.rs`, and the `widgets/` modules for controls, navigation, data display, and feedback. The executable's `showcase/` modules compose the same components into one screen. Add `CivicUiPlugin`, load `UiAssets` with `AssetServer`, and insert the asset resource before spawning components.
+The reusable code is split into `foundation.rs`, `basic.rs`, and the `widgets/` modules for controls, navigation, data display, and feedback. The UI crate's example `showcase/` modules compose the same components into one screen. Add `CivicUiPlugin`, load `UiAssets` with `AssetServer`, and insert the asset resource before spawning components.
 
 The reusable surfaces use the 64 × 64 textures in `Assets/UI/surfaces`, with a 20 px nine-slice and Bevy's `VisualBox::BorderBox` so the bevel extends behind component padding. The textures contain directional raised or recessed edge shading; raised surfaces share dark contact and diffuse shadows. `Elevation` and `elevation_shadow` provide five levels from flat through popover. Regenerate the textures with `python Assets/UI/generate-neumorphic.py`. Interactive controls retain keyboard focus behavior without drawing a focus border.
 

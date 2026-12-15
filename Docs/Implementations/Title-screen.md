@@ -2,6 +2,6 @@
 
 Run `cargo run --manifest-path Codes/Cargo.toml -p civic` to open the title screen. `TitleScreenPlugin` centers `Assets/Images/Title.png` and the shared Civic UI controls on the default surface color. The corner version indicator uses the crate's package version. The window has a 960 × 640 minimum size.
 
-About opens an in-place description and version, and Back returns to the menu. The game name, description, and copyright, contact, and policy details are defined in `app_info.rs`, while the version comes from Cargo's package metadata. The website link opens in the default browser. The policy text links are disabled until their destinations are provided. Quit closes the application. New game and Continue are intentionally disabled until gameplay and save loading exist; the screen does not create or alter saves. Menu navigation uses Bevy's tab-navigation plugin.
+About opens an in-place description and version, and Back returns to the menu. Play and Settings currently open that same About panel as placeholders. The game name, description, and copyright, contact, and policy details are defined in `civic_client`'s `app_info.rs`; `civic` supplies its package version to the title-screen plugin. The website, support, and policy links open their configured destinations in the default browser. Quit closes the application. There is no Continue action or save loading yet; the screen does not create or alter saves. Menu navigation uses Bevy's tab-navigation plugin.
 
-The component showcase remains available separately with `cargo run --manifest-path Codes/Cargo.toml -p civic --example ui_showcase`.
+The component showcase remains available separately with `cargo run --manifest-path Codes/Cargo.toml -p civic_ui --example ui_showcase`.

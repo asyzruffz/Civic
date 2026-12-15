@@ -6,15 +6,15 @@
 
 Organize code around shared game simulation, client presentation, and application composition. Iterations select which features to deliver within these boundaries. The walking sandbox is the first use of the movement and world systems, not a separate game architecture.
 
-This is a planned structure. The current workspace contains only `civic` and `civic_ui`; existing title-screen and showcase code resides in `civic`.
+The current workspace contains `civic`, `civic_client`, and `civic_ui`. The title screen lives in `civic_client`, and the showcase is an example in `civic_ui`. The game simulation and server crates below remain planned.
 
 ## Workspace and dependencies
 
 | Crate | Responsibility | Delivery |
 | --- | --- | --- |
-| `civic` | Client executable: configuration, engine/plugin registration, and application composition. | Existing; reduce to composition during the walking iteration. |
+| `civic` | Client executable: configuration, engine/plugin registration, and application composition. | Existing. |
 | `civic_game` | Library of shared domain types, ECS components, rules, and simulation plugins. Depends on the required non-rendering Bevy facilities, never on client UI or server infrastructure. | Introduce for the walking iteration. |
-| `civic_client` | Client library: application screens and flow, input mapping, camera, rendering, animation, audio, and game-specific HUD. Depends on `civic_game` and `civic_ui`. | Introduce for the walking iteration. |
+| `civic_client` | Client library: application screens and flow, input mapping, camera, rendering, animation, audio, and game-specific HUD. Depends on `civic_ui`; add `civic_game` when simulation is introduced. | Existing title screen; extend during the walking iteration. |
 | `civic_ui` | Reusable UI components, theme, and assets. Contains no gameplay rules or application flow. | Existing; continue using its showcase as the visual reference. |
 | `civic_headless` | Dedicated-server executable: configuration, headless engine setup, and server/plugin composition. | Later online iteration. |
 | `civic_server` | Server library: session lifecycle, authority checks, persistence, transport integration, and world operations. Depends on `civic_game`. | Introduce with dedicated-server implementation. |
@@ -22,7 +22,7 @@ This is a planned structure. The current workspace contains only `civic` and `ci
 
 Dependency direction is from applications and adapters toward shared rules. `civic_game` does not depend on `civic_client`, `civic_server`, or `civic_protocol`; adapters translate external requests into game operations. `civic_ui` remains independent of `civic_game`. Neither executable owns feature systems. Do not create empty future crates during the walking iteration.
 
-Move title-screen behavior and client metadata into `civic_client`, passing executable-specific values such as the displayed version through configuration. Move showcase composition alongside the UI library, preserving a documented runnable example. Keep asset-root and window configuration in the client executable.
+Title-screen behavior and client metadata live in `civic_client`, with the executable's displayed version passed through plugin configuration. Showcase composition lives alongside the UI library as a runnable example. Asset-root and window configuration remain in the client executable.
 
 ## Feature modules
 
@@ -68,7 +68,7 @@ Keep Bevy defaults disabled in shared dependency configuration. Enable windowing
 
 ## First iteration delivery and validation
 
-1. Create `civic_game` and `civic_client`, define their plugin/configuration interfaces, and relocate client feature code from `civic`.
+1. Introduce `civic_game` and its plugin/configuration interfaces; extend `civic_client` for gameplay presentation.
 2. Implement only session, area, character, and movement simulation plus the client flow, controls, camera, visuals, and HUD required by the [sandbox plan](../Roadmap/WalkingSandbox.md).
 3. Check that movement and bounds can run in a small Bevy test app without window/render/UI plugins. Verify diagonal speed, bounds, and movement over equivalent simulated durations.
 4. Check formatting, compilation, and applicable linting for the changed packages. Run the title-to-sandbox acceptance checks, including rotation, UI input handling, and repeated session entry. Verify the relocated UI showcase still runs.

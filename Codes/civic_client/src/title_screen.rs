@@ -13,11 +13,17 @@ use civic_ui::{self as ui, ButtonStyle, UiAssets};
 
 use crate::app_info;
 
-pub struct TitleScreenPlugin;
+pub struct TitleScreenPlugin {
+    pub version: &'static str,
+}
+
+#[derive(Resource)]
+struct AppVersion(&'static str);
 
 impl Plugin for TitleScreenPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<MenuView>()
+        app.insert_resource(AppVersion(self.version))
+            .init_resource::<MenuView>()
             .add_systems(Startup, setup)
             .add_systems(Update, sync_menu_view);
     }
@@ -45,7 +51,7 @@ struct AboutButton;
 #[derive(Component)]
 struct BackButton;
 
-fn setup(mut commands: Commands, server: Res<AssetServer>) {
+fn setup(mut commands: Commands, server: Res<AssetServer>, version: Res<AppVersion>) {
     let assets = UiAssets::load(&server);
     let logo = server.load("Images/Title.png");
     commands.insert_resource(assets.clone());
@@ -107,12 +113,12 @@ fn setup(mut commands: Commands, server: Res<AssetServer>) {
                 .with_children(|container| {
                     container
                         .spawn(ui::panel(&assets))
-                        .with_children(|panel| spawn_about(panel, &assets));
+                        .with_children(|panel| spawn_about(panel, &assets, version.0));
                 });
             });
             root.spawn((
                 ui::text(
-                    format!("v{}", app_info::VERSION),
+                    format!("v{}", version.0),
                     assets.medium.clone(),
                     11.0,
                     ui::MUTED,
@@ -163,7 +169,7 @@ fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
         });
 }
 
-fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
+fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets, version: &str) {
     panel.spawn(ui::text(
         format!("About {}", app_info::NAME),
         assets.bold.clone(),
@@ -177,7 +183,7 @@ fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
         ui::INK,
     ));
     panel.spawn(ui::text(
-        format!("Version {}", app_info::VERSION),
+        format!("Version {version}"),
         assets.medium.clone(),
         12.0,
         ui::MUTED,

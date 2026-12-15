@@ -14,7 +14,7 @@ For each commissioned or imported resource, record its owner, source, license/pe
 | Inter fonts | Regular, Medium, SemiBold, and Bold files and `OFL.txt` in `Assets/Fonts/Inter/`. | Retain license; review glyph coverage and fallback fonts. |
 | UI surfaces | Nine PNG files in `Assets/UI/surfaces/` and generation scripts. | Map to game screens and verify scaling, focus, and accessibility. |
 | UI icons | 15 named icons in each of `Assets/UI/icons/` and `Assets/UI/icons-light/`. | Map to actions and identify missing game-specific icons. |
-| UI implementation | `civic_ui`, UI showcase, and title screen. | Integrate game screens; title screen New game and Continue are disabled. |
+| UI implementation | `civic_ui`, UI showcase, and title screen. | Integrate game screens; Play currently opens About and Continue is absent. |
 | Kenney 3D library | [Source inventory](../Implementations/Kenney-3D-assets.md) describes `E:/Data/Kenney/` as an external candidate library. No models were recorded as imported. | Verify source access and each license; select, import, test, and record assets and dependencies. |
 
 ## Authored content packages

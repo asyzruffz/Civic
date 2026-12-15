@@ -1,0 +1,12 @@
+[package]
+name = "civic_client"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["ui", "png"] }
+
+civic_ui = { path = "../civic_ui" }
+
+[lints]
+workspace = true

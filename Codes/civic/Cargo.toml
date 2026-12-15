@@ -4,8 +4,9 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-bevy.workspace = true
+bevy = { workspace = true, features = ["ui", "png"] }
 
+civic_client = { path = "../civic_client" }
 civic_ui = { path = "../civic_ui" }
 
 [dev-dependencies]

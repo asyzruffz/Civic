@@ -4,10 +4,8 @@ use bevy::{
     prelude::*,
     window::{Window, WindowPlugin, WindowResizeConstraints, WindowResolution},
 };
+use civic_client::{NAME, TitleScreenPlugin};
 use civic_ui::CivicUiPlugin;
-
-mod app_info;
-mod title_screen;
 
 fn main() {
     App::new()
@@ -19,7 +17,7 @@ fn main() {
                 })
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        title: app_info::NAME.into(),
+                        title: NAME.into(),
                         resolution: WindowResolution::new(1440, 900),
                         resize_constraints: WindowResizeConstraints {
                             min_width: 960.0,
@@ -34,7 +32,9 @@ fn main() {
         .add_plugins((
             TabNavigationPlugin,
             CivicUiPlugin,
-            title_screen::TitleScreenPlugin,
+            TitleScreenPlugin {
+                version: env!("CARGO_PKG_VERSION"),
+            },
         ))
         .run();
 }
