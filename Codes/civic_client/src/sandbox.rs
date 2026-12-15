@@ -1,8 +1,6 @@
 use crate::flow::Screen;
 use bevy::prelude::*;
 
-mod camera;
-mod controls;
 mod hud;
 mod scene;
 
@@ -13,22 +11,15 @@ struct SandboxEntity;
 
 impl Plugin for SandboxPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<camera::Orbit>()
-            .add_systems(OnEnter(Screen::Sandbox), (scene::setup, hud::setup))
+        app.add_systems(OnEnter(Screen::Sandbox), (scene::setup, hud::setup))
             .add_systems(OnExit(Screen::Sandbox), cleanup)
-            .add_systems(
-                PreUpdate,
-                controls::read_input
-                    .after(bevy::input::InputSystems)
-                    .run_if(in_state(Screen::Sandbox)),
-            )
-            .add_systems(
-                PostUpdate,
-                (scene::sync_character, camera::follow)
-                    .chain()
-                    .before(bevy::transform::TransformSystems::Propagate)
-                    .run_if(in_state(Screen::Sandbox)),
-            );
+            .add_systems(Update, return_to_title.run_if(in_state(Screen::Sandbox)));
+    }
+}
+
+fn return_to_title(keys: Res<ButtonInput<KeyCode>>, mut next: ResMut<NextState<Screen>>) {
+    if keys.just_pressed(KeyCode::Escape) {
+        next.set(Screen::Title);
     }
 }
 

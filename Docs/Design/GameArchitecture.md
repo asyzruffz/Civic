@@ -30,8 +30,9 @@ Begin with the following modules; each owns its related types and systems and ex
 
 | Library | Initial modules | Owns |
 | --- | --- | --- |
-| `civic_game` | `world`, `movement`; later `session`, `character` as their scope grows | Area bounds, character state, movement intent and movement rules; later shared session lifecycle. |
-| `civic_client` | `flow`, `title_screen`, `sandbox` with `controls`, `camera`, `scene`, `hud` | Screen transitions, title and HUD composition, local control mapping, orbit/follow camera, scene visuals and character presentation. |
+| `civic_game` | `world`, `character`, `movement`; later `session` | Area bounds, character state, movement intent, resolved velocity, and movement rules; later shared session lifecycle. |
+| `civic_client` | `input`, `camera`, `character`, `animation`, `assets` | Reusable control mapping, targeted camera, character presentation, rig binding/playback, and typed asset loading. See [client systems](../Implementations/Client-systems.md). |
+| `civic_client` | `flow`, `title_screen`, `loading_screen`, `sandbox` with `scene`, `hud` | Screen transitions, loading feedback, scene assembly, and screen-specific UI. |
 
 Each library has a small `lib.rs` exporting its supported configuration, plugins, and integration types. Use feature-local files such as `movement.rs`, expanding to `movement/components.rs` and `movement/systems.rs` when useful. Keep implementation details private or `pub(crate)`; expose only what another crate actually needs. Avoid a global collection of unrelated components, systems, or miscellaneous utilities.
 

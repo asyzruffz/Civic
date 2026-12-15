@@ -1,14 +1,12 @@
-use crate::WalkingArea;
+use crate::{Character, Position, WalkingArea};
 use bevy::prelude::*;
-
-#[derive(Component)]
-pub struct Character;
-
-#[derive(Component, Default)]
-pub struct Position(pub Vec2);
 
 #[derive(Component, Default)]
 pub struct MoveIntent(pub Vec2);
+
+/// Actual velocity after world constraints, suitable for presentation and replication.
+#[derive(Component, Default)]
+pub struct Velocity(pub Vec2);
 
 pub struct SimulationPlugin;
 
@@ -22,12 +20,14 @@ impl Plugin for SimulationPlugin {
 fn move_characters(
     time: Res<Time<Fixed>>,
     area: Res<WalkingArea>,
-    mut characters: Query<(&mut Position, &MoveIntent), With<Character>>,
+    mut characters: Query<(&mut Position, &MoveIntent, &mut Velocity), With<Character>>,
 ) {
     let limit = (area.half_size - Vec2::splat(area.character_radius)).max(Vec2::ZERO);
-    for (mut position, intent) in &mut characters {
+    for (mut position, intent, mut velocity) in &mut characters {
+        let previous = position.0;
         position.0 = (position.0 + intent.0.clamp_length_max(1.0) * 3.5 * time.delta_secs())
             .clamp(-limit, limit);
+        velocity.0 = (position.0 - previous) / time.delta_secs().max(f32::EPSILON);
     }
 }
 
@@ -41,7 +41,12 @@ mod tests {
             .add_plugins(SimulationPlugin);
         let entity = app
             .world_mut()
-            .spawn((Character, Position::default(), MoveIntent(direction)))
+            .spawn((
+                Character,
+                Position::default(),
+                MoveIntent(direction),
+                Velocity::default(),
+            ))
             .id();
         for _ in 0..ticks {
             app.world_mut()

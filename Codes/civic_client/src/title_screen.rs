@@ -12,6 +12,7 @@ use bevy::{
 use civic_ui::{self as ui, ButtonStyle, UiAssets};
 
 use crate::app_info;
+use crate::assets::ClientAssets;
 use crate::flow::Screen;
 
 pub struct TitleScreenPlugin {
@@ -56,10 +57,13 @@ struct AboutButton;
 #[derive(Component)]
 struct BackButton;
 
-fn setup(mut commands: Commands, server: Res<AssetServer>, version: Res<AppVersion>) {
-    let assets = UiAssets::load(&server);
-    let logo = server.load("Images/Title.png");
-    commands.insert_resource(assets.clone());
+fn setup(
+    mut commands: Commands,
+    assets: Res<UiAssets>,
+    catalog: Res<ClientAssets>,
+    version: Res<AppVersion>,
+) {
+    let logo = catalog.title.clone();
     commands.insert_resource(MenuView::Main);
     commands.spawn((Camera2d, TitleEntity));
 
@@ -145,7 +149,7 @@ fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
         ui::button(assets, "Play", ButtonStyle::Primary),
         PlayButton,
         TabIndex(0),
-        observe(|_: On<Activate>, mut next: ResMut<NextState<Screen>>| next.set(Screen::Sandbox)),
+        observe(|_: On<Activate>, mut next: ResMut<NextState<Screen>>| next.set(Screen::Loading)),
     ));
     panel.spawn((
         ui::button(assets, "Settings", ButtonStyle::Secondary),

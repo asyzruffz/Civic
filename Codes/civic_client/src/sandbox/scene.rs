@@ -1,19 +1,19 @@
-use super::{
-    SandboxEntity,
-    camera::{FollowCamera, Orbit},
+use super::SandboxEntity;
+use crate::{
+    assets::ClientAssets,
+    camera::{ControlledCamera, OrbitCamera},
+    character::{LocallyControlled, spawn_character},
 };
 use bevy::prelude::*;
-use civic_game::{Character, MoveIntent, Position, WalkingArea};
+use civic_game::WalkingArea;
 
 pub(super) fn setup(
     mut commands: Commands,
     area: Res<WalkingArea>,
-    server: Res<AssetServer>,
+    assets: Res<ClientAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut orbit: ResMut<Orbit>,
 ) {
-    orbit.0 = 0.0;
     let ground = materials.add(Color::srgb(0.43, 0.57, 0.37));
     let stone = materials.add(Color::srgb(0.68, 0.65, 0.55));
     commands.spawn((
@@ -62,23 +62,8 @@ pub(super) fn setup(
             Transform::from_xyz(x as f32 * 2.0, 0.01, 0.0),
         ));
     }
-    commands
-        .spawn((
-            SandboxEntity,
-            Character,
-            Position::default(),
-            MoveIntent::default(),
-            Transform::default(),
-            Visibility::default(),
-        ))
-        .with_children(|parent| {
-            parent.spawn((
-                WorldAssetRoot(
-                    server.load(GltfAssetLabel::Scene(0).from_asset("3D/characters/resident.glb")),
-                ),
-                Transform::from_scale(Vec3::splat(1.8)),
-            ));
-        });
+    let character = spawn_character(&mut commands, &assets.character, Vec2::ZERO);
+    commands.entity(character).insert(SandboxEntity);
     commands.spawn((
         SandboxEntity,
         DirectionalLight {
@@ -88,21 +73,16 @@ pub(super) fn setup(
         },
         Transform::from_xyz(6.0, 12.0, 8.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
-    commands.spawn((
-        SandboxEntity,
-        Camera3d::default(),
-        FollowCamera,
-        Transform::default(),
-    ));
-}
-
-pub(super) fn sync_character(
-    mut players: Query<(&Position, &MoveIntent, &mut Transform), With<Character>>,
-) {
-    for (position, intent, mut transform) in &mut players {
-        transform.translation = Vec3::new(position.0.x, 0.02, position.0.y);
-        if intent.0.length_squared() > 0.001 {
-            transform.rotation = Quat::from_rotation_y(intent.0.x.atan2(intent.0.y));
-        }
-    }
+    let camera = commands
+        .spawn((
+            SandboxEntity,
+            Camera3d::default(),
+            ControlledCamera,
+            OrbitCamera::new(character),
+            Transform::default(),
+        ))
+        .id();
+    commands
+        .entity(character)
+        .insert(LocallyControlled { camera });
 }

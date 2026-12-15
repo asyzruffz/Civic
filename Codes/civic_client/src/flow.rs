@@ -4,5 +4,6 @@ use bevy::prelude::*;
 pub(crate) enum Screen {
     #[default]
     Title,
+    Loading,
     Sandbox,
 }

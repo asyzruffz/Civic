@@ -1,7 +1,13 @@
 //! Client presentation and application screens.
 
+pub mod animation;
 mod app_info;
+pub mod assets;
+pub mod camera;
+pub mod character;
 mod flow;
+pub mod input;
+mod loading_screen;
 mod sandbox;
 mod title_screen;
 
@@ -16,6 +22,12 @@ pub struct CivicClientPlugin {
 impl Plugin for CivicClientPlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<flow::Screen>().add_plugins((
+            assets::ClientAssetsPlugin,
+            input::PlayerInputPlugin,
+            camera::OrbitCameraPlugin,
+            character::CharacterPresentationPlugin,
+            animation::AnimationPlaybackPlugin,
+            loading_screen::LoadingScreenPlugin,
             title_screen::TitleScreenPlugin {
                 version: self.version,
             },
