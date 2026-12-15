@@ -5,6 +5,7 @@ mod app_info;
 pub mod assets;
 pub mod camera;
 pub mod character;
+mod console;
 mod flow;
 pub mod input;
 mod loading_screen;
@@ -25,6 +26,7 @@ impl Plugin for CivicClientPlugin {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
             input::PlayerInputPlugin,
+            console::ConsolePlugin,
             camera::OrbitCameraPlugin,
             character::CharacterPresentationPlugin,
             animation::AnimationPlaybackPlugin,

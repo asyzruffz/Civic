@@ -30,6 +30,7 @@ impl Plugin for PauseMenuPlugin {
                 PreUpdate,
                 toggle
                     .after(bevy::input::InputSystems)
+                    .after(crate::console::ConsoleToggle)
                     .before(ControlSystems::Sample),
             )
             .add_systems(Update, sync);
@@ -82,10 +83,10 @@ fn toggle(
 ) {
     if !screen.get().is_gameplay() {
         menu.open = false;
-    } else if keys.just_pressed(KeyCode::Escape) {
+    } else if !blocked.console && keys.just_pressed(KeyCode::Escape) {
         menu.open = !menu.open;
     }
-    blocked.0 = menu.open;
+    blocked.pause_menu = menu.open;
     paused.0 = menu.open;
 }
 
@@ -116,7 +117,7 @@ mod tests {
         app.world_mut().insert_resource(State::new(Screen::Sandbox));
         app.update();
         assert!(app.world().resource::<PauseMenu>().open);
-        assert!(app.world().resource::<GameplayInputBlocked>().0);
+        assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
         assert!(app.world().resource::<SimulationPaused>().0);
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
@@ -133,7 +134,7 @@ mod tests {
         app.world_mut().resource_mut::<PauseMenu>().open = true;
         app.world_mut().insert_resource(State::new(Screen::Title));
         app.update();
-        assert!(!app.world().resource::<GameplayInputBlocked>().0);
+        assert!(!app.world().resource::<GameplayInputBlocked>().pause_menu);
         assert!(!app.world().resource::<SimulationPaused>().0);
     }
 }

@@ -11,7 +11,10 @@ pub struct PlayerInputPlugin;
 
 /// Blocks local gameplay devices while a menu or another client overlay is active.
 #[derive(Resource, Default)]
-pub struct GameplayInputBlocked(pub bool);
+pub struct GameplayInputBlocked {
+    pub pause_menu: bool,
+    pub console: bool,
+}
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ControlSystems {
@@ -55,7 +58,8 @@ fn sample(
     blocked: Res<GameplayInputBlocked>,
 ) {
     *input = PlayerInput::default();
-    if blocked.0
+    if blocked.pause_menu
+        || blocked.console
         || !windows.single().is_ok_and(|window| window.focused)
         || ui.iter().any(|(hovered, pressed)| hovered.get() || pressed)
         || keys.pressed(KeyCode::Escape)

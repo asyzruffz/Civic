@@ -2,7 +2,7 @@
 
 [Iteration plan](../Roadmap/WalkingSandbox.md) · [Architecture](../Design/GameArchitecture.md) · [Asset sources](Kenney-3D-assets.md)
 
-Run `cargo run --manifest-path Codes/Cargo.toml -p civic`, then select Play. WASD walks relative to the screen, holding either Shift runs, and middle-mouse dragging rotates the elevated camera. Escape opens the gameplay pause menu; Escape or Resume closes it. Return to Menu returns to the title, and Quit closes the application. Settings is disabled until a settings screen exists. Losing window focus stops movement. Each entry starts a fresh character at the center of the area; there are no saves or network dependencies.
+Run `cargo run --manifest-path Codes/Cargo.toml -p civic`, then select Play. WASD walks relative to the screen, holding either Shift runs, and middle-mouse dragging rotates the elevated camera. Backquote toggles the [command console](Debug-console.md). Escape opens the gameplay pause menu; Escape or Resume closes it. Return to Menu returns to the title, and Quit closes the application. Settings is disabled until a settings screen exists. Losing window focus stops movement. Each entry starts a fresh character at the center of the area; there are no saves or network dependencies.
 
 `civic` composes the engine, `SimulationPlugin`, `CivicUiPlugin`, and `CivicClientPlugin`. `civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, and `WalkingArea`. Fixed-step movement normalizes input, uses configurable walking and running speeds, and keeps the character center within the area minus its radius. Actual velocity is calculated after boundary constraints. A headless test app exercises movement without rendering or input plugins.
 
