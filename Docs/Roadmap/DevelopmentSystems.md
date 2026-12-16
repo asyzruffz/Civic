@@ -14,7 +14,7 @@ Use this as an implementation checklist. An unchecked item is not verified as co
 
 ## Planned application boundaries
 
-Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` composes the client application, `civic_game` owns shared rules and simulation, `civic_client` owns client input and presentation, and `civic_ui` supplies reusable interface components. The future `civic_headless` executable composes `civic_server` and shared simulation. The [walking sandbox](../Implementations/Walking-sandbox.md) provides the first slice of this structure; networking and server infrastructure follow later.
+Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` composes the client application, `civic_game` owns shared rules and simulation, `civic_client` owns client input and presentation, and `civic_ui` supplies reusable interface components. The future `civic_headless` executable composes `civic_server` and shared simulation. The [walking sandbox](../Implementations/Runtime.md#sandbox-and-controls) provides the first slice of this structure; networking and server infrastructure follow later.
 
 ## Code systems
 

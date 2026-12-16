@@ -1,6 +1,6 @@
 # Gameplay console
 
-[Walking sandbox](Walking-sandbox.md) · [Client systems](Client-systems.md)
+[Implementation guides](README.md) · [Runtime](Runtime.md)
 
 During gameplay, press the backquote key to open or close the console. Enter a command and press Enter. The console blocks movement and camera input while open; it does not pause simulation. Escape does not open the pause menu while the console is open. Tuning applies immediately and lasts for the current application session; it is not saved.
 

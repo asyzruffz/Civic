@@ -1,0 +1,52 @@
+# Assets and sources
+
+[Implementation guides](README.md) · [Runtime](Runtime.md) · [UI library](UI.md) · [Content inventory](../Roadmap/ContentResources.md)
+
+The game and UI showcase configure the repository's `Assets/` directory as their development asset root. Load paths relative to that directory, for example `Images/Title.png` or `UI/surfaces/raised.png`. This root is distinct from Bevy's conventional lowercase `assets` directory on case-sensitive systems. Packaged applications need their own asset-root configuration. The client enables Bevy features needed for UI, 3D, glTF, and PNG; verify additional requirements when importing other formats.
+
+## Runtime resources
+
+| Resource | Location and source |
+| --- | --- |
+| Title image | `Assets/Images/Title.png`; source rights, editable original, and packaging still need verification. |
+| Fonts | Inter Regular, Medium, SemiBold, and Bold in `Assets/Fonts/Inter/`; see the [font notice](../../Assets/Fonts/README.md) and included OFL license. Check glyph coverage and fallback fonts for target languages. |
+| UI surfaces | Nine 64 × 64 RGBA textures in `Assets/UI/surfaces/`: `base`, `raised`, `inset`, `pressed`, `primary`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. Generate them with `python Assets/UI/generate-neumorphic.py`. |
+| UI icons | The dark `Assets/UI/icons/` and light `Assets/UI/icons-light/` sets contain 15 transparent 64 × 64 PNGs each. `UiAssets` loads calendar, info, search, and the light check icon. Regenerate on Windows with `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1`. |
+| Player model | `Assets/3D/characters/player-character.glb`, derived from Animated Characters Protagonists' `Models/GLB format/character-medium.glb`. |
+| Player skin | `Assets/3D/characters/textures/adventurer.png`, from `Skins/adventurer.png` in that collection. |
+| Player animations | `Assets/3D/characters/animations/idle.glb`, `walk.glb`, and `run.glb`, from corresponding files in `Animations/GLB format/`. Each uses clip index 1, after the targeting pose. |
+
+The UI textures contain no text or behavior; compose those with UI nodes. The [UI guide](UI.md) documents slicing, components, and visual conventions. The [3D notice](../../Assets/3D/NOTICE.md) records the Kenney source and CC0 terms; the collection's source license permits commercial use and modification without required attribution. Recheck the source license for each import and update the shared notice when needed.
+
+## Character import
+
+The local source collection is `E:/Data/Kenney/Animated Characters Protagonists/`; it is external to the repository. To regenerate the imported character, skin, and locomotion clips:
+
+```sh
+python Assets/3D/import-protagonist.py "E:/Data/Kenney/Animated Characters Protagonists"
+```
+
+The importer checks for CC0 in the source license and verifies each animation channel's skeleton path against the model. It assigns the adventurer skin, gives the runtime model and mesh game-specific names, removes an unsupported secondary color attribute, and strips duplicate reference meshes, materials, and skins from animation files while retaining animation channels and skeleton paths. The original model, clips, skins, and editable source remain in the external collection. `CharacterAssets` in the client catalog binds the runtime scene and clip handles; see [Runtime](Runtime.md).
+
+For other imports, select only needed files, verify their dependencies and appearance in game, and include textures, skins, or animations when required. Place them under `Assets/3D/` by game feature and purpose, using descriptive lowercase, hyphen-separated names and meaningful variant names. Avoid source-library and kit names in runtime asset names. Update references after renaming, record provenance and licensing, and maintain one shared notice rather than copying a license into every folder.
+
+## External Kenney library
+
+`E:/Data/Kenney/` is an external source, not a runtime dependency. Each kit has `License.txt` and previews; most also have `Overview.html` and individual previews. This inventory identifies candidates, not imported or verified game content. Counts are GLB files in the source library.
+
+| Source folder | GLB files | Candidate use |
+| --- | ---: | --- |
+| Animated Characters Protagonists | 4 | Character variants, separate idle/walk/run animations and PNG skins. |
+| Building Kit | 79 | Modular building pieces, borders, doors, windows, and barricades. |
+| Car Kit | 50 | Vehicles, including an ambulance, and debris. |
+| City Kit - Commercial | 41 | Commercial buildings. |
+| City Kit - Industrial | 37 | Industrial buildings. |
+| City Kit - Roads | 95 | Roads, bridges, barriers, utility poles, and street props. |
+| City Kit - Suburban | 40 | Residential surroundings. |
+| Furniture Kit | 140 | Indoor furniture and fixtures. |
+| Mini Characters | 43 | Character models and accessories, including mobility and medical aids. |
+| Modular Buildings | 108 | Composable building blocks, corners, doors, and windows. |
+| Nature Kit | 329 | Outdoor scenery and nature props. |
+| Road Block Kit | 317 | Modular roads, paths, and bridges. |
+
+Models are under each kit's `Models/GLB format/` folder except Furniture Kit and Nature Kit, which use `Models/GLTF format/`. Other formats remain in the source. Animated Characters Protagonists also supplies separate animation files under `Animations/GLB format/` and skins under `Skins/`.
