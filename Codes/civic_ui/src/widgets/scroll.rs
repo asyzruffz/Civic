@@ -7,7 +7,7 @@ use bevy::{
     ui_widgets::{ControlOrientation, ScrollArea, Scrollbar, ScrollbarThumb, observe},
 };
 
-use crate::{UiAssets, WHITE, raised_shadow, surface};
+use crate::{UiAssets, WHITE, pill_surface, raised_shadow};
 
 /// A vertical scrollbar targeting an entity with `ScrollArea` and scroll overflow.
 pub fn vertical_scrollbar(assets: &UiAssets, target: Entity) -> impl Bundle {
@@ -20,7 +20,7 @@ pub fn vertical_scrollbar(assets: &UiAssets, target: Entity) -> impl Bundle {
             border_radius: BorderRadius::MAX,
             ..default()
         },
-        surface(assets.inset_pill.clone(), 32.0),
+        pill_surface(assets.inset_pill.clone()),
         children![(
             ScrollbarThumb {
                 border_radius: BorderRadius::MAX,

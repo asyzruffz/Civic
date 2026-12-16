@@ -1,4 +1,4 @@
-use crate::{INK, MUTED, UiAssets, WHITE, icon, raised_shadow, surface, text};
+use crate::{INK, MUTED, UiAssets, WHITE, icon, pill_surface, raised_shadow, surface, text};
 use bevy::{
     picking::hover::Hovered,
     prelude::*,
@@ -208,7 +208,7 @@ pub fn progress(assets: &UiAssets, value: f32) -> impl Bundle {
             overflow: Overflow::clip(),
             ..default()
         },
-        surface(assets.inset_pill.clone(), 32.0),
+        pill_surface(assets.inset_pill.clone()),
         children![(
             Node {
                 width: percent(value * 100.0),
@@ -216,7 +216,7 @@ pub fn progress(assets: &UiAssets, value: f32) -> impl Bundle {
                 border_radius: BorderRadius::MAX,
                 ..default()
             },
-            surface(assets.primary_pill.clone(), 32.0)
+            pill_surface(assets.primary_pill.clone())
         )],
     )
 }

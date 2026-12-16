@@ -76,6 +76,11 @@ pub fn surface(image: Handle<Image>, border: f32) -> ImageNode {
     }
 }
 
+/// A pill surface with a nonzero center slice, including at fractional UI scales.
+pub fn pill_surface(image: Handle<Image>) -> ImageNode {
+    surface(image, 31.0)
+}
+
 /// Dark contact and diffuse shadows that lift a surface from the warm background.
 pub fn raised_shadow(distance: f32, blur: f32) -> BoxShadow {
     BoxShadow(vec![

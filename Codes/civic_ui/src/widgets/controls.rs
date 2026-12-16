@@ -1,4 +1,4 @@
-use crate::{Checked, INK, UiAssets, WHITE, raised_shadow, surface, text};
+use crate::{Checked, INK, UiAssets, WHITE, pill_surface, raised_shadow, text};
 use bevy::{
     prelude::*,
     ui::Checked as RadioChecked,
@@ -45,7 +45,7 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                     },
                     ..default()
                 },
-                surface(assets.inset_pill.clone(), 32.0),
+                pill_surface(assets.inset_pill.clone()),
                 children![
                     (
                         SwitchColor,
@@ -58,7 +58,7 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                             border_radius: BorderRadius::MAX,
                             ..default()
                         },
-                        surface(assets.primary_pill.clone(), 32.0),
+                        pill_surface(assets.primary_pill.clone()),
                         if checked {
                             Visibility::Inherited
                         } else {
@@ -121,7 +121,7 @@ pub fn radio_option(assets: &UiAssets, label: impl Into<String>, selected: bool)
                     justify_content: JustifyContent::Center,
                     ..default()
                 },
-                surface(assets.inset_pill.clone(), 32.0),
+                pill_surface(assets.inset_pill.clone()),
                 children![(
                     RadioDot,
                     Node {
@@ -130,7 +130,7 @@ pub fn radio_option(assets: &UiAssets, label: impl Into<String>, selected: bool)
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    surface(assets.primary_pill.clone(), 32.0),
+                    pill_surface(assets.primary_pill.clone()),
                     if selected {
                         Visibility::Inherited
                     } else {
@@ -182,7 +182,7 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
                     overflow: Overflow::clip(),
                     ..default()
                 },
-                surface(assets.inset_pill.clone(), 32.0),
+                pill_surface(assets.inset_pill.clone()),
                 children![(
                     SliderFill,
                     Node {
@@ -191,7 +191,7 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    surface(assets.primary_pill.clone(), 32.0)
+                    pill_surface(assets.primary_pill.clone())
                 )]
             ),
             (
