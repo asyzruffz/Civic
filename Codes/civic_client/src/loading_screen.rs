@@ -49,12 +49,7 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
             .with_children(|wrapper| {
                 wrapper.spawn(ui::panel(&assets)).with_children(|panel| {
                     panel.spawn((
-                        ui::text(
-                            "Loading character and animations…",
-                            assets.regular.clone(),
-                            16.0,
-                            ui::INK,
-                        ),
+                        ui::text("Loading the market…", assets.regular.clone(), 16.0, ui::INK),
                         LoadingMessage,
                         Node {
                             max_width: px(600),
@@ -104,7 +99,7 @@ fn update(
         }
         AssetStatus::Loading => {
             for mut text in &mut messages {
-                text.0 = "Loading character and animations…".into();
+                text.0 = "Loading the market…".into();
             }
         }
     }

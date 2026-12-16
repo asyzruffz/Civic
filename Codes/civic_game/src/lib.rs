@@ -7,4 +7,4 @@ pub use character::{Character, Position};
 pub use movement::{
     MoveIntent, MovementSettings, RunIntent, SimulationPaused, SimulationPlugin, Velocity,
 };
-pub use world::PlayableArea;
+pub use world::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain};

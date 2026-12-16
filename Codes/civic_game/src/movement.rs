@@ -1,4 +1,4 @@
-use crate::{Character, PlayableArea, Position};
+use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position, Terrain};
 use bevy::prelude::*;
 
 #[derive(Component, Default)]
@@ -36,6 +36,8 @@ pub struct SimulationPlugin;
 impl Plugin for SimulationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PlayableArea>()
+            .init_resource::<AreaObstacles>()
+            .init_resource::<Terrain>()
             .init_resource::<MovementSettings>()
             .init_resource::<SimulationPaused>()
             .add_systems(FixedUpdate, move_characters);
@@ -45,6 +47,7 @@ impl Plugin for SimulationPlugin {
 fn move_characters(
     time: Res<Time<Fixed>>,
     area: Res<PlayableArea>,
+    obstacles: Res<AreaObstacles>,
     paused: Res<SimulationPaused>,
     settings: Res<MovementSettings>,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
@@ -61,10 +64,39 @@ fn move_characters(
         } else {
             settings.walk_speed
         };
-        position.0 = (position.0 + intent.0.clamp_length_max(1.0) * speed * time.delta_secs())
-            .clamp(-limit, limit);
+        let delta = intent.0.clamp_length_max(1.0) * speed * time.delta_secs();
+        position.0 =
+            move_with_obstacles(previous, delta, limit, area.clearance_radius, &obstacles.0);
         velocity.0 = (position.0 - previous) / time.delta_secs().max(f32::EPSILON);
     }
+}
+
+fn move_with_obstacles(
+    mut position: Vec2,
+    delta: Vec2,
+    limit: Vec2,
+    radius: f32,
+    obstacles: &[AreaObstacle],
+) -> Vec2 {
+    // Sweep each axis against expanded boxes, permitting sliding and preventing tunneling.
+    for axis in 0..2 {
+        let other = 1 - axis;
+        let mut target = (position[axis] + delta[axis]).clamp(-limit[axis], limit[axis]);
+        for obstacle in obstacles {
+            let min = obstacle.center - obstacle.half_size - Vec2::splat(radius);
+            let max = obstacle.center + obstacle.half_size + Vec2::splat(radius);
+            if position[other] <= min[other] || position[other] >= max[other] {
+                continue;
+            }
+            if delta[axis] > 0.0 && position[axis] <= min[axis] && target > min[axis] {
+                target = target.min(min[axis]);
+            } else if delta[axis] < 0.0 && position[axis] >= max[axis] && target < max[axis] {
+                target = target.max(max[axis]);
+            }
+        }
+        position[axis] = target;
+    }
+    position
 }
 
 #[cfg(test)]
@@ -149,5 +181,38 @@ mod tests {
         app.world_mut().get_mut::<Position>(player).unwrap().0.x = 9.15;
         app.world_mut().run_schedule(FixedUpdate);
         assert_eq!(app.world().get::<Velocity>(player).unwrap().0, Vec2::ZERO);
+    }
+
+    #[test]
+    fn obstacles_stop_large_steps_and_allow_sliding() {
+        let obstacle = AreaObstacle {
+            center: Vec2::ZERO,
+            half_size: Vec2::ONE,
+        };
+        let limit = Vec2::splat(20.0);
+        let stop = move_with_obstacles(
+            Vec2::new(-5.0, 0.0),
+            Vec2::new(10.0, 0.0),
+            limit,
+            0.5,
+            &[obstacle],
+        );
+        assert_eq!(stop, Vec2::new(-1.5, 0.0));
+        let slide = move_with_obstacles(
+            Vec2::new(-2.0, 0.0),
+            Vec2::new(2.0, 2.0),
+            limit,
+            0.5,
+            &[obstacle],
+        );
+        assert_eq!(slide, Vec2::new(-1.5, 2.0));
+        let clear = move_with_obstacles(
+            Vec2::new(-2.0, 2.0),
+            Vec2::new(4.0, 0.0),
+            limit,
+            0.5,
+            &[obstacle],
+        );
+        assert_eq!(clear, Vec2::new(2.0, 2.0));
     }
 }

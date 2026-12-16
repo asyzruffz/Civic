@@ -3,12 +3,13 @@ use super::*;
 #[test]
 fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
     let mut app = App::new();
-    app.insert_resource(PlayerInput {
-        movement: Vec2::ZERO,
-        orbit_delta: 100.0,
-        run: false,
-    })
-    .add_systems(Update, (rotate, follow).chain());
+    app.init_resource::<Terrain>()
+        .insert_resource(PlayerInput {
+            movement: Vec2::ZERO,
+            orbit_delta: 100.0,
+            run: false,
+        })
+        .add_systems(Update, (rotate, follow).chain());
     let first = app.world_mut().spawn(Position(Vec2::new(3.0, 4.0))).id();
     let second = app.world_mut().spawn(Position(Vec2::new(-4.0, -2.0))).id();
     let camera = app
@@ -34,4 +35,25 @@ fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
     let mut orbit = OrbitCamera::new(first);
     orbit.yaw = std::f32::consts::FRAC_PI_2;
     assert!((orbit.world_direction(Vec2::NEG_Y) + Vec2::X).length() < 0.001);
+}
+
+#[test]
+fn camera_follows_elevated_ground() {
+    let mut app = App::new();
+    app.insert_resource(Terrain(vec![civic_game::RaisedLanding {
+        half_width: 2.6,
+        back_z: -9.0,
+        platform_front_z: -6.0,
+        ramp_end_z: -3.0,
+        height: 0.9,
+    }]))
+    .add_systems(Update, follow);
+    let player = app.world_mut().spawn(Position(Vec2::new(0.0, -4.5))).id();
+    let camera = app
+        .world_mut()
+        .spawn((OrbitCamera::new(player), Transform::default()))
+        .id();
+    app.update();
+    let height = app.world().get::<Transform>(camera).unwrap().translation.y;
+    assert!((height - 17.25).abs() < 0.0001);
 }

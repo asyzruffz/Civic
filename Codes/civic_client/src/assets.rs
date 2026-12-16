@@ -2,7 +2,7 @@
 mod catalog;
 
 use bevy::{asset::LoadState, prelude::*};
-pub use catalog::{CharacterAssets, ClientAssets};
+pub use catalog::{CharacterAssets, ClientAssets, MarketAssets};
 
 pub struct ClientAssetsPlugin;
 

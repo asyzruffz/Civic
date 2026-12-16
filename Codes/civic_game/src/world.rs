@@ -1,5 +1,76 @@
 use bevy::prelude::*;
 
+/// Solid axis-aligned obstacle in world coordinates.
+#[derive(Clone, Copy, Debug)]
+pub struct AreaObstacle {
+    pub center: Vec2,
+    pub half_size: Vec2,
+}
+
+/// Scene-defined obstacles used by the local movement simulation.
+#[derive(Resource, Default)]
+pub struct AreaObstacles(pub Vec<AreaObstacle>);
+
+/// Raised landing with a straight ramp approaching from positive Z.
+#[derive(Clone, Copy, Debug)]
+pub struct RaisedLanding {
+    pub half_width: f32,
+    pub back_z: f32,
+    pub platform_front_z: f32,
+    pub ramp_end_z: f32,
+    pub height: f32,
+}
+
+impl RaisedLanding {
+    pub fn height_at(&self, position: Vec2) -> f32 {
+        if position.x.abs() > self.half_width
+            || position.y < self.back_z
+            || position.y > self.ramp_end_z
+        {
+            return 0.0;
+        }
+        if position.y <= self.platform_front_z {
+            return self.height;
+        }
+        self.height * (self.ramp_end_z - position.y) / (self.ramp_end_z - self.platform_front_z)
+    }
+}
+
+/// Walkable ground heights in the active area.
+#[derive(Resource, Default)]
+pub struct Terrain(pub Vec<RaisedLanding>);
+
+impl Terrain {
+    pub fn height_at(&self, position: Vec2) -> f32 {
+        self.0
+            .iter()
+            .map(|surface| surface.height_at(position))
+            .fold(0.0, f32::max)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ramp_height_interpolates_and_joins_landing() {
+        let ramp = RaisedLanding {
+            half_width: 2.6,
+            back_z: -9.0,
+            platform_front_z: -6.0,
+            ramp_end_z: -3.0,
+            height: 0.9,
+        };
+        assert_eq!(ramp.height_at(Vec2::new(0.0, -2.0)), 0.0);
+        assert_eq!(ramp.height_at(Vec2::new(0.0, -3.0)), 0.0);
+        assert!((ramp.height_at(Vec2::new(0.0, -4.5)) - 0.45).abs() < 0.0001);
+        assert_eq!(ramp.height_at(Vec2::new(0.0, -6.0)), 0.9);
+        assert_eq!(ramp.height_at(Vec2::new(0.0, -8.0)), 0.9);
+        assert_eq!(ramp.height_at(Vec2::new(3.0, -8.0)), 0.0);
+    }
+}
+
 /// The same area definition drives movement limits and client scenery.
 #[derive(Resource)]
 pub struct PlayableArea {

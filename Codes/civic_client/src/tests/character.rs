@@ -48,3 +48,30 @@ fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
         idle
     );
 }
+
+#[test]
+fn character_presentation_tracks_ramp_and_landing_height() {
+    let mut app = App::new();
+    app.insert_resource(Terrain(vec![civic_game::RaisedLanding {
+        half_width: 2.6,
+        back_z: -9.0,
+        platform_front_z: -6.0,
+        ramp_end_z: -3.0,
+        height: 0.9,
+    }]))
+    .add_systems(Update, synchronize);
+    let player = app
+        .world_mut()
+        .spawn((
+            Position(Vec2::new(0.0, -4.5)),
+            Velocity::default(),
+            Transform::default(),
+            CharacterView,
+        ))
+        .id();
+    app.update();
+    assert!((app.world().get::<Transform>(player).unwrap().translation.y - 0.47).abs() < 0.0001);
+    app.world_mut().get_mut::<Position>(player).unwrap().0.y = -7.0;
+    app.update();
+    assert!((app.world().get::<Transform>(player).unwrap().translation.y - 0.92).abs() < 0.0001);
+}

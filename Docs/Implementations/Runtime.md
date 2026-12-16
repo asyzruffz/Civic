@@ -14,11 +14,11 @@ The Rust 2024 workspace uses Bevy and contains `civic`, `civic_game`, `civic_cli
 
 The title screen displays `Assets/Images/Title.png`, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings on the title screen currently opens About as a placeholder. Quit exits. There is no Continue action or save loading. Game metadata is in `civic_client/src/app_info.rs`.
 
-`ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, skin, and animation assets, including recursive dependencies. The loading screen waits for readiness, shows a failure message, and offers Retry and Back; detailed errors are logged. Retry requests the assets again. The catalog in `civic_client/src/assets/catalog.rs` owns paths and the character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions; runtime hot-reload orchestration is not part of this flow. See [Assets](Assets.md) for the runtime files and source.
+`ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, animation, and market assets, including recursive dependencies. The loading screen waits for readiness, shows a failure message, and offers Retry and Back; detailed errors are logged. Retry requests the assets again. The catalog in `civic_client/src/assets/catalog.rs` owns the asset paths and character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
 
 ## Sandbox and controls
 
-Each Play session starts a fresh character at the center of a lit 20 × 20 area with low boundaries and paving. The scene contains a player, ground, directional light, and a following camera. On leaving, scene roots and descendants are despawned and focus is cleared. There are no saves, networking, objectives, or gameplay interactions in this slice.
+Each Play session starts a fresh character in a lit 76 × 76 market area. Paving, shopfronts, vendor stalls, trees, benches, and lamps frame a central walkway leading to a raised landing and ramp. Paths connect the courtyard to streets in front of and behind the buildings; a perimeter road has crossings and parked cars. Building and vehicle footprints, solid props, and landing rails constrain movement. Buildings obstructing the controlled camera are hidden until the view clears. On leaving, scene roots and descendants are despawned, terrain and obstacles are cleared, the area resets, and focus is cleared.
 
 | Input | Action |
 | --- | --- |
@@ -32,15 +32,15 @@ The pause dialog contains Resume, Settings, Return to Menu, and Quit. Settings i
 
 ## Simulation and presentation
 
-`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `SimulationPaused`, and `WalkingArea`. Character components are required together. `SimulationPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, and computes velocity after constraints. Pausing sets velocity to zero. Default walk/run speeds are 3.5/6.0 world units per second. Both scene boundaries and movement limits use `WalkingArea`.
+`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `SimulationPaused`, `PlayableArea`, `AreaObstacles`, and `Terrain`. Character components are required together. `SimulationPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, sweeps against obstacles with sliding, and computes velocity after constraints. Pausing sets velocity to zero. Default walk/run speeds are 3.5/6.0 horizontal world units per second. The scene supplies its obstacles and a raised landing with a sloped approach; the shared terrain height query positions the character and camera on the surface.
 
 Reusable `civic_client` modules separate device input, camera, character presentation, animation, and asset handling from the sandbox scene:
 
 | Module | Responsibility |
 | --- | --- |
 | `input` | `PlayerInputPlugin` samples devices into `PlayerInput`, suppressing gameplay input when unfocused, blocked by the pause menu or console, or interacting with UI. |
-| `camera` | `OrbitCamera` follows an explicit `Position` target and stores framing and rotation settings. `ControlledCamera` receives local orbit input. |
-| `character` | `spawn_character` combines game components with a model using `CharacterAssets`; `LocallyControlled` associates a character with its camera. Presentation copies position and faces resolved velocity. |
+| `camera` | `OrbitCamera` follows an explicit `Position` target at terrain height and stores framing and rotation settings. `ControlledCamera` receives local orbit input; tagged scenery blocking its view is hidden. |
+| `character` | `spawn_character` combines game components with a model using `CharacterAssets`; `LocallyControlled` associates a character with its camera. Presentation samples terrain height and faces resolved velocity. |
 | `animation` | `AnimationRig` binds named skeleton descendants to a graph and player from the configured root. `AnimationRequest` selects a clip, repeat mode, fade, and speed. Each model owns its playback state while graph and clip assets are shared. |
 | `assets` | `ClientAssets` owns typed handles and `CharacterAssets`; the loading status and retry flow are described above. |
 
@@ -50,4 +50,4 @@ The character adapter selects idle, walk, or run from actual velocity and run in
 
 ## Verification
 
-Use `cargo fmt --manifest-path Codes/Cargo.toml --all -- --check`, `cargo check --manifest-path Codes/Cargo.toml --workspace --all-targets`, and `cargo test --manifest-path Codes/Cargo.toml --workspace --all-targets`. Tests cover movement speed and boundaries, pause, input suppression, camera targets, animation binding/playback, console commands, and UI behavior. The sandbox has been checked for scene entry, character/texture rendering, repeat entry, and return to title. Physical middle-mouse dragging and extended movement at different display frame rates remain to be playtested.
+Use `cargo fmt --manifest-path Codes/Cargo.toml --all -- --check`, `cargo check --manifest-path Codes/Cargo.toml --workspace --all-targets`, and `cargo test --manifest-path Codes/Cargo.toml --workspace --all-targets`. Tests cover movement, obstacles and terrain height, pause, input suppression, camera targets, animation binding/playback, console commands, and UI behavior.

@@ -1,9 +1,12 @@
-use bevy::{animation::graph::AnimationNodeIndex, asset::UntypedAssetId, prelude::*};
+use bevy::{
+    animation::graph::AnimationNodeIndex, asset::UntypedAssetId, prelude::*,
+    world_serialization::WorldAsset,
+};
 use civic_ui::UiAssets;
 
 #[derive(Clone)]
 pub struct CharacterAssets {
-    pub scene: Handle<bevy::world_serialization::WorldAsset>,
+    pub scene: Handle<WorldAsset>,
     pub graph: Handle<AnimationGraph>,
     pub idle: AnimationNodeIndex,
     pub walk: AnimationNodeIndex,
@@ -12,10 +15,47 @@ pub struct CharacterAssets {
     pub skeleton_root: String,
 }
 
+/// Scene handles shared by the market courtyard.
+#[derive(Clone)]
+pub struct MarketAssets {
+    pub shop_corner: Handle<WorldAsset>,
+    pub shop_front: Handle<WorldAsset>,
+    pub shop_low: Handle<WorldAsset>,
+    pub workshop: Handle<WorldAsset>,
+    pub townhouse: Handle<WorldAsset>,
+    pub sedan: Handle<WorldAsset>,
+    pub van: Handle<WorldAsset>,
+    pub parasol: Handle<WorldAsset>,
+    pub lamp: Handle<WorldAsset>,
+    pub bench: Handle<WorldAsset>,
+    pub tree: Handle<WorldAsset>,
+    pub sign: Handle<WorldAsset>,
+}
+
+impl MarketAssets {
+    fn handles(&self) -> [&Handle<WorldAsset>; 12] {
+        [
+            &self.shop_corner,
+            &self.shop_front,
+            &self.shop_low,
+            &self.workshop,
+            &self.townhouse,
+            &self.sedan,
+            &self.van,
+            &self.parasol,
+            &self.lamp,
+            &self.bench,
+            &self.tree,
+            &self.sign,
+        ]
+    }
+}
+
 #[derive(Resource)]
 pub struct ClientAssets {
     pub title: Handle<Image>,
     pub character: CharacterAssets,
+    pub market: MarketAssets,
     idle: Handle<AnimationClip>,
     walk: Handle<AnimationClip>,
     run: Handle<AnimationClip>,
@@ -33,6 +73,11 @@ impl ClientAssets {
             ("run animation", self.run.id().untyped()),
             ("adventurer skin", self.skin.id().untyped()),
         ];
+        dependencies.extend(
+            self.market
+                .handles()
+                .map(|handle| ("market scenery", handle.id().untyped())),
+        );
         dependencies.extend(
             [
                 self.ui.regular.id().untyped(),
@@ -76,6 +121,9 @@ impl ClientAssets {
         request(server, &self.walk);
         request(server, &self.run);
         request(server, &self.skin);
+        for handle in self.market.handles() {
+            request(server, handle);
+        }
         let _ = UiAssets::load(server);
     }
 }
@@ -93,6 +141,7 @@ impl FromWorld for ClientAssets {
         let ui = UiAssets::load(&server);
         world.insert_resource(ui.clone());
         let graph = world.resource_mut::<Assets<AnimationGraph>>().add(graph);
+        let scene = |path: &'static str| server.load(GltfAssetLabel::Scene(0).from_asset(path));
         Self {
             title: server.load("Images/Title.png"),
             character: CharacterAssets {
@@ -105,6 +154,20 @@ impl FromWorld for ClientAssets {
                 run: nodes[2],
                 scale: 0.48,
                 skeleton_root: "Root".into(),
+            },
+            market: MarketAssets {
+                shop_corner: scene("3D/market/shop-corner.glb"),
+                shop_front: scene("3D/market/shop-front.glb"),
+                shop_low: scene("3D/market/shop-low.glb"),
+                workshop: scene("3D/market/workshop.glb"),
+                townhouse: scene("3D/market/townhouse.glb"),
+                sedan: scene("3D/market/parked-sedan.glb"),
+                van: scene("3D/market/delivery-van.glb"),
+                parasol: scene("3D/market/market-parasol.glb"),
+                lamp: scene("3D/market/street-lamp.glb"),
+                bench: scene("3D/market/park-bench.glb"),
+                tree: scene("3D/market/shade-tree.glb"),
+                sign: scene("3D/market/market-sign.glb"),
             },
             idle,
             walk,

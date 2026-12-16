@@ -19,8 +19,14 @@ fn cleanup(
     mut commands: Commands,
     entities: Query<Entity, With<SandboxEntity>>,
     mut focus: ResMut<bevy::input_focus::InputFocus>,
+    mut obstacles: ResMut<civic_game::AreaObstacles>,
+    mut terrain: ResMut<civic_game::Terrain>,
+    mut area: ResMut<civic_game::PlayableArea>,
 ) {
     focus.clear();
+    obstacles.0.clear();
+    terrain.0.clear();
+    *area = civic_game::PlayableArea::default();
     for entity in &entities {
         commands.entity(entity).despawn();
     }

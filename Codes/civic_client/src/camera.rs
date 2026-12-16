@@ -4,7 +4,10 @@
 mod tests;
 use crate::input::{ControlSystems, PlayerInput};
 use bevy::prelude::*;
-use civic_game::Position;
+use civic_game::{Position, Terrain};
+
+mod occlusion;
+pub(crate) use occlusion::CameraOccluder;
 
 pub struct OrbitCameraPlugin;
 
@@ -43,6 +46,7 @@ pub struct ControlledCamera;
 impl Plugin for OrbitCameraPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(PreUpdate, rotate.in_set(ControlSystems::Camera))
+            .add_systems(Update, occlusion::hide_obstructions)
             .add_systems(
                 PostUpdate,
                 follow.before(bevy::transform::TransformSystems::Propagate),
@@ -57,12 +61,20 @@ fn rotate(input: Res<PlayerInput>, mut cameras: Query<&mut OrbitCamera, With<Con
     }
 }
 
-fn follow(targets: Query<&Position>, mut cameras: Query<(&OrbitCamera, &mut Transform)>) {
+fn follow(
+    terrain: Res<Terrain>,
+    targets: Query<&Position>,
+    mut cameras: Query<(&OrbitCamera, &mut Transform)>,
+) {
     for (camera, mut transform) in &mut cameras {
         let Ok(position) = targets.get(camera.target) else {
             continue;
         };
-        let target = Vec3::new(position.0.x, camera.target_height, position.0.y);
+        let target = Vec3::new(
+            position.0.x,
+            terrain.height_at(position.0) + camera.target_height,
+            position.0.y,
+        );
         let offset = Vec3::new(
             camera.yaw.sin() * camera.distance,
             camera.height,

@@ -15,6 +15,7 @@ The game and UI showcase configure the repository's `Assets/` directory as their
 | Player model | `Assets/3D/characters/player-character.glb`, derived from Animated Characters Protagonists' `Models/GLB format/character-medium.glb`. |
 | Player skin | `Assets/3D/characters/textures/adventurer.png`, from `Skins/adventurer.png` in that collection. |
 | Player animations | `Assets/3D/characters/animations/idle.glb`, `walk.glb`, and `run.glb`, from corresponding files in `Animations/GLB format/`. Each uses clip index 1, after the targeting pose. |
+| Market area | Commercial buildings and parasol, industrial workshop, suburban townhouse, street lamp, sedan, van, bench, tree, and sign in `Assets/3D/market/`, from the corresponding city, car, furniture, and nature kits. |
 
 The UI textures contain no text or behavior; compose those with UI nodes. The [UI guide](UI.md) documents slicing, components, and visual conventions. The [3D notice](../../Assets/3D/NOTICE.md) records the Kenney source and CC0 terms; the collection's source license permits commercial use and modification without required attribution. Recheck the source license for each import and update the shared notice when needed.
 
@@ -28,7 +29,9 @@ python Assets/3D/import-protagonist.py "E:/Data/Kenney/Animated Characters Prota
 
 The importer checks for CC0 in the source license and verifies each animation channel's skeleton path against the model. It assigns the adventurer skin, gives the runtime model and mesh game-specific names, removes an unsupported secondary color attribute, and strips duplicate reference meshes, materials, and skins from animation files while retaining animation channels and skeleton paths. The original model, clips, skins, and editable source remain in the external collection. `CharacterAssets` in the client catalog binds the runtime scene and clip handles; see [Runtime](Runtime.md).
 
-For other imports, select only needed files, verify their dependencies and appearance in game, and include textures, skins, or animations when required. Place them under `Assets/3D/` by game feature and purpose, using descriptive lowercase, hyphen-separated names and meaningful variant names. Avoid source-library and kit names in runtime asset names. Update references after renaming, record provenance and licensing, and maintain one shared notice rather than copying a license into every folder.
+To regenerate the market models and textures from the local library, run `python Assets/3D/import-market.py "E:/Data/Kenney"`. The importer checks the source licenses, selects the models, and rewrites their texture references. `MarketAssets` in the client catalog owns their scene handles. Commercial, industrial, and suburban buildings share a scale of 8.4: door frames approximately 0.27 source units high become about 2.27 units high beside the roughly 1.81-unit player. Car Kit models use a scale of 1.45, giving the sedan a length of roughly 3.7 units.
+
+For other imports, select only needed files, verify their dependencies, proportions against the player, and appearance in game, and include textures, skins, or animations when required. Apply consistent scaling to buildings from the same source, while checking each kit's dimensions against the character. Place assets under `Assets/3D/` by game feature and purpose, using descriptive lowercase, hyphen-separated names and meaningful variant names. Avoid source-library and kit names in runtime asset names. Update references after renaming, record provenance and licensing, and maintain one shared notice rather than copying a license into every folder.
 
 ## External Kenney library
 

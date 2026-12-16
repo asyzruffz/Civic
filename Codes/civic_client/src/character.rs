@@ -9,7 +9,7 @@ use crate::{
     input::{ControlSystems, PlayerInput},
 };
 use bevy::prelude::*;
-use civic_game::{Character, MoveIntent, Position, RunIntent, Velocity};
+use civic_game::{Character, MoveIntent, Position, RunIntent, Terrain, Velocity};
 
 pub struct CharacterPresentationPlugin;
 
@@ -109,9 +109,16 @@ fn control(
     }
 }
 
-fn synchronize(mut characters: Query<(&Position, &Velocity, &mut Transform), With<CharacterView>>) {
+fn synchronize(
+    terrain: Res<Terrain>,
+    mut characters: Query<(&Position, &Velocity, &mut Transform), With<CharacterView>>,
+) {
     for (position, velocity, mut transform) in &mut characters {
-        transform.translation = Vec3::new(position.0.x, 0.02, position.0.y);
+        transform.translation = Vec3::new(
+            position.0.x,
+            terrain.height_at(position.0) + 0.02,
+            position.0.y,
+        );
         if velocity.0.length_squared() > 0.001 {
             transform.rotation = Quat::from_rotation_y(velocity.0.x.atan2(velocity.0.y));
         }
