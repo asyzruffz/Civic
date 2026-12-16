@@ -3,9 +3,11 @@ use bevy::prelude::*;
 use bevy::ui::UiSystems;
 
 mod foundation;
+mod interaction;
 mod widgets;
 
 pub use foundation::*;
+pub use interaction::*;
 pub use widgets::*;
 
 /// Installs the shared component update systems.
@@ -17,8 +19,6 @@ impl Plugin for CivicUiPlugin {
             Update,
             (
                 widgets::sync_checks,
-                widgets::sync_character_dialogue,
-                widgets::sync_continue,
                 widgets::sync_buttons,
                 widgets::sync_widgets,
                 widgets::sync_navigation,
@@ -27,6 +27,8 @@ impl Plugin for CivicUiPlugin {
                 widgets::sync_spinners,
                 widgets::sync_confirmation_modal,
                 widgets::sync_dialogs,
+                interaction::sync_character_dialogue,
+                interaction::sync_continue,
             ),
         );
         app.add_systems(
