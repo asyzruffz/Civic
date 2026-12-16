@@ -73,7 +73,7 @@ fn toggle(
     entities: Query<()>,
 ) {
     let was_open = console.open;
-    if !screen.get().is_gameplay() || blocked.pause_menu {
+    if !screen.get().is_gameplay() || blocked.pause_menu || blocked.settings {
         console.open = false;
     } else if was_open && keys.just_pressed(KeyCode::Escape) {
         console.open = false;

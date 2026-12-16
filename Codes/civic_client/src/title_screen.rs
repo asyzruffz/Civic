@@ -14,6 +14,7 @@ use civic_ui::{self as ui, ButtonStyle, UiAssets};
 use crate::app_info;
 use crate::assets::ClientAssets;
 use crate::flow::Screen;
+use crate::settings;
 
 pub struct TitleScreenPlugin {
     pub version: &'static str,
@@ -155,7 +156,7 @@ fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
         ui::button(assets, "Settings", ButtonStyle::Secondary),
         SettingsButton,
         TabIndex(0),
-        observe(|_: On<Activate>, mut view: ResMut<MenuView>| *view = MenuView::About),
+        observe(settings::open),
     ));
     panel
         .spawn(Node {

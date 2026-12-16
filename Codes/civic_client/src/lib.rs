@@ -11,6 +11,7 @@ pub mod input;
 mod loading_screen;
 mod pause_menu;
 mod sandbox;
+mod settings;
 mod title_screen;
 
 pub use app_info::NAME;
@@ -32,6 +33,7 @@ impl Plugin for CivicClientPlugin {
             animation::AnimationPlaybackPlugin,
             loading_screen::LoadingScreenPlugin,
             pause_menu::PauseMenuPlugin,
+            settings::SettingsPlugin,
             title_screen::TitleScreenPlugin {
                 version: self.version,
             },

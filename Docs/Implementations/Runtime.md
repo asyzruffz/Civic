@@ -12,7 +12,7 @@ The Rust 2024 workspace uses Bevy and contains `civic`, `civic_game`, `civic_cli
 
 ## Application flow
 
-The title screen displays `Assets/Images/Title.png`, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings on the title screen currently opens About as a placeholder. Quit exits. There is no Continue action or save loading. Game metadata is in `civic_client/src/app_info.rs`.
+The title screen displays `Assets/Images/Title.png`, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings opens a shared modal with General, Control, Graphics, Visual, and Audio tabs. Back or Escape closes it and restores focus to the opening menu. Quit exits. Game metadata is in `civic_client/src/app_info.rs`.
 
 `ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, animation, and market assets, including recursive dependencies. The loading screen waits for readiness, shows a failure message, and offers Retry and Back; detailed errors are logged. Retry requests the assets again. The catalog in `civic_client/src/assets/catalog.rs` owns the asset paths and character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
 
@@ -28,7 +28,7 @@ Each Play session starts a fresh character in a lit 76 × 76 market area. Paving
 | Escape | Open or close the gameplay pause menu. |
 | Backquote | Open or close the [gameplay console](Debug-console.md). |
 
-The pause dialog contains Resume, Settings, Return to Menu, and Quit. Settings is disabled until a settings screen exists. Pausing blocks local controls and pauses local movement simulation. It does not define pause behavior for a future shared online world. `Screen::is_gameplay` identifies screens that use the shared pause menu; include future gameplay screens in that predicate. The console blocks local movement and camera input while open without pausing simulation. Losing window focus or interacting with UI also suppresses gameplay input.
+The pause dialog contains Resume, Settings, Return to Menu, and Quit. Settings opens the shared modal over the pause dialog; closing it returns to the paused menu. Pausing blocks local controls and pauses local movement simulation. `Screen::is_gameplay` identifies screens that use the shared pause menu; include future gameplay screens in that predicate. The settings modal and console block local movement and camera input while open. Losing window focus or interacting with UI also suppresses gameplay input.
 
 ## Simulation and presentation
 

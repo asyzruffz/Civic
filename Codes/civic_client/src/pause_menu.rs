@@ -1,7 +1,9 @@
 //! Gameplay-wide local pause overlay.
 use crate::{
+    console::ConsoleToggle,
     flow::Screen,
     input::{ControlSystems, GameplayInputBlocked},
+    settings::{self, SettingsEscape, SettingsMenu},
 };
 use bevy::{
     app::AppExit,
@@ -30,7 +32,8 @@ impl Plugin for PauseMenuPlugin {
                 PreUpdate,
                 toggle
                     .after(bevy::input::InputSystems)
-                    .before(crate::console::ConsoleToggle)
+                    .before(ConsoleToggle)
+                    .before(SettingsEscape)
                     .before(ControlSystems::Sample),
             )
             .add_systems(Update, sync);
@@ -49,7 +52,11 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                         TabIndex(0),
                         observe(|_: On<Activate>, mut menu: ResMut<PauseMenu>| menu.open = false),
                     ));
-                    panel.spawn(ui::disabled_button(&assets, "Settings"));
+                    panel.spawn((
+                        ui::button(&assets, "Settings", ui::ButtonStyle::Secondary),
+                        TabIndex(0),
+                        observe(settings::open),
+                    ));
                     panel.spawn((
                         ui::button(&assets, "Return to Menu", ui::ButtonStyle::Secondary),
                         TabIndex(0),
@@ -76,13 +83,14 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
 fn toggle(
     keys: Res<ButtonInput<KeyCode>>,
     screen: Res<State<Screen>>,
+    settings: Res<SettingsMenu>,
     mut menu: ResMut<PauseMenu>,
     mut blocked: ResMut<GameplayInputBlocked>,
     mut paused: ResMut<SimulationPaused>,
 ) {
     if !screen.get().is_gameplay() {
         menu.open = false;
-    } else if !blocked.console && keys.just_pressed(KeyCode::Escape) {
+    } else if !settings.open && !blocked.console && keys.just_pressed(KeyCode::Escape) {
         menu.open = !menu.open;
     }
     blocked.pause_menu = menu.open;
@@ -100,11 +108,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn escape_leaves_pause_open_while_settings_is_open() {
+        let mut app = App::new();
+        app.insert_resource(State::new(Screen::Sandbox))
+            .insert_resource(SettingsMenu { open: true })
+            .insert_resource(PauseMenu { open: true })
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<GameplayInputBlocked>()
+            .init_resource::<SimulationPaused>()
+            .add_systems(Update, toggle);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Escape);
+        app.update();
+        assert!(app.world().resource::<PauseMenu>().open);
+        assert!(app.world().resource::<SimulationPaused>().0);
+    }
+
+    #[test]
     fn escape_toggles_only_during_gameplay_and_blocks_simulation_and_input() {
         let mut app = App::new();
         app.insert_resource(State::new(Screen::Title))
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<PauseMenu>()
+            .init_resource::<SettingsMenu>()
             .init_resource::<GameplayInputBlocked>()
             .init_resource::<SimulationPaused>()
             .add_systems(Update, toggle);
