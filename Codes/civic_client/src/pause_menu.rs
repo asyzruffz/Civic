@@ -30,7 +30,7 @@ impl Plugin for PauseMenuPlugin {
                 PreUpdate,
                 toggle
                     .after(bevy::input::InputSystems)
-                    .after(crate::console::ConsoleToggle)
+                    .before(crate::console::ConsoleToggle)
                     .before(ControlSystems::Sample),
             )
             .add_systems(Update, sync);
@@ -43,7 +43,6 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
         .with_children(|root| {
             root.spawn(ui::dialog_panel(&assets))
                 .with_children(|panel| {
-                    panel.spawn(ui::text("Paused", assets.bold.clone(), 20.0, ui::INK));
                     panel.spawn((
                         ui::button(&assets, "Resume", ui::ButtonStyle::Primary),
                         DialogInitialFocus,

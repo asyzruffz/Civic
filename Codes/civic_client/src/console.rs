@@ -75,6 +75,8 @@ fn toggle(
     let was_open = console.open;
     if !screen.get().is_gameplay() || blocked.pause_menu {
         console.open = false;
+    } else if was_open && keys.just_pressed(KeyCode::Escape) {
+        console.open = false;
     } else if keys.just_pressed(KeyCode::Backquote) {
         console.open = !console.open;
     }
