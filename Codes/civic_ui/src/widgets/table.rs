@@ -1,4 +1,4 @@
-use crate::{INK, MUTED, TEAL, UiAssets, WHITE, raised_shadow, surface, text};
+use crate::{INK, UiAssets, WHITE, raised_shadow, text};
 use bevy::prelude::*;
 
 /// Data for a compact table. Modify this component to rebuild its rows.
@@ -84,59 +84,4 @@ pub(crate) fn sync_tables(
                 }
             });
     }
-}
-
-/// General card container; attach arbitrary content as children.
-pub fn card(assets: &UiAssets) -> impl Bundle {
-    (
-        surface(assets.raised.clone(), 20.0),
-        Node {
-            width: percent(100),
-            padding: UiRect::all(px(12)),
-            flex_direction: FlexDirection::Column,
-            row_gap: px(6),
-            border_radius: BorderRadius::all(px(12)),
-            ..default()
-        },
-        raised_shadow(4.0, 8.0),
-    )
-}
-
-pub fn list_item(
-    assets: &UiAssets,
-    title: impl Into<String>,
-    detail: impl Into<String>,
-) -> impl Bundle {
-    (
-        Node {
-            width: percent(100),
-            padding: UiRect::axes(px(8), px(5)),
-            flex_direction: FlexDirection::Column,
-            row_gap: px(2),
-            ..default()
-        },
-        children![
-            text(title, assets.semibold.clone(), 12.0, INK),
-            text(detail, assets.regular.clone(), 11.0, MUTED)
-        ],
-    )
-}
-
-/// Initials avatar for use when no portrait image is available.
-pub fn avatar(assets: &UiAssets, initials: impl Into<String>) -> impl Bundle {
-    (
-        Node {
-            width: px(32),
-            height: px(32),
-            border: UiRect::all(px(2)),
-            border_radius: BorderRadius::MAX,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            ..default()
-        },
-        BackgroundColor(Color::srgb(0.84, 0.89, 0.83)),
-        BorderColor::all(TEAL),
-        raised_shadow(2.0, 5.0),
-        children![text(initials, assets.semibold.clone(), 11.0, INK)],
-    )
 }

@@ -1,6 +1,6 @@
 //! Showcase page selection and footer.
 use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
-use civic_ui::{self as ui, NavigationSelection, UiAssets};
+use civic_ui::{self as ui, GroupSelection, UiAssets};
 
 #[derive(Component)]
 pub struct ShowcasePage(pub usize);
@@ -33,10 +33,7 @@ pub fn spawn_footer(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
 }
 
 pub fn sync_showcase_page(
-    selection: Query<
-        &NavigationSelection,
-        (With<ShowcasePagination>, Changed<NavigationSelection>),
-    >,
+    selection: Query<&GroupSelection, (With<ShowcasePagination>, Changed<GroupSelection>)>,
     mut pages: Query<(&ShowcasePage, &mut Node)>,
 ) {
     let Ok(selection) = selection.single() else {
@@ -61,7 +58,7 @@ mod tests {
         app.add_systems(Update, sync_showcase_page);
         let selector = app
             .world_mut()
-            .spawn((ShowcasePagination, NavigationSelection(0)))
+            .spawn((ShowcasePagination, GroupSelection(0)))
             .id();
         let content = app
             .world_mut()
@@ -81,7 +78,7 @@ mod tests {
             Display::Flex
         );
         app.world_mut()
-            .get_mut::<NavigationSelection>(selector)
+            .get_mut::<GroupSelection>(selector)
             .unwrap()
             .0 = 1;
         app.update();
@@ -94,7 +91,7 @@ mod tests {
             Display::Flex
         );
         app.world_mut()
-            .get_mut::<NavigationSelection>(selector)
+            .get_mut::<GroupSelection>(selector)
             .unwrap()
             .0 = 0;
         app.update();

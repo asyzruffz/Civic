@@ -11,7 +11,7 @@ use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_ui::{self as ui, DialogInitialFocus, DialogState, NavigationSelection, UiAssets};
+use civic_ui::{self as ui, DialogInitialFocus, DialogState, GroupSelection, UiAssets};
 
 const CATEGORIES: [&str; 5] = ["General", "Control", "Graphics", "Visual", "Audio"];
 
@@ -182,7 +182,7 @@ fn sync_dialog(
 }
 
 fn sync_pages(
-    tabs: Query<&NavigationSelection, (With<SettingsTabs>, Changed<NavigationSelection>)>,
+    tabs: Query<&GroupSelection, (With<SettingsTabs>, Changed<GroupSelection>)>,
     mut pages: Query<(&SettingsPage, &mut Node)>,
     mut rebinding: ResMut<controls::RebindState>,
 ) {
@@ -204,7 +204,7 @@ fn sync_pages(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use civic_ui::NavigationItem;
+    use civic_ui::SelectionItem;
 
     fn assets() -> UiAssets {
         UiAssets {
@@ -250,7 +250,7 @@ mod tests {
             .query_filtered::<&DialogState, With<SettingsDialog>>();
         assert!(dialog_query.single(app.world()).unwrap().open);
 
-        let mut tab_query = app.world_mut().query::<(Entity, &NavigationItem)>();
+        let mut tab_query = app.world_mut().query::<(Entity, &SelectionItem)>();
         let audio = tab_query
             .iter(app.world())
             .find(|(_, tab)| tab.0 == 4)
