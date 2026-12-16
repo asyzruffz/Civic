@@ -4,6 +4,7 @@ mod feedback;
 mod foundations;
 mod navigation;
 mod pagination;
+mod specialized;
 
 use bevy::{input_focus::tab_navigation::TabGroup, prelude::*, ui_widgets::ScrollArea};
 use civic_ui::{self as ui, UiAssets};
@@ -84,7 +85,7 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
             .with_children(|stage| {
                 stage
                     .spawn((
-                        pagination::ShowcaseContent,
+                        pagination::ShowcasePage(0),
                         Node {
                             width: percent(100),
                             max_width: px(1392),
@@ -144,6 +145,21 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
                             });
                         });
                     });
+                stage
+                    .spawn((
+                        pagination::ShowcasePage(1),
+                        Node {
+                            display: Display::None,
+                            width: percent(100),
+                            max_width: px(1000),
+                            flex_shrink: 0.0,
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::Center,
+                            row_gap: px(32),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|page| specialized::spawn(page, &assets));
             });
             pagination::spawn_footer(root, &assets);
             root.spawn((

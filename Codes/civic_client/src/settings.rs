@@ -225,6 +225,7 @@ mod tests {
             outline: default(),
             secondary_hover: default(),
             check: default(),
+            chevron_right_light: default(),
             search: default(),
             calendar: default(),
             info: default(),

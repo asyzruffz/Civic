@@ -3,7 +3,7 @@ use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
 use civic_ui::{self as ui, NavigationSelection, UiAssets};
 
 #[derive(Component)]
-pub struct ShowcaseContent;
+pub struct ShowcasePage(pub usize);
 
 #[derive(Component)]
 pub(crate) struct ShowcasePagination;
@@ -37,13 +37,13 @@ pub fn sync_showcase_page(
         &NavigationSelection,
         (With<ShowcasePagination>, Changed<NavigationSelection>),
     >,
-    mut content: Query<&mut Node, With<ShowcaseContent>>,
+    mut pages: Query<(&ShowcasePage, &mut Node)>,
 ) {
     let Ok(selection) = selection.single() else {
         return;
     };
-    for mut node in &mut content {
-        node.display = if selection.0 == 0 {
+    for (page, mut node) in &mut pages {
+        node.display = if selection.0 == page.0 {
             Display::Flex
         } else {
             Display::None
@@ -65,9 +65,17 @@ mod tests {
             .id();
         let content = app
             .world_mut()
-            .spawn((ShowcaseContent, Node::default()))
+            .spawn((ShowcasePage(0), Node::default()))
+            .id();
+        let second_page = app
+            .world_mut()
+            .spawn((ShowcasePage(1), Node::default()))
             .id();
         app.update();
+        assert_eq!(
+            app.world().get::<Node>(second_page).unwrap().display,
+            Display::None
+        );
         assert_eq!(
             app.world().get::<Node>(content).unwrap().display,
             Display::Flex
@@ -80,6 +88,10 @@ mod tests {
         assert_eq!(
             app.world().get::<Node>(content).unwrap().display,
             Display::None
+        );
+        assert_eq!(
+            app.world().get::<Node>(second_page).unwrap().display,
+            Display::Flex
         );
         app.world_mut()
             .get_mut::<NavigationSelection>(selector)

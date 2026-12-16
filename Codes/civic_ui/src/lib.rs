@@ -25,6 +25,8 @@ impl Plugin for CivicUiPlugin {
                 basic::update_buttons,
                 basic::update_checks,
                 text_link::update_text_links,
+                widgets::sync_character_dialogue,
+                widgets::sync_continue,
                 widgets::sync_widgets,
                 widgets::sync_navigation,
                 widgets::sync_tables,
