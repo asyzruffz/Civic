@@ -2,6 +2,7 @@ mod controls;
 mod display;
 mod feedback;
 mod navigation;
+mod scroll;
 mod tooltip;
 mod tooltip_placement;
 
@@ -9,6 +10,7 @@ pub use controls::*;
 pub use display::*;
 pub use feedback::*;
 pub use navigation::*;
+pub use scroll::*;
 pub use tooltip::Tooltip;
 
 pub(crate) use controls::sync_widgets;

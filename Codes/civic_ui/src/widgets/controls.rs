@@ -1,4 +1,4 @@
-use crate::{Checked, INK, TEAL, UiAssets, WHITE, raised_shadow, surface, text};
+use crate::{Checked, INK, UiAssets, WHITE, raised_shadow, surface, text};
 use bevy::{
     prelude::*,
     ui::Checked as RadioChecked,
@@ -10,6 +10,9 @@ use bevy::{
 
 #[derive(Component)]
 pub(crate) struct SwitchTrack;
+
+#[derive(Component)]
+pub(crate) struct SwitchColor;
 
 /// An independently toggleable switch. Read or update its `Checked` component.
 pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> impl Bundle {
@@ -42,22 +45,37 @@ pub fn switch(assets: &UiAssets, label: impl Into<String>, checked: bool) -> imp
                     },
                     ..default()
                 },
-                BackgroundColor(if checked {
-                    TEAL
-                } else {
-                    Color::srgb(0.78, 0.75, 0.70)
-                }),
-                raised_shadow(1.0, 4.0),
-                children![(
-                    Node {
-                        width: px(18),
-                        height: px(18),
-                        border_radius: BorderRadius::MAX,
-                        ..default()
-                    },
-                    BackgroundColor(WHITE),
-                    raised_shadow(2.0, 5.0)
-                )]
+                surface(assets.inset_pill.clone(), 32.0),
+                children![
+                    (
+                        SwitchColor,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: px(3),
+                            right: px(3),
+                            top: px(3),
+                            bottom: px(3),
+                            border_radius: BorderRadius::MAX,
+                            ..default()
+                        },
+                        surface(assets.primary_pill.clone(), 32.0),
+                        if checked {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        },
+                    ),
+                    (
+                        Node {
+                            width: px(18),
+                            height: px(18),
+                            border_radius: BorderRadius::MAX,
+                            ..default()
+                        },
+                        BackgroundColor(WHITE),
+                        raised_shadow(2.0, 5.0)
+                    )
+                ]
             ),
             text(label, assets.regular.clone(), 13.0, INK)
         ],
@@ -98,24 +116,26 @@ pub fn radio_option(assets: &UiAssets, label: impl Into<String>, selected: bool)
                 Node {
                     width: px(18),
                     height: px(18),
-                    border: UiRect::all(px(2)),
                     border_radius: BorderRadius::MAX,
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
                     ..default()
                 },
-                BackgroundColor(WHITE),
-                BorderColor::all(TEAL),
-                raised_shadow(1.0, 3.0),
+                surface(assets.inset_pill.clone(), 32.0),
                 children![(
                     RadioDot,
                     Node {
-                        width: px(8),
-                        height: px(8),
+                        width: px(10),
+                        height: px(10),
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    BackgroundColor(if selected { TEAL } else { Color::NONE })
+                    surface(assets.primary_pill.clone(), 32.0),
+                    if selected {
+                        Visibility::Inherited
+                    } else {
+                        Visibility::Hidden
+                    }
                 )]
             ),
             text(label, assets.regular.clone(), 13.0, INK)
@@ -156,11 +176,13 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
             (
                 Node {
                     width: percent(100),
-                    height: px(6),
+                    height: px(12),
+                    padding: UiRect::all(px(2)),
                     border_radius: BorderRadius::MAX,
+                    overflow: Overflow::clip(),
                     ..default()
                 },
-                surface(assets.inset.clone(), 16.0),
+                surface(assets.inset_pill.clone(), 32.0),
                 children![(
                     SliderFill,
                     Node {
@@ -169,7 +191,7 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    BackgroundColor(TEAL)
+                    surface(assets.primary_pill.clone(), 32.0)
                 )]
             ),
             (
@@ -205,14 +227,12 @@ pub(crate) fn sync_widgets(
     mut commands: Commands,
     initial_radios: Query<(Entity, &InitialRadio), Added<InitialRadio>>,
     switches: Query<(&Checked, &Children), Changed<Checked>>,
-    mut tracks: Query<
-        (&mut Node, &mut BackgroundColor),
-        (With<SwitchTrack>, Without<SliderFill>, Without<SliderKnob>),
-    >,
+    mut tracks: Query<&mut Node, (With<SwitchTrack>, Without<SliderFill>, Without<SliderKnob>)>,
+    mut switch_colors: Query<&mut Visibility, (With<SwitchColor>, Without<RadioDot>)>,
     radios: Query<(Entity, Has<RadioChecked>), With<RadioButton>>,
     sliders: Query<(Entity, &SliderValue, &SliderRange), Changed<SliderValue>>,
-    children: Query<&Children>,
-    mut dots: Query<&mut BackgroundColor, (With<RadioDot>, Without<SwitchTrack>)>,
+    children_query: Query<&Children>,
+    mut dots: Query<&mut Visibility, (With<RadioDot>, Without<SwitchColor>)>,
     mut slider_parts: Query<
         (&mut Node, Has<SliderFill>, Has<SliderKnob>),
         (
@@ -228,30 +248,38 @@ pub(crate) fn sync_widgets(
     }
     for (checked, children) in &switches {
         for child in children.iter() {
-            if let Ok((mut node, mut color)) = tracks.get_mut(child) {
+            if let Ok(mut node) = tracks.get_mut(child) {
                 node.justify_content = if checked.0 {
                     JustifyContent::FlexEnd
                 } else {
                     JustifyContent::FlexStart
                 };
-                color.0 = if checked.0 {
-                    TEAL
-                } else {
-                    Color::srgb(0.78, 0.75, 0.70)
-                };
+                for part in children_query.iter_descendants(child) {
+                    if let Ok(mut color) = switch_colors.get_mut(part) {
+                        *color = if checked.0 {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        };
+                    }
+                }
             }
         }
     }
     for (radio, checked) in &radios {
-        for child in children.iter_descendants(radio) {
+        for child in children_query.iter_descendants(radio) {
             if let Ok(mut color) = dots.get_mut(child) {
-                color.0 = if checked { TEAL } else { Color::NONE };
+                *color = if checked {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                };
             }
         }
     }
     for (slider, value, range) in &sliders {
         let position = range.thumb_position(value.0) * 100.0;
-        for child in children.iter_descendants(slider) {
+        for child in children_query.iter_descendants(slider) {
             if let Ok((mut node, fill, knob)) = slider_parts.get_mut(child) {
                 if fill {
                     node.width = percent(position);

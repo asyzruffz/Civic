@@ -42,11 +42,24 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
                 TabIndex(0),
             ));
         });
-        p.spawn(ui::list_item(
-            assets,
-            "Eastbank workshop",
-            "Local event · 4.9 rating",
-        ));
+        ui::scroll_area(p, assets, 96.0, |content| {
+            for (title, detail) in [
+                ("Eastbank workshop", "Local event · 4.9 rating"),
+                ("Community market", "Weekend · Open"),
+                ("Library gathering", "This week · Open"),
+                ("Neighborhood garden", "Volunteer · Open"),
+            ] {
+                content
+                    .spawn(Node {
+                        width: percent(100),
+                        flex_shrink: 0.0,
+                        ..default()
+                    })
+                    .with_children(|item| {
+                        item.spawn(ui::list_item(assets, title, detail));
+                    });
+            }
+        });
         p.spawn((
             ui::table(
                 vec!["Name".into(), "Status".into()],

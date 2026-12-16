@@ -10,7 +10,7 @@ The game and UI showcase configure the repository's `Assets/` directory as their
 | --- | --- |
 | Title image | `Assets/Images/Title.png`; source rights, editable original, and packaging still need verification. |
 | Fonts | Inter Regular, Medium, SemiBold, and Bold in `Assets/Fonts/Inter/`; see the [font notice](../../Assets/Fonts/README.md) and included OFL license. Check glyph coverage and fallback fonts for target languages. |
-| UI surfaces | Nine 64 × 64 RGBA textures in `Assets/UI/surfaces/`: `base`, `raised`, `inset`, `pressed`, `primary`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. Generate them with `python Assets/UI/generate-neumorphic.py`. |
+| UI surfaces | Eleven 64 × 64 RGBA textures in `Assets/UI/surfaces/`: `base`, `raised`, `inset`, `inset-pill`, `pressed`, `primary`, `primary-pill`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. Generate them with `python Assets/UI/generate-neumorphic.py`. |
 | UI icons | The dark `Assets/UI/icons/` and light `Assets/UI/icons-light/` sets contain 15 transparent 64 × 64 PNGs each. `UiAssets` loads calendar, info, search, and the light check icon. Regenerate on Windows with `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1`. |
 | Player model | `Assets/3D/characters/player-character.glb`, derived from Animated Characters Protagonists' `Models/GLB format/character-medium.glb`. |
 | Player skin | `Assets/3D/characters/textures/adventurer.png`, from `Skins/adventurer.png` in that collection. |

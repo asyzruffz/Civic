@@ -16,7 +16,7 @@ The showcase opens a 1440 × 900 window and configures `Assets/` relative to the
 
 The style uses warm neutrals, green accents, rounded corners, and soft depth. `PAPER`, `INK`, `MUTED`, `TEAL`, and `WHITE` are defined in `foundation.rs`. Inter Regular, Medium, SemiBold, and Bold are included under `Assets/Fonts/Inter/`; see the [font notice](../../Assets/Fonts/README.md) for source and license. Suggested starting sizes are 16 px body, 24 px semibold subheading, and 32 px bold heading; provide font fallback where needed.
 
-Nine 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, pressed, primary, and secondary states. `surface()` uses nine-slicing with `VisualBox::BorderBox`; the common border is 20 px and the node must be at least twice its border size. `raised_shadow` and `Elevation` supply depth. `UiAssets` loads calendar, info, search, and light check icons; the repository also contains other 64 × 64 icon variants. [Assets](Assets.md) lists generation commands and paths. The reference-sheet photographs, portraits, and illustrations are not included.
+Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, pressed, primary, and secondary states. `surface()` uses nine-slicing with `VisualBox::BorderBox`; the common border is 20 px, and pill textures use 32 px slices that scale to their thickness. `raised_shadow` and `Elevation` supply depth. `UiAssets` loads calendar, info, search, and light check icons; the repository also contains other 64 × 64 icon variants. [Assets](Assets.md) lists generation commands and paths. The reference-sheet photographs, portraits, and illustrations are not included.
 
 ## Components and integration
 
@@ -27,6 +27,7 @@ Nine 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, 
 | Checkbox, switch, radio | Checkbox and switch expose `Checked`; `radio_group` owns direct `radio_option` children, and the selected option carries Bevy's checked marker. |
 | Fields | `text_input` uses `EditableText` and a cursor; the host supplies its label and validation. `field_display` is non-editable. |
 | Slider and progress | `slider` uses Bevy's `SliderValue` and `SliderRange`, with pointer/keyboard behavior. `progress` clamps a value to 0–1. |
+| Scrolling | `scroll_area` creates a vertical viewport and scrollbar. Wheel, track clicks, dragging, and focused arrow, Page Up/Down, Home, and End keys scroll it. `vertical_scrollbar(&assets, target)` styles a scrollbar for an existing Bevy `ScrollArea`. |
 | Navigation | `tabs_group`, `navigation_group`, `navigation_item`, `pagination_item`, and `pagination_step` use `NavigationSelection`. Breadcrumbs and stepper provide presentation; the host supplies navigation actions. |
 | Display | Cards, list items, avatars, badges, and `table` are composable. `table` rebuilds when `TableData` changes. |
 | Tooltip | `Tooltip::new` attaches a bubble on hover or keyboard focus. Escape dismisses it until hover and focus leave; changing its message updates it. The bubble ignores pointer input, can extend beyond ancestor clips, and is positioned within the camera viewport where possible. Supply an accessible label or description for essential information. |
@@ -34,7 +35,20 @@ Nine 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, 
 | General dialog | `dialog()` provides a backdrop and `DialogState`. Add a `dialog_panel(&assets)` child and caller-owned controls; mark the initial control with `DialogInitialFocus` and add `TabIndex` values. Its modal tab group cycles keyboard focus inside and restores previous focus on close. The caller owns actions and Escape behavior; keep the dialog alive until closed. |
 | Feedback | Toast, alert, progress, spinner, skeleton, and empty-state bundles provide presentation; the host supplies any actions. |
 
-For example, attach a tooltip to a button:
+For example, create a scrollable list inside a `TabGroup`:
+
+```rust
+civic_ui::scroll_area(parent, &assets, 160.0, |content| {
+    for item in ["Market", "Library", "Garden"] {
+        content.spawn((
+            civic_ui::text(item, assets.regular.clone(), 14.0, civic_ui::INK),
+            Node { flex_shrink: 0.0, ..default() },
+        ));
+    }
+});
+```
+
+Attach a tooltip to a button:
 
 ```rust
 parent.spawn((
