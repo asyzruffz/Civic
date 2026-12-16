@@ -4,9 +4,9 @@ use super::{
 };
 use crate::input::{Action, KeyBindings};
 use bevy::{
-    input_focus::tab_navigation::TabIndex,
+    input_focus::{InputFocus, tab_navigation::TabIndex},
     prelude::*,
-    ui_widgets::{Activate, observe},
+    ui_widgets::{Activate, ScrollIntoView, observe},
 };
 use civic_ui::{self as ui, UiAssets};
 
@@ -25,32 +25,55 @@ pub(super) struct ResetButton(pub Action);
 #[derive(Component)]
 pub(super) struct BindingMessage;
 
+#[derive(Component)]
+pub(super) struct ControlScroll;
+
+#[derive(Component)]
+pub(super) struct ControlFooter;
+
+#[derive(Component)]
+pub(super) struct ResetAllButton;
+
 pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
     page.spawn(Node {
         width: percent(100),
+        height: percent(100),
+        min_height: px(0),
         flex_direction: FlexDirection::Column,
         padding: UiRect::all(px(16)),
         row_gap: px(6),
         ..default()
     })
-    .with_children(|list| {
-        list.spawn(ui::text("Movement", assets.bold.clone(), 16.0, ui::INK));
-        for action in Action::ALL {
-            list.spawn(Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                column_gap: px(10),
-                ..default()
-            })
-            .with_children(|row| {
-                row.spawn((
-                    ui::text(action.label(), assets.medium.clone(), 14.0, ui::INK),
-                    Node {
-                        flex_grow: 1.0,
-                        ..default()
-                    },
-                ));
-                row.spawn(ui::button(assets, "", ui::ButtonStyle::Secondary))
+    .with_children(|container| {
+        let scroll = ui::scroll_area(container, assets, 0.0, |viewport| {
+            viewport
+                .spawn(Node {
+                    width: percent(100),
+                    padding: UiRect::right(px(8)),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(6),
+                    flex_shrink: 0.0,
+                    ..default()
+                })
+                .with_children(|list| {
+                    list.spawn(ui::text("Movement", assets.bold.clone(), 16.0, ui::INK));
+                    for action in Action::ALL {
+                        list.spawn(Node {
+                            width: percent(100),
+                            align_items: AlignItems::Center,
+                            column_gap: px(10),
+                            flex_shrink: 0.0,
+                            ..default()
+                        })
+                        .with_children(|row| {
+                            row.spawn((
+                                ui::text(action.label(), assets.medium.clone(), 14.0, ui::INK),
+                                Node {
+                                    flex_grow: 1.0,
+                                    ..default()
+                                },
+                            ));
+                            row.spawn(ui::button(assets, "", ui::ButtonStyle::Secondary))
                     .insert((
                         Node {
                             width: px(190),
@@ -73,7 +96,7 @@ pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
                             },
                         ),
                     ));
-                row.spawn(ui::button(assets, "Reset", ui::ButtonStyle::Secondary))
+                            row.spawn(ui::button(assets, "Reset", ui::ButtonStyle::Secondary))
                     .insert((
                         Node {
                             width: px(90),
@@ -107,40 +130,68 @@ pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
                             },
                         ),
                     ));
-            });
-        }
-        list.spawn(Node {
-            width: percent(100),
-            justify_content: JustifyContent::FlexEnd,
-            ..default()
-        })
-        .with_children(|footer| {
-            footer.spawn((
-                ui::button(assets, "Reset all", ui::ButtonStyle::Secondary),
-                TabIndex(0),
-                observe(
-                    |_: On<Activate>,
-                     mut bindings: ResMut<KeyBindings>,
-                     mut settings: ResMut<GameSettings>,
-                     storage: Res<SettingsStorage>,
-                     mut state: ResMut<RebindState>| {
-                        *bindings = KeyBindings::default();
-                        state.pending = None;
-                        state.message =
-                            save_message(&storage, &mut settings, &bindings, "Controls reset.");
-                    },
-                ),
-            ));
+                        });
+                    }
+                });
         });
-        list.spawn((
-            ui::text(
-                "Choose an action to change its key.",
-                assets.regular.clone(),
-                12.0,
-                ui::INK,
-            ),
-            BindingMessage,
+        // Let the shared scroll area fill the space above the fixed footer.
+        container.commands().entity(scroll).insert((
+            ControlScroll,
+            Node {
+                width: percent(100),
+                padding: UiRect::all(px(0)),
+                flex_grow: 1.0,
+                flex_basis: px(0),
+                min_height: px(0),
+                column_gap: px(10),
+                ..default()
+            },
         ));
+        container
+            .spawn((
+                ControlFooter,
+                Node {
+                    width: percent(100),
+                    flex_shrink: 0.0,
+                    align_items: AlignItems::Center,
+                    column_gap: px(12),
+                    ..default()
+                },
+            ))
+            .with_children(|footer| {
+                footer.spawn((
+                    ui::text(
+                        "Choose an action to change its key.",
+                        assets.regular.clone(),
+                        12.0,
+                        ui::INK,
+                    ),
+                    Node {
+                        flex_grow: 1.0,
+                        min_width: px(0),
+                        align_self: AlignSelf::FlexEnd,
+                        ..default()
+                    },
+                    BindingMessage,
+                ));
+                footer.spawn((
+                    ui::button(assets, "Reset all", ui::ButtonStyle::Secondary),
+                    ResetAllButton,
+                    TabIndex(0),
+                    observe(
+                        |_: On<Activate>,
+                         mut bindings: ResMut<KeyBindings>,
+                         mut settings: ResMut<GameSettings>,
+                         storage: Res<SettingsStorage>,
+                         mut state: ResMut<RebindState>| {
+                            *bindings = KeyBindings::default();
+                            state.pending = None;
+                            state.message =
+                                save_message(&storage, &mut settings, &bindings, "Controls reset.");
+                        },
+                    ),
+                ));
+            });
     });
 }
 
@@ -220,5 +271,47 @@ pub(super) fn sync(
         if text.0 != message {
             text.0 = message.to_owned();
         }
+    }
+}
+
+pub(super) fn reveal_focused_binding(
+    focus: Res<InputFocus>,
+    buttons: Query<(), Or<(With<BindingButton>, With<ResetButton>)>>,
+    mut commands: Commands,
+) {
+    if focus.is_changed() {
+        if let Some(entity) = focus.get().filter(|entity| buttons.contains(*entity)) {
+            commands.trigger(ScrollIntoView { entity });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::input_focus::FocusCause;
+
+    #[derive(Resource, Default)]
+    struct Revealed(Vec<Entity>);
+
+    #[test]
+    fn focusing_a_binding_requests_that_it_be_scrolled_into_view() {
+        let mut app = App::new();
+        app.init_resource::<InputFocus>()
+            .init_resource::<Revealed>()
+            .add_observer(
+                |event: On<ScrollIntoView>, mut revealed: ResMut<Revealed>| {
+                    revealed.0.push(event.entity);
+                },
+            )
+            .add_systems(Update, reveal_focused_binding);
+        let button = app.world_mut().spawn(BindingButton(Action::Forward)).id();
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(button, FocusCause::Navigated);
+        app.update();
+        assert_eq!(app.world().resource::<Revealed>().0, vec![button]);
+        app.update();
+        assert_eq!(app.world().resource::<Revealed>().0, vec![button]);
     }
 }

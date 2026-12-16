@@ -56,7 +56,11 @@ impl Plugin for SettingsPlugin {
                     .before(ConsoleToggle)
                     .before(ControlSystems::Sample),
             )
-            .add_systems(Update, (sync_dialog, sync_pages, controls::sync));
+            .add_systems(Update, (sync_dialog, sync_pages, controls::sync))
+            .add_systems(
+                PostUpdate,
+                controls::reveal_focused_binding.after(bevy::ui::UiSystems::Layout),
+            );
     }
 }
 
@@ -272,6 +276,57 @@ mod tests {
         app.update();
         assert!(!app.world().resource::<SettingsMenu>().open);
         assert!(!dialog_query.single(app.world()).unwrap().open);
+    }
+
+    #[test]
+    fn controls_list_scrolls_separately_from_its_footer() {
+        use bevy::{
+            ui::OverflowAxis,
+            ui_widgets::{ScrollArea, Scrollbar},
+        };
+
+        let mut app = App::new();
+        app.insert_resource(assets()).add_systems(Startup, setup);
+        app.update();
+        let world = app.world_mut();
+        let scroll = world
+            .query_filtered::<Entity, With<controls::ControlScroll>>()
+            .single(world)
+            .unwrap();
+        let footer = world
+            .query_filtered::<Entity, With<controls::ControlFooter>>()
+            .single(world)
+            .unwrap();
+        let message = world
+            .query_filtered::<Entity, With<controls::BindingMessage>>()
+            .single(world)
+            .unwrap();
+        let reset = world
+            .query_filtered::<Entity, With<controls::ResetAllButton>>()
+            .single(world)
+            .unwrap();
+        let viewport = world
+            .query_filtered::<Entity, With<ScrollArea>>()
+            .single(world)
+            .unwrap();
+        let scrollbar = world
+            .query_filtered::<Entity, With<Scrollbar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(
+            world.get::<ChildOf>(footer).unwrap().parent(),
+            world.get::<ChildOf>(scroll).unwrap().parent()
+        );
+        assert_eq!(world.get::<ChildOf>(message).unwrap().parent(), footer);
+        assert_eq!(world.get::<ChildOf>(reset).unwrap().parent(), footer);
+        assert_eq!(world.get::<ChildOf>(viewport).unwrap().parent(), scroll);
+        assert_eq!(world.get::<ChildOf>(scrollbar).unwrap().parent(), scroll);
+        assert_eq!(
+            world.get::<Node>(viewport).unwrap().overflow.y,
+            OverflowAxis::Scroll
+        );
+        assert_eq!(world.get::<Node>(footer).unwrap().flex_shrink, 0.0);
+        assert_eq!(world.get::<Node>(scroll).unwrap().min_height, px(0));
     }
 
     #[test]
