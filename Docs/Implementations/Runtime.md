@@ -18,7 +18,7 @@ The title screen displays `Assets/Images/Title.png`, the package version, and me
 
 ## Sandbox and controls
 
-Each Play session starts a fresh character in a lit 76 × 76 market area. Paving, shopfronts, vendor stalls, trees, benches, and lamps frame a central walkway leading to a raised landing and ramp. Paths connect the courtyard to streets in front of and behind the buildings; a perimeter road has crossings and parked cars. Building and vehicle footprints, solid props, and landing rails constrain movement. Buildings obstructing the controlled camera are hidden until the view clears. On leaving, scene roots and descendants are despawned, terrain and obstacles are cleared, the area resets, and focus is cleared.
+Each Play session starts a fresh character in a lit 76 × 76 market area. Paving, shopfronts, vendor stalls, trees, benches, and lamps frame a central walkway leading to a raised landing and ramp. An inner sidewalk connects the courtyard to building entrances; paths between buildings join the outer sidewalk and the perimeter road's crossings. Parked cars line the road. The ground layout combines roads, paving, and tiles into non-overlapping surfaces with a cutout for the ramp. Building and vehicle footprints, solid props, and landing rails constrain movement. Buildings obstructing the controlled camera are hidden until the view clears. On leaving, scene roots and descendants are despawned, terrain and obstacles are cleared, the area resets, and focus is cleared.
 
 | Input | Action |
 | --- | --- |

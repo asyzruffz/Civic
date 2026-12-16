@@ -1,4 +1,5 @@
 //! Perimeter streets, pedestrian paths, crossings, and parked vehicles.
+use super::surfaces::{GroundPlan, Rect, Surface};
 use super::{box_mesh, model, solid};
 use crate::assets::MarketAssets;
 use bevy::prelude::*;
@@ -16,32 +17,53 @@ pub(super) fn build(
     obstacles: &mut AreaObstacles,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    ground: &mut GroundPlan,
 ) {
-    let asphalt = materials.add(Color::srgb(0.22, 0.25, 0.27));
-    let pavement = materials.add(Color::srgb(0.62, 0.61, 0.56));
     let paint = materials.add(Color::srgb(0.88, 0.85, 0.73));
 
     for side in [-1.0, 1.0] {
         let center = side * ROAD_CENTER;
         for (position, size) in [
-            (
-                Vec3::new(0.0, 0.01, center),
-                Vec3::new(71.0, 0.02, ROAD_WIDTH),
-            ),
-            (
-                Vec3::new(center, 0.01, 0.0),
-                Vec3::new(ROAD_WIDTH, 0.02, 71.0),
-            ),
+            (Vec2::new(0.0, center), Vec2::new(71.0, ROAD_WIDTH)),
+            (Vec2::new(center, 0.0), Vec2::new(ROAD_WIDTH, 71.0)),
         ] {
-            box_mesh(commands, meshes, &asphalt, position, size);
+            ground.add(
+                Rect::new(position - size / 2.0, position + size / 2.0),
+                Surface::Road,
+            );
         }
         for offset in [27.25, 36.75] {
             let offset = side * offset;
+            let length = if offset.abs() < 30.0 { 52.0 } else { 76.0 };
             for (position, size) in [
-                (Vec3::new(0.0, 0.01, offset), Vec3::new(76.0, 0.02, 2.5)),
-                (Vec3::new(offset, 0.01, 0.0), Vec3::new(2.5, 0.02, 76.0)),
+                (Vec2::new(0.0, offset), Vec2::new(length, 2.5)),
+                (Vec2::new(offset, 0.0), Vec2::new(2.5, length)),
             ] {
-                box_mesh(commands, meshes, &pavement, position, size);
+                ground.add(
+                    Rect::new(position - size / 2.0, position + size / 2.0),
+                    Surface::Walkway,
+                );
+            }
+        }
+        for other in [-27.25, 27.25] {
+            let center = Vec2::new(side * 27.25, other);
+            ground.add(
+                Rect::new(center - Vec2::splat(1.25), center + Vec2::splat(1.25)),
+                Surface::Walkway,
+            );
+        }
+        // Lanes between the buildings join the inner and outer sidewalks.
+        for along in [-6.0, 6.0] {
+            for (position, size) in [
+                (Vec2::new(along, side * 20.0), Vec2::new(2.5, 15.0)),
+                (Vec2::new(side * 20.0, along), Vec2::new(15.0, 2.5)),
+                (Vec2::new(along, side * 10.5), Vec2::new(2.5, 5.0)),
+                (Vec2::new(side * 10.5, along), Vec2::new(5.0, 2.5)),
+            ] {
+                ground.add(
+                    Rect::new(position - size / 2.0, position + size / 2.0),
+                    Surface::Walkway,
+                );
             }
         }
         // Leave the center clear for a pedestrian crossing on each side.
@@ -51,8 +73,8 @@ pub(super) fn build(
             }
             let along = step as f32 * 4.5;
             for (position, size) in [
-                (Vec3::new(along, 0.025, center), Vec3::new(2.0, 0.01, 0.12)),
-                (Vec3::new(center, 0.025, along), Vec3::new(0.12, 0.01, 2.0)),
+                (Vec3::new(along, 0.006, center), Vec3::new(2.0, 0.01, 0.12)),
+                (Vec3::new(center, 0.006, along), Vec3::new(0.12, 0.01, 2.0)),
             ] {
                 box_mesh(commands, meshes, &paint, position, size);
             }
@@ -60,8 +82,8 @@ pub(super) fn build(
         for stripe in -3..=3 {
             let across = center + stripe as f32 * 0.9;
             for (position, size) in [
-                (Vec3::new(0.0, 0.025, across), Vec3::new(2.4, 0.01, 0.45)),
-                (Vec3::new(across, 0.025, 0.0), Vec3::new(0.45, 0.01, 2.4)),
+                (Vec3::new(0.0, 0.006, across), Vec3::new(2.4, 0.01, 0.45)),
+                (Vec3::new(across, 0.006, 0.0), Vec3::new(0.45, 0.01, 2.4)),
             ] {
                 box_mesh(commands, meshes, &paint, position, size);
             }
@@ -97,7 +119,7 @@ pub(super) fn build(
         model(
             commands,
             asset,
-            Vec3::new(position.x, 0.03, position.y),
+            Vec3::new(position.x, 0.01, position.y),
             CAR_SCALE,
             yaw,
         );

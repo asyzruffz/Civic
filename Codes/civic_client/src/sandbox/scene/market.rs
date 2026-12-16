@@ -5,6 +5,8 @@ use bevy::prelude::*;
 use civic_game::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain};
 
 mod streets;
+mod surfaces;
+use surfaces::{GroundPlan, Rect, Surface};
 
 type Model = Handle<bevy::world_serialization::WorldAsset>;
 
@@ -52,9 +54,11 @@ fn shop(
     asset: &Model,
     source_half_size: Vec2,
     source_height: f32,
+    door: Vec2,
     position: Vec2,
     yaw: f32,
     sideways: bool,
+    ground: &mut GroundPlan,
 ) {
     let building = model(
         commands,
@@ -66,6 +70,26 @@ fn shop(
     let footprint = source_half_size * SHOP_SCALE;
     let footprint = if sideways { footprint.yx() } else { footprint };
     solid(obstacles, position, footprint);
+    let (sin, cos) = yaw.sin_cos();
+    let door = position
+        + Vec2::new(cos * door.x + sin * door.y, -sin * door.x + cos * door.y) * SHOP_SCALE;
+    let near_sidewalk = if sideways {
+        Vec2::new(position.x.signum() * 13.0, door.y)
+    } else {
+        Vec2::new(door.x, position.y.signum() * 13.0)
+    };
+    let padding = if sideways {
+        Vec2::new(0.0, 1.1)
+    } else {
+        Vec2::new(1.1, 0.0)
+    };
+    ground.add(
+        Rect::new(
+            door.min(near_sidewalk) - padding,
+            door.max(near_sidewalk) + padding,
+        ),
+        Surface::Walkway,
+    );
     commands.entity(building).insert(CameraOccluder {
         half_size: Vec3::new(footprint.x, source_height * SHOP_SCALE / 2.0, footprint.y),
     });
@@ -84,6 +108,8 @@ pub(super) fn build(
     terrain.0.clear();
     let grass = materials.add(Color::srgb(0.42, 0.56, 0.35));
     let stone = materials.add(Color::srgb(0.72, 0.69, 0.60));
+    let asphalt = materials.add(Color::srgb(0.22, 0.25, 0.27));
+    let pavement = materials.add(Color::srgb(0.62, 0.61, 0.56));
     let tile_a = materials.add(Color::srgb(0.74, 0.71, 0.63));
     let tile_b = materials.add(Color::srgb(0.70, 0.68, 0.60));
     let wood = materials.add(Color::srgb(0.39, 0.25, 0.16));
@@ -93,34 +119,42 @@ pub(super) fn build(
         commands,
         meshes,
         &grass,
-        Vec3::new(0.0, -0.16, 0.0),
+        Vec3::new(0.0, -0.20, 0.0),
         Vec3::new(area.half_size.x * 2.0, 0.32, area.half_size.y * 2.0),
     );
-    // The inner walkways connect the courtyard to the surrounding streets.
+    let mut ground = GroundPlan::default();
+    streets::build(commands, assets, obstacles, meshes, materials, &mut ground);
+    // The inner sidewalks form a ring around the market and meet the shop paths.
     for offset in [-13.0, 13.0] {
         for (position, size) in [
-            (Vec3::new(0.0, 0.01, offset), Vec3::new(61.0, 0.02, 3.5)),
-            (Vec3::new(offset, 0.01, 0.0), Vec3::new(3.5, 0.02, 61.0)),
+            (Vec2::new(0.0, offset), Vec2::new(29.5, 3.5)),
+            (Vec2::new(offset, 0.0), Vec2::new(3.5, 29.5)),
         ] {
-            box_mesh(commands, meshes, &stone, position, size);
+            ground.add(
+                Rect::new(position - size / 2.0, position + size / 2.0),
+                Surface::Walkway,
+            );
         }
     }
-    streets::build(commands, assets, obstacles, meshes, materials);
-    let tile = meshes.add(Cuboid::new(1.95, 0.04, 1.95));
+    ground.add(
+        Rect::new(Vec2::splat(-8.0), Vec2::splat(8.0)),
+        Surface::Walkway,
+    );
     for x in -4..4 {
         for z in -4..4 {
-            commands.spawn((
-                SandboxEntity,
-                Mesh3d(tile.clone()),
-                MeshMaterial3d(if (x + z) % 2 == 0 {
-                    tile_a.clone()
+            let center = Vec2::new(x as f32 * 2.0 + 1.0, z as f32 * 2.0 + 1.0);
+            ground.add(
+                Rect::new(center - Vec2::splat(0.975), center + Vec2::splat(0.975)),
+                if (x + z) % 2 == 0 {
+                    Surface::TileA
                 } else {
-                    tile_b.clone()
-                }),
-                Transform::from_xyz(x as f32 * 2.0 + 1.0, 0.02, z as f32 * 2.0 + 1.0),
-            ));
+                    Surface::TileB
+                },
+            );
         }
     }
+    // The landing and ramp meet bare ground without intersecting a flat slab.
+    ground.cutout(Rect::new(Vec2::new(-2.6, -9.0), Vec2::new(2.6, -3.0)));
     for (position, size) in [
         (
             Vec3::new(0.0, 0.16, -area.half_size.y),
@@ -177,34 +211,63 @@ pub(super) fn build(
 
     // Separate footprints leave walkable lanes between and behind the shops.
     let shops = [
-        (&assets.shop_corner, Vec2::new(0.442, 0.470), 1.293),
-        (&assets.shop_front, Vec2::new(0.485, 0.470), 1.293),
-        (&assets.shop_low, Vec2::new(0.442, 0.545), 0.893),
-        (&assets.townhouse, Vec2::new(0.51, 0.51), 1.14),
-        (&assets.workshop, Vec2::new(0.442, 0.8), 1.41),
+        (
+            &assets.shop_corner,
+            Vec2::new(0.442, 0.470),
+            1.293,
+            Vec2::new(0.022, -0.33),
+        ),
+        (
+            &assets.shop_front,
+            Vec2::new(0.485, 0.470),
+            1.293,
+            Vec2::new(-0.135, 0.05),
+        ),
+        (
+            &assets.shop_low,
+            Vec2::new(0.442, 0.545),
+            0.893,
+            Vec2::new(-0.178, -0.275),
+        ),
+        (
+            &assets.townhouse,
+            Vec2::new(0.51, 0.51),
+            1.14,
+            Vec2::new(-0.14, -0.46),
+        ),
+        (
+            &assets.workshop,
+            Vec2::new(0.442, 0.8),
+            1.41,
+            Vec2::new(-0.31, -0.6),
+        ),
     ];
     for (i, x) in [-SHOP_SPACING, 0.0, SHOP_SPACING].into_iter().enumerate() {
-        let (asset, footprint, height) = shops[i % shops.len()];
+        let (asset, footprint, height, door) = shops[i % shops.len()];
         shop(
             commands,
             obstacles,
             asset,
             footprint,
             height,
+            door,
             Vec2::new(x, -SHOP_RING),
             std::f32::consts::PI,
             false,
+            &mut ground,
         );
-        let (asset, footprint, height) = shops[(i + 1) % shops.len()];
+        let (asset, footprint, height, door) = shops[(i + 1) % shops.len()];
         shop(
             commands,
             obstacles,
             asset,
             footprint,
             height,
+            door,
             Vec2::new(x, SHOP_RING),
             0.0,
             false,
+            &mut ground,
         );
     }
     for (side, yaw, variant_offset) in [
@@ -212,19 +275,31 @@ pub(super) fn build(
         (SHOP_RING, std::f32::consts::FRAC_PI_2, 3),
     ] {
         for (i, z) in [-SHOP_SPACING, 0.0, SHOP_SPACING].into_iter().enumerate() {
-            let (asset, footprint, height) = shops[(i + variant_offset) % shops.len()];
+            let (asset, footprint, height, door) = shops[(i + variant_offset) % shops.len()];
             shop(
                 commands,
                 obstacles,
                 asset,
                 footprint,
                 height,
+                door,
                 Vec2::new(side, z),
                 yaw,
                 true,
+                &mut ground,
             );
         }
     }
+    ground.spawn(
+        commands,
+        meshes,
+        &[
+            (Surface::Road, asphalt),
+            (Surface::Walkway, pavement),
+            (Surface::TileA, tile_a),
+            (Surface::TileB, tile_b),
+        ],
+    );
     for (x, z) in [(-8.6, -8.3), (8.6, -8.3), (-8.6, 8.3), (8.6, 8.3)] {
         model(commands, &assets.tree, Vec3::new(x, 0.0, z), 2.1, 0.0);
         solid(obstacles, Vec2::new(x, z), Vec2::splat(0.28));
@@ -453,6 +528,49 @@ mod tests {
         }
         let stopped_at_car = app.world().get::<Position>(player).unwrap().0;
         assert!(stopped_at_car.y > -29.0 && stopped_at_car.y < -28.0);
+    }
+
+    #[test]
+    fn ground_surfaces_connect_and_do_not_overlap() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<AreaObstacles>()
+            .init_resource::<Terrain>()
+            .add_systems(Startup, setup_market);
+        app.world_mut().run_schedule(Startup);
+        let mut query = app.world_mut().query::<&surfaces::GroundSurface>();
+        let rects: Vec<_> = query.iter(app.world()).map(|surface| surface.0).collect();
+        for (i, a) in rects.iter().enumerate() {
+            for b in &rects[i + 1..] {
+                assert!(
+                    a.max.x <= b.min.x
+                        || b.max.x <= a.min.x
+                        || a.max.y <= b.min.y
+                        || b.max.y <= a.min.y
+                );
+            }
+        }
+        for point in [
+            Vec2::new(6.0, -10.5),  // courtyard approach
+            Vec2::new(6.0, -20.0),  // lane between buildings
+            Vec2::new(0.0, -27.25), // outer sidewalk
+            Vec2::new(0.0, -32.0),  // pedestrian crossing
+            Vec2::new(1.0, -15.0),  // shop entrance approach
+        ] {
+            assert!(
+                rects
+                    .iter()
+                    .any(|rect| point.cmpge(rect.min).all() && point.cmple(rect.max).all()),
+                "missing ground at {point}"
+            );
+        }
+        let ramp = Vec2::new(0.0, -4.5);
+        assert!(
+            !rects
+                .iter()
+                .any(|rect| ramp.cmpgt(rect.min).all() && ramp.cmplt(rect.max).all())
+        );
     }
 
     #[test]
