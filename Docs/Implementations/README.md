@@ -8,3 +8,4 @@ These guides describe the code and assets currently in the repository. For propo
 | [UI library](UI.md) | Run the showcase; integrate and compose Civic UI components. |
 | [Assets](Assets.md) | Asset roots, sources, licenses, import process, and development resources. |
 | [Gameplay console](Debug-console.md) | Commands, debug mode, and movement/animation tuning. |
+| [Changelog](Changelog.md) | Features grouped by release version. |
