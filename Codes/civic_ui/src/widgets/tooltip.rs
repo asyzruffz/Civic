@@ -33,6 +33,19 @@ impl Tooltip {
     }
 }
 
+pub fn tooltip(assets: &UiAssets, message: impl Into<String>) -> impl Bundle {
+    (
+        Node {
+            padding: UiRect::axes(px(10), px(6)),
+            border_radius: BorderRadius::all(px(6)),
+            ..default()
+        },
+        BackgroundColor(Color::srgb(0.21, 0.20, 0.18)),
+        raised_shadow(2.0, 5.0),
+        children![text(message, assets.regular.clone(), 11.0, WHITE)],
+    )
+}
+
 #[derive(Component)]
 pub(crate) struct TooltipBubble;
 

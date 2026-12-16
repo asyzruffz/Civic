@@ -24,8 +24,8 @@ impl Plugin for CivicUiPlugin {
                 widgets::sync_navigation,
                 widgets::sync_tables,
                 widgets::sync_text_links,
-                widgets::animate_spinners,
-                widgets::close_modal_on_escape,
+                widgets::sync_spinners,
+                widgets::sync_confirmation_modal,
                 widgets::sync_dialogs,
             ),
         );
