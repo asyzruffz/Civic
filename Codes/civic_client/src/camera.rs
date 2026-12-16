@@ -46,7 +46,7 @@ pub struct ControlledCamera;
 impl Plugin for OrbitCameraPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(PreUpdate, rotate.in_set(ControlSystems::Camera))
-            .add_systems(Update, occlusion::hide_obstructions)
+            .add_systems(Update, occlusion::fade_obstructions)
             .add_systems(
                 PostUpdate,
                 follow.before(bevy::transform::TransformSystems::Propagate),

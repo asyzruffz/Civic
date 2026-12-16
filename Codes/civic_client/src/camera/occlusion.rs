@@ -2,6 +2,9 @@
 use super::{ControlledCamera, OrbitCamera};
 use bevy::prelude::*;
 use civic_game::{Position, Terrain};
+use std::collections::HashMap;
+
+const OBSTRUCTION_OPACITY: f32 = 0.3;
 
 /// World-aligned bounds for scenery rooted at ground level.
 #[derive(Component)]
@@ -9,13 +12,35 @@ pub(crate) struct CameraOccluder {
     pub half_size: Vec3,
 }
 
-pub(super) fn hide_obstructions(
+#[derive(Component)]
+pub(super) struct OcclusionMaterials {
+    original: Handle<StandardMaterial>,
+    faded: Handle<StandardMaterial>,
+}
+
+pub(super) fn fade_obstructions(
+    mut commands: Commands,
     cameras: Query<&OrbitCamera, With<ControlledCamera>>,
     targets: Query<&Position>,
     terrain: Res<Terrain>,
-    mut scenery: Query<(&Transform, &CameraOccluder, &mut Visibility)>,
+    scenery: Query<(Entity, &Transform, &CameraOccluder)>,
+    parents: Query<&ChildOf>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut meshes: Query<
+        (
+            Entity,
+            &mut MeshMaterial3d<StandardMaterial>,
+            Option<&OcclusionMaterials>,
+        ),
+        Or<(
+            With<ChildOf>,
+            With<CameraOccluder>,
+            With<OcclusionMaterials>,
+        )>,
+    >,
 ) {
-    for (transform, bounds, mut visibility) in &mut scenery {
+    let mut obstructions = HashMap::new();
+    for (entity, transform, bounds) in &scenery {
         let center = transform.translation + Vec3::Y * bounds.half_size.y;
         let blocked = cameras.iter().any(|camera| {
             let Ok(position) = targets.get(camera.target) else {
@@ -34,11 +59,41 @@ pub(super) fn hide_obstructions(
                 );
             intersects_segment(origin, target, center, bounds.half_size)
         });
-        *visibility = if blocked {
-            Visibility::Hidden
-        } else {
-            Visibility::Inherited
-        };
+        obstructions.insert(entity, blocked);
+    }
+    for (entity, mut material, saved) in &mut meshes {
+        let mut ancestor = Some(entity);
+        let mut blocked = false;
+        while let Some(current) = ancestor {
+            if let Some(&occluded) = obstructions.get(&current) {
+                blocked = occluded;
+                break;
+            }
+            ancestor = parents.get(current).ok().map(ChildOf::parent);
+        }
+        if blocked {
+            if let Some(saved) = saved {
+                if material.0 != saved.faded {
+                    material.0 = saved.faded.clone();
+                }
+            } else if let Some(original) = materials.get(&material.0) {
+                let mut faded = original.clone();
+                faded.base_color = faded
+                    .base_color
+                    .with_alpha(faded.base_color.alpha() * OBSTRUCTION_OPACITY);
+                faded.alpha_mode = AlphaMode::Blend;
+                let original = material.0.clone();
+                let faded = materials.add(faded);
+                material.0 = faded.clone();
+                commands
+                    .entity(entity)
+                    .insert(OcclusionMaterials { original, faded });
+            }
+        } else if let Some(saved) = saved {
+            if material.0 != saved.original {
+                material.0 = saved.original.clone();
+            }
+        }
     }
 }
 
@@ -96,10 +151,18 @@ mod tests {
     }
 
     #[test]
-    fn obstruction_is_hidden_and_restored_when_camera_rotates() {
+    fn obstruction_is_translucent_and_restores_shared_material_when_camera_rotates() {
         let mut app = App::new();
         app.init_resource::<Terrain>()
-            .add_systems(Update, hide_obstructions);
+            .init_resource::<Assets<StandardMaterial>>()
+            .add_systems(Update, fade_obstructions);
+        let original = app
+            .world_mut()
+            .resource_mut::<Assets<StandardMaterial>>()
+            .add(StandardMaterial {
+                base_color: Color::srgba(0.3, 0.5, 0.7, 0.8),
+                ..default()
+            });
         let player = app.world_mut().spawn(Position(Vec2::ZERO)).id();
         let camera = app
             .world_mut()
@@ -112,19 +175,72 @@ mod tests {
                 CameraOccluder {
                     half_size: Vec3::new(2.0, 5.0, 2.0),
                 },
-                Visibility::Inherited,
             ))
             .id();
+        let child = app.world_mut().spawn(ChildOf(building)).id();
+        let mesh = app
+            .world_mut()
+            .spawn((ChildOf(child), MeshMaterial3d(original.clone())))
+            .id();
+        let other = app.world_mut().spawn(MeshMaterial3d(original.clone())).id();
         app.update();
+        let faded = app
+            .world()
+            .get::<MeshMaterial3d<StandardMaterial>>(mesh)
+            .unwrap()
+            .0
+            .clone();
+        assert_ne!(faded, original);
+        let materials = app.world().resource::<Assets<StandardMaterial>>();
+        let transparent = materials.get(&faded).unwrap();
+        assert_eq!(transparent.alpha_mode, AlphaMode::Blend);
+        assert!((transparent.base_color.alpha() - 0.8 * OBSTRUCTION_OPACITY).abs() < 0.001);
+        assert!((materials.get(&original).unwrap().base_color.alpha() - 0.8).abs() < 0.001);
         assert_eq!(
-            *app.world().get::<Visibility>(building).unwrap(),
-            Visibility::Hidden
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(other)
+                .unwrap()
+                .0,
+            original
+        );
+
+        // A mesh instantiated after the obstruction appeared is also faded.
+        let late_mesh = app
+            .world_mut()
+            .spawn((ChildOf(building), MeshMaterial3d(original.clone())))
+            .id();
+        app.update();
+        assert_ne!(
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(late_mesh)
+                .unwrap()
+                .0,
+            original
         );
         app.world_mut().get_mut::<OrbitCamera>(camera).unwrap().yaw = std::f32::consts::PI;
         app.update();
         assert_eq!(
-            *app.world().get::<Visibility>(building).unwrap(),
-            Visibility::Inherited
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(mesh)
+                .unwrap()
+                .0,
+            original
+        );
+        assert_eq!(
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(late_mesh)
+                .unwrap()
+                .0,
+            original
+        );
+        app.world_mut().get_mut::<OrbitCamera>(camera).unwrap().yaw = 0.0;
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(mesh)
+                .unwrap()
+                .0,
+            faded
         );
     }
 }

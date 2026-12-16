@@ -18,7 +18,7 @@ The title screen displays `Assets/Images/Title.png`, the package version, and me
 
 ## Sandbox and controls
 
-Each Play session starts a fresh character in a lit 76 × 76 market area. Paving, shopfronts, vendor stalls, trees, benches, and lamps frame a central walkway leading to a raised landing and ramp. An inner sidewalk connects the courtyard to building entrances; paths between buildings join the outer sidewalk and the perimeter road's crossings. Parked cars line the road. The ground layout combines roads, paving, and tiles into non-overlapping surfaces with a cutout for the ramp. Building and vehicle footprints, solid props, and landing rails constrain movement. Buildings obstructing the controlled camera are hidden until the view clears. On leaving, scene roots and descendants are despawned, terrain and obstacles are cleared, the area resets, and focus is cleared.
+Each Play session starts a fresh character in a lit 76 × 76 market area. Paving, shopfronts, vendor stalls, trees, benches, and lamps frame a central walkway leading to a raised landing and ramp. An inner sidewalk connects the courtyard to building entrances; paths between buildings join the outer sidewalk and the perimeter road's crossings. Parked cars line the road. The ground layout combines roads, paving, and tiles into non-overlapping surfaces with a cutout for the ramp. Building and vehicle footprints, solid props, and landing rails constrain movement. Buildings obstructing the controlled camera become translucent until the view clears. On leaving, scene roots and descendants are despawned, terrain and obstacles are cleared, the area resets, and focus is cleared.
 
 | Input | Action |
 | --- | --- |
@@ -39,7 +39,7 @@ Reusable `civic_client` modules separate device input, camera, character present
 | Module | Responsibility |
 | --- | --- |
 | `input` | `PlayerInputPlugin` samples devices into `PlayerInput`, suppressing gameplay input when unfocused, blocked by the pause menu or console, or interacting with UI. |
-| `camera` | `OrbitCamera` follows an explicit `Position` target at terrain height and stores framing and rotation settings. `ControlledCamera` receives local orbit input; tagged scenery blocking its view is hidden. |
+| `camera` | `OrbitCamera` follows an explicit `Position` target at terrain height and stores framing and rotation settings. `ControlledCamera` receives local orbit input; tagged scenery blocking its view uses translucent materials. |
 | `character` | `spawn_character` combines game components with a model using `CharacterAssets`; `LocallyControlled` associates a character with its camera. Presentation samples terrain height and faces resolved velocity. |
 | `animation` | `AnimationRig` binds named skeleton descendants to a graph and player from the configured root. `AnimationRequest` selects a clip, repeat mode, fade, and speed. Each model owns its playback state while graph and clip assets are shared. |
 | `assets` | `ClientAssets` owns typed handles and `CharacterAssets`; the loading status and retry flow are described above. |
