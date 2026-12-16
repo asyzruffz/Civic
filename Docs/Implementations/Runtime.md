@@ -14,6 +14,8 @@ The Rust 2024 workspace uses Bevy and contains `civic`, `civic_game`, `civic_cli
 
 The title screen displays `Assets/Images/Title.png`, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings opens a shared modal with General, Control, Graphics, Visual, and Audio tabs. Back or Escape closes it and restores focus to the opening menu. Quit exits. Game metadata is in `civic_client/src/app_info.rs`.
 
+The Control tab changes the movement and run key bindings. Select a key and press a replacement; Escape cancels the change. Keys already assigned to another action are rejected. Escape, Tab, Enter, Space, and Backquote are reserved for menu navigation and the console. Each row can restore its default when its default keys are available; Reset all restores every default, including both Shift keys for running. Changes apply immediately and are saved in `settings.json` beside the executable. If saving fails, the panel reports the error and the change remains active for the session. Invalid saved bindings fall back to defaults.
+
 `ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, animation, and market assets, including recursive dependencies. The loading screen waits for readiness, shows a failure message, and offers Retry and Back; detailed errors are logged. Retry requests the assets again. The catalog in `civic_client/src/assets/catalog.rs` owns the asset paths and character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
 
 ## Sandbox and controls
@@ -22,8 +24,8 @@ Each Play session starts a fresh character in a lit 76 × 76 market area. Paving
 
 | Input | Action |
 | --- | --- |
-| WASD | Walk relative to the camera's horizontal view. |
-| Shift + WASD | Run. |
+| WASD | Walk relative to the camera's horizontal view; configurable in Control settings. |
+| Shift + WASD | Run; configurable in Control settings. |
 | Middle-mouse drag | Rotate the elevated camera horizontally around the character. |
 | Escape | Open or close the gameplay pause menu. |
 | Backquote | Open or close the [gameplay console](Debug-console.md). |

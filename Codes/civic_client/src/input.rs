@@ -1,11 +1,14 @@
 //! Device sampling shared by locally controlled characters and cameras.
+mod bindings;
 #[cfg(test)]
 #[path = "tests/input.rs"]
 mod tests;
+
 use bevy::{
     input::mouse::AccumulatedMouseMotion, picking::hover::Hovered, prelude::*, ui::Pressed,
     window::PrimaryWindow,
 };
+pub(crate) use bindings::{Action, KeyBindings};
 
 pub struct PlayerInputPlugin;
 
@@ -35,6 +38,7 @@ impl Plugin for PlayerInputPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PlayerInput>()
             .init_resource::<GameplayInputBlocked>()
+            .init_resource::<KeyBindings>()
             .configure_sets(
                 PreUpdate,
                 (
@@ -57,6 +61,7 @@ fn sample(
     ui: Query<(&Hovered, Has<Pressed>)>,
     mut input: ResMut<PlayerInput>,
     blocked: Res<GameplayInputBlocked>,
+    bindings: Res<KeyBindings>,
 ) {
     *input = PlayerInput::default();
     if blocked.pause_menu
@@ -69,10 +74,12 @@ fn sample(
         return;
     }
     input.movement = Vec2::new(
-        f32::from(keys.pressed(KeyCode::KeyD)) - f32::from(keys.pressed(KeyCode::KeyA)),
-        f32::from(keys.pressed(KeyCode::KeyS)) - f32::from(keys.pressed(KeyCode::KeyW)),
+        f32::from(bindings.pressed(Action::Right, &keys))
+            - f32::from(bindings.pressed(Action::Left, &keys)),
+        f32::from(bindings.pressed(Action::Backward, &keys))
+            - f32::from(bindings.pressed(Action::Forward, &keys)),
     );
-    input.run = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
+    input.run = bindings.pressed(Action::Run, &keys);
     if mouse.pressed(MouseButton::Middle) {
         input.orbit_delta = -motion.delta.x;
     }

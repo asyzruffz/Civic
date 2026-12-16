@@ -1,4 +1,7 @@
 //! Shared settings dialog for application and gameplay menus.
+mod controls;
+mod storage;
+
 use crate::{
     console::ConsoleToggle,
     input::{ControlSystems, GameplayInputBlocked},
@@ -36,18 +39,24 @@ struct SettingsPage(usize);
 
 impl Plugin for SettingsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SettingsMenu>()
+        let storage = storage::SettingsStorage::default();
+        let settings = storage.load();
+        app.insert_resource(settings.controls.clone())
+            .insert_resource(settings)
+            .insert_resource(storage)
+            .init_resource::<SettingsMenu>()
+            .init_resource::<controls::RebindState>()
             .add_systems(Startup, setup)
             .add_systems(
                 PreUpdate,
-                (close_on_escape, block_input)
+                (close_on_escape, controls::capture, block_input)
                     .chain()
                     .in_set(SettingsEscape)
                     .after(bevy::input::InputSystems)
                     .before(ConsoleToggle)
                     .before(ControlSystems::Sample),
             )
-            .add_systems(Update, (sync_dialog, sync_pages));
+            .add_systems(Update, (sync_dialog, sync_pages, controls::sync));
     }
 }
 
@@ -64,7 +73,7 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                 .insert(Node {
                     width: px(720),
                     max_width: percent(92),
-                    height: px(510),
+                    height: px(560),
                     max_height: percent(90),
                     padding: UiRect::all(px(24)),
                     flex_direction: FlexDirection::Column,
@@ -107,7 +116,7 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                         ))
                         .with_children(|container| {
                             for index in 0..CATEGORIES.len() {
-                                container.spawn((
+                                let mut page = container.spawn((
                                     SettingsPage(index),
                                     Node {
                                         width: percent(100),
@@ -120,6 +129,9 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                                         ..default()
                                     },
                                 ));
+                                if index == 1 {
+                                    page.with_children(|page| controls::setup(page, &assets));
+                                }
                             }
                         });
                     panel
@@ -142,8 +154,12 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
         });
 }
 
-fn close_on_escape(keys: Res<ButtonInput<KeyCode>>, mut settings: ResMut<SettingsMenu>) {
-    if settings.open && keys.just_pressed(KeyCode::Escape) {
+fn close_on_escape(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut settings: ResMut<SettingsMenu>,
+    rebinding: Res<controls::RebindState>,
+) {
+    if settings.open && rebinding.pending.is_none() && keys.just_pressed(KeyCode::Escape) {
         settings.open = false;
     }
 }
@@ -164,10 +180,14 @@ fn sync_dialog(
 fn sync_pages(
     tabs: Query<&NavigationSelection, (With<SettingsTabs>, Changed<NavigationSelection>)>,
     mut pages: Query<(&SettingsPage, &mut Node)>,
+    mut rebinding: ResMut<controls::RebindState>,
 ) {
     let Ok(selection) = tabs.single() else {
         return;
     };
+    if selection.0 != 1 {
+        rebinding.pending = None;
+    }
     for (page, mut node) in &mut pages {
         node.display = if page.0 == selection.0 {
             Display::Flex
@@ -206,10 +226,12 @@ mod tests {
     }
 
     #[test]
-    fn settings_buttons_switch_empty_pages_and_back_closes_dialog() {
+    fn settings_buttons_switch_pages_and_back_closes_dialog() {
         let mut app = App::new();
         app.insert_resource(assets())
             .init_resource::<SettingsMenu>()
+            .init_resource::<controls::RebindState>()
+            .init_resource::<crate::input::KeyBindings>()
             .add_systems(Startup, setup)
             .add_systems(Update, (sync_dialog, sync_pages));
         app.update();
@@ -236,7 +258,9 @@ mod tests {
         assert_eq!(pages.len(), CATEGORIES.len());
         for (page, node, children) in pages {
             assert_eq!(node.display == Display::Flex, page.0 == 4);
-            assert!(children.is_none_or(Children::is_empty));
+            if page.0 != 1 {
+                assert!(children.is_none_or(Children::is_empty));
+            }
         }
         let mut back_query = app
             .world_mut()
@@ -252,6 +276,7 @@ mod tests {
     fn escape_closes_settings_and_releases_gameplay_input() {
         let mut app = App::new();
         app.insert_resource(SettingsMenu { open: true })
+            .init_resource::<controls::RebindState>()
             .init_resource::<GameplayInputBlocked>()
             .init_resource::<ButtonInput<KeyCode>>()
             .add_systems(Update, (close_on_escape, block_input).chain());
@@ -263,5 +288,108 @@ mod tests {
         app.update();
         assert!(!app.world().resource::<SettingsMenu>().open);
         assert!(!app.world().resource::<GameplayInputBlocked>().settings);
+    }
+
+    #[test]
+    fn escape_cancels_rebinding_before_closing_settings() {
+        let mut app = App::new();
+        app.insert_resource(SettingsMenu { open: true })
+            .init_resource::<controls::RebindState>()
+            .init_resource::<crate::input::KeyBindings>()
+            .init_resource::<storage::SettingsStorage>()
+            .init_resource::<storage::GameSettings>()
+            .init_resource::<GameplayInputBlocked>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_systems(
+                Update,
+                (close_on_escape, controls::capture, block_input).chain(),
+            );
+        app.world_mut()
+            .resource_mut::<controls::RebindState>()
+            .pending = Some(crate::input::Action::Forward);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Escape);
+        app.update();
+        assert!(app.world().resource::<SettingsMenu>().open);
+        assert!(
+            app.world()
+                .resource::<controls::RebindState>()
+                .pending
+                .is_none()
+        );
+        assert!(app.world().resource::<GameplayInputBlocked>().settings);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .clear();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .release(KeyCode::Escape);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Escape);
+        app.update();
+        assert!(!app.world().resource::<SettingsMenu>().open);
+    }
+
+    #[test]
+    fn control_button_captures_key_and_persists_it() {
+        use crate::input::{Action, KeyBindings};
+        use storage::{GameSettings, SettingsStorage};
+
+        let path = std::env::temp_dir()
+            .join(format!("civic-rebind-test-{}", std::process::id()))
+            .join("settings.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let mut app = App::new();
+        app.insert_resource(assets())
+            .insert_resource(SettingsMenu { open: true })
+            .insert_resource(SettingsStorage::at(path.clone()))
+            .init_resource::<GameSettings>()
+            .init_resource::<KeyBindings>()
+            .init_resource::<controls::RebindState>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_systems(Startup, setup)
+            .add_systems(Update, (controls::capture, controls::sync).chain());
+        app.update();
+        let mut query = app
+            .world_mut()
+            .query::<(Entity, &controls::BindingButton)>();
+        let button = query
+            .iter(app.world())
+            .find(|(_, action)| action.0 == Action::Forward)
+            .unwrap()
+            .0;
+        app.world_mut().trigger(Activate { entity: button });
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ArrowUp);
+        app.update();
+        let saved = SettingsStorage::at(path.clone()).load();
+        assert_eq!(saved.controls.label(Action::Forward), "Up Arrow");
+        assert_eq!(
+            app.world().resource::<KeyBindings>().label(Action::Forward),
+            "Up Arrow"
+        );
+        let mut reset_query = app.world_mut().query::<(Entity, &controls::ResetButton)>();
+        let reset = reset_query
+            .iter(app.world())
+            .find(|(_, action)| action.0 == Action::Forward)
+            .unwrap()
+            .0;
+        app.world_mut().trigger(Activate { entity: reset });
+        assert_eq!(
+            app.world().resource::<KeyBindings>().label(Action::Forward),
+            "W"
+        );
+        assert_eq!(
+            SettingsStorage::at(path.clone())
+                .load()
+                .controls
+                .label(Action::Forward),
+            "W"
+        );
+        std::fs::remove_file(&path).unwrap();
+        std::fs::remove_dir(path.parent().unwrap()).unwrap();
     }
 }
