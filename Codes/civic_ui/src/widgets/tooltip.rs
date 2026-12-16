@@ -106,7 +106,7 @@ pub(crate) fn prepare_tooltips(
 }
 
 /// Controls visibility and Escape dismissal without intercepting pointer input.
-pub(crate) fn update_tooltips(
+pub(crate) fn sync_tooltips(
     focus: Option<Res<InputFocus>>,
     keys: Res<ButtonInput<KeyCode>>,
     targets: Query<(Entity, &Hovered, Option<&Children>), With<Tooltip>>,
@@ -205,7 +205,7 @@ mod tests {
             .init_resource::<InputFocus>()
             .add_systems(
                 Update,
-                (cleanup_tooltips, prepare_tooltips, update_tooltips).chain(),
+                (cleanup_tooltips, prepare_tooltips, sync_tooltips).chain(),
             );
         let target = app
             .world_mut()

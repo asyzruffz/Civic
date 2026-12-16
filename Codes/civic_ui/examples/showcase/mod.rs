@@ -173,7 +173,7 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
         });
 }
 
-pub fn update_showcase(
+pub fn sync_showcase(
     modals: Query<&ui::ModalState, (With<DemoModal>, Changed<ui::ModalState>)>,
     mut status: Query<&mut Text, With<feedback::ModalStatus>>,
 ) {

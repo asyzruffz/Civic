@@ -10,7 +10,7 @@ cargo run --manifest-path Codes/Cargo.toml -p civic_ui --example ui_showcase
 
 The showcase opens a 1440 × 900 window and configures `Assets/` relative to the UI crate's manifest. The game configures its own asset root. Packaged applications must supply an appropriate asset root. Cargo uses the workspace target directory.
 
-`civic_ui` exposes reusable Bevy bundles, state components, and `CivicUiPlugin`; its code is organized into foundation, basic controls, dialog, text links, and widget modules. Register the plugin, load `UiAssets` with `AssetServer`, and insert the resource before spawning components. Interactive controls need application-owned actions and semantic labels. Add `TabIndex` and an ancestor `TabGroup`, and install Bevy's tab-navigation support where keyboard navigation is needed.
+`civic_ui` exposes reusable Bevy bundles, state components, and `CivicUiPlugin`; its code is organized into shared foundations and focused widget modules. Register the plugin, load `UiAssets` with `AssetServer`, and insert the resource before spawning components. Interactive controls need application-owned actions and semantic labels. Add `TabIndex` and an ancestor `TabGroup`, and install Bevy's tab-navigation support where keyboard navigation is needed.
 
 ## Appearance and resources
 

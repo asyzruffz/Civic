@@ -55,7 +55,7 @@ fn open_browser_link(event: On<Activate>, links: Query<&BrowserDestination>) {
     }
 }
 
-pub(crate) fn update_text_links(
+pub(crate) fn sync_text_links(
     mut links: Query<
         (
             &Hovered,

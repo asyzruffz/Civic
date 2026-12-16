@@ -258,7 +258,7 @@ mod tests {
                 .get::<bevy::a11y::AccessibilityNode>(next)
                 .unwrap()
                 .label(),
-            Some("Continue dialogue")
+            Some("Continue")
         );
 
         {
