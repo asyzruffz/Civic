@@ -3,9 +3,12 @@ mod display;
 mod feedback;
 mod foundations;
 mod navigation;
+mod pagination;
 
-use bevy::{input_focus::tab_navigation::TabGroup, prelude::*};
+use bevy::{input_focus::tab_navigation::TabGroup, prelude::*, ui_widgets::ScrollArea};
 use civic_ui::{self as ui, UiAssets};
+
+pub use pagination::sync_showcase_page;
 
 #[derive(Component)]
 pub struct DemoModal;
@@ -56,64 +59,93 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
                 width: percent(100),
                 height: percent(100),
                 padding: UiRect::axes(px(24), px(18)),
-                justify_content: JustifyContent::Center,
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                row_gap: px(12),
                 ..default()
             },
             BackgroundColor(ui::PAPER),
         ))
         .with_children(|root| {
-            root.spawn(Node {
-                width: percent(100),
-                max_width: px(1392),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(12),
-                ..default()
-            })
-            .with_children(|page| {
-                page.spawn(Node {
+            root.spawn((
+                ScrollArea,
+                Node {
                     width: percent(100),
+                    flex_grow: 1.0,
+                    flex_basis: px(0),
+                    min_height: px(0),
+                    flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,
-                    justify_content: JustifyContent::SpaceBetween,
+                    justify_content: JustifyContent::CenterSafe,
+                    overflow: Overflow::scroll_y(),
                     ..default()
-                })
-                .with_children(|header| {
-                    header
-                        .spawn(Node {
+                },
+            ))
+            .with_children(|stage| {
+                stage
+                    .spawn((
+                        pagination::ShowcaseContent,
+                        Node {
+                            width: percent(100),
+                            max_width: px(1392),
+                            flex_shrink: 0.0,
                             flex_direction: FlexDirection::Column,
-                            row_gap: px(2),
+                            row_gap: px(12),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|page| {
+                        page.spawn(Node {
+                            width: percent(100),
+                            align_items: AlignItems::Center,
+                            justify_content: JustifyContent::SpaceBetween,
                             ..default()
                         })
-                        .with_children(|title| {
-                            title.spawn(ui::text("Civic UI", assets.bold.clone(), 30.0, ui::INK));
-                            title.spawn(ui::text(
-                                "Components & style guide",
-                                assets.regular.clone(),
-                                13.0,
-                                ui::MUTED,
-                            ));
+                        .with_children(|header| {
+                            header
+                                .spawn(Node {
+                                    flex_direction: FlexDirection::Column,
+                                    row_gap: px(2),
+                                    ..default()
+                                })
+                                .with_children(|title| {
+                                    title.spawn(ui::text(
+                                        "Civic UI",
+                                        assets.bold.clone(),
+                                        30.0,
+                                        ui::INK,
+                                    ));
+                                    title.spawn(ui::text(
+                                        "Components & style guide",
+                                        assets.regular.clone(),
+                                        13.0,
+                                        ui::MUTED,
+                                    ));
+                                });
+                            header.spawn(ui::badge(&assets, "DESIGN SYSTEM", ui::TEAL));
                         });
-                    header.spawn(ui::badge(&assets, "DESIGN SYSTEM", ui::TEAL));
-                });
-                page.spawn(Node {
-                    width: percent(100),
-                    column_gap: px(14),
-                    align_items: AlignItems::FlexStart,
-                    ..default()
-                })
-                .with_children(|grid| {
-                    grid.spawn(column()).with_children(|left| {
-                        foundations::spawn(left, &assets);
-                        controls::spawn(left, &assets);
+                        page.spawn(Node {
+                            width: percent(100),
+                            column_gap: px(14),
+                            align_items: AlignItems::FlexStart,
+                            ..default()
+                        })
+                        .with_children(|grid| {
+                            grid.spawn(column()).with_children(|left| {
+                                foundations::spawn(left, &assets);
+                                controls::spawn(left, &assets);
+                            });
+                            grid.spawn(column()).with_children(|middle| {
+                                navigation::spawn(middle, &assets);
+                                display::spawn(middle, &assets);
+                            });
+                            grid.spawn(column()).with_children(|right| {
+                                feedback::spawn(right, &assets);
+                            });
+                        });
                     });
-                    grid.spawn(column()).with_children(|middle| {
-                        navigation::spawn(middle, &assets);
-                        display::spawn(middle, &assets);
-                    });
-                    grid.spawn(column()).with_children(|right| {
-                        feedback::spawn(right, &assets);
-                    });
-                });
             });
+            pagination::spawn_footer(root, &assets);
             root.spawn((
                 ui::confirmation_modal(
                     &assets,

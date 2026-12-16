@@ -29,6 +29,9 @@ fn main() {
         )
         .add_plugins((TabNavigationPlugin, CivicUiPlugin))
         .add_systems(Startup, showcase::setup)
-        .add_systems(Update, showcase::update_showcase)
+        .add_systems(
+            Update,
+            (showcase::update_showcase, showcase::sync_showcase_page),
+        )
         .run();
 }

@@ -42,7 +42,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
                 TabIndex(0),
             ));
         });
-        ui::scroll_area(p, assets, 96.0, |content| {
+        ui::scroll_area(p, assets, 68.0, |content| {
             for (title, detail) in [
                 ("Eastbank workshop", "Local event · 4.9 rating"),
                 ("Community market", "Weekend · Open"),
