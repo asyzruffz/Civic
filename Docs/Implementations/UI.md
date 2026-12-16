@@ -16,7 +16,7 @@ The showcase opens a 1440 × 900 window and configures `Assets/` relative to the
 
 The style uses warm neutrals, green accents, rounded corners, and soft depth. `PAPER`, `INK`, `MUTED`, `TEAL`, and `WHITE` are defined in `foundation.rs`. Inter Regular, Medium, SemiBold, and Bold are included under `Assets/Fonts/Inter/`; see the [font notice](../../Assets/Fonts/README.md) for source and license. Suggested starting sizes are 16 px body, 24 px semibold subheading, and 32 px bold heading; provide font fallback where needed.
 
-Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, pressed, primary, and secondary states. `surface()` uses nine-slicing with `VisualBox::BorderBox`; the common border is 20 px, and pill textures use 32 px slices that scale to their thickness. `raised_shadow` and `Elevation` supply depth. `UiAssets` loads calendar, info, search, and light check icons; the repository also contains other 64 × 64 icon variants. [Assets](Assets.md) lists generation commands and paths. The reference-sheet photographs, portraits, and illustrations are not included.
+Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, pressed, primary, and secondary states. `surface()` uses nine-slicing with `VisualBox::BorderBox`; the common border is 20 px. `pill_surface()` uses 31 px slices and retains a nonzero center when scaled. `raised_shadow` and `Elevation` supply depth. `UiAssets` loads calendar, info, search, and light check icons; the repository also contains other 64 × 64 icon variants. [Assets](Assets.md) lists generation commands and paths. The reference-sheet photographs, portraits, and illustrations are not included.
 
 ## Components and integration
 
