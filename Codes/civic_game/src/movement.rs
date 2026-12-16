@@ -1,4 +1,4 @@
-use crate::{Character, Position, WalkingArea};
+use crate::{Character, PlayableArea, Position};
 use bevy::prelude::*;
 
 #[derive(Component, Default)]
@@ -35,7 +35,7 @@ pub struct SimulationPlugin;
 
 impl Plugin for SimulationPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<WalkingArea>()
+        app.init_resource::<PlayableArea>()
             .init_resource::<MovementSettings>()
             .init_resource::<SimulationPaused>()
             .add_systems(FixedUpdate, move_characters);
@@ -44,12 +44,12 @@ impl Plugin for SimulationPlugin {
 
 fn move_characters(
     time: Res<Time<Fixed>>,
-    area: Res<WalkingArea>,
+    area: Res<PlayableArea>,
     paused: Res<SimulationPaused>,
     settings: Res<MovementSettings>,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
-    let limit = (area.half_size - Vec2::splat(area.character_radius)).max(Vec2::ZERO);
+    let limit = (area.half_size - Vec2::splat(area.clearance_radius)).max(Vec2::ZERO);
     for (mut position, intent, run, mut velocity) in &mut characters {
         if paused.0 {
             velocity.0 = Vec2::ZERO;

@@ -5,11 +5,11 @@ use crate::{
     character::{LocallyControlled, spawn_character},
 };
 use bevy::prelude::*;
-use civic_game::WalkingArea;
+use civic_game::PlayableArea;
 
 pub(super) fn setup(
     mut commands: Commands,
-    area: Res<WalkingArea>,
+    area: Res<PlayableArea>,
     assets: Res<ClientAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
