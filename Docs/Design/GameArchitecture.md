@@ -1,6 +1,6 @@
 # Game systems architecture
 
-[Roadmap](../Roadmap/GeneralRoadmap.md) · [System inventory](../Roadmap/DevelopmentSystems.md) · [Walking sandbox](../Roadmap/WalkingSandbox.md) · [Design overview](Overview.md)
+[Roadmap](../Roadmap/GeneralRoadmap.md) · [System inventory](../Roadmap/DevelopmentSystems.md) · [Design overview](Overview.md)
 
 ## Direction
 
@@ -20,7 +20,7 @@ The current workspace contains `civic`, `civic_game`, `civic_client`, and `civic
 | `civic_server` | Server library: session lifecycle, authority checks, persistence, transport integration, and world operations. Depends on `civic_game`. | Introduce with dedicated-server implementation. |
 | `civic_protocol` | Shared wire contracts and protocol versioning for commands, replies, and replicated state. Contains no client rendering or database implementation. | Introduce when networking is designed; client and server adapters will depend on it. |
 
-Dependency direction is from applications and adapters toward shared rules. `civic_game` does not depend on `civic_client`, `civic_server`, or `civic_protocol`; adapters translate external requests into game operations. `civic_ui` remains independent of `civic_game`. Neither executable owns feature systems. Do not create empty future crates during the walking iteration.
+Dependency direction is from applications and adapters toward shared rules. `civic_game` does not depend on `civic_client`, `civic_server`, or `civic_protocol`; adapters translate external requests into game operations. `civic_ui` remains independent of `civic_game`. Neither executable owns feature systems. Introduce future crates when their functionality is implemented.
 
 Title-screen behavior and client metadata live in `civic_client`, with the executable's displayed version passed through plugin configuration. Showcase composition lives alongside the UI library as a runnable example. Asset-root and window configuration remain in the client executable.
 
@@ -32,7 +32,7 @@ Begin with the following modules; each owns its related types and systems and ex
 | --- | --- | --- |
 | `civic_game` | `world`, `character`, `movement`; later `session` | Area bounds, character state, movement intent, resolved velocity, and movement rules; later shared session lifecycle. |
 | `civic_client` | `input`, `camera`, `character`, `animation`, `assets` | Reusable control mapping, targeted camera, character presentation, rig binding/playback, and typed asset loading. See [client systems](../Implementations/Client-systems.md). |
-| `civic_client` | `flow`, `title_screen`, `loading_screen`, `sandbox` with `scene`, `hud` | Screen transitions, loading feedback, scene assembly, and screen-specific UI. |
+| `civic_client` | `flow`, `title_screen`, `loading_screen`, `sandbox`, `pause_menu`, `console` | Screen transitions, loading feedback, scene assembly, gameplay menu, and console. |
 
 Each library has a small `lib.rs` exporting its supported configuration, plugins, and integration types. Use feature-local files such as `movement.rs`, expanding to `movement/components.rs` and `movement/systems.rs` when useful. Keep implementation details private or `pub(crate)`; expose only what another crate actually needs. Avoid a global collection of unrelated components, systems, or miscellaneous utilities.
 
@@ -66,13 +66,6 @@ For the walking iteration, `civic` composes `civic_client`, `civic_ui`, and the 
 Later, `civic_headless` composes `civic_server` and `civic_game` with a headless runner. It owns authoritative shared-world simulation and durable outcomes. Client adapters submit requests and apply replicated state; they do not independently award money, progression, or city changes. The shared library makes rules reusable without requiring clients to run every authoritative plugin. Prediction, reconciliation, district-copy hosting, transport, and persistence technology need separate plans against the [online acceptance checks](../Design/Prototype.md).
 
 Keep Bevy defaults disabled in shared dependency configuration. Enable windowing, rendering, glTF, UI, and audio features in client consumers as needed, rather than in the workspace-wide Bevy baseline. Cargo features are additive: omitting rendering plugins at runtime does not remove rendering dependencies enabled by another crate. Verify headless dependency isolation with a separate package build when that executable is introduced.
-
-## First iteration delivery and validation
-
-1. Introduce `civic_game` and its plugin/configuration interfaces; extend `civic_client` for gameplay presentation.
-2. Implement only session, area, character, and movement simulation plus the client flow, controls, camera, visuals, and HUD required by the [sandbox plan](../Roadmap/WalkingSandbox.md).
-3. Check that movement and bounds can run in a small Bevy test app without window/render/UI plugins. Verify diagonal speed, bounds, and movement over equivalent simulated durations.
-4. Check formatting, compilation, and applicable linting for the changed packages. Run the title-to-sandbox acceptance checks, including rotation, UI input handling, and repeated session entry. Verify the relocated UI showcase still runs.
 
 ## Convention references
 

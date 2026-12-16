@@ -14,7 +14,7 @@ Use this as an implementation checklist. An unchecked item is not verified as co
 
 ## Planned application boundaries
 
-Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` composes the client application, `civic_game` owns shared rules and simulation, `civic_client` owns client input and presentation, and `civic_ui` supplies reusable interface components. The future `civic_headless` executable composes `civic_server` and shared simulation. The [walking sandbox](WalkingSandbox.md) delivers the first slice of this structure; networking and server infrastructure follow later.
+Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` composes the client application, `civic_game` owns shared rules and simulation, `civic_client` owns client input and presentation, and `civic_ui` supplies reusable interface components. The future `civic_headless` executable composes `civic_server` and shared simulation. The [walking sandbox](../Implementations/Walking-sandbox.md) provides the first slice of this structure; networking and server infrastructure follow later.
 
 ## Code systems
 
@@ -125,8 +125,6 @@ Implement only the fields needed by an actual feature, but preserve these identi
 - [ ] **Operations**: `SessionConnection`, `ReconnectLease`, `OutageWindow`, `DeadlineExtension`, `AuditRecord`, `ModerationCase`, `ContentVersion`.
 
 ## Delivery order
-
-Begin with the [walking sandbox iteration](WalkingSandbox.md), a single-player foundation preceding the online prototype phases below.
 
 1. Content loading, shared time, identity, persistence, networking, and a shared district.
 2. Careers, items, job offers, solo work, group rounds, reconnect, outcomes, and personal rewards.
