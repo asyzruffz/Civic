@@ -121,8 +121,8 @@ fn dialogue(
                     (
                         Node {
                             position_type: PositionType::Absolute,
-                            bottom: px(36),
-                            right: percent(5),
+                            bottom: px(46),
+                            right: px(32),
                             ..default()
                         },
                         children![(continue_button(assets), observe(advance_dialogue))],
