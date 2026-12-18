@@ -91,3 +91,37 @@ fn resetting_one_action_rejects_conflicts_without_changing_bindings() {
     bindings.reset(Action::Forward).unwrap();
     assert_eq!(bindings.label(Action::Forward), "W");
 }
+
+#[test]
+fn dialogue_blocks_held_movement_until_closed() {
+    let mut app = App::new();
+    app.init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<ButtonInput<MouseButton>>()
+        .init_resource::<AccumulatedMouseMotion>()
+        .init_resource::<PlayerInput>()
+        .init_resource::<KeyBindings>()
+        .init_resource::<GameplayInputBlocked>()
+        .add_systems(Update, sample);
+    app.world_mut().spawn((
+        Window {
+            focused: true,
+            ..default()
+        },
+        PrimaryWindow,
+    ));
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::KeyW);
+    app.update();
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+    app.world_mut()
+        .resource_mut::<GameplayInputBlocked>()
+        .dialogue = true;
+    app.update();
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    app.world_mut()
+        .resource_mut::<GameplayInputBlocked>()
+        .dialogue = false;
+    app.update();
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+}

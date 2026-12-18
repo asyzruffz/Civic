@@ -8,6 +8,7 @@ pub mod character;
 mod console;
 mod flow;
 pub mod input;
+mod interaction;
 mod loading_screen;
 mod pause_menu;
 mod sandbox;
@@ -27,6 +28,7 @@ impl Plugin for CivicClientPlugin {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
             input::PlayerInputPlugin,
+            interaction::InteractionPlugin,
             console::ConsolePlugin,
             camera::OrbitCameraPlugin,
             character::CharacterPresentationPlugin,

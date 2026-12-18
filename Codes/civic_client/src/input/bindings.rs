@@ -9,15 +9,17 @@ pub(crate) enum Action {
     Left,
     Right,
     Run,
+    Interact,
 }
 
 impl Action {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Forward,
         Self::Backward,
         Self::Left,
         Self::Right,
         Self::Run,
+        Self::Interact,
     ];
 
     pub fn label(self) -> &'static str {
@@ -27,6 +29,7 @@ impl Action {
             Self::Left => "Move left",
             Self::Right => "Move right",
             Self::Run => "Run",
+            Self::Interact => "Interact",
         }
     }
 
@@ -37,13 +40,14 @@ impl Action {
             Self::Left => 2,
             Self::Right => 3,
             Self::Run => 4,
+            Self::Interact => 5,
         }
     }
 }
 
 #[derive(Resource, Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub(crate) struct KeyBindings {
-    keys: [Vec<KeyCode>; 5],
+    keys: [Vec<KeyCode>; 6],
 }
 
 impl Default for KeyBindings {
@@ -55,20 +59,31 @@ impl Default for KeyBindings {
                 vec![KeyCode::KeyA],
                 vec![KeyCode::KeyD],
                 vec![KeyCode::ShiftLeft, KeyCode::ShiftRight],
+                vec![KeyCode::KeyE],
             ],
         }
     }
 }
 
 impl KeyBindings {
+    fn keys(&self, action: Action) -> &Vec<KeyCode> {
+        &self.keys[action.index()]
+    }
+
+    fn keys_mut(&mut self, action: Action) -> &mut Vec<KeyCode> {
+        &mut self.keys[action.index()]
+    }
+
+    pub fn just_pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
+        self.keys(action).iter().any(|key| keys.just_pressed(*key))
+    }
+
     pub fn pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
-        self.keys[action.index()]
-            .iter()
-            .any(|key| keys.pressed(*key))
+        self.keys(action).iter().any(|key| keys.pressed(*key))
     }
 
     pub fn label(&self, action: Action) -> String {
-        self.keys[action.index()]
+        self.keys(action)
             .iter()
             .map(|key| key_name(*key))
             .collect::<Vec<_>>()
@@ -81,7 +96,7 @@ impl KeyBindings {
         }
         if let Some(other) = Action::ALL
             .into_iter()
-            .find(|other| *other != action && self.keys[other.index()].contains(&key))
+            .find(|other| *other != action && self.keys(*other).contains(&key))
         {
             return Err(format!(
                 "{} is already used for {}.",
@@ -89,7 +104,7 @@ impl KeyBindings {
                 other.label()
             ));
         }
-        self.keys[action.index()] = vec![key];
+        *self.keys_mut(action) = vec![key];
         Ok(())
     }
 
@@ -102,10 +117,10 @@ impl KeyBindings {
 
     pub fn reset(&mut self, action: Action) -> Result<(), String> {
         let defaults = Self::default();
-        for key in &defaults.keys[action.index()] {
+        for key in defaults.keys(action) {
             if let Some(other) = Action::ALL
                 .into_iter()
-                .find(|other| *other != action && self.keys[other.index()].contains(key))
+                .find(|other| *other != action && self.keys(*other).contains(key))
             {
                 return Err(format!(
                     "{} is already used for {}.",
@@ -114,7 +129,7 @@ impl KeyBindings {
                 ));
             }
         }
-        self.keys[action.index()] = defaults.keys[action.index()].clone();
+        *self.keys_mut(action) = defaults.keys(action).clone();
         Ok(())
     }
 }

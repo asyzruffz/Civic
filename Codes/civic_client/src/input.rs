@@ -18,6 +18,7 @@ pub struct GameplayInputBlocked {
     pub pause_menu: bool,
     pub console: bool,
     pub settings: bool,
+    pub dialogue: bool,
 }
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -67,6 +68,7 @@ fn sample(
     if blocked.pause_menu
         || blocked.console
         || blocked.settings
+        || blocked.dialogue
         || !windows.single().is_ok_and(|window| window.focused)
         || ui.iter().any(|(hovered, pressed)| hovered.get() || pressed)
         || keys.pressed(KeyCode::Escape)

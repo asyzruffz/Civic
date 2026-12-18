@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use civic_game::{AreaObstacles, PlayableArea, Terrain};
 
 mod market;
+mod targets;
 
 pub(super) fn setup(
     mut commands: Commands,
@@ -28,6 +29,7 @@ pub(super) fn setup(
         &mut meshes,
         &mut materials,
     );
+    targets::spawn_targets(&mut commands, &assets, &mut meshes, &mut materials);
     let character = spawn_character(&mut commands, &assets.character, Vec2::new(0.0, 1.0));
     commands.entity(character).insert(SandboxEntity);
     commands.spawn((

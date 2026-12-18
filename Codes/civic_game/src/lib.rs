@@ -1,9 +1,11 @@
 //! Shared simulation, independent of client input and rendering.
 mod character;
+mod interaction;
 mod movement;
 mod world;
 
 pub use character::{Character, Position};
+pub use interaction::{Interactable, Interaction, nearest_interaction};
 pub use movement::{
     MoveIntent, MovementSettings, RunIntent, SimulationPaused, SimulationPlugin, Velocity,
 };
