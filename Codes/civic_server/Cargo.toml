@@ -5,8 +5,10 @@ edition.workspace = true
 
 [dependencies]
 bevy = { workspace = true, features = ["std"] }
-civic_game = { path = "../civic_game" }
 lightyear = { workspace = true, features = ["std", "server", "replication"] }
+
+civic_game = { path = "../civic_game" }
+civic_protocol = { path = "../civic_protocol" }
 
 [lints]
 workspace = true

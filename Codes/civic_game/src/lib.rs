@@ -10,5 +10,7 @@ pub use interaction::{Interactable, Interaction, nearest_interaction};
 pub use movement::{
     MoveIntent, MovementSettings, RunIntent, SimulationPaused, SimulationPlugin, Velocity,
 };
-pub use scene::market::{MarketTarget, targets};
+pub use scene::market::{
+    AREA_HALF_SIZE, MarketTarget, PLAYER_SPAWN, geometry as market_geometry, targets,
+};
 pub use world::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain};

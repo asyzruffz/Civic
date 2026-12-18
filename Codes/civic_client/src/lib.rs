@@ -11,7 +11,7 @@ pub mod input;
 mod interaction;
 mod loading_screen;
 mod pause_menu;
-mod sandbox;
+mod scene;
 mod settings;
 mod title_screen;
 
@@ -39,7 +39,7 @@ impl Plugin for CivicClientPlugin {
             title_screen::TitleScreenPlugin {
                 version: self.version,
             },
-            sandbox::SandboxPlugin,
+            scene::SandboxPlugin,
         ));
     }
 }

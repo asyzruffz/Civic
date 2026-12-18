@@ -1,16 +1,28 @@
-use super::SandboxEntity;
+mod market;
+mod targets;
+
 use crate::{
     assets::ClientAssets,
     camera::{ControlledCamera, OrbitCamera},
     character::{LocallyControlled, spawn_character},
+    flow::Screen,
 };
 use bevy::prelude::*;
 use civic_game::{AreaObstacles, PlayableArea, Terrain};
 
-mod market;
-mod targets;
+pub(crate) struct SandboxPlugin;
 
-pub(super) fn setup(
+#[derive(Component)]
+struct SandboxEntity;
+
+impl Plugin for SandboxPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(OnEnter(Screen::Sandbox), setup)
+            .add_systems(OnExit(Screen::Sandbox), cleanup);
+    }
+}
+
+fn setup(
     mut commands: Commands,
     mut area: ResMut<PlayableArea>,
     assets: Res<ClientAssets>,
@@ -19,7 +31,8 @@ pub(super) fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    area.half_size = Vec2::splat(market::AREA_HALF_SIZE);
+    let (shared_area, shared_obstacles, shared_terrain) = civic_game::market_geometry();
+    *area = shared_area;
     market::build(
         &mut commands,
         &area,
@@ -29,8 +42,10 @@ pub(super) fn setup(
         &mut meshes,
         &mut materials,
     );
+    *obstacles = shared_obstacles;
+    *terrain = shared_terrain;
     targets::spawn_targets(&mut commands, &assets, &mut meshes, &mut materials);
-    let character = spawn_character(&mut commands, &assets.character, Vec2::new(0.0, 1.0));
+    let character = spawn_character(&mut commands, &assets.character, civic_game::PLAYER_SPAWN);
     commands.entity(character).insert(SandboxEntity);
     commands.spawn((
         SandboxEntity,
@@ -53,4 +68,21 @@ pub(super) fn setup(
     commands
         .entity(character)
         .insert(LocallyControlled { camera });
+}
+
+fn cleanup(
+    mut commands: Commands,
+    entities: Query<Entity, With<SandboxEntity>>,
+    mut focus: ResMut<bevy::input_focus::InputFocus>,
+    mut obstacles: ResMut<civic_game::AreaObstacles>,
+    mut terrain: ResMut<civic_game::Terrain>,
+    mut area: ResMut<civic_game::PlayableArea>,
+) {
+    focus.clear();
+    obstacles.0.clear();
+    terrain.0.clear();
+    *area = civic_game::PlayableArea::default();
+    for entity in &entities {
+        commands.entity(entity).despawn();
+    }
 }

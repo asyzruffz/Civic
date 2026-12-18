@@ -15,7 +15,8 @@ type Model = Handle<bevy::world_serialization::WorldAsset>;
 const SHOP_SCALE: f32 = 8.4;
 const SHOP_SPACING: f32 = 12.0;
 const SHOP_RING: f32 = 21.0;
-pub(super) const AREA_HALF_SIZE: f32 = 38.0;
+#[cfg(test)]
+const AREA_HALF_SIZE: f32 = civic_game::AREA_HALF_SIZE;
 
 fn model(commands: &mut Commands, asset: &Model, position: Vec3, scale: f32, yaw: f32) -> Entity {
     commands
@@ -466,6 +467,30 @@ mod tests {
             &mut meshes,
             &mut materials,
         );
+    }
+
+    #[test]
+    fn shared_collision_geometry_matches_market_scene() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<AreaObstacles>()
+            .init_resource::<Terrain>()
+            .add_systems(Startup, setup_market);
+        app.world_mut().run_schedule(Startup);
+        let (_, expected, terrain) = civic_game::market_geometry();
+        let actual = &app.world().resource::<AreaObstacles>().0;
+        assert_eq!(actual.len(), expected.0.len());
+        for (visual, shared) in actual.iter().zip(&expected.0) {
+            assert_eq!(visual.center, shared.center);
+            assert_eq!(visual.half_size, shared.half_size);
+        }
+        for position in [Vec2::ZERO, Vec2::new(0.0, -4.5), Vec2::new(0.0, -7.0)] {
+            assert_eq!(
+                app.world().resource::<Terrain>().height_at(position),
+                terrain.height_at(position)
+            );
+        }
     }
 
     #[test]
