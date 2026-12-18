@@ -3,10 +3,12 @@ use bevy::prelude::*;
 use bevy::ui::UiSystems;
 
 mod foundation;
+mod gameplay;
 mod interaction;
 mod widgets;
 
 pub use foundation::*;
+pub use gameplay::*;
 pub use interaction::*;
 pub use widgets::*;
 
@@ -30,7 +32,7 @@ impl Plugin for CivicUiPlugin {
                 widgets::sync_tables,
                 widgets::sync_text_links,
                 interaction::sync_character_dialogue,
-                interaction::sync_continue,
+                interaction::sync_dialogue_buttons,
             ),
         );
         app.add_systems(

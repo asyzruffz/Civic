@@ -1,8 +1,11 @@
 //! Gameplay-specific interaction UI.
 mod character_dialogue;
 mod continue_button;
+mod dialogue_assets;
 
-pub use character_dialogue::{CharacterDialogue, DialogueAdvance, character_dialogue};
+pub use character_dialogue::*;
+pub use continue_button::*;
+pub use dialogue_assets::*;
 
 pub(crate) use character_dialogue::sync_character_dialogue;
-pub(crate) use continue_button::sync_continue;
+pub(crate) use continue_button::sync_dialogue_buttons;

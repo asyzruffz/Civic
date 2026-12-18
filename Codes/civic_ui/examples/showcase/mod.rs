@@ -10,6 +10,7 @@ use bevy::{input_focus::tab_navigation::TabGroup, prelude::*, ui_widgets::Scroll
 use civic_ui::{self as ui, UiAssets};
 
 pub use pagination::sync_showcase_page;
+pub use specialized::sync_gallery;
 
 #[derive(Component)]
 pub struct DemoModal;
@@ -155,11 +156,11 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
                             flex_shrink: 0.0,
                             flex_direction: FlexDirection::Column,
                             align_items: AlignItems::Center,
-                            row_gap: px(32),
+                            row_gap: px(18),
                             ..default()
                         },
                     ))
-                    .with_children(|page| specialized::spawn(page, &assets));
+                    .with_children(|page| specialized::spawn(page, &assets, &server));
             });
             pagination::spawn_footer(root, &assets);
             root.spawn((

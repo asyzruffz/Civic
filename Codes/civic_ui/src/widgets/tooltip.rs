@@ -184,36 +184,10 @@ mod tests {
     use super::*;
     use bevy::input_focus::FocusCause;
 
-    fn assets() -> UiAssets {
-        UiAssets {
-            regular: default(),
-            medium: default(),
-            semibold: default(),
-            bold: default(),
-            raised: default(),
-            base: default(),
-            inset: default(),
-            inset_pill: default(),
-            pressed: default(),
-            field: default(),
-            primary: default(),
-            primary_pill: default(),
-            primary_hover: default(),
-            primary_pressed: default(),
-            outline: default(),
-            secondary_hover: default(),
-            check: default(),
-            chevron_right_light: default(),
-            search: default(),
-            calendar: default(),
-            info: default(),
-        }
-    }
-
     #[test]
     fn tooltip_tracks_interaction_updates_and_removal() {
         let mut app = App::new();
-        app.insert_resource(assets())
+        app.insert_resource(UiAssets::default())
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<InputFocus>()
             .add_systems(

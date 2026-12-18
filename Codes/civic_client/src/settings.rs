@@ -206,36 +206,10 @@ mod tests {
     use super::*;
     use civic_ui::SelectionItem;
 
-    fn assets() -> UiAssets {
-        UiAssets {
-            regular: default(),
-            medium: default(),
-            semibold: default(),
-            bold: default(),
-            raised: default(),
-            base: default(),
-            inset: default(),
-            inset_pill: default(),
-            pressed: default(),
-            field: default(),
-            primary: default(),
-            primary_pill: default(),
-            primary_hover: default(),
-            primary_pressed: default(),
-            outline: default(),
-            secondary_hover: default(),
-            check: default(),
-            chevron_right_light: default(),
-            search: default(),
-            calendar: default(),
-            info: default(),
-        }
-    }
-
     #[test]
     fn settings_buttons_switch_pages_and_back_closes_dialog() {
         let mut app = App::new();
-        app.insert_resource(assets())
+        app.insert_resource(UiAssets::default())
             .init_resource::<SettingsMenu>()
             .init_resource::<controls::RebindState>()
             .init_resource::<crate::input::KeyBindings>()
@@ -287,7 +261,8 @@ mod tests {
         };
 
         let mut app = App::new();
-        app.insert_resource(assets()).add_systems(Startup, setup);
+        app.insert_resource(UiAssets::default())
+            .add_systems(Startup, setup);
         app.update();
         let world = app.world_mut();
         let scroll = world
@@ -400,7 +375,7 @@ mod tests {
             .join("settings.json");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let mut app = App::new();
-        app.insert_resource(assets())
+        app.insert_resource(UiAssets::default())
             .insert_resource(SettingsMenu { open: true })
             .insert_resource(SettingsStorage::at(path.clone()))
             .init_resource::<GameSettings>()

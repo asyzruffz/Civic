@@ -1,70 +1,66 @@
-//! The compact advance control used by character dialogue.
+//! Independently spawnable dialogue actions. Observe Activate when used outside a dialogue.
+use crate::{DialogueButtonImages, Tooltip, UiAssets};
 use bevy::{
-    a11y::AccessibilityNode,
-    picking::{Pickable, hover::Hovered},
-    prelude::*,
-    ui::Pressed,
-    ui_widgets::Button,
+    a11y::AccessibilityNode, input_focus::tab_navigation::TabIndex, picking::hover::Hovered,
+    prelude::*, ui::Pressed, ui_widgets::Button,
 };
 
-use crate::{Tooltip, UiAssets, icon, pill_surface, raised_shadow};
-
 #[derive(Component)]
-pub(crate) struct Continue;
+pub(crate) struct DialogueButton {
+    label: &'static str,
+    images: DialogueButtonImages,
+}
 
-pub(super) fn continue_button(assets: &UiAssets) -> impl Bundle {
+pub fn continue_button(assets: &UiAssets) -> impl Bundle {
+    action(&assets.dialogue.advance, "Continue", 112.)
+}
+
+pub fn skip_button(assets: &UiAssets) -> impl Bundle {
+    action(&assets.dialogue.skip, "Skip dialogue", 78.)
+}
+
+fn action(images: &DialogueButtonImages, label: &'static str, width: f32) -> impl Bundle {
     (
         Button,
-        Continue,
+        DialogueButton {
+            label,
+            images: images.clone(),
+        },
         Hovered::default(),
-        Tooltip::new("Continue"),
+        TabIndex(0),
+        Tooltip::new(label),
         Node {
-            width: px(42),
-            height: px(42),
-            flex_shrink: 0.0,
-            border_radius: BorderRadius::MAX,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
+            width: px(width),
+            height: px(68),
+            flex_shrink: 0.,
             ..default()
         },
-        pill_surface(assets.primary_pill.clone()),
-        raised_shadow(2.0, 5.0),
-        children![(
-            icon(assets.chevron_right_light.clone(), 22.0),
-            Pickable::IGNORE
-        )],
+        ImageNode::new(images.idle.clone()),
     )
 }
 
-pub(crate) fn sync_continue(
-    mut buttons: Query<
-        (
-            &Hovered,
-            Has<Pressed>,
-            &mut ImageNode,
-            &mut BoxShadow,
-            &mut AccessibilityNode,
-        ),
-        With<Continue>,
-    >,
+pub(crate) fn sync_dialogue_buttons(
+    mut buttons: Query<(
+        &DialogueButton,
+        &Hovered,
+        Has<Pressed>,
+        &mut ImageNode,
+        &mut AccessibilityNode,
+    )>,
 ) {
-    for (hovered, pressed, mut image, mut shadow, mut accessibility) in &mut buttons {
-        image.color = if pressed {
-            Color::srgb(0.75, 0.85, 0.82)
+    for (button, hovered, pressed, mut image, mut accessibility) in &mut buttons {
+        let target = if pressed {
+            &button.images.pressed
         } else if hovered.get() {
-            Color::WHITE
+            &button.images.hover
         } else {
-            Color::srgb(0.93, 0.96, 0.95)
+            &button.images.idle
         };
-        *shadow = if pressed {
-            BoxShadow::default()
-        } else if hovered.get() {
-            raised_shadow(4.0, 8.0)
-        } else {
-            raised_shadow(2.0, 5.0)
-        };
-        if accessibility.label() != Some("Continue") {
-            accessibility.set_label("Continue");
+        if image.image != *target {
+            image.image = target.clone();
+        }
+        if accessibility.label() != Some(button.label) {
+            accessibility.set_label(button.label);
         }
     }
 }

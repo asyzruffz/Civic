@@ -3,6 +3,8 @@ use bevy::{
     ui::{ShadowStyle, VisualBox, widget::NodeImageMode},
 };
 
+use crate::DialogueAssets;
+
 pub const INK: Color = Color::srgb(0.125, 0.208, 0.184);
 pub const MUTED: Color = Color::srgb(0.43, 0.42, 0.38);
 pub const TEAL: Color = Color::srgb(0.055, 0.384, 0.373);
@@ -10,8 +12,9 @@ pub const PAPER: Color = Color::srgb(0.957, 0.937, 0.906);
 pub const WHITE: Color = Color::srgb(1.0, 0.988, 0.969);
 
 /// Shared font and nine-slice handles. Paths are relative to Bevy's asset root.
-#[derive(Resource, Clone)]
+#[derive(Resource, Clone, Default)]
 pub struct UiAssets {
+    pub dialogue: DialogueAssets,
     pub regular: Handle<Font>,
     pub medium: Handle<Font>,
     pub semibold: Handle<Font>,
@@ -38,6 +41,7 @@ pub struct UiAssets {
 impl UiAssets {
     pub fn load(server: &AssetServer) -> Self {
         Self {
+            dialogue: DialogueAssets::load(server),
             regular: server.load("Fonts/Inter/Inter-Regular.ttf"),
             medium: server.load("Fonts/Inter/Inter-Medium.ttf"),
             semibold: server.load("Fonts/Inter/Inter-SemiBold.ttf"),

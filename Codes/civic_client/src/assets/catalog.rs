@@ -104,6 +104,8 @@ impl ClientAssets {
                 &self.ui.calendar,
                 &self.ui.info,
             ]
+            .into_iter()
+            .chain(self.ui.dialogue.images())
             .map(|handle| ("UI image", handle.id().untyped())),
         );
         dependencies

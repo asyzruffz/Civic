@@ -1,45 +1,88 @@
-//! Game-specific UI examples.
-use bevy::{prelude::*, ui_widgets::observe};
-use civic_ui::{self as ui, CharacterDialogue, DialogueAdvance, UiAssets};
+//! Page two of the component showcase.
+mod community;
+mod conversation;
+mod district;
+mod loadout;
+mod systems;
 
-pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
-    parent.spawn(ui::text("Game UI", assets.bold.clone(), 30.0, ui::INK));
-    parent.spawn(ui::text(
-        "Character dialogue",
-        assets.semibold.clone(),
-        17.0,
-        ui::INK,
-    ));
-    parent.spawn((
-        ui::character_dialogue(
-            assets,
-            Some("Mara"),
-            "The market is almost ready. Could you help me make sure the stalls are in place?",
-        ),
-        observe(|event: On<DialogueAdvance>, mut dialogues: Query<&mut CharacterDialogue>| {
-            if let Ok(mut dialogue) = dialogues.get_mut(event.entity) {
-                dialogue.message = if dialogue.message.starts_with("The market") {
-                    "Thanks! Once the tables are set, the vendors can begin unloading.".into()
-                } else {
-                    "The market is almost ready. Could you help me make sure the stalls are in place?".into()
-                };
+use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
+use civic_ui::{self as ui, GroupSelection, UiAssets};
+
+#[derive(Component)]
+pub(crate) struct GalleryTabs;
+
+#[derive(Component)]
+pub(crate) struct GalleryView(usize);
+
+pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
+    parent.spawn(ui::text("Game UI", assets.bold.clone(), 30., ui::INK));
+    let tabs = [
+        "Dialogue",
+        "Loadout & careers",
+        "District & jobs",
+        "Community",
+    ];
+    parent
+        .spawn((
+            GroupSelection(0),
+            GalleryTabs,
+            Node {
+                width: percent(100),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: px(4),
+                row_gap: px(6),
+                ..default()
+            },
+        ))
+        .with_children(|group| {
+            for (index, title) in tabs.into_iter().enumerate() {
+                group.spawn((
+                    ui::navigation_item(assets, title, index, index == 0),
+                    TabIndex(0),
+                ));
             }
-        }),
-    ));
-    parent.spawn((
-        ui::character_dialogue(
-            assets,
-            None,
-            "The streets are quiet for now. There is still time to prepare for the day ahead.",
-        ),
-        observe(|event: On<DialogueAdvance>, mut dialogues: Query<&mut CharacterDialogue>| {
-            if let Ok(mut dialogue) = dialogues.get_mut(event.entity) {
-                dialogue.message = if dialogue.message.starts_with("The streets") {
-                    "A notice on the board points toward the market.".into()
-                } else {
-                    "The streets are quiet for now. There is still time to prepare for the day ahead.".into()
-                };
-            }
-        }),
-    ));
+        });
+    for index in 0..tabs.len() {
+        parent
+            .spawn((
+                GalleryView(index),
+                Node {
+                    width: percent(100),
+                    max_width: px(980),
+                    min_height: px(484),
+                    display: if index == 0 {
+                        Display::Flex
+                    } else {
+                        Display::None
+                    },
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    row_gap: px(12),
+                    ..default()
+                },
+            ))
+            .with_children(|view| match index {
+                0 => conversation::spawn(view, assets),
+                1 => loadout::spawn(view, assets, server),
+                2 => district::spawn(view, assets, server),
+                _ => community::spawn(view, assets, server),
+            });
+    }
+}
+
+pub fn sync_gallery(
+    tabs: Query<&GroupSelection, (With<GalleryTabs>, Changed<GroupSelection>)>,
+    mut views: Query<(&GalleryView, &mut Node)>,
+) {
+    if let Ok(selected) = tabs.single() {
+        for (view, mut node) in &mut views {
+            node.display = if view.0 == selected.0 {
+                Display::Flex
+            } else {
+                Display::None
+            };
+        }
+    }
 }

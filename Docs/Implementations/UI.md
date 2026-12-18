@@ -29,23 +29,64 @@ Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset
 | Slider and progress | `slider` uses Bevy's `SliderValue` and `SliderRange`, with pointer/keyboard behavior. `progress` clamps a value to 0–1. |
 | Scrolling | `scroll_area` creates a vertical viewport and scrollbar. Wheel, track clicks, dragging, and focused arrow, Page Up/Down, Home, and End keys scroll it. `vertical_scrollbar(&assets, target)` styles a scrollbar for an existing Bevy `ScrollArea`. |
 | Navigation | `tabs_group`, `navigation_group`, `navigation_item`, `pagination_item`, and `pagination_step` use `GroupSelection`. Breadcrumbs and stepper provide presentation; the host supplies navigation actions. |
-| Character dialogue | `character_dialogue(&assets, speaker, message)` creates a raised conversation or narration panel. Set `CharacterDialogue::speaker` to `Some(name)` or `None` and update `message` as the conversation changes. Observe `DialogueAdvance` on the panel to handle its circular chevron advance control; it supports pointer and keyboard activation and exposes an accessible label. |
+| Character dialogue | `character_dialogue(&assets, speaker, message)` emits `DialogueAdvance`. `skippable_character_dialogue` also emits `DialogueSkip`. Update `CharacterDialogue` to change the current message or switch between `Some(name)` and `None`. |
 | Display | Cards, list items, avatars, badges, and `table` are composable. `table` rebuilds when `TableData` changes. |
 | Tooltip | `Tooltip::new` attaches a bubble on hover or keyboard focus. Escape dismisses it until hover and focus leave; changing its message updates it. The bubble ignores pointer input, can extend beyond ancestor clips, and is positioned within the camera viewport where possible. Supply an accessible label or description for essential information. |
 | Confirmation | `confirmation_modal` exposes `ModalState`: set `open`, clear the previous `result` before reopening, and read the result after confirmation, cancellation, or Escape. Focus moves to Cancel and returns on close. The host applies the action and supplies any additional focus trapping required. |
 | General dialog | `dialog()` provides a backdrop and `DialogState`. Add a `dialog_panel(&assets)` child and caller-owned controls; mark the initial control with `DialogInitialFocus` and add `TabIndex` values. Its modal tab group cycles keyboard focus inside and restores previous focus on close. The caller owns actions and Escape behavior; keep the dialog alive until closed. |
 | Feedback | Toast, alert, progress, spinner, skeleton, and empty-state bundles provide presentation; the host supplies any actions. |
 
-A dialogue can be updated through its `CharacterDialogue` component. Attach an observer to handle Continue, and use `None` for an unnamed speaker:
+## Gameplay artwork
+
+On showcase page two, choose Dialogue, Loadout & careers, District & jobs, or Community. The [example modules](../../Codes/civic_ui/examples/showcase/specialized/) compose the artwork with live Inter text and sample data from the [Alder Market scenario](../Design/Scenarios/MarketDay.md). Game code owns decisions, inventories, deadlines and transactions.
+
+### Conversation and narration
+
+The nameplate and frame use independent nine-sliced textures. The label measures the plate and wraps inside the available row beside Skip. The frame fills its parent up to 980 logical pixels, with a minimum height of 216. Allow at least 300 logical pixels of width for a skippable dialogue. For longer scripts, advance one passage at a time or provide a scrolling parent.
+
+`UiAssets::dialogue` holds the frame, nameplate and two sets of idle, hover and pressed images. Standalone `continue_button(&assets)` and `skip_button(&assets)` bundles include accessible labels, tooltips and tab indices. Observe Bevy's `Activate` on standalone buttons. In a dialogue, observe the corresponding event on the panel.
 
 ```rust
 parent.spawn((
-    civic_ui::character_dialogue(&assets, Some("Mara"), "The market is ready."),
+    civic_ui::skippable_character_dialogue(&assets, Some("Mara"), "The market is ready."),
     observe(|event: On<civic_ui::DialogueAdvance>| {
         info!("Advance dialogue {:?}", event.entity);
     }),
+    observe(|event: On<civic_ui::DialogueSkip>| {
+        info!("Skip dialogue {:?}", event.entity);
+    }),
 ));
+parent.spawn(civic_ui::character_dialogue(&assets, None, "The gates swing open."));
 ```
+
+### Composing game systems
+
+`GameplaySurface::image(&server)` returns a Bevy `ImageNode`. Supply the layout separately. `GameplayIcon::image(&server, size)` returns a square icon bundle. Both load on demand. Pair symbols with text for the meaning of states and actions.
+
+| System | Artwork | Use |
+| --- | --- | --- |
+| Inventory and equipment | `Slot`, `Equipped`, `Counter` | Overlay an item icon, the active check and a live stack count. Use `Effect` with its name and expiry. |
+| Careers and skills | `Career` | Place a profession icon in the hexagon and render its label below. |
+| District HUD and map | `Hud`, `Marker` | Use a resizable rail for the clock or location. Center the map icon above the marker tip. |
+| Job offers and outcomes | `Panel`, `Reward` | Combine the offer, objective, deadline and reward icons with the current job data. |
+| Journal and chat | `Journal`, `Message` | Allow space for the bookmark, page corner and bubble tail. |
+| Company, party and trade | `Member`, `Ready`, `Slot` | Layer readiness over a member disc and place the trade icon between the two item slots. |
+
+```rust
+parent.spawn((
+    civic_ui::GameplaySurface::Equipped.image(&server),
+    Node {
+        width: px(104), height: px(106),
+        align_items: AlignItems::Center,
+        justify_content: JustifyContent::Center,
+        ..default()
+    },
+)).with_child(civic_ui::GameplayIcon::Microphone.image(&server, 40.));
+```
+
+The panel, HUD, quantity counter, journal entry and chat bubble are resizable. Preserve the aspect ratios of the fixed pieces. The logical sizes are 104 × 106 for item slots, 88 × 90 for career nodes, 64 × 80 for markers, 72 × 88 for rewards, 76 × 80 for members and 32 × 32 for readiness. The [asset guide](Assets.md#gameplay-artwork) covers regeneration.
+
+## Generic widget examples
 
 For example, create a scrollable list inside a `TabGroup`:
 

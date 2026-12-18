@@ -12,12 +12,21 @@ The game and UI showcase configure the repository's `Assets/` directory as their
 | Fonts | Inter Regular, Medium, SemiBold, and Bold in `Assets/Fonts/Inter/`; see the [font notice](../../Assets/Fonts/README.md) and included OFL license. Check glyph coverage and fallback fonts for target languages. |
 | UI surfaces | Eleven 64 × 64 RGBA textures in `Assets/UI/surfaces/`: `base`, `raised`, `inset`, `inset-pill`, `pressed`, `primary`, `primary-pill`, `primary-hover`, `primary-pressed`, `secondary`, and `secondary-hover`. Generate them with `python Assets/UI/generate-neumorphic.py`. |
 | UI icons | The dark `Assets/UI/icons/` and light `Assets/UI/icons-light/` sets contain 15 transparent 64 × 64 PNGs each. `UiAssets` loads calendar, info, search, and the light check icon. Regenerate on Windows with `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1`. |
+| Gameplay interface | Original text-free transparent PNGs in `Assets/UI/gameplay/`. The set contains eight dialogue textures, twelve other gameplay pieces and twenty pictograms. |
 | Player model | `Assets/3D/characters/player-character.glb`, derived from Animated Characters Protagonists' `Models/GLB format/character-medium.glb`. |
 | Player skin | `Assets/3D/characters/textures/adventurer.png`, from `Skins/adventurer.png` in that collection. |
 | Player animations | `Assets/3D/characters/animations/idle.glb`, `walk.glb`, and `run.glb`, from corresponding files in `Animations/GLB format/`. Each uses clip index 1, after the targeting pose. |
 | Market area | Commercial buildings and parasol, industrial workshop, suburban townhouse, street lamp, sedan, van, bench, tree, and sign in `Assets/3D/market/`, from the corresponding city, car, furniture, and nature kits. |
 
 The UI textures contain no text or behavior; compose those with UI nodes. The [UI guide](UI.md) documents slicing, components, and visual conventions. The [3D notice](../../Assets/3D/NOTICE.md) records the Kenney source and CC0 terms; the collection's source license permits commercial use and modification without required attribution. Recheck the source license for each import and update the shared notice when needed.
+
+## Gameplay artwork
+
+Regenerate the 2× transparent PNGs from the repository root with `node Assets/UI/art/render.mjs`. The renderer uses Inkscape on PATH or the standard Windows installation. Set `INKSCAPE` to point at a custom executable. Use `node Assets/UI/art/render.mjs --svg` for editable SVG exports alongside the PNGs. The JavaScript modules are the source for regeneration.
+
+[Dialogue](../../Assets/UI/art/dialogue.mjs), [system pieces](../../Assets/UI/art/systems.mjs) and [pictograms](../../Assets/UI/art/icons.mjs) define original vector paths. They share the warm paper and deep teal palette in [render.mjs](../../Assets/UI/art/render.mjs) and the highlights and contact shadows in [shapes.mjs](../../Assets/UI/art/shapes.mjs). The two interaction references guide the silhouette and placement. In Bevy, use the [gameplay artwork API](UI.md#gameplay-artwork) to keep labels and quantities live.
+
+Keep the straight portions of the artwork inside the stretch regions. The frame is drawn at 384 × 216 logical pixels with 168 horizontal and 106 vertical pixels reserved on each side. The 182 × 72 nameplate insets are 54 left, 104 right, 32 top and 39 bottom. The Rust helper doubles these design insets to address texture pixels and caps corner scale at 0.5. Outer transparent margins include the contact shadow.
 
 ## Character import
 

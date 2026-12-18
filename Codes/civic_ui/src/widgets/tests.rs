@@ -9,37 +9,11 @@ use super::{
     table::sync_tables,
 };
 
-fn assets() -> UiAssets {
-    UiAssets {
-        regular: default(),
-        medium: default(),
-        semibold: default(),
-        bold: default(),
-        raised: default(),
-        base: default(),
-        inset: default(),
-        inset_pill: default(),
-        pressed: default(),
-        field: default(),
-        primary: default(),
-        primary_pill: default(),
-        primary_hover: default(),
-        primary_pressed: default(),
-        outline: default(),
-        secondary_hover: default(),
-        check: default(),
-        chevron_right_light: default(),
-        search: default(),
-        calendar: default(),
-        info: default(),
-    }
-}
-
 #[test]
 fn separated_controls_keep_their_visual_state_in_sync() {
     let mut app = App::new();
     app.add_systems(Update, (sync_switches, sync_radio_options, sync_sliders));
-    let assets = assets();
+    let assets = UiAssets::default();
     let toggle = app
         .world_mut()
         .spawn(crate::switch(&assets, "Switch", true))
@@ -118,7 +92,7 @@ fn separated_controls_keep_their_visual_state_in_sync() {
 #[test]
 fn table_rebuilds_after_its_data_changes() {
     let mut app = App::new();
-    app.insert_resource(assets())
+    app.insert_resource(UiAssets::default())
         .add_systems(Update, sync_tables);
     let table = app
         .world_mut()
@@ -159,7 +133,7 @@ fn navigation_groups_remain_independent_and_clamp_pagination() {
 
     let mut app = App::new();
     app.add_systems(Update, sync_navigation);
-    let assets = assets();
+    let assets = UiAssets::default();
     let pages = app.world_mut().spawn(crate::navigation_group(0)).id();
     let first = app
         .world_mut()
