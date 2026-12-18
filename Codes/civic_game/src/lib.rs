@@ -2,6 +2,7 @@
 mod character;
 mod interaction;
 mod movement;
+mod scene;
 mod world;
 
 pub use character::{Character, Position};
@@ -9,4 +10,5 @@ pub use interaction::{Interactable, Interaction, nearest_interaction};
 pub use movement::{
     MoveIntent, MovementSettings, RunIntent, SimulationPaused, SimulationPlugin, Velocity,
 };
+pub use scene::market::{MarketTarget, targets};
 pub use world::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain};

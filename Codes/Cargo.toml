@@ -1,6 +1,14 @@
 [workspace]
 resolver = "3"
-members = ["civic", "civic_client", "civic_game", "civic_ui"]
+members = [
+    "civic",
+    "civic_client",
+    "civic_game",
+    "civic_headless",
+    "civic_protocol",
+    "civic_server",
+    "civic_ui",
+]
 
 [workspace.package]
 version = "0.3.0"
@@ -10,6 +18,7 @@ edition = "2024"
 bevy = { version = "0.20", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+lightyear = { version = "0.31", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

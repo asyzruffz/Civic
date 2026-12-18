@@ -1,0 +1,16 @@
+[package]
+name = "civic_headless"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "std",
+    "async_executor",
+    "multi_threaded",
+] }
+
+civic_server = { path = "../civic_server" }
+
+[lints]
+workspace = true
