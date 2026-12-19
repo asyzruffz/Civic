@@ -159,7 +159,7 @@ mod tests {
 
     #[test]
     fn open_menu_does_not_stop_the_simulation() {
-        use civic_game::{Character, MoveIntent, Position, SimulationPlugin};
+        use civic_game::{Character, MoveIntent, MovementPlugin, Position};
         use std::time::Duration;
 
         let mut app = App::new();
@@ -169,7 +169,7 @@ mod tests {
             .init_resource::<PauseMenu>()
             .init_resource::<SettingsMenu>()
             .init_resource::<GameplayInputBlocked>()
-            .add_plugins(SimulationPlugin)
+            .add_plugins(MovementPlugin)
             .add_systems(Update, toggle);
         let player = app.world_mut().spawn((Character, MoveIntent(Vec2::X))).id();
         app.world_mut()

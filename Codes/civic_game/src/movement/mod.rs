@@ -76,7 +76,7 @@ mod tests {
     fn travel(direction: Vec2, ticks: usize, step: f64) -> Vec2 {
         let mut app = App::new();
         app.insert_resource(Time::<Fixed>::from_seconds(step))
-            .add_plugins(SimulationPlugin);
+            .add_plugins(MovementPlugin);
         let entity = app
             .world_mut()
             .spawn((
@@ -114,7 +114,7 @@ mod tests {
     fn running_uses_tuned_speed_and_stops_at_boundary() {
         let mut app = App::new();
         app.insert_resource(Time::<Fixed>::from_seconds(0.1))
-            .add_plugins(SimulationPlugin);
+            .add_plugins(MovementPlugin);
         let player = app
             .world_mut()
             .spawn((Character, MoveIntent(Vec2::X), RunIntent(true)))
