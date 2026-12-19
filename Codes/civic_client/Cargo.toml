@@ -14,9 +14,12 @@ bevy = { workspace = true, features = [
 ] }
 serde.workspace = true
 serde_json.workspace = true
+getrandom = "0.3"
+lightyear = { workspace = true, features = ["std", "client", "udp", "netcode"] }
 
 civic_ui = { path = "../civic_ui" }
 civic_game = { path = "../civic_game" }
+civic_protocol = { path = "../civic_protocol" }
 
 [lints]
 workspace = true

@@ -1,10 +1,10 @@
 use crate::{
-    character::LocallyControlled,
     flow::Screen,
     input::{Action, ControlSystems, GameplayInputBlocked, KeyBindings},
+    session::Session,
 };
 use bevy::prelude::*;
-use civic_game::{Interactable, Interaction, Position, nearest_interaction};
+use civic_protocol::{SessionOperation, SessionResult};
 use civic_ui::{
     CharacterDialogue, DialogueAdvance, DialogueSkip, UiAssets, skippable_character_dialogue,
 };
@@ -14,7 +14,12 @@ pub(crate) struct InteractionPlugin;
 impl Plugin for InteractionPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(PreUpdate, block_input.before(ControlSystems::Sample))
-            .add_systems(Update, (interact, keyboard_continue).run_if(is_gameplay));
+            .init_resource::<PendingInteraction>()
+            .add_systems(OnExit(Screen::Sandbox), clear_pending)
+            .add_systems(
+                Update,
+                (interact, receive_interaction, keyboard_continue).run_if(is_gameplay),
+            );
     }
 }
 
@@ -24,6 +29,13 @@ fn is_gameplay(screen: Res<State<Screen>>) -> bool {
 
 #[derive(Component)]
 struct InteractionPanel;
+
+#[derive(Resource, Default)]
+struct PendingInteraction(Option<u64>);
+
+fn clear_pending(mut pending: ResMut<PendingInteraction>) {
+    pending.0 = None;
+}
 
 #[derive(Component)]
 struct DialoguePages {
@@ -46,15 +58,12 @@ fn block_input(
 }
 
 fn interact(
-    mut commands: Commands,
-    mut focus: ResMut<bevy::input_focus::InputFocus>,
     keys: Res<ButtonInput<KeyCode>>,
     bindings: Res<KeyBindings>,
     blocked: Res<GameplayInputBlocked>,
-    players: Query<&Position, With<LocallyControlled>>,
-    targets: Query<(&Position, &Interactable)>,
     panels: Query<Entity, With<InteractionPanel>>,
-    assets: Res<UiAssets>,
+    mut session: ResMut<Session>,
+    mut pending: ResMut<PendingInteraction>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
 ) {
     if blocked.pause_menu
@@ -63,16 +72,27 @@ fn interact(
         || !windows.single().is_ok_and(|w| w.focused)
         || !bindings.just_pressed(Action::Interact, &keys)
         || !panels.is_empty()
+        || pending.0.is_some()
     {
         return;
     }
-    let Ok(player) = players.single() else { return };
-    let Some(interaction) = nearest_interaction(player.0, targets.iter().map(|(p, t)| (p.0, t)))
-    else {
+    pending.0 = Some(session.request(SessionOperation::Interact));
+}
+
+fn receive_interaction(
+    mut commands: Commands,
+    mut focus: ResMut<bevy::input_focus::InputFocus>,
+    mut session: ResMut<Session>,
+    mut pending: ResMut<PendingInteraction>,
+    assets: Res<UiAssets>,
+) {
+    let Some(id) = pending.0 else { return };
+    let Some(reply) = session.take_reply(id) else {
         return;
     };
-    match interaction {
-        Interaction::Dialogue { speaker, messages } => {
+    pending.0 = None;
+    match reply.result {
+        SessionResult::Dialogue { speaker, messages } => {
             let Some(first) = messages.first() else {
                 return;
             };
@@ -88,15 +108,13 @@ fn interact(
                 },
                 children![(
                     skippable_character_dialogue(&assets, speaker.as_deref(), first.clone()),
-                    DialoguePages {
-                        messages: messages.clone(),
-                        index: 0
-                    },
+                    DialoguePages { messages, index: 0 },
                     bevy::ui_widgets::observe(advance_dialogue),
                     bevy::ui_widgets::observe(skip_dialogue)
                 )],
             ));
         }
+        _ => {}
     }
 }
 

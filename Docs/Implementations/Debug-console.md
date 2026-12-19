@@ -2,7 +2,7 @@
 
 [Implementation guides](README.md) · [Runtime](Runtime.md)
 
-During gameplay, press the backquote key to open or close the console. Enter a command and press Enter. The console blocks movement and camera input while open; it does not pause simulation. Escape does not open the pause menu while the console is open. Tuning applies immediately and lasts for the current application session; it is not saved.
+During gameplay, press the backquote key to open or close the console. Enter a command and press Enter. The console sends each command to the server and displays its response. It blocks movement and camera input while open; the server continues running. Escape does not open the gameplay menu while the console is open. Server tuning lasts for the current game session; it is not saved.
 
 | Command | Effect |
 | --- | --- |
@@ -17,4 +17,4 @@ During gameplay, press the backquote key to open or close the console. Enter a c
 
 Replace the example values to tune. Each setting accepts a finite value from 0.1 to 30. Playback rate is actual resolved speed divided by the selected clip's reference speed; adjust reference speeds by watching foot contact, because the defaults are starting values and the source clips have not been calibrated for a particular ground scale. At a wall, zero velocity selects idle. Changing values does not restart an already playing clip.
 
-Debug mode is a local cheat-style switch for development and player experimentation, not an authorization or anti-cheat mechanism. Future multiplayer and dedicated-server implementations must validate client requests and authoritative settings separately.
+Debug mode is a server-side session switch for development and player experimentation, not an authorization or anti-cheat mechanism. The server validates tuning values and returns animation reference values to the client for presentation.

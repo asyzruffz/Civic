@@ -6,7 +6,7 @@
 
 Organize code around shared game simulation, client presentation, and application composition. Iterations select which features to deliver within these boundaries. The walking sandbox is the first use of the movement and world systems, not a separate game architecture.
 
-The current workspace contains `civic`, `civic_game`, `civic_client`, and `civic_ui`.
+The workspace contains `civic`, `civic_game`, `civic_client`, `civic_ui`, `civic_headless`, `civic_server`, and `civic_protocol`.
 
 ## Workspace and dependencies
 
@@ -16,9 +16,9 @@ The current workspace contains `civic`, `civic_game`, `civic_client`, and `civic
 | `civic_game` | Library of shared domain types, ECS components, rules, and simulation plugins. Depends on the required non-rendering Bevy facilities, never on client UI or server infrastructure. | Existing walking simulation; expand by feature. |
 | `civic_client` | Client library: application screens and flow, input mapping, camera, rendering, animation, audio, and game-specific HUD. Depends on `civic_ui` and `civic_game`. | Existing title screen and walking sandbox; expand by feature. |
 | `civic_ui` | Reusable UI components, theme, and assets. Contains no gameplay rules or application flow. | Existing; continue using its showcase as the visual reference. |
-| `civic_headless` | Dedicated-server executable: configuration, headless engine setup, and server/plugin composition. | Later online iteration. |
-| `civic_server` | Server library: session lifecycle, authority checks, persistence, transport integration, and world operations. Depends on `civic_game`. | Introduce with dedicated-server implementation. |
-| `civic_protocol` | Shared wire contracts and protocol versioning for commands, replies, and replicated state. Contains no client rendering or database implementation. | Introduce when networking is designed; client and server adapters will depend on it. |
+| `civic_headless` | Server executable: process configuration, headless engine setup, and server/plugin composition. | Runs the single-player session. |
+| `civic_server` | Server library: authority checks, transport integration, and world operations. Depends on `civic_game`. | Owns the market simulation and session requests. |
+| `civic_protocol` | Shared wire contracts and protocol versioning for commands, replies, and character state. | Used by the Lightyear client and server adapters. |
 
 Dependency direction is from applications and adapters toward shared rules. `civic_game` does not depend on `civic_client`, `civic_server`, or `civic_protocol`; adapters translate external requests into game operations. `civic_ui` remains independent of `civic_game`. Neither executable owns feature systems. Introduce future crates when their functionality is implemented.
 
@@ -61,9 +61,9 @@ Shared rules validate and calculate outcomes; server adapters authenticate calle
 
 ## Local and online execution
 
-For the walking iteration, `civic` composes `civic_client`, `civic_ui`, and the required `civic_game` plugins in one Bevy app. A local-session setup supplies the small area's bounds and character spawn. Presentation supplies the ground mesh, character model, lights, and camera. Both use the same area definition so visible edges match movement limits.
+For the walking iteration, `civic` composes `civic_client` and `civic_ui`, and launches `civic_headless` for each session. Lightyear connects them over loopback UDP using a per-session key. The server owns the market character, movement, and interaction decisions. The client sends requests and displays the returned state; its gameplay menu blocks local input while the server continues running. Shared market geometry supplies area bounds, collision, and terrain; the client builds the visible scene.
 
-Later, `civic_headless` composes `civic_server` and `civic_game` with a headless runner. It owns authoritative shared-world simulation and durable outcomes. Client adapters submit requests and apply replicated state; they do not independently award money, progression, or city changes. The shared library makes rules reusable without requiring clients to run every authoritative plugin. Prediction, reconciliation, district-copy hosting, transport, and persistence technology need separate plans against the [online acceptance checks](../Design/Prototype.md).
+`civic_headless` composes `civic_server` and `civic_game` with a headless runner. Client adapters submit requests and apply server state; they do not independently award money, progression, or city changes. The shared library makes rules reusable without requiring clients to run every authoritative plugin. Prediction, reconciliation, district-copy hosting, and persistence need separate plans against the [online acceptance checks](../Design/Prototype.md).
 
 Keep Bevy defaults disabled in shared dependency configuration. Enable windowing, rendering, glTF, UI, and audio features in client consumers as needed, rather than in the workspace-wide Bevy baseline. Cargo features are additive: omitting rendering plugins at runtime does not remove rendering dependencies enabled by another crate. Verify headless dependency isolation with a separate package build when that executable is introduced.
 

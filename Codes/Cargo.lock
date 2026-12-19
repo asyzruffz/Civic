@@ -2661,7 +2661,10 @@ version = "0.3.0"
 dependencies = [
  "bevy",
  "civic_game",
+ "civic_protocol",
  "civic_ui",
+ "getrandom 0.3.4",
+ "lightyear",
  "serde",
  "serde_json",
 ]
@@ -2678,7 +2681,10 @@ name = "civic_headless"
 version = "0.3.0"
 dependencies = [
  "bevy",
+ "civic_protocol",
  "civic_server",
+ "lightyear",
+ "serde_json",
 ]
 
 [[package]]

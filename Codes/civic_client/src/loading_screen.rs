@@ -1,6 +1,7 @@
 use crate::{
     assets::{AssetStatus, ClientAssets, retry_loading},
     flow::Screen,
+    session::Session,
 };
 use bevy::{
     input_focus::tab_navigation::{TabGroup, TabIndex},
@@ -63,8 +64,12 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                             |_: On<Activate>,
                              server: Res<AssetServer>,
                              assets: Res<ClientAssets>,
-                             mut status: ResMut<AssetStatus>| {
+                             mut status: ResMut<AssetStatus>,
+                             mut session: ResMut<Session>| {
                                 retry_loading(&server, &assets, &mut status);
+                                if session.error.is_some() {
+                                    session.retry = true;
+                                }
                             },
                         ),
                     ));
@@ -82,6 +87,7 @@ fn setup(mut commands: Commands, assets: Res<UiAssets>) {
 
 fn update(
     status: Res<AssetStatus>,
+    session: Res<Session>,
     mut messages: Query<&mut Text, With<LoadingMessage>>,
     mut next: ResMut<NextState<Screen>>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -90,8 +96,19 @@ fn update(
         next.set(Screen::Title);
         return;
     }
+    if let Some(error) = &session.error {
+        for mut text in &mut messages {
+            text.0 = error.clone();
+        }
+        return;
+    }
     match &*status {
-        AssetStatus::Ready => next.set(Screen::Sandbox),
+        AssetStatus::Ready if session.ready => next.set(Screen::Sandbox),
+        AssetStatus::Ready => {
+            for mut text in &mut messages {
+                text.0 = "Starting the game server…".into();
+            }
+        }
         AssetStatus::Failed(error) => {
             for mut text in &mut messages {
                 text.0 = error.clone();

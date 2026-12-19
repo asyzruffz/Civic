@@ -1,22 +1,23 @@
 //! Network-facing data shared by client and server adapters.
 
+mod channel;
+mod character;
+mod entity;
+mod session;
+
+pub use channel::{MovementChannel, SessionChannel};
+pub use character::{CharacterState, MovementInput};
+pub use entity::NetworkEntityId;
+pub use session::{ServerBootstrap, SessionCommand, SessionOperation, SessionReply, SessionResult};
+
 use bevy::prelude::*;
 use lightyear::prelude::*;
 
-mod character;
-mod entity;
-
 /// Increment when the interpretation of the protocol changes incompatibly.
-pub const PROTOCOL_VERSION: u32 = 1;
-
-pub use character::{CharacterState, MovementInput};
-pub use entity::NetworkEntityId;
+pub const PROTOCOL_VERSION: u32 = 2;
 
 /// Registers the shared message types after Lightyear's client or server plugins.
 pub struct CivicProtocolPlugin;
-
-/// Carries frequently refreshed movement samples and state.
-pub struct MovementChannel;
 
 impl Plugin for CivicProtocolPlugin {
     fn build(&self, app: &mut App) {
@@ -25,9 +26,18 @@ impl Plugin for CivicProtocolPlugin {
             ..default()
         })
         .add_direction(NetworkDirection::Bidirectional);
+        app.add_channel::<SessionChannel>(ChannelSettings {
+            mode: ChannelMode::OrderedReliable(ReliableSettings::default()),
+            ..default()
+        })
+        .add_direction(NetworkDirection::Bidirectional);
         app.register_message::<MovementInput>()
             .add_direction(NetworkDirection::ClientToServer);
         app.register_message::<CharacterState>()
+            .add_direction(NetworkDirection::ServerToClient);
+        app.register_message::<SessionCommand>()
+            .add_direction(NetworkDirection::ClientToServer);
+        app.register_message::<SessionReply>()
             .add_direction(NetworkDirection::ServerToClient);
     }
 }

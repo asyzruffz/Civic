@@ -12,13 +12,14 @@ mod interaction;
 mod loading_screen;
 mod pause_menu;
 mod scene;
+mod session;
 mod settings;
 mod title_screen;
 
 pub use app_info::NAME;
 use bevy::prelude::*;
 
-/// Client feature composition; the executable supplies engine and simulation plugins.
+/// Client feature composition; the executable supplies engine and presentation resources.
 pub struct CivicClientPlugin {
     pub version: &'static str,
 }
@@ -40,6 +41,7 @@ impl Plugin for CivicClientPlugin {
                 version: self.version,
             },
             scene::SandboxPlugin,
+            session::SessionPlugin,
         ));
     }
 }

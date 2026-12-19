@@ -5,10 +5,11 @@
 From the repository root, run:
 
 ```sh
+cargo build --manifest-path Codes/Cargo.toml -p civic_headless
 cargo run --manifest-path Codes/Cargo.toml -p civic
 ```
 
-The Rust 2024 workspace uses Bevy and contains `civic`, `civic_game`, `civic_client`, and `civic_ui`. `civic` composes Bevy's default plugins, keyboard tab navigation, `CivicUiPlugin`, `SimulationPlugin`, and `CivicClientPlugin`. It configures `Assets/` as the development asset root and a 1440 × 900 window with a 960 × 640 minimum. The package version is passed to the client plugin. The [architecture design](../Design/GameArchitecture.md) distinguishes existing code from proposed systems, including a future dedicated server.
+The Rust 2024 workspace uses Bevy and Lightyear. `civic` composes the client and UI plugins and starts the `civic_headless` executable from the same directory for each session. Build both executables for the selected profile and keep them together when distributing the game. The client configures `Assets/` as the development asset root and a 1440 × 900 window with a 960 × 640 minimum. The package version is passed to the client plugin.
 
 ## Application flow
 
@@ -16,7 +17,7 @@ The title screen displays `Assets/Images/Title.png`, the package version, and me
 
 The Control tab changes the movement and run key bindings. The bindings list scrolls independently of the fixed message and Reset all footer. Select a key and press a replacement; Escape cancels the change. Keys already assigned to another action are rejected. Escape, Tab, Enter, Space, and Backquote are reserved for menu navigation and the console. Each row can restore its default when its default keys are available; Reset all restores every default, including both Shift keys for running. Changes apply immediately and are saved in `settings.json` beside the executable. If saving fails, the panel reports the error and the change remains active for the session. Invalid saved bindings fall back to defaults.
 
-`ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, animation, and market assets, including recursive dependencies. The loading screen waits for readiness, shows a failure message, and offers Retry and Back; detailed errors are logged. Retry requests the assets again. The catalog in `civic_client/src/assets/catalog.rs` owns the asset paths and character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
+`ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, animation, and market assets, including recursive dependencies. The loading screen waits for assets and server state, shows a failure message, and offers Retry and Back. The client starts the server with a per-session key and connects over loopback. Returning to the title closes the session and stops the server. The catalog in `civic_client/src/assets/catalog.rs` owns the asset paths and character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
 
 ## Sandbox and controls
 
@@ -30,11 +31,11 @@ Each Play session starts a fresh character in a lit 76 × 76 market area. Paving
 | Escape | Open or close the gameplay pause menu. |
 | Backquote | Open or close the [gameplay console](Debug-console.md). |
 
-The pause dialog contains Resume, Settings, Return to Menu, and Quit. Settings opens the shared modal over the pause dialog; closing it returns to the paused menu. Pausing blocks local controls and pauses local movement simulation. `Screen::is_gameplay` identifies screens that use the shared pause menu; include future gameplay screens in that predicate. The settings modal and console block local movement and camera input while open. Losing window focus or interacting with UI also suppresses gameplay input.
+The gameplay menu contains Resume, Settings, Return to Menu, and Quit. Settings opens the shared modal over the menu; closing it returns to the menu. The menu blocks local gameplay input while the server continues running. The settings modal and console also block movement and camera input while open. Losing window focus or interacting with UI also suppresses gameplay input.
 
 ## Simulation and presentation
 
-`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `SimulationPaused`, `PlayableArea`, `AreaObstacles`, and `Terrain`. Character components are required together. `SimulationPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, sweeps against obstacles with sliding, and computes velocity after constraints. Pausing sets velocity to zero. Default walk/run speeds are 3.5/6.0 horizontal world units per second. The scene supplies its obstacles and a raised landing with a sloped approach; the shared terrain height query positions the character and camera on the surface.
+`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `PlayableArea`, `AreaObstacles`, and `Terrain`. On the server, `SimulationPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, sweeps against obstacles with sliding, and computes velocity after constraints. Default walk/run speeds are 3.5/6.0 horizontal world units per second. The shared market definition supplies obstacles and a raised landing with a sloped approach; the client uses the terrain height query to position the character and camera.
 
 Reusable `civic_client` modules separate device input, camera, character presentation, animation, and asset handling from the sandbox scene:
 

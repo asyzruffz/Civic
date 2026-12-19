@@ -11,7 +11,6 @@ use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_game::SimulationPaused;
 use civic_ui::{self as ui, DialogInitialFocus, DialogState, UiAssets};
 
 pub(crate) struct PauseMenuPlugin;
@@ -86,7 +85,6 @@ fn toggle(
     settings: Res<SettingsMenu>,
     mut menu: ResMut<PauseMenu>,
     mut blocked: ResMut<GameplayInputBlocked>,
-    mut paused: ResMut<SimulationPaused>,
 ) {
     if !screen.get().is_gameplay() {
         menu.open = false;
@@ -94,7 +92,6 @@ fn toggle(
         menu.open = !menu.open;
     }
     blocked.pause_menu = menu.open;
-    paused.0 = menu.open;
 }
 
 fn sync(menu: Res<PauseMenu>, mut dialogs: Query<&mut DialogState, With<PauseDialog>>) {
@@ -115,25 +112,23 @@ mod tests {
             .insert_resource(PauseMenu { open: true })
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<GameplayInputBlocked>()
-            .init_resource::<SimulationPaused>()
             .add_systems(Update, toggle);
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
             .press(KeyCode::Escape);
         app.update();
         assert!(app.world().resource::<PauseMenu>().open);
-        assert!(app.world().resource::<SimulationPaused>().0);
+        assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
     }
 
     #[test]
-    fn escape_toggles_only_during_gameplay_and_blocks_simulation_and_input() {
+    fn escape_toggles_only_during_gameplay_and_blocks_input() {
         let mut app = App::new();
         app.insert_resource(State::new(Screen::Title))
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<PauseMenu>()
             .init_resource::<SettingsMenu>()
             .init_resource::<GameplayInputBlocked>()
-            .init_resource::<SimulationPaused>()
             .add_systems(Update, toggle);
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
@@ -144,7 +139,6 @@ mod tests {
         app.update();
         assert!(app.world().resource::<PauseMenu>().open);
         assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
-        assert!(app.world().resource::<SimulationPaused>().0);
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
             .clear();
@@ -156,11 +150,37 @@ mod tests {
             .press(KeyCode::Escape);
         app.update();
         assert!(!app.world().resource::<PauseMenu>().open);
-        assert!(!app.world().resource::<SimulationPaused>().0);
+        assert!(!app.world().resource::<GameplayInputBlocked>().pause_menu);
         app.world_mut().resource_mut::<PauseMenu>().open = true;
         app.world_mut().insert_resource(State::new(Screen::Title));
         app.update();
         assert!(!app.world().resource::<GameplayInputBlocked>().pause_menu);
-        assert!(!app.world().resource::<SimulationPaused>().0);
+    }
+
+    #[test]
+    fn open_menu_does_not_stop_the_simulation() {
+        use civic_game::{Character, MoveIntent, Position, SimulationPlugin};
+        use std::time::Duration;
+
+        let mut app = App::new();
+        app.insert_resource(State::new(Screen::Sandbox))
+            .insert_resource(Time::<Fixed>::from_seconds(0.1))
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<PauseMenu>()
+            .init_resource::<SettingsMenu>()
+            .init_resource::<GameplayInputBlocked>()
+            .add_plugins(SimulationPlugin)
+            .add_systems(Update, toggle);
+        let player = app.world_mut().spawn((Character, MoveIntent(Vec2::X))).id();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Escape);
+        app.world_mut().run_schedule(Update);
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(Duration::from_millis(100));
+        app.world_mut().run_schedule(FixedUpdate);
+        assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
+        assert!(app.world().get::<Position>(player).unwrap().0.x > 0.0);
     }
 }
