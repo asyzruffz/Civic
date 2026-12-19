@@ -1,7 +1,8 @@
 use bevy::{prelude::*, state::app::StatesPlugin};
 use civic_protocol::{
-    CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, ServerBootstrap,
-    SessionChannel, SessionCommand, SessionOperation, SessionReply, SessionResult,
+    CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, PROTOCOL_VERSION,
+    ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation, SessionReply,
+    SessionResult,
 };
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -11,8 +12,8 @@ use lightyear::{
     },
 };
 use std::{
-    io::Write,
-    net::{Ipv4Addr, SocketAddr, UdpSocket},
+    io::{BufRead, BufReader, Write},
+    net::{Ipv4Addr, SocketAddr},
     process::{Child, Command, Stdio},
     time::{Duration, Instant},
 };
@@ -36,6 +37,81 @@ fn invalid_bootstrap_exits_with_failure() {
         .unwrap();
     child.stdin.take().unwrap().write_all(b"invalid\n").unwrap();
     assert!(!child.wait().unwrap().success());
+}
+
+fn read_address(child: &mut Child) -> SocketAddr {
+    let stdout = child.stdout.take().unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut line = String::new();
+        let result = BufReader::new(stdout)
+            .read_line(&mut line)
+            .map(|_| serde_json::from_str::<ServerReady>(&line));
+        let _ = sender.send(result);
+    });
+    let ready = receiver
+        .recv_timeout(Duration::from_secs(10))
+        .expect("server readiness timed out")
+        .unwrap()
+        .unwrap();
+    assert_ne!(ready.port, 0);
+    SocketAddr::from((Ipv4Addr::LOCALHOST, ready.port))
+}
+
+fn spawn_server(protocol_id: u64) -> Server {
+    let mut server = Server(
+        Command::new(env!("CARGO_BIN_EXE_civic_headless"))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    let stdin = server.0.stdin.as_mut().unwrap();
+    serde_json::to_writer(
+        &mut *stdin,
+        &ServerBootstrap {
+            port: 0,
+            protocol_id,
+            key: [42; 32],
+        },
+    )
+    .unwrap();
+    stdin.write_all(b"\n").unwrap();
+    server
+}
+
+#[test]
+fn server_rejects_incompatible_protocol() {
+    let mut server = spawn_server(u64::from(PROTOCOL_VERSION) + 1);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        if let Some(status) = server.0.try_wait().unwrap() {
+            assert!(!status.success());
+            let mut line = String::new();
+            BufReader::new(server.0.stdout.take().unwrap())
+                .read_line(&mut line)
+                .unwrap();
+            assert!(line.is_empty());
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "incompatible server did not exit"
+        );
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn concurrent_servers_bind_distinct_ports() {
+    let mut first = spawn_server(u64::from(PROTOCOL_VERSION));
+    let mut second = spawn_server(u64::from(PROTOCOL_VERSION));
+    let first_address = read_address(&mut first.0);
+    let second_address = read_address(&mut second.0);
+    assert_ne!(first_address, second_address);
+    assert!(first.0.try_wait().unwrap().is_none());
+    assert!(second.0.try_wait().unwrap().is_none());
 }
 
 #[derive(Resource, Default)]
@@ -85,18 +161,15 @@ fn read_messages(
 
 #[test]
 fn child_server_handles_gameplay_and_shutdown() {
-    let socket = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
-    let address = socket.local_addr().unwrap();
-    drop(socket);
     let key = [83; 32];
     let bootstrap = ServerBootstrap {
-        port: address.port(),
-        protocol_id: 9,
+        port: 0,
+        protocol_id: u64::from(PROTOCOL_VERSION),
         key,
     };
     let mut child = Command::new(env!("CARGO_BIN_EXE_civic_headless"))
         .stdin(Stdio::piped())
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
@@ -106,6 +179,7 @@ fn child_server_handles_gameplay_and_shutdown() {
         stdin.write_all(b"\n").unwrap();
     }
     let mut server = Server(child);
+    let address = read_address(&mut server.0);
     let mut client = App::new();
     client.add_plugins((MinimalPlugins, StatesPlugin));
     client.add_plugins(ClientPlugins {
@@ -121,7 +195,7 @@ fn child_server_handles_gameplay_and_shutdown() {
         server_addr: address,
         client_id: 1,
         private_key: key,
-        protocol_id: 9,
+        protocol_id: u64::from(PROTOCOL_VERSION),
     };
     let link = client
         .world_mut()

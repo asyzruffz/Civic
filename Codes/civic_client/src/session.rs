@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use civic_game::{MoveIntent, Position, RunIntent, Velocity};
 use civic_protocol::{
     CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, PROTOCOL_VERSION,
-    ServerBootstrap, SessionChannel, SessionCommand, SessionOperation, SessionReply,
+    ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation, SessionReply,
 };
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -15,9 +15,10 @@ use lightyear::{
     },
 };
 use std::{
-    io::Write,
-    net::{Ipv4Addr, SocketAddr, UdpSocket},
+    io::{BufRead, BufReader, Read, Write},
+    net::{Ipv4Addr, SocketAddr},
     process::{Child, Command, Stdio},
+    sync::{Mutex, mpsc},
     time::{Duration, Instant},
 };
 
@@ -26,6 +27,7 @@ pub(crate) struct SessionPlugin;
 #[derive(Resource, Default)]
 pub(crate) struct Session {
     child: Option<Child>,
+    pending: Option<PendingServer>,
     link: Option<Entity>,
     started: Option<Instant>,
     pub ready: bool,
@@ -36,6 +38,11 @@ pub(crate) struct Session {
     request_id: u64,
     requests: Vec<SessionCommand>,
     replies: Vec<SessionReply>,
+}
+
+struct PendingServer {
+    key: [u8; 32],
+    ready: Mutex<mpsc::Receiver<Result<ServerReady, String>>>,
 }
 
 impl Session {
@@ -57,6 +64,7 @@ impl Session {
                 }
             }
         }
+        self.pending = None;
         self.link = None;
         self.started = None;
         self.ready = false;
@@ -130,37 +138,10 @@ fn start(mut commands: Commands, mut session: ResMut<Session>) {
     session.retry = false;
     session.error = None;
     match start_process() {
-        Ok((child, address, key)) => {
-            let auth = Authentication::Manual {
-                server_addr: address,
-                client_id: 1,
-                private_key: key,
-                protocol_id: u64::from(PROTOCOL_VERSION),
-            };
-            match NetcodeClient::new(auth, NetcodeConfig::default()) {
-                Ok(netcode) => {
-                    let link = commands
-                        .spawn((
-                            Client,
-                            Link::default(),
-                            LocalAddr(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))),
-                            PeerAddr(address),
-                            UdpIo::default(),
-                            netcode,
-                        ))
-                        .id();
-                    commands.trigger(Connect { entity: link });
-                    session.child = Some(child);
-                    session.link = Some(link);
-                    session.started = Some(Instant::now());
-                }
-                Err(error) => {
-                    let mut child = child;
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    session.error = Some(format!("Could not configure connection: {error}"));
-                }
-            }
+        Ok((child, pending)) => {
+            session.child = Some(child);
+            session.pending = Some(pending);
+            session.started = Some(Instant::now());
         }
         Err(error) => session.error = Some(error),
     }
@@ -170,7 +151,7 @@ fn retry_requested(session: Res<Session>) -> bool {
     session.retry
 }
 
-fn start_process() -> Result<(Child, SocketAddr, [u8; 32]), String> {
+fn start_process() -> Result<(Child, PendingServer), String> {
     let executable = std::env::current_exe()
         .map_err(|error| error.to_string())?
         .with_file_name(if cfg!(windows) {
@@ -178,20 +159,17 @@ fn start_process() -> Result<(Child, SocketAddr, [u8; 32]), String> {
         } else {
             "civic_headless"
         });
-    let socket = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|error| error.to_string())?;
-    let address = socket.local_addr().map_err(|error| error.to_string())?;
-    drop(socket);
     let mut key = [0; 32];
     getrandom::fill(&mut key).map_err(|error| error.to_string())?;
     let bootstrap = ServerBootstrap {
-        port: address.port(),
+        port: 0,
         protocol_id: u64::from(PROTOCOL_VERSION),
         key,
     };
     let mut command = Command::new(executable);
     command
         .stdin(Stdio::piped())
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::null());
     #[cfg(windows)]
     {
@@ -211,7 +189,33 @@ fn start_process() -> Result<(Child, SocketAddr, [u8; 32]), String> {
         let _ = child.wait();
         return Err(error);
     }
-    Ok((child, address, key))
+    let stdout = child.stdout.take().expect("piped server output");
+    let (sender, receiver) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut line = String::new();
+        let result = BufReader::new(stdout)
+            .take(1024)
+            .read_line(&mut line)
+            .map_err(|error| error.to_string())
+            .and_then(|_| {
+                serde_json::from_str::<ServerReady>(&line).map_err(|error| error.to_string())
+            })
+            .and_then(|ready| {
+                if ready.port == 0 {
+                    Err("server reported an invalid port".into())
+                } else {
+                    Ok(ready)
+                }
+            });
+        let _ = sender.send(result);
+    });
+    Ok((
+        child,
+        PendingServer {
+            key,
+            ready: Mutex::new(receiver),
+        },
+    ))
 }
 
 fn stop(mut commands: Commands, mut session: ResMut<Session>) {
@@ -229,20 +233,66 @@ fn poll(
     screen: Res<State<Screen>>,
     mut next: ResMut<NextState<Screen>>,
 ) {
-    let error = if session
+    let startup = session.pending.as_ref().and_then(|pending| {
+        match pending.ready.lock().unwrap().try_recv() {
+            Ok(result) => Some(result),
+            Err(mpsc::TryRecvError::Empty) => None,
+            Err(mpsc::TryRecvError::Disconnected) => {
+                Some(Err("server readiness stream closed".into()))
+            }
+        }
+    });
+    let mut startup_error = None;
+    if let Some(result) = startup {
+        let pending = session.pending.take().unwrap();
+        match result {
+            Ok(ready) => {
+                let address = SocketAddr::from((Ipv4Addr::LOCALHOST, ready.port));
+                let auth = Authentication::Manual {
+                    server_addr: address,
+                    client_id: 1,
+                    private_key: pending.key,
+                    protocol_id: u64::from(PROTOCOL_VERSION),
+                };
+                match NetcodeClient::new(auth, NetcodeConfig::default()) {
+                    Ok(netcode) => {
+                        let link = commands
+                            .spawn((
+                                Client,
+                                Link::default(),
+                                LocalAddr(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))),
+                                PeerAddr(address),
+                                UdpIo::default(),
+                                netcode,
+                            ))
+                            .id();
+                        commands.trigger(Connect { entity: link });
+                        session.link = Some(link);
+                    }
+                    Err(error) => {
+                        startup_error = Some(format!("Could not configure connection: {error}"))
+                    }
+                }
+            }
+            Err(error) => startup_error = Some(format!("Could not start server: {error}")),
+        }
+    }
+    let error = if let Some(error) = startup_error {
+        Some(error)
+    } else if session
         .child
         .as_mut()
         .is_some_and(|child| matches!(child.try_wait(), Ok(Some(_)) | Err(_)))
     {
-        Some("The server exited unexpectedly.")
+        Some("The server exited unexpectedly.".into())
     } else if !session.ready
         && session
             .started
             .is_some_and(|start| start.elapsed() > Duration::from_secs(10))
     {
-        Some("Could not connect to the server.")
+        Some("Could not connect to the server.".into())
     } else if session.ready && session.link.is_some_and(|link| links.get(link).is_err()) {
-        Some("The server connection was lost.")
+        Some("The server connection was lost.".into())
     } else {
         None
     };
@@ -251,7 +301,7 @@ fn poll(
             commands.entity(link).despawn();
         }
         session.stop();
-        session.error = Some(error.into());
+        session.error = Some(error);
         if screen.get().is_gameplay() {
             next.set(Screen::Loading);
         }

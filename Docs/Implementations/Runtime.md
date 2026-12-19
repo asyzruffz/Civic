@@ -11,6 +11,14 @@ cargo run --manifest-path Codes/Cargo.toml -p civic
 
 The Rust 2024 workspace uses Bevy and Lightyear. `civic` composes the client and UI plugins and starts the `civic_headless` executable from the same directory for each session. Build both executables for the selected profile and keep them together when distributing the game. The client configures `Assets/` as the development asset root and a 1440 × 900 window with a 960 × 640 minimum. The package version is passed to the client plugin.
 
+To check interoperability with independently selected Cargo features, build the server separately and run the standalone client test (PowerShell):
+
+```powershell
+cargo build --manifest-path Codes/Cargo.toml -p civic_headless
+$env:CIVIC_HEADLESS_TEST_BINARY = (Resolve-Path Codes/target/debug/civic_headless.exe).Path
+cargo test --manifest-path Codes/Cargo.toml -p civic_client --test standalone_server -- --ignored
+```
+
 ## Application flow
 
 The title screen displays `Assets/Images/Title.png`, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings opens a shared modal with General, Control, Graphics, Visual, and Audio tabs. Back or Escape closes it and restores focus to the opening menu. Quit exits. Game metadata is in `civic_client/src/app_info.rs`.

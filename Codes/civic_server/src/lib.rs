@@ -14,7 +14,7 @@ use civic_protocol::CivicProtocolPlugin;
 use lightyear::prelude::server::ServerPlugins;
 use std::time::Duration;
 
-pub use transport::ServerTransportConfig;
+pub use transport::{ServerListenerAddress, ServerTransportConfig};
 
 /// Installs the server networking and authoritative simulation facilities.
 pub struct CivicServerPlugin;

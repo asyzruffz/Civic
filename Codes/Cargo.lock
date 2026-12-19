@@ -5263,7 +5263,6 @@ dependencies = [
  "lightyear_core",
  "lightyear_link",
  "lightyear_metrics",
- "lightyear_replication",
  "metrics",
  "metrics-util",
  "serde",

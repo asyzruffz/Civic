@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use lightyear::netcode::NetcodeServer;
-use lightyear::prelude::{Connected, Disconnect, LocalAddr, server::*};
+use lightyear::prelude::{Connected, Disconnect, Linked, LocalAddr, server::*};
 use std::net::SocketAddr;
 
 /// Connection details supplied by the process that owns this session.
@@ -13,13 +13,26 @@ pub struct ServerTransportConfig {
     pub private_key: [u8; 32],
 }
 
+/// Address of the server's bound UDP socket.
+#[derive(Resource, Default)]
+pub struct ServerListenerAddress(pub Option<SocketAddr>);
+
 pub(crate) struct ServerTransportPlugin;
 
 impl Plugin for ServerTransportPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, start_server)
+        app.init_resource::<ServerListenerAddress>()
+            .add_systems(Startup, start_server)
+            .add_systems(Update, record_listener_address)
             .add_observer(restrict_connections);
     }
+}
+
+fn record_listener_address(
+    listeners: Query<&LocalAddr, (With<ServerUdpIo>, With<Linked>)>,
+    mut address: ResMut<ServerListenerAddress>,
+) {
+    address.0 = listeners.iter().next().map(|addr| addr.0);
 }
 
 fn restrict_connections(
@@ -63,7 +76,7 @@ mod tests {
         Authentication, Client, Connect, Connected, Link, MessageReceiver, MessageSender, PeerAddr,
         UdpIo, client::ClientPlugins,
     };
-    use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
+    use std::net::{Ipv4Addr, SocketAddr};
     use std::time::{Duration, Instant};
 
     #[derive(Resource, Default)]
@@ -80,9 +93,7 @@ mod tests {
 
     #[test]
     fn loopback_client_can_move_server_character() {
-        let socket = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
-        let address = socket.local_addr().unwrap();
-        drop(socket);
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
         let key = [17; 32];
         let mut server = App::new();
         server.add_plugins((MinimalPlugins, StatesPlugin));
@@ -94,6 +105,12 @@ mod tests {
         server.add_plugins(CivicServerPlugin);
         server.finish();
         server.cleanup();
+        server.update();
+        let address = server
+            .world()
+            .resource::<ServerListenerAddress>()
+            .0
+            .expect("server bound");
 
         let mut client = App::new();
         client.add_plugins((MinimalPlugins, StatesPlugin));

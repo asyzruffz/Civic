@@ -1,5 +1,5 @@
 use bevy::{app::ScheduleRunnerPlugin, prelude::*, state::app::StatesPlugin};
-use civic_protocol::ServerBootstrap;
+use civic_protocol::{PROTOCOL_VERSION, ServerBootstrap};
 use civic_server::{CivicServerPlugin, ServerTransportConfig};
 use std::{
     io::{self, BufRead},
@@ -7,12 +7,16 @@ use std::{
     time::Duration,
 };
 
+mod readiness;
 mod shutdown;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut input = String::new();
     io::stdin().lock().read_line(&mut input)?;
     let config: ServerBootstrap = serde_json::from_str(&input)?;
+    if config.protocol_id != u64::from(PROTOCOL_VERSION) {
+        return Err("incompatible protocol version".into());
+    }
 
     App::new()
         .add_plugins(
@@ -23,9 +27,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .add_plugins(StatesPlugin)
         .add_plugins(CivicServerPlugin)
         .add_plugins(shutdown::ShutdownPlugin)
+        .add_plugins(readiness::ReadinessPlugin)
         .insert_resource(ServerTransportConfig {
             address: SocketAddr::from((Ipv4Addr::LOCALHOST, config.port)),
-            protocol_id: config.protocol_id,
+            protocol_id: u64::from(PROTOCOL_VERSION),
             private_key: config.key,
         })
         .run();

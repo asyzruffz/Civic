@@ -8,6 +8,12 @@ pub struct ServerBootstrap {
     pub key: [u8; 32],
 }
 
+/// Address of the bound server endpoint, reported over standard output.
+#[derive(Serialize, Deserialize)]
+pub struct ServerReady {
+    pub port: u16,
+}
+
 /// A discrete request, identified within one connection.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct SessionCommand {

@@ -8,13 +8,16 @@ mod session;
 pub use channel::{MovementChannel, SessionChannel};
 pub use character::{CharacterState, MovementInput};
 pub use entity::NetworkEntityId;
-pub use session::{ServerBootstrap, SessionCommand, SessionOperation, SessionReply, SessionResult};
+pub use session::{
+    ServerBootstrap, ServerReady, SessionCommand, SessionOperation, SessionReply, SessionResult,
+};
 
 use bevy::prelude::*;
 use lightyear::prelude::*;
 
-/// Increment when the interpretation of the protocol changes incompatibly.
-pub const PROTOCOL_VERSION: u32 = 2;
+/// Increment when the interpretation of the protocol changes incompatibly
+/// compared to the previous version.
+pub const PROTOCOL_VERSION: u32 = 1;
 
 /// Registers the shared message types after Lightyear's client or server plugins.
 pub struct CivicProtocolPlugin;
