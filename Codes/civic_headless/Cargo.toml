@@ -10,8 +10,13 @@ bevy = { workspace = true, features = [
     "multi_threaded",
     "bevy_state",
 ] }
+serde_json.workspace = true
 
 civic_server = { path = "../civic_server" }
+civic_protocol = { path = "../civic_protocol" }
+
+[dev-dependencies]
+lightyear = { workspace = true, features = ["std", "client", "udp", "netcode"] }
 
 [lints]
 workspace = true
