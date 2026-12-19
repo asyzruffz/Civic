@@ -41,6 +41,7 @@ impl InputState {
 impl Plugin for ServerMovementPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<InputState>()
+            .add_systems(Update, receive_input)
             .add_systems(FixedUpdate, apply_input.before(MovementResolution))
             .add_systems(FixedUpdate, publish_state.after(MovementResolution));
     }
@@ -64,22 +65,15 @@ fn publish_state(
     });
 }
 
-fn apply_input(
-    time: Res<Time<Fixed>>,
+fn receive_input(
     mut state: ResMut<InputState>,
     mut clients: Query<
         (Entity, &mut MessageReceiver<MovementInput>),
         (With<ClientOf>, With<Connected>),
     >,
-    mut player: Query<(&mut MoveIntent, &mut RunIntent), With<Character>>,
 ) {
-    let Ok((mut direction, mut run)) = player.single_mut() else {
-        return;
-    };
     let Ok((client, mut receiver)) = clients.single_mut() else {
         *state = InputState::default();
-        direction.0 = Vec2::ZERO;
-        run.0 = false;
         return;
     };
     if state.client != Some(client) {
@@ -88,10 +82,24 @@ fn apply_input(
             ..default()
         };
     }
-    state.age += time.delta();
     for input in receiver.receive() {
         state.accept(input);
     }
+}
+
+fn apply_input(
+    time: Res<Time<Fixed>>,
+    mut state: ResMut<InputState>,
+    clients: Query<Entity, (With<ClientOf>, With<Connected>)>,
+    mut player: Query<(&mut MoveIntent, &mut RunIntent), With<Character>>,
+) {
+    let Ok((mut direction, mut run)) = player.single_mut() else {
+        return;
+    };
+    if clients.single().ok() != state.client {
+        *state = InputState::default();
+    }
+    state.age += time.delta();
     if state.age >= INPUT_TIMEOUT {
         state.direction = Vec2::ZERO;
         state.run = false;

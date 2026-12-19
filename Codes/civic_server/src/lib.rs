@@ -2,12 +2,15 @@
 
 mod movement;
 mod scene;
+mod transport;
 
 use bevy::prelude::*;
 use civic_game::SimulationPlugin;
 use civic_protocol::CivicProtocolPlugin;
 use lightyear::prelude::server::ServerPlugins;
 use std::time::Duration;
+
+pub use transport::ServerTransportConfig;
 
 /// Installs the server networking and authoritative simulation facilities.
 pub struct CivicServerPlugin;
@@ -22,6 +25,7 @@ impl Plugin for CivicServerPlugin {
             SimulationPlugin,
             scene::SandboxPlugin,
             movement::ServerMovementPlugin,
+            transport::ServerTransportPlugin,
         ));
     }
 }
