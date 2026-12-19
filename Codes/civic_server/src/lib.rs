@@ -1,7 +1,9 @@
 //! Headless session and server composition.
 
+mod console;
 mod movement;
 mod scene;
+mod session;
 mod transport;
 
 use bevy::prelude::*;
@@ -25,6 +27,7 @@ impl Plugin for CivicServerPlugin {
             SimulationPlugin,
             scene::SandboxPlugin,
             movement::ServerMovementPlugin,
+            session::SessionPlugin,
             transport::ServerTransportPlugin,
         ));
     }

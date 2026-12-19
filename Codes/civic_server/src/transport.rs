@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use lightyear::netcode::NetcodeServer;
-use lightyear::prelude::{LocalAddr, server::*};
+use lightyear::prelude::{Connected, Disconnect, LocalAddr, server::*};
 use std::net::SocketAddr;
 
 /// Connection details supplied by the process that owns this session.
@@ -17,7 +17,21 @@ pub(crate) struct ServerTransportPlugin;
 
 impl Plugin for ServerTransportPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, start_server);
+        app.add_systems(Startup, start_server)
+            .add_observer(restrict_connections);
+    }
+}
+
+fn restrict_connections(
+    trigger: On<Add<Connected>>,
+    clients: Query<Entity, (With<ClientOf>, With<Connected>)>,
+    mut commands: Commands,
+) {
+    if clients.get(trigger.entity).is_ok() && clients.iter().any(|client| client != trigger.entity)
+    {
+        commands.trigger(Disconnect {
+            entity: trigger.entity,
+        });
     }
 }
 
