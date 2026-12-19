@@ -1,5 +1,6 @@
 //! Headless session and server composition.
 
+mod animation;
 mod console;
 mod movement;
 mod scene;
@@ -7,7 +8,7 @@ mod session;
 mod transport;
 
 use bevy::prelude::*;
-use civic_game::SimulationPlugin;
+use civic_game::MovementPlugin;
 use civic_protocol::CivicProtocolPlugin;
 use lightyear::prelude::server::ServerPlugins;
 use std::time::Duration;
@@ -24,7 +25,9 @@ impl Plugin for CivicServerPlugin {
         })
         .add_plugins((
             CivicProtocolPlugin,
-            SimulationPlugin,
+            MovementPlugin,
+            animation::ServerAnimationPlugin,
+            console::ConsolePlugin,
             scene::SandboxPlugin,
             movement::ServerMovementPlugin,
             session::SessionPlugin,

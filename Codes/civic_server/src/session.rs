@@ -1,10 +1,8 @@
 //! Validation and execution of authoritative session requests.
 
-use crate::console::{self, ConsoleState};
+use crate::console;
 use bevy::prelude::*;
-use civic_game::{
-    Character, Interactable, Interaction, MovementSettings, Position, nearest_interaction,
-};
+use civic_game::{Character, Interactable, Interaction, Position, nearest_interaction};
 use civic_protocol::{
     SessionChannel, SessionCommand, SessionOperation, SessionReply, SessionResult,
 };
@@ -21,40 +19,40 @@ struct RequestHistory {
 impl Plugin for SessionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<RequestHistory>()
-            .init_resource::<ConsoleState>()
             .add_systems(Update, handle_requests);
     }
 }
 
-fn handle_requests(
-    mut clients: Query<
-        (
-            Entity,
-            &mut MessageReceiver<SessionCommand>,
-            &mut MessageSender<SessionReply>,
-        ),
-        (With<ClientOf>, With<Connected>),
-    >,
-    player: Query<&Position, With<Character>>,
-    targets: Query<(&Position, &Interactable)>,
-    mut settings: ResMut<MovementSettings>,
-    mut console: ResMut<ConsoleState>,
-    mut history: ResMut<RequestHistory>,
-) {
-    let Ok((client, mut receiver, mut sender)) = clients.single_mut() else {
-        *history = RequestHistory::default();
+fn handle_requests(world: &mut World) {
+    let mut clients = world.query_filtered::<Entity, (
+        With<ClientOf>,
+        With<Connected>,
+        With<MessageReceiver<SessionCommand>>,
+        With<MessageSender<SessionReply>>,
+    )>();
+    let Ok(client) = clients.single(world) else {
+        *world.resource_mut::<RequestHistory>() = RequestHistory::default();
         return;
     };
-    if history.client != Some(client) {
-        *history = RequestHistory {
+    if world.resource::<RequestHistory>().client != Some(client) {
+        *world.resource_mut::<RequestHistory>() = RequestHistory {
             client: Some(client),
             last: None,
         };
     }
-    for command in receiver.receive() {
-        if let Some(previous) = &history.last {
+    let requests: Vec<_> = world
+        .get_mut::<MessageReceiver<SessionCommand>>(client)
+        .unwrap()
+        .receive()
+        .collect();
+    for command in requests {
+        let previous = world.resource::<RequestHistory>().last.clone();
+        if let Some(previous) = previous {
             if command.id == previous.id {
-                sender.send::<SessionChannel>(previous.clone());
+                world
+                    .get_mut::<MessageSender<SessionReply>>(client)
+                    .unwrap()
+                    .send::<SessionChannel>(previous);
                 continue;
             }
             if command.id < previous.id {
@@ -63,8 +61,14 @@ fn handle_requests(
         }
         let result = match command.operation {
             SessionOperation::Interact => {
-                let interaction = player.single().ok().and_then(|position| {
-                    nearest_interaction(position.0, targets.iter().map(|(p, target)| (p.0, target)))
+                let mut player = world.query_filtered::<&Position, With<Character>>();
+                let position = player.single(world).ok().map(|position| position.0);
+                let mut targets = world.query::<(&Position, &Interactable)>();
+                let interaction = position.and_then(|position| {
+                    nearest_interaction(
+                        position,
+                        targets.iter(world).map(|(p, target)| (p.0, target)),
+                    )
                 });
                 match interaction {
                     Some(Interaction::Dialogue { speaker, messages }) => SessionResult::Dialogue {
@@ -75,17 +79,13 @@ fn handle_requests(
                 }
             }
             SessionOperation::Console(command) => {
-                let state = &mut *console;
-                let output = console::execute(
-                    &command,
-                    &mut state.debug,
-                    &mut settings,
-                    &mut state.animation,
-                );
+                let output = console::execute(&command, world);
                 SessionResult::Console {
                     output,
-                    walk_reference: state.animation.walk_reference,
-                    run_reference: state.animation.run_reference,
+                    walk_reference: console::value(world, "walk.reference")
+                        .expect("animation settings registered"),
+                    run_reference: console::value(world, "run.reference")
+                        .expect("animation settings registered"),
                 }
             }
         };
@@ -93,7 +93,10 @@ fn handle_requests(
             id: command.id,
             result,
         };
+        let Some(mut sender) = world.get_mut::<MessageSender<SessionReply>>(client) else {
+            break;
+        };
         sender.send::<SessionChannel>(reply.clone());
-        history.last = Some(reply);
+        world.resource_mut::<RequestHistory>().last = Some(reply);
     }
 }
