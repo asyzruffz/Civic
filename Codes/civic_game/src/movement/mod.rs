@@ -1,49 +1,20 @@
-use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position, Terrain};
+mod components;
+mod resolution;
+mod settings;
+
+pub use components::{MoveIntent, RunIntent, Velocity};
+pub use resolution::MovementResolution;
+pub use settings::MovementSettings;
+
+use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position, SimulationPlugin};
 use bevy::prelude::*;
 
-#[derive(Component, Default)]
-pub struct MoveIntent(pub Vec2);
+pub struct MovementPlugin;
 
-#[derive(Component, Default)]
-pub struct RunIntent(pub bool);
-
-/// Movement speeds in world units per second.
-#[derive(Resource)]
-pub struct MovementSettings {
-    pub walk_speed: f32,
-    pub run_speed: f32,
-}
-
-impl Default for MovementSettings {
-    fn default() -> Self {
-        Self {
-            walk_speed: 3.5,
-            run_speed: 6.0,
-        }
-    }
-}
-
-/// Actual velocity after world constraints, suitable for presentation and replication.
-#[derive(Component, Default)]
-pub struct Velocity(pub Vec2);
-
-/// Local simulation pause switch. Dedicated servers decide their own pause policy.
-#[derive(Resource, Default)]
-pub struct SimulationPaused(pub bool);
-
-pub struct SimulationPlugin;
-
-/// The authoritative movement resolution stage of the fixed tick.
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct MovementResolution;
-
-impl Plugin for SimulationPlugin {
+impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<PlayableArea>()
-            .init_resource::<AreaObstacles>()
-            .init_resource::<Terrain>()
+        app.add_plugins(SimulationPlugin)
             .init_resource::<MovementSettings>()
-            .init_resource::<SimulationPaused>()
             .add_systems(FixedUpdate, move_characters.in_set(MovementResolution));
     }
 }
@@ -52,16 +23,11 @@ fn move_characters(
     time: Res<Time<Fixed>>,
     area: Res<PlayableArea>,
     obstacles: Res<AreaObstacles>,
-    paused: Res<SimulationPaused>,
     settings: Res<MovementSettings>,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
     let limit = (area.half_size - Vec2::splat(area.clearance_radius)).max(Vec2::ZERO);
     for (mut position, intent, run, mut velocity) in &mut characters {
-        if paused.0 {
-            velocity.0 = Vec2::ZERO;
-            continue;
-        }
         let previous = position.0;
         let speed = if run.0 {
             settings.run_speed
@@ -142,27 +108,6 @@ mod tests {
     fn stops_at_both_corners() {
         assert_eq!(travel(Vec2::ONE, 1000, 0.1), Vec2::splat(9.15));
         assert_eq!(travel(-Vec2::ONE, 1000, 0.1), Vec2::splat(-9.15));
-    }
-
-    #[test]
-    fn paused_simulation_freezes_position_and_clears_velocity() {
-        let mut app = App::new();
-        app.insert_resource(Time::<Fixed>::from_seconds(0.1))
-            .add_plugins(SimulationPlugin);
-        let entity = app
-            .world_mut()
-            .spawn((Character, MoveIntent(Vec2::X), Velocity(Vec2::X)))
-            .id();
-        app.world_mut()
-            .resource_mut::<Time<Fixed>>()
-            .advance_by(std::time::Duration::from_millis(100));
-        app.world_mut().resource_mut::<SimulationPaused>().0 = true;
-        app.world_mut().run_schedule(FixedUpdate);
-        assert_eq!(app.world().get::<Position>(entity).unwrap().0, Vec2::ZERO);
-        assert_eq!(app.world().get::<Velocity>(entity).unwrap().0, Vec2::ZERO);
-        app.world_mut().resource_mut::<SimulationPaused>().0 = false;
-        app.world_mut().run_schedule(FixedUpdate);
-        assert!(app.world().get::<Position>(entity).unwrap().0.x > 0.0);
     }
 
     #[test]
