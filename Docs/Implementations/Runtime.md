@@ -51,6 +51,8 @@ Reusable `civic_client` modules separate device input, camera, character present
 
 `ControlSystems` orders input sampling, camera rotation, and camera-relative movement mapping in `PreUpdate`. Simulation runs at a fixed rate; animation selection, rig binding, and playback requests run in ordered `Update` sets. Character and camera transforms update before transform propagation. Install Bevy asset, rendering, and animation plugins before the client plugins; the client executable does this through `DefaultPlugins`.
 
+The server input module validates and retains movement samples until the fixed movement tick, expiring stale input. Discrete interaction requests are handled by the session adapter, which validates them against the authoritative world.
+
 The character adapter selects idle, walk, or run from actual velocity and run intent. At a boundary, zero velocity selects idle. Playback rate is actual speed divided by the clip's reference speed; the defaults are 2.0 for walking and 6.0 for running. Adjust movement and reference speeds through the [console](Debug-console.md). The active rate changes without restarting the clip. The character uses the adventurer skin and compatible idle, walk, and run clips; the asset importer checks skeleton paths.
 
 ## Verification

@@ -2,6 +2,7 @@
 
 mod animation;
 mod console;
+mod input;
 mod movement;
 mod scene;
 mod session;
@@ -27,8 +28,9 @@ impl Plugin for CivicServerPlugin {
             CivicProtocolPlugin,
             MovementPlugin,
             animation::ServerAnimationPlugin,
-            console::ConsolePlugin,
+            console::ServerConsolePlugin,
             scene::SandboxPlugin,
+            input::ServerInputPlugin,
             movement::ServerMovementPlugin,
             session::SessionPlugin,
             transport::ServerTransportPlugin,
