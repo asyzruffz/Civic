@@ -66,7 +66,10 @@ mod tests {
     fn console_speed_updates_authoritative_movement() {
         let mut app = App::new();
         app.insert_resource(Time::<Fixed>::from_seconds(0.1))
-            .add_plugins((civic_game::MovementPlugin, crate::console::ServerConsolePlugin));
+            .add_plugins((
+                civic_game::MovementPlugin,
+                crate::console::ServerConsolePlugin,
+            ));
         register_console(
             &mut app
                 .world_mut()
@@ -88,7 +91,10 @@ mod tests {
     fn direct_speed_changes_remain_authoritative_and_visible_in_console() {
         let mut app = App::new();
         app.insert_resource(Time::<Fixed>::from_seconds(0.1))
-            .add_plugins((civic_game::MovementPlugin, crate::console::ServerConsolePlugin));
+            .add_plugins((
+                civic_game::MovementPlugin,
+                crate::console::ServerConsolePlugin,
+            ));
         register_console(&mut app.world_mut().resource_mut::<ConsoleRegistry>());
         app.world_mut()
             .resource_mut::<MovementSettings>()

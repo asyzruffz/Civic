@@ -7,6 +7,8 @@ pub(crate) struct ConsoleState {
 
 impl Default for ConsoleState {
     fn default() -> Self {
-        Self { debug: cfg!(debug_assertions) }
+        Self {
+            debug: cfg!(debug_assertions),
+        }
     }
 }
