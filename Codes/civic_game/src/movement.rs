@@ -33,6 +33,10 @@ pub struct SimulationPaused(pub bool);
 
 pub struct SimulationPlugin;
 
+/// The authoritative movement resolution stage of the fixed tick.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MovementResolution;
+
 impl Plugin for SimulationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PlayableArea>()
@@ -40,7 +44,7 @@ impl Plugin for SimulationPlugin {
             .init_resource::<Terrain>()
             .init_resource::<MovementSettings>()
             .init_resource::<SimulationPaused>()
-            .add_systems(FixedUpdate, move_characters);
+            .add_systems(FixedUpdate, move_characters.in_set(MovementResolution));
     }
 }
 

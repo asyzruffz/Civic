@@ -8,6 +8,7 @@ bevy = { workspace = true, features = [
     "std",
     "async_executor",
     "multi_threaded",
+    "bevy_state",
 ] }
 
 civic_server = { path = "../civic_server" }

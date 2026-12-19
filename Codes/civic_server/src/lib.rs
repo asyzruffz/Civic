@@ -1,5 +1,6 @@
 //! Headless session and server composition.
 
+mod movement;
 mod scene;
 
 use bevy::prelude::*;
@@ -16,6 +17,11 @@ impl Plugin for CivicServerPlugin {
         app.add_plugins(ServerPlugins {
             tick_duration: Duration::from_secs_f64(1.0 / 64.0),
         })
-        .add_plugins((CivicProtocolPlugin, SimulationPlugin, scene::SandboxPlugin));
+        .add_plugins((
+            CivicProtocolPlugin,
+            SimulationPlugin,
+            scene::SandboxPlugin,
+            movement::ServerMovementPlugin,
+        ));
     }
 }

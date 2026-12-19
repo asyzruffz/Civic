@@ -8,7 +8,8 @@ mod world;
 pub use character::{Character, Position};
 pub use interaction::{Interactable, Interaction, nearest_interaction};
 pub use movement::{
-    MoveIntent, MovementSettings, RunIntent, SimulationPaused, SimulationPlugin, Velocity,
+    MoveIntent, MovementResolution, MovementSettings, RunIntent, SimulationPaused,
+    SimulationPlugin, Velocity,
 };
 pub use scene::market::{
     AREA_HALF_SIZE, MarketTarget, PLAYER_SPAWN, geometry as market_geometry, targets,

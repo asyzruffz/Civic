@@ -5,6 +5,8 @@ pub use crate::entity::NetworkEntityId;
 /// A held movement sample in world coordinates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct MovementInput {
+    /// Monotonically increasing within one connection.
+    pub sequence: u64,
     pub direction: [f32; 2],
     pub run: bool,
 }
