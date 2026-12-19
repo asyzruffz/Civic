@@ -35,7 +35,9 @@ The gameplay menu contains Resume, Settings, Return to Menu, and Quit. Settings 
 
 ## Simulation and presentation
 
-`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `PlayableArea`, `AreaObstacles`, and `Terrain`. On the server, `SimulationPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, sweeps against obstacles with sliding, and computes velocity after constraints. Default walk/run speeds are 3.5/6.0 horizontal world units per second. The shared market definition supplies obstacles and a raised landing with a sloped approach; the client uses the terrain height query to position the character and camera.
+`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `PlayableArea`, `AreaObstacles`, and `Terrain`. On the server, `MovementPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, sweeps against obstacles with sliding, and computes velocity after constraints. Default walk/run speeds are 3.5/6.0 horizontal world units per second. The shared market definition supplies obstacles and a raised landing with a sloped approach; the client uses the terrain height query to position the character and camera.
+
+Market placements, shop footprints, vehicle footprints, and the landing are defined in the shared scene layout. The server derives collision geometry from that layout, and the client uses the same placements to build the visible market.
 
 Reusable `civic_client` modules separate device input, camera, character presentation, animation, and asset handling from the sandbox scene:
 

@@ -1,9 +1,9 @@
 //! Perimeter streets, pedestrian paths, crossings, and parked vehicles.
 use super::surfaces::{GroundPlan, Rect, Surface};
-use super::{box_mesh, model, solid};
+use super::{box_mesh, model};
 use crate::assets::MarketAssets;
 use bevy::prelude::*;
-use civic_game::AreaObstacles;
+use civic_game::{MarketVehicle, VehicleKind};
 
 // Car Kit models are roughly 2.6 source units long; this makes a sedan about
 // 3.7 units long and its roof comparable to the height of the player.
@@ -14,7 +14,7 @@ const ROAD_WIDTH: f32 = 7.0;
 pub(super) fn build(
     commands: &mut Commands,
     assets: &MarketAssets,
-    obstacles: &mut AreaObstacles,
+    vehicles: &[MarketVehicle],
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     ground: &mut GroundPlan,
@@ -90,39 +90,17 @@ pub(super) fn build(
         }
     }
 
-    for (asset, position, yaw, half_size) in [
-        (
-            &assets.sedan,
-            Vec2::new(-16.0, -30.4),
-            std::f32::consts::FRAC_PI_2,
-            Vec2::new(1.9, 1.1),
-        ),
-        (
-            &assets.van,
-            Vec2::new(13.0, -33.6),
-            -std::f32::consts::FRAC_PI_2,
-            Vec2::new(2.2, 1.1),
-        ),
-        (
-            &assets.sedan,
-            Vec2::new(30.4, 13.0),
-            0.0,
-            Vec2::new(1.1, 1.9),
-        ),
-        (
-            &assets.van,
-            Vec2::new(-33.6, -14.0),
-            std::f32::consts::PI,
-            Vec2::new(1.1, 2.2),
-        ),
-    ] {
+    for vehicle in vehicles {
+        let asset = match vehicle.kind {
+            VehicleKind::Sedan => &assets.sedan,
+            VehicleKind::Van => &assets.van,
+        };
         model(
             commands,
             asset,
-            Vec3::new(position.x, 0.01, position.y),
+            Vec3::new(vehicle.position.x, 0.01, vehicle.position.y),
             CAR_SCALE,
-            yaw,
+            vehicle.yaw,
         );
-        solid(obstacles, position, half_size);
     }
 }

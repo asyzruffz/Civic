@@ -37,8 +37,6 @@ fn setup(
         &mut commands,
         &area,
         &assets.market,
-        &mut obstacles,
-        &mut terrain,
         &mut meshes,
         &mut materials,
     );
