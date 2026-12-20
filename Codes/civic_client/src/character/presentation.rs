@@ -40,12 +40,12 @@ pub(super) fn locomotion(
             model.walk
         });
         if speed >= 0.01 {
-            next.speed = speed
-                / if run.0 {
-                    settings.run_reference
-                } else {
-                    settings.walk_reference
-                };
+            let reference = if run.0 {
+                settings.run_reference
+            } else {
+                settings.walk_reference
+            };
+            next.speed = speed / reference;
         }
         if *request != next {
             *request = next;
