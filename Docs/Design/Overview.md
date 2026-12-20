@@ -18,6 +18,8 @@ The long-term game is an open-ended city and company simulation played through t
 | Document | Owns |
 | --- | --- |
 | [Game systems architecture](GameArchitecture.md) | Crate boundaries, ECS systems, and client/server composition |
+| [Scene assets](SceneAssets.md) | Bevy scene files, runtime instantiation, procedural composition and asset lifetimes |
+| [Scene editor](SceneEditor.md) | Proposed `civic_editor` workflow, preview, component editing and saving |
 | [Play Loop](PlayLoop.md) | The player journey, district exploration, world time, and interface |
 | [Multiplayer and Shared World](Multiplayer.md) | Worlds, parties, cooperative jobs, participation, communication, and reconnects |
 | [Work and Skills](WorkAndSkills.md) | Job resolution, work turns, action rules, outcomes, and profession handoffs |
