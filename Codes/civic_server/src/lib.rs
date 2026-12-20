@@ -9,7 +9,7 @@ mod session;
 mod transport;
 
 use bevy::prelude::*;
-use civic_game::MovementPlugin;
+use civic_game::{CivicScenePlugin, MovementPlugin};
 use civic_protocol::CivicProtocolPlugin;
 use lightyear::prelude::server::ServerPlugins;
 use std::time::Duration;
@@ -26,6 +26,7 @@ impl Plugin for CivicServerPlugin {
         })
         .add_plugins((
             CivicProtocolPlugin,
+            CivicScenePlugin,
             MovementPlugin,
             animation::ServerAnimationPlugin,
             console::ServerConsolePlugin,

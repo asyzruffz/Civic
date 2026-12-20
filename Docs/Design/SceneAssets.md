@@ -1,6 +1,6 @@
 # Scene assets and runtime composition
 
-[Design overview](Overview.md) · [Architecture](GameArchitecture.md) · [Scene editor](SceneEditor.md) · [Runtime](../Implementations/Runtime.md) · [Asset inventory](../Implementations/Assets.md)
+[Design overview](Overview.md) · [Architecture](GameArchitecture.md) · [Scene editor](SceneEditor.md) · [Scene API and examples](../Implementations/Assets.md#shared-scene-assets) · [Runtime](../Implementations/Runtime.md)
 
 ## Design decision
 
@@ -108,7 +108,7 @@ A write can fail after creating entities. Restrict preparation to inert authored
 
 ### Simulation and session integration
 
-Keep a per-instance list of obstacle and terrain contributions. Initially rebuild the current district's `AreaObstacles` and `Terrain` from those contributions in stable order only when membership changes. This fits the [current movement system](../../Codes/civic_game/src/movement/collision.rs). Keep one active district per simulation world until spatial queries are scoped to district copies. Do not let a late spawn enclose a character.
+Keep obstacle and terrain contributions scoped to their instance. The [movement step](../../Codes/civic_game/src/movement/step.rs) queries entity-owned `AreaObstacle` components alongside the static `AreaObstacles` resource. A released hierarchy takes its obstacles with it. Keep one active district per simulation world until spatial queries are scoped to district copies. Check late placements against character clearance before activation.
 
 Configure the headless executable with asset loading and world serialization alongside its minimal plugins. Keep rendering, UI, glTF loading and window setup in graphical executables. The serialization crate itself depends on camera and transform types. Check the headless dependency tree separately and test startup with gameplay files alone.
 

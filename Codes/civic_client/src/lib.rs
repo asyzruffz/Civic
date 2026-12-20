@@ -28,6 +28,7 @@ impl Plugin for CivicClientPlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
+            civic_game::CivicScenePlugin,
             input::PlayerInputPlugin,
             civic_game::SimulationPlugin,
             interaction::InteractionPlugin,

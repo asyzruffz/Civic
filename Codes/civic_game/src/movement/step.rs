@@ -1,12 +1,13 @@
 use super::*;
 
-use crate::{AreaObstacles, Character, PlayableArea, Position};
+use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position};
 use bevy::prelude::*;
 
 pub(super) fn move_characters(
     time: Res<Time<Fixed>>,
     area: Res<PlayableArea>,
     obstacles: Res<AreaObstacles>,
+    scene_obstacles: Query<&AreaObstacle>,
     settings: Res<MovementSettings>,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
@@ -19,8 +20,13 @@ pub(super) fn move_characters(
             settings.walk_speed
         };
         let delta = intent.0.clamp_length_max(1.0) * speed * time.delta_secs();
-        position.0 =
-            move_with_obstacles(previous, delta, limit, area.clearance_radius, &obstacles.0);
+        position.0 = move_with_obstacles(
+            previous,
+            delta,
+            limit,
+            area.clearance_radius,
+            obstacles.0.iter().chain(&scene_obstacles),
+        );
         velocity.0 = (position.0 - previous) / time.delta_secs().max(f32::EPSILON);
     }
 }

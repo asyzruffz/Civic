@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 /// Solid axis-aligned obstacle in world coordinates.
-#[derive(Clone, Copy, Debug)]
+#[derive(Component, Clone, Copy, Debug)]
 pub struct AreaObstacle {
     pub center: Vec2,
     pub half_size: Vec2,

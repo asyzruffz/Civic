@@ -16,5 +16,6 @@ pub use scene::market::{
     RAIL_HALF_THICKNESS, SHOP_SCALE, STALL_HALF_SIZE, ShopKind, VehicleKind,
     geometry as market_geometry, market_layout, targets,
 };
+pub use scene::*;
 pub use simulation::SimulationPlugin;
 pub use world::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain};

@@ -1,4 +1,4 @@
-use bevy::{app::ScheduleRunnerPlugin, prelude::*, state::app::StatesPlugin};
+use bevy::{app::ScheduleRunnerPlugin, asset::AssetPlugin, prelude::*, state::app::StatesPlugin};
 use civic_protocol::{PROTOCOL_VERSION, ServerBootstrap};
 use civic_server::{CivicServerPlugin, ServerTransportConfig};
 use std::{
@@ -19,12 +19,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     App::new()
-        .add_plugins(
+        .add_plugins((
             MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
                 1.0 / 64.0,
             ))),
-        )
-        .add_plugins(StatesPlugin)
+            StatesPlugin,
+            AssetPlugin {
+                file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets").into(),
+                ..default()
+            },
+        ))
         .add_plugins(CivicServerPlugin)
         .add_plugins(shutdown::ShutdownPlugin)
         .add_plugins(readiness::ReadinessPlugin)
@@ -45,7 +49,8 @@ mod tests {
     #[test]
     fn headless_server_starts_and_updates() {
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, StatesPlugin, CivicServerPlugin));
+        app.add_plugins((MinimalPlugins, StatesPlugin, AssetPlugin::default()))
+            .add_plugins(CivicServerPlugin);
         app.finish();
         app.cleanup();
         app.update();

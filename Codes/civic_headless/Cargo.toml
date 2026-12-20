@@ -9,6 +9,7 @@ bevy = { workspace = true, features = [
     "async_executor",
     "multi_threaded",
     "bevy_state",
+    "bevy_asset",
 ] }
 serde_json.workspace = true
 

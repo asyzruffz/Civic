@@ -2,7 +2,37 @@
 
 [Implementation guides](README.md) · [Runtime](Runtime.md) · [UI library](UI.md) · [Content inventory](../Roadmap/ContentResources.md)
 
-The game and UI showcase configure the repository's `Assets/` directory as their development asset root. Load paths relative to that directory, for example `Images/Title.png` or `UI/surfaces/raised.png`. This root is distinct from Bevy's conventional lowercase `assets` directory on case-sensitive systems. Packaged applications need their own asset-root configuration. The client enables Bevy features needed for UI, 3D, glTF, and PNG; verify additional requirements when importing other formats.
+The client, headless server and UI showcase configure the repository's `Assets/` directory as their development asset root. Load paths relative to that directory, for example `Images/Title.png` or `UI/surfaces/raised.png`. This root is distinct from Bevy's conventional lowercase `assets` directory on case-sensitive systems. Packaged applications need their own asset-root configuration. The client enables Bevy features needed for UI, 3D, glTF, and PNG; verify additional requirements when importing other formats.
+
+## Shared scene assets
+
+`CivicClientPlugin` and `CivicServerPlugin` each install [CivicScenePlugin](../../Codes/civic_game/src/scene/mod.rs). The executables provide Bevy's asset plugin and root. For a standalone tool, install `CivicScenePlugin` after `AssetPlugin`. It registers the authored components, the shared scene catalog and Bevy's world serialization support.
+
+The catalog maps `market.row` to [row.scn.ron](../../Assets/Scenes/Market/row.scn.ron), which links two copies of [stall.scn.ron](../../Assets/Scenes/Market/stall.scn.ron) under the names `west` and `east`. Use `SceneCatalog::register` to add keys with asset-root-relative paths. The gameplay sandbox uses its [market layout](../../Codes/civic_game/src/scene/market/layout.rs) for startup.
+
+```rust
+use bevy::prelude::*;
+use civic_game::scene::{Placement, SceneRequest};
+
+fn add_row(mut commands: Commands) {
+    commands.spawn(SceneRequest::new(
+        "market.row",
+        Placement { x: 0.0, z: -4.6, quarter_turns: 0 },
+    ));
+}
+```
+
+The request entity owns pending handles. During `PreUpdate` the loader follows references, checks the complete placement and replaces the request with either `SceneInstance` or `SceneError`. Inspect the error's `path` and `reason` for failures. Despawn the request to cancel, or despawn a live root to release its hierarchy and handles. Each linked instance owns its own strong handle.
+
+Use `SceneInstance::find(world, root, "west/vendor")` to locate a socket. Spawn a fresh request with `ChildOf(socket)` to place a micro scene relative to that socket. A socket accepts one live attachment. Local `Placement` uses XZ coordinates and quarter turns about +Y. `ScenePose` and `Position` store the composed world coordinates at activation. Each `SolidBox` produces an entity-owned `AreaObstacle` which movement queries alongside the static area geometry. Scene metadata, arrival markers, interaction keys and visual keys are available to the consuming systems.
+
+### Authoring and validation
+
+Use one standalone `SceneInfo` entity per document with the catalog key, `SCENE_VERSION` and a `SceneKind`. A district has positive half-extents and one clear `PlayerSpawn`. A micro scene is reusable below a district or another micro scene. Each placed entity needs a unique `LocalId` and a `Placement`. The [component definitions](../../Codes/civic_game/src/scene/definition.rs) use stable reflected paths. Keep the RON resources map empty.
+
+Call `SceneSchema::serialize` with the source world and the document's entity IDs. For a loaded instance, pass its direct children. Extraction filters runtime components, preserves existing numeric file keys and retains linked scenes as references. Validate catalog references at load time. The resolver bounds a request to 32 levels and 16,384 expanded entities, checks for cycles and verifies character and spawn clearance before activation.
+
+Run `cargo test --manifest-path Codes/Cargo.toml -p civic_game --test scenes` for the [round-trip and instantiation tests](../../Codes/civic_game/tests/scenes.rs). See [scene design](../Design/SceneAssets.md) for the editor, generation and session integration plans.
 
 ## Runtime resources
 

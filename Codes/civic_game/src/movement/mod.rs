@@ -1,8 +1,8 @@
 mod collision;
 mod intent;
-mod movement;
 mod resolution;
 mod settings;
+mod step;
 #[cfg(test)]
 mod tests;
 mod velocity;
@@ -15,7 +15,7 @@ pub use velocity::Velocity;
 use crate::SimulationPlugin;
 use bevy::prelude::*;
 use collision::*;
-use movement::*;
+use step::*;
 
 pub struct MovementPlugin;
 

@@ -1,0 +1,53 @@
+(
+  resources: {},
+  entities: {
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("vendor"),
+        "civic::scene::Placement": (
+          x: 0.0,
+          z: -1.8,
+          quarter_turns: 0,
+        ),
+        "civic::scene::Socket": (
+          kind: "resident",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("parasol"),
+        "civic::scene::Placement": (
+          x: 0.0,
+          z: 0.0,
+          quarter_turns: 0,
+        ),
+        "civic::scene::VisualKey": ("market.parasol"),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("counter"),
+        "civic::scene::Placement": (
+          x: 0.0,
+          z: 0.0,
+          quarter_turns: 0,
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.0),
+          half_size: (1.2, 0.7),
+        ),
+        "civic::scene::VisualKey": ("market.counter"),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.stall",
+          version: 1,
+          kind: Micro,
+        ),
+      },
+    ),
+  },
+)

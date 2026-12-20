@@ -1,0 +1,40 @@
+(
+  resources: {},
+  entities: {
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("east"),
+        "civic::scene::Placement": (
+          x: 6.4,
+          z: 0.0,
+          quarter_turns: 0,
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.stall",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("west"),
+        "civic::scene::Placement": (
+          x: -6.4,
+          z: 0.0,
+          quarter_turns: 0,
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.stall",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.row",
+          version: 1,
+          kind: Micro,
+        ),
+      },
+    ),
+  },
+)
