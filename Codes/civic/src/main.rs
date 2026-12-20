@@ -5,7 +5,6 @@ use bevy::{
     window::{Window, WindowPlugin, WindowResizeConstraints, WindowResolution},
 };
 use civic_client::{CivicClientPlugin, NAME};
-use civic_game::SimulationPlugin;
 use civic_ui::CivicUiPlugin;
 
 fn main() {
@@ -20,6 +19,7 @@ fn main() {
                     primary_window: Some(Window {
                         title: NAME.into(),
                         resolution: WindowResolution::new(1440, 900),
+                        position: WindowPosition::Centered(MonitorSelection::Primary),
                         resize_constraints: WindowResizeConstraints {
                             min_width: 960.0,
                             min_height: 640.0,
@@ -33,7 +33,6 @@ fn main() {
         .add_plugins((
             TabNavigationPlugin,
             CivicUiPlugin,
-            SimulationPlugin,
             CivicClientPlugin {
                 version: env!("CARGO_PKG_VERSION"),
             },

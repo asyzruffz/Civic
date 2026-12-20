@@ -29,6 +29,7 @@ impl Plugin for CivicClientPlugin {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
             input::PlayerInputPlugin,
+            civic_game::SimulationPlugin,
             interaction::InteractionPlugin,
             console::ConsolePlugin,
             camera::OrbitCameraPlugin,
