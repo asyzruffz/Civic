@@ -2,6 +2,15 @@
 
 [Implementation overview](README.md)
 
+## 0.3.0
+
+- Added a local headless server for each single-player session. The client launches it, connects over Lightyear loopback networking, and closes it when returning to the title screen. The loading screen reports startup failures and offers retry.
+- Moved movement, collision, interactions, and console commands to the authoritative server. The gameplay menu blocks local input while the server continues running.
+- Added market interactions with residents and objects, including dialogue with continue and skip controls. Interact defaults to E and can be rebound in Control settings.
+- Added reusable character dialogue UI and gameplay artwork for inventory, careers, districts, jobs, journals, companies, parties, and trade. The UI showcase includes examples of these designs.
+- Shared the market layout and collision data between server simulation and client presentation, keeping visible shops, vehicles, obstacles, and terrain aligned.
+- Added protocol-version validation, per-session connection keys, and end-to-end coverage for server startup, gameplay requests, and shutdown.
+
 ## 0.2.0
 
 - Added a shared settings dialog to the title and pause menus, with General, Control, Graphics, Visual, and Audio tabs. Back and Escape return to the previous menu.
