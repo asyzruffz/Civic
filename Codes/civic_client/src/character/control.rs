@@ -14,7 +14,7 @@ pub(super) fn control(
     for (controller, mut intent, mut run) in &mut characters {
         intent.0 = cameras
             .get(controller.camera)
-            .map_or(Vec2::ZERO, |camera| camera.world_direction(input.movement));
+            .map_or(Vec3::ZERO, |camera| camera.world_direction(input.movement));
         run.0 = input.run;
     }
 }

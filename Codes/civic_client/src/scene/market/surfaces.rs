@@ -11,40 +11,40 @@ pub(super) enum Surface {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Rect {
-    pub min: Vec2,
-    pub max: Vec2,
+pub(super) struct GroundPatch {
+    pub min: Vec3,
+    pub max: Vec3,
 }
 
 #[cfg(test)]
 #[derive(Component)]
-pub(super) struct GroundSurface(pub Rect);
+pub(super) struct GroundSurface(pub GroundPatch);
 
-impl Rect {
-    pub fn new(a: Vec2, b: Vec2) -> Self {
+impl GroundPatch {
+    pub fn new(a: Vec3, b: Vec3) -> Self {
         Self {
             min: a.min(b),
             max: a.max(b),
         }
     }
 
-    fn contains(self, point: Vec2) -> bool {
+    fn contains(self, point: Vec3) -> bool {
         point.cmpge(self.min).all() && point.cmple(self.max).all()
     }
 }
 
 #[derive(Default)]
 pub(super) struct GroundPlan {
-    surfaces: Vec<(Rect, Surface)>,
-    cutouts: Vec<Rect>,
+    surfaces: Vec<(GroundPatch, Surface)>,
+    cutouts: Vec<GroundPatch>,
 }
 
 impl GroundPlan {
-    pub fn add(&mut self, rect: Rect, surface: Surface) {
+    pub fn add(&mut self, rect: GroundPatch, surface: Surface) {
         self.surfaces.push((rect, surface));
     }
 
-    pub fn cutout(&mut self, rect: Rect) {
+    pub fn cutout(&mut self, rect: GroundPatch) {
         self.cutouts.push(rect);
     }
 
@@ -63,7 +63,7 @@ impl GroundPlan {
             .chain(&self.cutouts)
         {
             xs.extend([rect.min.x, rect.max.x]);
-            zs.extend([rect.min.y, rect.max.y]);
+            zs.extend([rect.min.z, rect.max.z]);
         }
         xs.sort_by(f32::total_cmp);
         zs.sort_by(f32::total_cmp);
@@ -73,7 +73,7 @@ impl GroundPlan {
             let mut run: Option<(f32, Surface)> = None;
             for i in 0..xs.len() {
                 let surface = if i + 1 < xs.len() {
-                    let point = Vec2::new((xs[i] + xs[i + 1]) / 2.0, (z[0] + z[1]) / 2.0);
+                    let point = Vec3::new((xs[i] + xs[i + 1]) / 2.0, 0., (z[0] + z[1]) / 2.0);
                     if self.cutouts.iter().any(|rect| rect.contains(point)) {
                         None
                     } else {
@@ -105,10 +105,12 @@ impl GroundPlan {
                             ))
                             .id();
                         #[cfg(test)]
-                        commands.entity(entity).insert(GroundSurface(Rect::new(
-                            Vec2::new(start, z[0]),
-                            Vec2::new(xs[i], z[1]),
-                        )));
+                        commands
+                            .entity(entity)
+                            .insert(GroundSurface(GroundPatch::new(
+                                Vec3::new(start, 0., z[0]),
+                                Vec3::new(xs[i], 0., z[1]),
+                            )));
                         #[cfg(not(test))]
                         let _ = entity;
                     }

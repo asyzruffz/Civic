@@ -1,0 +1,397 @@
+//! An editable world per source file, with validated text snapshots for undo.
+use bevy::prelude::*;
+use civic_game::{SCENE_VERSION, SceneDocument, SceneInfo, SceneMember, SceneSchema};
+use std::{
+    collections::BTreeMap,
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+};
+
+pub type Result<T> = std::result::Result<T, String>;
+
+pub struct File {
+    pub path: PathBuf,
+    pub doc: SceneDocument,
+    original: String,
+    saved: String,
+    current: String,
+    undo: Vec<String>,
+    redo: Vec<String>,
+}
+
+impl File {
+    pub fn dirty(&self) -> bool {
+        self.current != self.saved
+    }
+
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+
+    pub fn can_redo(&self) -> bool {
+        !self.redo.is_empty()
+    }
+}
+
+pub struct FileDialog {
+    pub create: bool,
+    pub folder: PathBuf,
+    pub page: usize,
+    pub text: String,
+}
+
+#[derive(Resource, Default)]
+pub struct Library {
+    pub files: BTreeMap<String, File>,
+    pub active: String,
+    pub selected: String,
+    pub members: Vec<SceneMember>,
+    pub status: String,
+    pub problem: bool,
+    pub revision: u64,
+    pub content_revision: u64,
+    pub dialog: Option<FileDialog>,
+    pub folder: PathBuf,
+    pub frame: bool,
+    pub confirm_close: bool,
+}
+
+pub struct Codec<'a> {
+    pub schema: &'a SceneSchema,
+    pub server: &'a AssetServer,
+}
+
+impl Codec<'_> {
+    fn parse(&self, text: &str, path: &Path) -> Result<SceneDocument> {
+        self.schema
+            .deserialize(self.server, text, &path.display().to_string())
+            .map_err(|e| e.to_string())
+    }
+
+    fn read(&self, path: PathBuf) -> Result<File> {
+        let original = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let doc = self.parse(&original, &path)?;
+        let current = doc.serialize(self.schema).map_err(|e| e.to_string())?;
+        Ok(File {
+            path,
+            doc,
+            original,
+            saved: current.clone(),
+            current,
+            undo: vec![],
+            redo: vec![],
+        })
+    }
+}
+
+fn collect(path: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
+    for entry in fs::read_dir(path).map_err(|e| format!("{}: {e}", path.display()))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        if kind.is_dir() {
+            collect(&entry.path(), found)?;
+        } else if kind.is_file() && entry.file_name().to_string_lossy().ends_with(".scn.ron") {
+            found.push(entry.path());
+        }
+    }
+    Ok(())
+}
+
+impl Library {
+    pub fn load(&mut self, path: &Path, codec: &Codec) -> Result<()> {
+        let mut paths = vec![];
+        let folder = if path.is_dir() {
+            path
+        } else {
+            path.parent().ok_or("Invalid scene path")?
+        };
+        self.folder = folder.to_owned();
+        collect(folder, &mut paths)?;
+        paths.sort();
+        let mut first_error = None;
+        let mut start = None;
+        for path_in_library in paths {
+            match codec.read(path_in_library) {
+                Ok(file) => {
+                    let key = file.doc.info().key.clone();
+                    if self.files.contains_key(&key) {
+                        return Err(format!("Duplicate scene key {key}"));
+                    }
+                    if file.path == path {
+                        start = Some(key.clone());
+                    }
+                    self.files.insert(key, file);
+                }
+                Err(error) => {
+                    first_error.get_or_insert(error);
+                }
+            }
+        }
+        if start.is_none() && !path.is_dir() {
+            return Err(first_error
+                .unwrap_or_else(|| format!("Expected a .scn.ron file at {}", path.display())));
+        }
+        if let Some(key) = start.or_else(|| {
+            self.files
+                .get_key_value("market.stall")
+                .or_else(|| self.files.first_key_value())
+                .map(|(k, _)| k.clone())
+        }) {
+            self.open(&key)?;
+        }
+        if let Some(error) = first_error {
+            return Err(error);
+        }
+        if self.files.is_empty() {
+            return Err(format!("No .scn.ron files in {}", folder.display()));
+        }
+        Ok(())
+    }
+
+    pub fn open_path(&mut self, codec: &Codec, path: &Path) -> Result<()> {
+        let path = path.canonicalize().map_err(|e| e.to_string())?;
+        if !path.to_string_lossy().ends_with(".scn.ron") {
+            return Err("Choose a .scn.ron file".into());
+        }
+        if let Some((key, _)) = self
+            .files
+            .iter()
+            .find(|(_, file)| file.path == path && file.dirty())
+        {
+            return self.open(&key.clone());
+        }
+        let file = codec.read(path.clone())?;
+        let key = file.doc.info().key.clone();
+        if self.files.get(&key).is_some_and(|old| old.path != path) {
+            return Err(format!("Another file already owns {key}"));
+        }
+        let folder = path.parent().ok_or("Missing folder")?;
+        // Also index sibling scenes for links in libraries opened after startup.
+        let mut paths = vec![];
+        for entry in fs::read_dir(folder).map_err(|e| e.to_string())?.flatten() {
+            let sibling = entry.path();
+            if sibling != path
+                && sibling.to_string_lossy().ends_with(".scn.ron")
+                && sibling.is_file()
+            {
+                paths.push(sibling);
+            }
+        }
+        paths.sort();
+        for sibling in paths {
+            if let Ok(other) = codec.read(sibling)
+                && other.doc.info().key != key
+            {
+                self.files
+                    .entry(other.doc.info().key.clone())
+                    .or_insert(other);
+            }
+        }
+        self.check(&file.doc)?;
+        if self
+            .files
+            .iter()
+            .any(|(existing, old)| old.path == path && existing != &key)
+        {
+            return Err("The key on disk changed. Reopen the library.".into());
+        }
+        self.files.insert(key.clone(), file);
+        self.open(&key)
+    }
+
+    pub fn create(&mut self, codec: &Codec, path: &Path) -> Result<()> {
+        let name = path
+            .file_name()
+            .and_then(|v| v.to_str())
+            .ok_or("Enter a file name")?;
+        let key = name.strip_suffix(".scn.ron").unwrap_or(name);
+        let folder = path
+            .parent()
+            .ok_or("Missing folder")?
+            .canonicalize()
+            .map_err(|e| e.to_string())?;
+        let path = folder.join(format!("{key}.scn.ron"));
+        if self.files.contains_key(key)
+            || path.exists()
+            || self.files.values().any(|file| file.path == path)
+        {
+            return Err(format!("Scene key or path already exists for {key}"));
+        }
+        let mut world = World::new();
+        let metadata = world
+            .spawn(SceneInfo {
+                key: key.to_owned(),
+                version: SCENE_VERSION,
+                bounds: None,
+            })
+            .id();
+        let ids = vec![metadata];
+        let current = codec
+            .schema
+            .serialize(&world, ids)
+            .map_err(|e| e.to_string())?;
+        let doc = codec.parse(&current, &path)?;
+        self.check(&doc)?;
+        self.files.insert(
+            key.to_owned(),
+            File {
+                path,
+                doc,
+                current,
+                original: String::new(),
+                saved: String::new(),
+                undo: vec![],
+                redo: vec![],
+            },
+        );
+        self.open(key)
+    }
+
+    pub fn active(&self) -> Option<&File> {
+        self.files.get(&self.active)
+    }
+
+    pub fn member(&self) -> Option<&SceneMember> {
+        self.members.iter().find(|m| m.path == self.selected)
+    }
+
+    pub fn entity(&self, member: &SceneMember) -> EntityRef<'_> {
+        self.files[&member.source].doc.world.entity(member.entity)
+    }
+
+    pub fn note(&mut self, result: Result<String>) {
+        self.problem = result.is_err();
+        self.status = result.unwrap_or_else(|e| e);
+        self.revision += 1;
+    }
+
+    pub fn open(&mut self, key: &str) -> Result<()> {
+        let file = self
+            .files
+            .get(key)
+            .ok_or_else(|| format!("Unknown scene {key}"))?;
+        let members = self.check(&file.doc)?;
+        self.selected = members.first().map(|m| m.path.clone()).unwrap_or_default();
+        self.active = key.to_string();
+        self.members = members;
+        self.revision += 1;
+        self.content_revision += 1;
+        self.frame = true;
+        Ok(())
+    }
+
+    pub fn check(&self, candidate: &SceneDocument) -> Result<Vec<SceneMember>> {
+        candidate
+            .compose(|k| self.files.get(k).map(|f| &f.doc))
+            .map_err(|e| e.to_string())
+    }
+
+    pub fn edit(
+        &mut self,
+        codec: &Codec,
+        change: impl FnOnce(&mut SceneDocument, &mut String) -> Result<()>,
+    ) -> Result<()> {
+        let file = self.active().ok_or("Open a scene first")?;
+        let mut doc = codec.parse(&file.current, &file.path)?;
+        let mut selected = self.selected.clone();
+        change(&mut doc, &mut selected)?;
+        let text = doc.serialize(codec.schema).map_err(|e| e.to_string())?;
+        if text == file.current {
+            return Ok(());
+        }
+        // Read back newly allocated file keys, including duplicates and inserted links.
+        let doc = codec.parse(&text, &file.path)?;
+        self.members = self.check(&doc)?;
+        let file = self.files.get_mut(&self.active).unwrap();
+        file.undo.push(std::mem::replace(&mut file.current, text));
+        if file.undo.len() > 100 {
+            file.undo.remove(0);
+        }
+        file.redo.clear();
+        file.doc = doc;
+        self.selected = selected;
+        self.revision += 1;
+        self.content_revision += 1;
+        Ok(())
+    }
+
+    pub fn history(&mut self, codec: &Codec, redo: bool) -> Result<()> {
+        let file = self.active().ok_or("Open a scene first")?;
+        let stack = if redo { &file.redo } else { &file.undo };
+        let text = stack.last().ok_or("No further edits")?;
+        let doc = codec.parse(text, &file.path)?;
+        self.members = self.check(&doc)?;
+        let file = self.files.get_mut(&self.active).unwrap();
+        let (from, to) = if redo {
+            (&mut file.redo, &mut file.undo)
+        } else {
+            (&mut file.undo, &mut file.redo)
+        };
+        to.push(std::mem::replace(&mut file.current, from.pop().unwrap()));
+        file.doc = doc;
+        if self.member().is_none() {
+            self.selected.clear();
+        }
+        self.revision += 1;
+        self.content_revision += 1;
+        Ok(())
+    }
+
+    pub fn save(&mut self, codec: &Codec) -> Result<String> {
+        let file = self.active().ok_or("Open a scene first")?;
+        let name = file.path.display().to_string();
+        let name = name.trim_start_matches(r"\\?\");
+        if !file.dirty() {
+            return Ok(format!("No changes to {name}"));
+        }
+        self.check(&file.doc)?;
+        let mut text = file.current.clone();
+        if file.original.contains("\r\n") {
+            text = text.replace('\n', "\r\n");
+        }
+        if file.original.is_empty() || file.original.ends_with('\n') {
+            text.push_str(if file.original.ends_with("\r\n") {
+                "\r\n"
+            } else {
+                "\n"
+            });
+        }
+        let tmp = file
+            .path
+            .with_extension(format!("ron.{}.tmp", std::process::id()));
+        let mut out = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)
+            .map_err(|e| e.to_string())?;
+        let result = (|| {
+            out.write_all(text.as_bytes())
+                .and_then(|_| out.sync_all())
+                .map_err(|e| e.to_string())?;
+            drop(out);
+            if codec.read(tmp.clone())?.current != file.current {
+                return Err("Scene failed read-back validation".into());
+            }
+            if file.original.is_empty() {
+                // Publish the verified bytes atomically without replacing a newly created file.
+                fs::hard_link(&tmp, &file.path)
+                    .map_err(|e| format!("Could not create {name}: {e}"))?;
+                let _ = fs::remove_file(&tmp);
+                return Ok(());
+            }
+            if fs::read_to_string(&file.path).map_err(|e| e.to_string())? != file.original {
+                return Err(format!("External edits detected. Kept {name} unchanged."));
+            }
+            fs::rename(&tmp, &file.path).map_err(|e| e.to_string())
+        })();
+        if let Err(error) = result {
+            let _ = fs::remove_file(tmp);
+            return Err(error);
+        }
+        let file = self.files.get_mut(&self.active).unwrap();
+        file.original = text;
+        file.saved.clone_from(&file.current);
+        Ok(format!("Saved {name}"))
+    }
+}

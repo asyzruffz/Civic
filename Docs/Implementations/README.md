@@ -7,5 +7,6 @@ These guides describe the code and assets currently in the repository. For propo
 | [Runtime](Runtime.md) | Run the game; title screen, sandbox, controls, movement, camera, animation, and client systems. |
 | [UI library](UI.md) | Run the showcase; integrate and compose Civic UI components. |
 | [Assets](Assets.md) | Asset roots, sources, licenses, import process, and development resources. |
+| [Scene editor](Assets.md#scene-editor) | Open, edit, validate and save linked Bevy scenes. |
 | [Gameplay console](Debug-console.md) | Commands, debug mode, and movement/animation tuning. |
 | [Changelog](Changelog.md) | Features grouped by release version. |

@@ -8,7 +8,7 @@ use bevy::{
     },
     prelude::*,
 };
-use civic_game::{AreaObstacle, Character, MoveIntent, MovementPlugin, Position, scene::*};
+use civic_game::*;
 use std::time::{Duration, Instant};
 
 const ASSETS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets");
@@ -65,9 +65,9 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
         &mut app,
         "market.row",
         Placement {
-            x: 1.0,
-            z: 2.0,
-            quarter_turns: 1,
+            translation: Vec3::new(1.0, 0., 2.0),
+            rotation_degrees: Vec3::Y * 90.,
+            ..default()
         },
     );
     let find = |id| SceneInstance::find(app.world(), root, id).unwrap();
@@ -81,19 +81,27 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
         app.world().get::<SceneInstance>(west).unwrap().handle
     );
     let shape = app.world().get::<AreaObstacle>(left).unwrap();
-    assert_eq!(shape.center, Vec2::new(1., 8.4));
-    assert_eq!(shape.half_size, Vec2::new(0.7, 1.2));
-    assert_eq!(
-        app.world().get::<Position>(right).unwrap().0,
-        Vec2::new(1., -4.4)
+    let local = app.world().get::<SolidBox>(left).unwrap();
+    let center =
+        Vec3::new(1., 0., 8.4) + Vec3::new(local.offset.z, local.offset.y, -local.offset.x);
+    assert!(shape.center.abs_diff_eq(center, 1e-5));
+    assert!(shape.bounds().abs_diff_eq(local.half_size.zyx(), 1e-5));
+    let stop =
+        center.x - local.half_size.z - app.world().resource::<PlayableArea>().clearance_radius;
+    assert!(
+        app.world()
+            .get::<Position>(right)
+            .unwrap()
+            .0
+            .abs_diff_eq(Vec3::new(1., 0., -4.4), 1e-5)
     );
-    assert_eq!(
+    assert!(
         app.world()
             .get::<ScenePose>(find("west/vendor"))
             .unwrap()
             .0
-            .position(),
-        Vec2::new(1.0 - 1.8, 8.4)
+            .translation()
+            .abs_diff_eq(Vec3::new(1. - 1.8, 0., 8.4), 1e-5)
     );
     assert_eq!(
         save(&app, root),
@@ -112,15 +120,15 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
         .world_mut()
         .spawn((
             Character,
-            Position(Vec2::new(-4., 8.4)),
-            MoveIntent(Vec2::X),
+            Position(Vec3::new(-4., 0., 8.4)),
+            MoveIntent(Vec3::X),
         ))
         .id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
         .advance_by(Duration::from_secs(2));
     app.world_mut().run_schedule(FixedUpdate);
-    assert!((app.world().get::<Position>(player).unwrap().0.x + 0.55).abs() < 0.001);
+    assert!((app.world().get::<Position>(player).unwrap().0.x - stop).abs() < 0.001);
     app.world_mut().entity_mut(west).despawn();
     app.world_mut().run_schedule(FixedUpdate);
     assert!(app.world().get::<Position>(player).unwrap().0.x > 1.);
@@ -131,27 +139,15 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
 }
 
 #[test]
-fn overlapping_request_leaves_existing_world_intact() {
+fn overlapping_scene_can_load_without_selecting_spawn() {
     let mut app = market();
-    let player = app
-        .world_mut()
-        .spawn((Character, Position(Vec2::new(6.4, 0.))))
-        .id();
+    app.world_mut()
+        .spawn((Character, Position(Vec3::new(6.4, 0., 0.))));
     let ticket = app
         .world_mut()
         .spawn(SceneRequest::new("market.row", Placement::default()))
         .id();
-    let error = wait(&mut app, ticket).unwrap_err();
-    assert!(error.reason.contains("overlaps"));
-    assert!(app.world().get_entity(player).is_ok());
-    assert!(app.world().get::<Children>(ticket).is_none());
-    assert_eq!(
-        app.world_mut()
-            .query::<&LocalId>()
-            .iter(app.world())
-            .count(),
-        0
-    );
+    assert!(wait(&mut app, ticket).is_ok());
 }
 
 #[test]
@@ -181,9 +177,9 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
         &mut app,
         "market.stall",
         Placement {
-            x: 3.,
-            z: 2.,
-            quarter_turns: 1,
+            translation: Vec3::new(3., 0., 2.),
+            rotation_degrees: Vec3::Y * 90.,
+            ..default()
         },
     );
     let socket = SceneInstance::find(app.world(), root, "vendor").unwrap();
@@ -194,9 +190,9 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
                 SceneRequest::new(
                     "market.stall",
                     Placement {
-                        x: 0.,
-                        z: -5.,
-                        quarter_turns: 3,
+                        translation: Vec3::new(0., 0., -5.),
+                        rotation_degrees: Vec3::Y * 270.,
+                        ..default()
                     },
                 ),
             ))
@@ -206,13 +202,17 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
     wait(&mut app, first).unwrap();
     let child = SceneInstance::find(app.world(), first, "counter").unwrap();
     let pose = app.world().get::<ScenePose>(child).unwrap().0;
-    assert_eq!(
-        pose,
-        Placement {
-            x: -3.8,
-            z: 2.,
-            quarter_turns: 0
-        }
+    assert!(
+        pose.to_matrix().abs_diff_eq(
+            Placement {
+                translation: Vec3::new(-3.8, 0., 2.),
+                rotation_degrees: Vec3::Y * 0.,
+                ..default()
+            }
+            .transform()
+            .to_matrix(),
+            1e-5
+        )
     );
     let duplicate = attach(&mut app);
     assert!(
@@ -250,7 +250,7 @@ fn document(key: &str) -> (World, Entity) {
         .spawn(SceneInfo {
             key: key.into(),
             version: SCENE_VERSION,
-            kind: SceneKind::Micro,
+            bounds: None,
         })
         .id();
     (world, id)
@@ -260,24 +260,22 @@ fn document(key: &str) -> (World, Entity) {
 fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
     let (mut app, files) = memory_app();
     let (mut district, metadata) = document("test");
-    district.get_mut::<SceneInfo>(metadata).unwrap().kind = SceneKind::District {
-        half_size: Vec2::splat(20.),
-    };
+    district.get_mut::<SceneInfo>(metadata).unwrap().bounds = Some(Vec3::splat(20.));
     let arrival = district
         .spawn((
             LocalId("arrival".into()),
             PlayerSpawn,
             Placement::default(),
-            Position(Vec2::ONE),
+            Position(Vec3::ONE),
         ))
         .id();
     let row = district
         .spawn((
             LocalId("row".into()),
             Placement {
-                x: 3.,
-                z: 0.,
-                quarter_turns: 1,
+                translation: Vec3::new(3., 0., 0.),
+                rotation_degrees: Vec3::Y * 90.,
+                ..default()
             },
             SceneRef {
                 key: "market.row".into(),
@@ -307,20 +305,24 @@ fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
         &mut app,
         "test",
         Placement {
-            x: 1.,
-            z: 2.,
-            quarter_turns: 1,
+            translation: Vec3::new(1., 0., 2.),
+            rotation_degrees: Vec3::Y * 90.,
+            ..default()
         },
     );
     let counter = SceneInstance::find(app.world(), root, "row/west/counter").unwrap();
     let pose = app.world().get::<ScenePose>(counter).unwrap().0;
-    assert_eq!(
-        pose,
-        Placement {
-            x: 7.4,
-            z: -1.,
-            quarter_turns: 2
-        }
+    assert!(
+        pose.to_matrix().abs_diff_eq(
+            Placement {
+                translation: Vec3::new(7.4, 0., -1.),
+                rotation_degrees: Vec3::Y * 180.,
+                ..default()
+            }
+            .transform()
+            .to_matrix(),
+            1e-5
+        )
     );
     assert_eq!(save(&app, root), source);
 }
@@ -354,12 +356,13 @@ fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
 fn invalid_content_is_rejected_at_the_loading_boundary() {
     let stall = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
     for (from, to, reason) in [
-        ("version: 1", "version: 99", "version"),
+        ("version: 3", "version: 99", "version"),
+        ("bounds: None", "bounds: Some((0.0, 1.0, 1.0))", "bounds"),
         ("market.stall", "wrong.key", "declares"),
         ("4294967291", "4294967292", "numeric file key"),
         ("vendor", "counter", "duplicate LocalId"),
-        ("quarter_turns: 0", "quarter_turns: 4", "Placement"),
-        ("1.2, 0.7", "-1.2, 0.7", "SolidBox"),
+        ("scale: (1.0,", "scale: (0.0,", "Placement"),
+        ("half_size: (", "half_size: (-", "SolidBox"),
         (
             "resources: {}",
             "resources: {\"civic::scene::LocalId\": (\"unexpected\")}",
@@ -379,4 +382,180 @@ fn invalid_content_is_rejected_at_the_loading_boundary() {
         assert!(error.to_string().contains(reason), "{error}");
         assert!(app.world().get::<SceneInstance>(ticket).is_none());
     }
+}
+
+#[test]
+fn rotated_child_under_nonuniform_scale_keeps_its_full_affine_transform() {
+    let (mut app, files) = memory_app();
+    let (mut world, info) = document("tilted");
+    let local = Placement {
+        translation: Vec3::new(-1., 4., 3.),
+        rotation_degrees: Vec3::new(25., -12., 57.),
+        scale: Vec3::new(0.7, 2., 1.1),
+    };
+    let link = world
+        .spawn((
+            LocalId("stall".into()),
+            local,
+            SceneRef {
+                key: "market.stall".into(),
+            },
+        ))
+        .id();
+    let schema = app.world().resource::<SceneSchema>();
+    let source = schema.serialize(&world, [info, link]).unwrap();
+    let stall = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
+    files.insert_asset_text("tilted.scn.ron".as_ref(), &source);
+    files.insert_asset_text("Scenes/Market/stall.scn.ron".as_ref(), stall);
+    app.world_mut()
+        .resource_mut::<SceneCatalog>()
+        .register("tilted", "tilted.scn.ron")
+        .unwrap();
+    let parent = Placement {
+        translation: Vec3::new(7., -2., 5.),
+        rotation_degrees: Vec3::new(40., 17., -65.),
+        scale: Vec3::new(3., 1., 2.),
+    };
+    let root = spawn(&mut app, "tilted", parent);
+    let id = SceneInstance::find(app.world(), root, "stall/counter").unwrap();
+    let expected = parent.transform().to_matrix() * local.transform().to_matrix();
+    let actual = app.world().get::<ScenePose>(id).unwrap().0;
+    assert!(actual.to_matrix().abs_diff_eq(expected, 1e-5));
+    assert!(
+        app.world()
+            .get::<GlobalTransform>(id)
+            .unwrap()
+            .to_matrix()
+            .abs_diff_eq(expected, 1e-5)
+    );
+    let vendor = SceneInstance::find(app.world(), root, "stall/vendor").unwrap();
+    assert!(
+        app.world()
+            .get::<ScenePose>(vendor)
+            .unwrap()
+            .0
+            .translation()
+            .abs_diff_eq(expected.transform_point3(Vec3::new(0., 0., -1.8)), 1e-5)
+    );
+    assert_eq!(save(&app, root), source);
+}
+
+#[test]
+fn scene_with_multiple_spawns_selects_clear_candidate_at_session_start() {
+    let mut app = market();
+    let root = spawn(&mut app, "market.stall", Placement::default());
+    let a = app
+        .world_mut()
+        .spawn((
+            ChildOf(root),
+            PlayerSpawn,
+            LocalId("blocked".into()),
+            ScenePose(GlobalTransform::IDENTITY),
+        ))
+        .id();
+    let b = app
+        .world_mut()
+        .spawn((
+            ChildOf(root),
+            PlayerSpawn,
+            LocalId("clear".into()),
+            ScenePose(GlobalTransform::from_translation(Vec3::X * 10.)),
+        ))
+        .id();
+    assert_eq!(select_scene_spawn(app.world_mut(), root, 0.85).unwrap(), b);
+    app.world_mut().entity_mut(b).despawn();
+    assert!(select_scene_spawn(app.world_mut(), root, 0.85).is_err());
+    assert!(app.world().get_entity(a).is_ok());
+}
+
+#[test]
+fn elevated_scene_can_spawn_over_a_character_and_preserves_its_local_solid() {
+    let mut app = market();
+    app.world_mut().spawn((Character, Position(Vec3::ZERO)));
+    let root = spawn(
+        &mut app,
+        "market.stall",
+        Placement {
+            translation: Vec3::Y * 4.,
+            ..default()
+        },
+    );
+    let id = SceneInstance::find(app.world(), root, "counter").unwrap();
+    let entity = app.world().entity(id);
+    assert_eq!(entity.get::<Position>().unwrap().0, Vec3::Y * 4.);
+    let local = entity.get::<SolidBox>().unwrap();
+    let obstacle = entity.get::<AreaObstacle>().unwrap();
+    assert_eq!(obstacle.center, Vec3::Y * 4. + local.offset);
+    assert_eq!(obstacle.bounds(), local.half_size);
+}
+
+#[test]
+fn bounded_scene_with_multiple_spawns_can_be_linked_and_loaded_as_root() {
+    let (mut app, files) = memory_app();
+    let (mut child, meta) = document("child");
+    child.get_mut::<SceneInfo>(meta).unwrap().bounds = Some(Vec3::splat(5.));
+    let first = child
+        .spawn((LocalId("one".into()), Placement::default(), PlayerSpawn))
+        .id();
+    let second = child
+        .spawn((
+            LocalId("two".into()),
+            Placement {
+                translation: Vec3::Y * 3.,
+                ..default()
+            },
+            PlayerSpawn,
+        ))
+        .id();
+    let text = app
+        .world()
+        .resource::<SceneSchema>()
+        .serialize(&child, [meta, first, second])
+        .unwrap();
+    files.insert_asset_text("child.scn.ron".as_ref(), &text);
+    let (mut parent, info) = document("parent");
+    let link = parent
+        .spawn((
+            LocalId("link".into()),
+            Placement {
+                translation: Vec3::new(3., 4., 5.),
+                rotation_degrees: Vec3::new(20., 30., 40.),
+                scale: Vec3::new(1., 2., 3.),
+            },
+            SceneRef {
+                key: "child".into(),
+            },
+        ))
+        .id();
+    let text = app
+        .world()
+        .resource::<SceneSchema>()
+        .serialize(&parent, [info, link])
+        .unwrap();
+    files.insert_asset_text("parent.scn.ron".as_ref(), &text);
+    for key in ["child", "parent"] {
+        app.world_mut()
+            .resource_mut::<SceneCatalog>()
+            .register(key, &format!("{key}.scn.ron"))
+            .unwrap();
+    }
+    let root = spawn(&mut app, "parent", Placement::default());
+    assert!(SceneInstance::find(app.world(), root, "link/one").is_some());
+    let elevated = SceneInstance::find(app.world(), root, "link/two").unwrap();
+    let expected = app
+        .world()
+        .get::<Placement>(SceneInstance::find(app.world(), root, "link").unwrap())
+        .unwrap()
+        .transform()
+        .transform_point(Vec3::Y * 3.);
+    assert!(
+        app.world()
+            .get::<ScenePose>(elevated)
+            .unwrap()
+            .0
+            .translation()
+            .abs_diff_eq(expected, 1e-5)
+    );
+    let other = spawn(&mut app, "child", Placement::default());
+    assert!(SceneInstance::find(app.world(), other, "one").is_some());
 }

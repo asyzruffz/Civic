@@ -43,7 +43,11 @@ The gameplay menu contains Resume, Settings, Return to Menu, and Quit. Settings 
 
 ## Simulation and presentation
 
-`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `PlayableArea`, `AreaObstacles`, and `Terrain`. On the server, `MovementPlugin` runs movement in `FixedUpdate`: it clamps diagonal input, applies walking or running speed, bounds the character center by the area minus its radius, sweeps against obstacles with sliding, and computes velocity after constraints. Default walk/run speeds are 3.5/6.0 horizontal world units per second. The shared market definition supplies obstacles and a raised landing with a sloped approach; the client uses the terrain height query to position the character and camera.
+`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `PlayableArea`, `AreaObstacles`, and `Terrain`. The server runs `MovementPlugin` in `FixedUpdate`. Character positions are 3D coordinates at the feet. WASD sets the walking direction. Terrain, gravity and contact with solids determine elevation. Default walking and running speeds are 3.5 and 6.0 world units per second.
+
+Movement sweeps an upright 1.81-unit character box along its 3D displacement and slides on contact. The same collision test checks spawn clearance against rotated and scaled solids. Characters can pass below a high obstacle, land on top of it and walk off. Interaction range uses 3D distance.
+
+Protocol v2 sends XYZ direction samples, positions and resolved velocities. Build the client and server together when changing this schema.
 
 Market placements, shop footprints, vehicle footprints, and the landing are defined in the shared scene layout. The server derives collision geometry from that layout, and the client uses the same placements to build the visible market.
 
@@ -52,8 +56,8 @@ Reusable `civic_client` modules separate device input, camera, character present
 | Module | Responsibility |
 | --- | --- |
 | `input` | `PlayerInputPlugin` samples devices into `PlayerInput`, suppressing gameplay input when unfocused, blocked by the pause menu or console, or interacting with UI. |
-| `camera` | `OrbitCamera` follows an explicit `Position` target at terrain height and stores framing and rotation settings. `ControlledCamera` receives local orbit input; tagged scenery blocking its view uses translucent materials. |
-| `character` | `spawn_character` combines game components with a model using `CharacterAssets`; `LocallyControlled` associates a character with its camera. Presentation samples terrain height and faces resolved velocity. |
+| `camera` | `OrbitCamera` follows an explicit `Position` target in 3D and stores framing and rotation settings. `ControlledCamera` receives local orbit input; tagged scenery blocking its view uses translucent materials. |
+| `character` | `spawn_character` combines game components with a model using `CharacterAssets`; `LocallyControlled` associates a character with its camera. Presentation follows the authoritative XYZ position and faces in the direction of travel. |
 | `animation` | `AnimationRig` binds named skeleton descendants to a graph and player from the configured root. `AnimationRequest` selects a clip, repeat mode, fade, and speed. Each model owns its playback state while graph and clip assets are shared. |
 | `assets` | `ClientAssets` owns typed handles and `CharacterAssets`; the loading status and retry flow are described above. |
 

@@ -9,7 +9,7 @@ fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
         .add_systems(Update, locomotion);
     let owner = app
         .world_mut()
-        .spawn((Velocity(Vec2::X), MoveIntent(Vec2::X), RunIntent::default()))
+        .spawn((Velocity(Vec3::X), MoveIntent(Vec3::X), RunIntent::default()))
         .id();
     let idle = bevy::animation::graph::AnimationNodeIndex::new(1);
     let walk = bevy::animation::graph::AnimationNodeIndex::new(2);
@@ -33,7 +33,7 @@ fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
     );
     assert!((app.world().get::<AnimationRequest>(model).unwrap().speed - 1.0 / 2.0).abs() < 0.001);
     app.world_mut().get_mut::<RunIntent>(owner).unwrap().0 = true;
-    app.world_mut().get_mut::<Velocity>(owner).unwrap().0 = Vec2::X * 6.0;
+    app.world_mut().get_mut::<Velocity>(owner).unwrap().0 = Vec3::X * 6.0;
     app.update();
     assert_eq!(
         app.world().get::<AnimationRequest>(model).unwrap().node,
@@ -43,7 +43,7 @@ fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
         app.world().get::<AnimationRequest>(model).unwrap().speed,
         1.0
     );
-    app.world_mut().get_mut::<Velocity>(owner).unwrap().0 = Vec2::ZERO;
+    app.world_mut().get_mut::<Velocity>(owner).unwrap().0 = Vec3::ZERO;
     app.update();
     assert_eq!(
         app.world().get::<AnimationRequest>(model).unwrap().node,
@@ -65,7 +65,7 @@ fn character_presentation_tracks_ramp_and_landing_height() {
     let player = app
         .world_mut()
         .spawn((
-            Position(Vec2::new(0.0, -4.5)),
+            Position(Vec3::new(0.0, 0.45, -4.5)),
             Velocity::default(),
             Transform::default(),
             CharacterView,
@@ -73,7 +73,7 @@ fn character_presentation_tracks_ramp_and_landing_height() {
         .id();
     app.update();
     assert!((app.world().get::<Transform>(player).unwrap().translation.y - 0.47).abs() < 0.0001);
-    app.world_mut().get_mut::<Position>(player).unwrap().0.y = -7.0;
+    app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::new(0., 0.9, -7.0);
     app.update();
     assert!((app.world().get::<Transform>(player).unwrap().translation.y - 0.92).abs() < 0.0001);
 }

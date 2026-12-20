@@ -28,7 +28,7 @@ impl SceneInstance {
 
 /// Derived world pose. Authored Placement remains local to its document.
 #[derive(Component, Debug, Copy, Clone)]
-pub struct ScenePose(pub Placement);
+pub struct ScenePose(pub GlobalTransform);
 
 pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
     let registry = world.resource::<AppTypeRegistry>().clone();
@@ -55,7 +55,10 @@ pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
             .remove::<SceneRequest>()
             .insert(error);
     } else {
+        let local = world.get::<SceneRequest>(ticket).unwrap().pose.transform();
         world.entity_mut(ticket).remove::<SceneRequest>().insert((
+            local,
+            plan.pose,
             SceneInstance {
                 handle: plan.handle,
             },
@@ -84,8 +87,9 @@ fn instantiate(
         let mut entity = world.entity_mut(map[&source.entity]);
         entity.insert((ChildOf(root), FileEntity(source.entity)));
         if let Some(local) = entity.get::<Placement>() {
-            let pose = plan.pose.compose(*local);
-            entity.insert((ScenePose(pose), Position(pose.position())));
+            let local = local.transform();
+            let pose = plan.pose.mul_transform(local);
+            entity.insert((local, pose, ScenePose(pose), Position(pose.translation())));
             if let Some(shape) = entity.get::<SolidBox>().copied() {
                 entity.insert(shape.obstacle(pose));
             }
@@ -99,4 +103,83 @@ fn instantiate(
         });
     }
     Ok(())
+}
+
+/// Choose the first clear spawn in stable local-ID order when starting a session.
+/// Bounds on the root document, when present, constrain the whole character.
+pub fn select_scene_spawn(
+    world: &mut World,
+    root: Entity,
+    radius: f32,
+) -> Result<Entity, SceneError> {
+    if !radius.is_finite() || radius <= 0. {
+        return Err(SceneError::new("session", "invalid character radius"));
+    }
+    let mut entities = vec![root];
+    let mut i = 0;
+    while i < entities.len() {
+        if let Some(children) = world.get::<Children>(entities[i]) {
+            entities.extend(children.iter());
+        }
+        i += 1;
+    }
+    let bounds = world
+        .get::<Children>(root)
+        .into_iter()
+        .flatten()
+        .find_map(|id| world.get::<SceneInfo>(*id).and_then(|info| info.bounds));
+    let root_pose = world
+        .get::<ScenePose>(root)
+        .map_or(GlobalTransform::IDENTITY, |v| v.0);
+    let mut spawns = entities
+        .iter()
+        .copied()
+        .filter(|id| world.get::<PlayerSpawn>(*id).is_some())
+        .collect::<Vec<_>>();
+    spawns.sort_by_key(|id| {
+        world
+            .get::<LocalId>(*id)
+            .map(|x| x.0.clone())
+            .unwrap_or_default()
+    });
+    let mut obstacle_query = world.query::<&crate::AreaObstacle>();
+    let solids = obstacle_query
+        .iter(world)
+        .copied()
+        .chain(
+            world
+                .get_resource::<crate::AreaObstacles>()
+                .into_iter()
+                .flat_map(|v| v.0.iter().copied()),
+        )
+        .collect::<Vec<_>>();
+    let mut characters = world.query_filtered::<&crate::Position, With<crate::Character>>();
+    let occupied = characters.iter(world).map(|v| v.0).collect::<Vec<_>>();
+    for id in spawns {
+        let Some(pose) = world.get::<ScenePose>(id) else {
+            continue;
+        };
+        let p = pose.0.translation();
+        let body = Vec3::new(radius, crate::movement::BODY_HEIGHT * 0.5, radius);
+        if let Some(half) = bounds {
+            let inv = root_pose.affine().inverse();
+            if (inv.transform_point3(p + Vec3::Y * body.y).abs()
+                + Mat3::from(inv.matrix3).abs() * body)
+                .cmpgt(half)
+                .any()
+            {
+                continue;
+            }
+        }
+        if solids.iter().any(|obstacle| obstacle.blocks(p, radius))
+            || occupied.iter().any(|other| {
+                let d = (p - *other).abs();
+                d.x < radius * 2. && d.z < radius * 2. && d.y < crate::movement::BODY_HEIGHT
+            })
+        {
+            continue;
+        }
+        return Ok(id);
+    }
+    Err(SceneError::new("session", "no suitable player spawn"))
 }

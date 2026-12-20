@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "civic",
     "civic_client",
+    "civic_editor",
     "civic_game",
     "civic_headless",
     "civic_protocol",
@@ -18,6 +19,7 @@ edition = "2024"
 bevy = { version = "0.20", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+ron = "0.12"
 lightyear = { version = "0.31", default-features = false }
 
 [workspace.lints.rust]

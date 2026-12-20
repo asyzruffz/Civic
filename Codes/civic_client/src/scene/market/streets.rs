@@ -1,5 +1,5 @@
 //! Perimeter streets, pedestrian paths, crossings, and parked vehicles.
-use super::surfaces::{GroundPlan, Rect, Surface};
+use super::surfaces::{GroundPatch, GroundPlan, Surface};
 use super::{box_mesh, model};
 use crate::assets::MarketAssets;
 use bevy::prelude::*;
@@ -24,11 +24,11 @@ pub(super) fn build(
     for side in [-1.0, 1.0] {
         let center = side * ROAD_CENTER;
         for (position, size) in [
-            (Vec2::new(0.0, center), Vec2::new(71.0, ROAD_WIDTH)),
-            (Vec2::new(center, 0.0), Vec2::new(ROAD_WIDTH, 71.0)),
+            (Vec3::new(0.0, 0., center), Vec3::new(71.0, 0., ROAD_WIDTH)),
+            (Vec3::new(center, 0., 0.0), Vec3::new(ROAD_WIDTH, 0., 71.0)),
         ] {
             ground.add(
-                Rect::new(position - size / 2.0, position + size / 2.0),
+                GroundPatch::new(position - size / 2.0, position + size / 2.0),
                 Surface::Road,
             );
         }
@@ -36,32 +36,35 @@ pub(super) fn build(
             let offset = side * offset;
             let length = if offset.abs() < 30.0 { 52.0 } else { 76.0 };
             for (position, size) in [
-                (Vec2::new(0.0, offset), Vec2::new(length, 2.5)),
-                (Vec2::new(offset, 0.0), Vec2::new(2.5, length)),
+                (Vec3::new(0.0, 0., offset), Vec3::new(length, 0., 2.5)),
+                (Vec3::new(offset, 0., 0.0), Vec3::new(2.5, 0., length)),
             ] {
                 ground.add(
-                    Rect::new(position - size / 2.0, position + size / 2.0),
+                    GroundPatch::new(position - size / 2.0, position + size / 2.0),
                     Surface::Walkway,
                 );
             }
         }
         for other in [-27.25, 27.25] {
-            let center = Vec2::new(side * 27.25, other);
+            let center = Vec3::new(side * 27.25, 0., other);
             ground.add(
-                Rect::new(center - Vec2::splat(1.25), center + Vec2::splat(1.25)),
+                GroundPatch::new(
+                    center - Vec3::new(1.25, 0., 1.25),
+                    center + Vec3::new(1.25, 0., 1.25),
+                ),
                 Surface::Walkway,
             );
         }
         // Lanes between the buildings join the inner and outer sidewalks.
         for along in [-6.0, 6.0] {
             for (position, size) in [
-                (Vec2::new(along, side * 20.0), Vec2::new(2.5, 15.0)),
-                (Vec2::new(side * 20.0, along), Vec2::new(15.0, 2.5)),
-                (Vec2::new(along, side * 10.5), Vec2::new(2.5, 5.0)),
-                (Vec2::new(side * 10.5, along), Vec2::new(5.0, 2.5)),
+                (Vec3::new(along, 0., side * 20.0), Vec3::new(2.5, 0., 15.0)),
+                (Vec3::new(side * 20.0, 0., along), Vec3::new(15.0, 0., 2.5)),
+                (Vec3::new(along, 0., side * 10.5), Vec3::new(2.5, 0., 5.0)),
+                (Vec3::new(side * 10.5, 0., along), Vec3::new(5.0, 0., 2.5)),
             ] {
                 ground.add(
-                    Rect::new(position - size / 2.0, position + size / 2.0),
+                    GroundPatch::new(position - size / 2.0, position + size / 2.0),
                     Surface::Walkway,
                 );
             }
@@ -98,7 +101,7 @@ pub(super) fn build(
         model(
             commands,
             asset,
-            Vec3::new(vehicle.position.x, 0.01, vehicle.position.y),
+            vehicle.position + Vec3::Y * 0.01,
             CAR_SCALE,
             vehicle.yaw,
         );

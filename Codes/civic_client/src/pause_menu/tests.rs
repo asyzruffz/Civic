@@ -92,7 +92,7 @@ fn open_menu_does_not_stop_the_simulation() {
         .init_resource::<GameplayInputBlocked>()
         .add_plugins(MovementPlugin)
         .add_systems(Update, toggle);
-    let player = app.world_mut().spawn((Character, MoveIntent(Vec2::X))).id();
+    let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::Escape);

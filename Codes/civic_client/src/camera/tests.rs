@@ -7,13 +7,19 @@ fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
     let mut app = App::new();
     app.init_resource::<Terrain>()
         .insert_resource(PlayerInput {
-            movement: Vec2::ZERO,
+            movement: Vec3::ZERO,
             orbit_delta: 100.0,
             run: false,
         })
         .add_systems(Update, (rotate, follow).chain());
-    let first = app.world_mut().spawn(Position(Vec2::new(3.0, 4.0))).id();
-    let second = app.world_mut().spawn(Position(Vec2::new(-4.0, -2.0))).id();
+    let first = app
+        .world_mut()
+        .spawn(Position(Vec3::new(3.0, 0., 4.0)))
+        .id();
+    let second = app
+        .world_mut()
+        .spawn(Position(Vec3::new(-4.0, 0., -2.0)))
+        .id();
     let camera = app
         .world_mut()
         .spawn((
@@ -36,7 +42,7 @@ fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
     );
     let mut orbit = OrbitCamera::new(first);
     orbit.yaw = std::f32::consts::FRAC_PI_2;
-    assert!((orbit.world_direction(Vec2::NEG_Y) + Vec2::X).length() < 0.001);
+    assert!((orbit.world_direction(Vec3::NEG_Z) + Vec3::X).length() < 0.001);
 }
 
 #[test]
@@ -50,7 +56,10 @@ fn camera_follows_elevated_ground() {
         height: 0.9,
     }]))
     .add_systems(Update, follow);
-    let player = app.world_mut().spawn(Position(Vec2::new(0.0, -4.5))).id();
+    let player = app
+        .world_mut()
+        .spawn(Position(Vec3::new(0.0, 0.45, -4.5)))
+        .id();
     let camera = app
         .world_mut()
         .spawn((OrbitCamera::new(player), Transform::default()))

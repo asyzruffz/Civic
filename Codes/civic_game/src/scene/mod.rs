@@ -1,15 +1,17 @@
 //! Shared scene definitions used by simulation and presentation.
 
+mod composition;
 mod definition;
 mod instance;
 mod loading;
 pub mod market;
 mod serialization;
 
+pub use composition::SceneMember;
 pub use definition::*;
-pub use instance::{SceneInstance, ScenePose};
+pub use instance::{SceneInstance, ScenePose, select_scene_spawn};
 pub use loading::{SceneCatalog, SceneRequest};
-pub use serialization::SceneSchema;
+pub use serialization::{SceneDocument, SceneSchema};
 
 use bevy::{prelude::*, world_serialization::WorldSerializationPlugin};
 

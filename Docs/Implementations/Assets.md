@@ -12,27 +12,56 @@ The catalog maps `market.row` to [row.scn.ron](../../Assets/Scenes/Market/row.sc
 
 ```rust
 use bevy::prelude::*;
-use civic_game::scene::{Placement, SceneRequest};
+use civic_game::{Placement, SceneRequest};
 
 fn add_row(mut commands: Commands) {
     commands.spawn(SceneRequest::new(
         "market.row",
-        Placement { x: 0.0, z: -4.6, quarter_turns: 0 },
+        Placement { translation: Vec3::new(0.0, 0.0, -4.6), ..default() },
     ));
 }
 ```
 
 The request entity owns pending handles. During `PreUpdate` the loader follows references, checks the complete placement and replaces the request with either `SceneInstance` or `SceneError`. Inspect the error's `path` and `reason` for failures. Despawn the request to cancel, or despawn a live root to release its hierarchy and handles. Each linked instance owns its own strong handle.
 
-Use `SceneInstance::find(world, root, "west/vendor")` to locate a socket. Spawn a fresh request with `ChildOf(socket)` to place a micro scene relative to that socket. A socket accepts one live attachment. Local `Placement` uses XZ coordinates and quarter turns about +Y. `ScenePose` and `Position` store the composed world coordinates at activation. Each `SolidBox` produces an entity-owned `AreaObstacle` which movement queries alongside the static area geometry. Scene metadata, arrival markers, interaction keys and visual keys are available to the consuming systems.
+Use `SceneInstance::find(world, root, "west/vendor")` to locate a socket. Spawn a fresh request with `ChildOf(socket)` to place a scene relative to that socket. A socket accepts one live attachment. Scene format v1 uses local XYZ `translation`, `rotation_degrees` and `scale`. Angles are stored as X, Y, Z and evaluated in YXZ order. Scale defaults to one on each axis and must be finite and nonzero. `ScenePose` stores the full affine world transform at activation. `Position` holds the XYZ world position. Bevy's `Transform` and `GlobalTransform` components carry the local and world transforms for rendering. Each `SolidBox` produces an entity-owned `AreaObstacle` which movement queries alongside the static area geometry. Scene metadata, arrival markers, interaction keys and visual keys are available to the consuming systems.
 
 ### Authoring and validation
 
-Use one standalone `SceneInfo` entity per document with the catalog key, `SCENE_VERSION` and a `SceneKind`. A district has positive half-extents and one clear `PlayerSpawn`. A micro scene is reusable below a district or another micro scene. Each placed entity needs a unique `LocalId` and a `Placement`. The [component definitions](../../Codes/civic_game/src/scene/definition.rs) use stable reflected paths. Keep the RON resources map empty.
+Use one standalone `SceneInfo` entity per document with a unique catalog key, `SCENE_VERSION` and optional positive XYZ bounds. Any scene can be loaded as a root or linked from another scene. Each placed entity needs a unique `LocalId` and a `Placement`. Any number of entities may have `PlayerSpawn`. Keep the RON resources map empty. A scene-based session can call `select_scene_spawn` to choose a clear spawn inside the root bounds when supplied. The current market session uses its static market layout and spawn.
 
-Call `SceneSchema::serialize` with the source world and the document's entity IDs. For a loaded instance, pass its direct children. Extraction filters runtime components, preserves existing numeric file keys and retains linked scenes as references. Validate catalog references at load time. The resolver bounds a request to 32 levels and 16,384 expanded entities, checks for cycles and verifies character and spawn clearance before activation.
+Call `SceneSchema::serialize` with the source world and the document's entity IDs. For a loaded instance, pass its direct children. Extraction filters runtime components, preserves existing numeric file keys and retains linked scenes as references. Validate catalog references at load time. The resolver bounds a request to 32 levels and 16,384 expanded entities, checks for cycles before activation.
 
-Run `cargo test --manifest-path Codes/Cargo.toml -p civic_game --test scenes` for the [round-trip and instantiation tests](../../Codes/civic_game/tests/scenes.rs). See [scene design](../Design/SceneAssets.md) for the editor, generation and session integration plans.
+Run `cargo test --manifest-path Codes/Cargo.toml -p civic_game --test scenes` for the [round-trip and instantiation tests](../../Codes/civic_game/tests/scenes.rs). See [scene design](../Design/SceneAssets.md) for generation and session integration plans.
+
+## Scene editor
+
+Run the [editor](../../Codes/civic_editor/src/main.rs) from the repository root. The first command opens the market row. The second checks every scene under `Assets/Scenes` without opening a window.
+
+```sh
+cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Market/row.scn.ron
+cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- --validate
+```
+
+The editor scans the supplied directory recursively for `.scn.ron` files. A file argument selects that scene and uses its parent directory as the library. With no path it scans `Assets/Scenes` and selects `market.stall` when available. Each file declares a unique key. Use a common parent directory for links that cross folders. Register new keys in the game's `SceneCatalog` for runtime loading.
+
+Choose **New** or **Ctrl+N**, select a folder and enter the scene key as the file name. Choose **New scene** to create an empty scene. Add player spawn components to entities and use the scene bounds controls when needed. The first save creates the file. **Open** or **Ctrl+O** browses folders and accepts a file path. Opening a file with unsaved edits returns to its in-memory document.
+
+Select a scene in **Scene library**. Use **+** beside a scene to place a link at the origin. Click a mesh to select its owning placement, or select a row in **Scene hierarchy**. Indented children show the linked source's values. **Open source** edits that file. Returning to the parent shows all instances with the current source edits. Each file retains its own undo history and unsaved changes.
+
+| Task | Controls |
+| --- | --- |
+| Inspect the scene | Right-drag to orbit, middle-drag to pan, scroll to zoom. **Top** switches to plan view. **Frame** fits the scene and **F** focuses the selection. |
+| Transform an entity | **W** moves along world axes, **E** rotates about world axes and **R** scales along local axes. Drag the red X, green Y or blue Z handle. Dragging the mesh moves it parallel to the ground. **Esc** cancels a drag. |
+| Snap | **Snap** uses 0.5 units for movement, 15° for rotation and 0.1 for scale. Enter individual XYZ values in the inspector for precise adjustments. |
+| Inspect collision | **Solids** shows transformed boxes and interaction spheres. Each box uses an XYZ center offset and XYZ half-extents in local coordinates. |
+| Edit components | Use **+ Entity**, the component buttons and inspector fields. **Enter** applies fields and **Esc** resets pending input. **Ctrl+D** duplicates and **Delete** removes a local entity. |
+| Review changes | **Grid** and **Solids** toggle overlays. **Validate** checks the active scene and its links. **Ctrl+Z** and **Ctrl+Y** undo and redo. |
+| Save | **Ctrl+S** saves the active file. An asterisk marks each changed file. Save linked sources separately. |
+
+The [preview](../../Codes/civic_client/src/scene/visuals.rs) renders `market.counter`, `market.parasol`, `market.bench`, `market.tree`, `market.lamp` and `market.sign`. Other visual keys appear as coral cubes.
+
+The [document store](../../Codes/civic_editor/src/document.rs) keeps authored entities in isolated Bevy worlds. Saving preserves existing numeric keys and linked references. A clean save leaves the original bytes untouched. An edited file uses Bevy's RON formatting, which can discard comments. The editor verifies a temporary sibling file and checks for external edits before replacing the original.
 
 ## Runtime resources
 

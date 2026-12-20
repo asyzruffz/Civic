@@ -24,7 +24,8 @@ struct Server(Child);
 #[derive(Resource, Default)]
 struct Observed {
     states: usize,
-    last_position: Option<[f32; 2]>,
+    climbed_ramp: bool,
+    last_position: Option<[f32; 3]>,
 }
 
 fn receive_state(
@@ -35,6 +36,10 @@ fn receive_state(
         for state in receiver.receive() {
             observed.states += 1;
             observed.last_position = Some(state.position);
+            observed.climbed_ramp |= state.position[1] > 0.2
+                && state.position[2] < -3.0
+                && state.velocity[1] > 0.0
+                && state.velocity[2] < 0.0;
         }
     }
 }
@@ -134,16 +139,11 @@ fn independently_built_server_exchanges_gameplay_messages() {
             {
                 sender.send::<MovementChannel>(MovementInput {
                     sequence,
-                    direction: [1.0, 0.0],
+                    direction: [0.0, 0.0, -1.0],
                     run: false,
                 });
             }
-            if client
-                .world()
-                .resource::<Observed>()
-                .last_position
-                .is_some_and(|position| position[0] > 0.05)
-            {
+            if client.world().resource::<Observed>().climbed_ramp {
                 return;
             }
         }

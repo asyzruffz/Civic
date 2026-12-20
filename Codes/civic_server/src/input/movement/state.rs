@@ -7,7 +7,7 @@ pub(super) struct MovementInputState {
     pub(super) client: Option<Entity>,
     pub(super) sequence: Option<u64>,
     pub(super) age: Duration,
-    pub(super) direction: Vec2,
+    pub(super) direction: Vec3,
     pub(super) run: bool,
 }
 
@@ -19,7 +19,7 @@ impl MovementInputState {
         {
             return;
         }
-        let direction = Vec2::from_array(input.direction);
+        let direction = Vec3::from_array(input.direction);
         if !direction.is_finite() {
             return;
         }
@@ -39,22 +39,22 @@ mod tests {
         let mut state = MovementInputState::default();
         state.accept(MovementInput {
             sequence: 2,
-            direction: [3.0, 0.0],
+            direction: [3.0, 0.0, 0.0],
             run: true,
         });
-        assert_eq!(state.direction, Vec2::X);
+        assert_eq!(state.direction, Vec3::X);
         assert!(state.run);
         state.accept(MovementInput {
             sequence: 1,
-            direction: [0.0, 0.0],
+            direction: [0.0, 0.0, 0.0],
             run: false,
         });
         state.accept(MovementInput {
             sequence: 3,
-            direction: [f32::NAN, 0.0],
+            direction: [f32::NAN, 0.0, 0.0],
             run: false,
         });
-        assert_eq!(state.direction, Vec2::X);
+        assert_eq!(state.direction, Vec3::X);
         assert!(state.run);
         assert_eq!(state.sequence, Some(2));
     }

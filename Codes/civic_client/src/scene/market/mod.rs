@@ -7,10 +7,10 @@ use super::SandboxEntity;
 use crate::{assets::MarketAssets, camera::CameraOccluder};
 use bevy::prelude::*;
 use civic_game::{
-    MarketShop, PlayableArea, RAIL_HALF_THICKNESS, RaisedLanding, SHOP_SCALE, STALL_HALF_SIZE,
-    ShopKind, market_layout,
+    MarketShop, PlayableArea, RAIL_HALF_THICKNESS, RaisedLanding, SHOP_SCALE, ShopKind,
+    market_layout,
 };
-use surfaces::{GroundPlan, Rect, Surface};
+use surfaces::{GroundPatch, GroundPlan, Surface};
 
 type Model = Handle<bevy::world_serialization::WorldAsset>;
 
@@ -46,40 +46,31 @@ fn shop(commands: &mut Commands, asset: &Model, spec: &MarketShop, ground: &mut 
         position,
         yaw,
         sideways,
-        source_height,
         door,
         ..
     } = *spec;
-    let building = model(
-        commands,
-        asset,
-        Vec3::new(position.x, 0.0, position.y),
-        SHOP_SCALE,
-        yaw,
-    );
+    let building = model(commands, asset, position, SHOP_SCALE, yaw);
     let footprint = spec.footprint();
-    let (sin, cos) = yaw.sin_cos();
-    let door = position
-        + Vec2::new(cos * door.x + sin * door.y, -sin * door.x + cos * door.y) * SHOP_SCALE;
+    let door = position + Quat::from_rotation_y(yaw) * door * SHOP_SCALE;
     let near_sidewalk = if sideways {
-        Vec2::new(position.x.signum() * 13.0, door.y)
+        Vec3::new(position.x.signum() * 13.0, 0., door.z)
     } else {
-        Vec2::new(door.x, position.y.signum() * 13.0)
+        Vec3::new(door.x, 0., position.z.signum() * 13.0)
     };
     let padding = if sideways {
-        Vec2::new(0.0, 1.1)
+        Vec3::new(0.0, 0., 1.1)
     } else {
-        Vec2::new(1.1, 0.0)
+        Vec3::new(1.1, 0., 0.0)
     };
     ground.add(
-        Rect::new(
+        GroundPatch::new(
             door.min(near_sidewalk) - padding,
             door.max(near_sidewalk) + padding,
         ),
         Surface::Walkway,
     );
     commands.entity(building).insert(CameraOccluder {
-        half_size: Vec3::new(footprint.x, source_height * SHOP_SCALE / 2.0, footprint.y),
+        half_size: footprint,
     });
 }
 
@@ -97,15 +88,13 @@ pub(super) fn build(
     let pavement = materials.add(Color::srgb(0.62, 0.61, 0.56));
     let tile_a = materials.add(Color::srgb(0.74, 0.71, 0.63));
     let tile_b = materials.add(Color::srgb(0.70, 0.68, 0.60));
-    let wood = materials.add(Color::srgb(0.39, 0.25, 0.16));
     let wood_light = materials.add(Color::srgb(0.63, 0.44, 0.27));
-    let produce = materials.add(Color::srgb(0.72, 0.28, 0.16));
     box_mesh(
         commands,
         meshes,
         &grass,
         Vec3::new(0.0, -0.20, 0.0),
-        Vec3::new(area.half_size.x * 2.0, 0.32, area.half_size.y * 2.0),
+        Vec3::new(area.half_size.x * 2.0, 0.32, area.half_size.z * 2.0),
     );
     let mut ground = GroundPlan::default();
     streets::build(
@@ -119,24 +108,27 @@ pub(super) fn build(
     // The inner sidewalks form a ring around the market and meet the shop paths.
     for offset in [-13.0, 13.0] {
         for (position, size) in [
-            (Vec2::new(0.0, offset), Vec2::new(29.5, 3.5)),
-            (Vec2::new(offset, 0.0), Vec2::new(3.5, 29.5)),
+            (Vec3::new(0.0, 0., offset), Vec3::new(29.5, 0., 3.5)),
+            (Vec3::new(offset, 0., 0.0), Vec3::new(3.5, 0., 29.5)),
         ] {
             ground.add(
-                Rect::new(position - size / 2.0, position + size / 2.0),
+                GroundPatch::new(position - size / 2.0, position + size / 2.0),
                 Surface::Walkway,
             );
         }
     }
     ground.add(
-        Rect::new(Vec2::splat(-8.0), Vec2::splat(8.0)),
+        GroundPatch::new(Vec3::new(-8., 0., -8.), Vec3::new(8., 0., 8.)),
         Surface::Walkway,
     );
     for x in -4..4 {
         for z in -4..4 {
-            let center = Vec2::new(x as f32 * 2.0 + 1.0, z as f32 * 2.0 + 1.0);
+            let center = Vec3::new(x as f32 * 2.0 + 1.0, 0., z as f32 * 2.0 + 1.0);
             ground.add(
-                Rect::new(center - Vec2::splat(0.975), center + Vec2::splat(0.975)),
+                GroundPatch::new(
+                    center - Vec3::new(0.975, 0., 0.975),
+                    center + Vec3::new(0.975, 0., 0.975),
+                ),
                 if (x + z) % 2 == 0 {
                     Surface::TileA
                 } else {
@@ -147,58 +139,42 @@ pub(super) fn build(
     }
     // The landing and ramp meet bare ground without intersecting a flat slab.
     let landing = layout.landing;
-    ground.cutout(Rect::new(
-        Vec2::new(-landing.half_width, landing.back_z),
-        Vec2::new(landing.half_width, landing.ramp_end_z),
+    ground.cutout(GroundPatch::new(
+        Vec3::new(-landing.half_width, 0., landing.back_z),
+        Vec3::new(landing.half_width, 0., landing.ramp_end_z),
     ));
     for (position, size) in [
         (
-            Vec3::new(0.0, 0.16, -area.half_size.y),
+            Vec3::new(0.0, 0.16, -area.half_size.z),
             Vec3::new(area.half_size.x * 2.0, 0.32, 0.22),
         ),
         (
-            Vec3::new(0.0, 0.16, area.half_size.y),
+            Vec3::new(0.0, 0.16, area.half_size.z),
             Vec3::new(area.half_size.x * 2.0, 0.32, 0.22),
         ),
         (
             Vec3::new(-area.half_size.x, 0.16, 0.0),
-            Vec3::new(0.22, 0.32, area.half_size.y * 2.0),
+            Vec3::new(0.22, 0.32, area.half_size.z * 2.0),
         ),
         (
             Vec3::new(area.half_size.x, 0.16, 0.0),
-            Vec3::new(0.22, 0.32, area.half_size.y * 2.0),
+            Vec3::new(0.22, 0.32, area.half_size.z * 2.0),
         ),
     ] {
         box_mesh(commands, meshes, &stone, position, size);
     }
 
     // Four vendor counters frame a clear central route to the raised performance area.
+    let counter = super::visuals::Counter::new(meshes, materials);
     for &center in &layout.stalls {
-        let (x, z) = (center.x, center.y);
-        box_mesh(
-            commands,
-            meshes,
-            &wood,
-            Vec3::new(x, 0.48, z),
-            Vec3::new(2.2, 0.90, 1.25),
-        );
-        box_mesh(
-            commands,
-            meshes,
-            &wood_light,
-            Vec3::new(x, 0.96, z),
-            Vec3::new(STALL_HALF_SIZE.x * 2.0, 0.12, STALL_HALF_SIZE.y * 2.0),
-        );
-        for offset in [-0.65, 0.0, 0.65] {
-            box_mesh(
-                commands,
-                meshes,
-                &produce,
-                Vec3::new(x + offset, 1.10, z),
-                Vec3::new(0.42, 0.18, 0.52),
-            );
-        }
-        model(commands, &assets.parasol, Vec3::new(x, 0.05, z), 5.3, 0.0);
+        commands
+            .spawn((
+                SandboxEntity,
+                Transform::from_translation(center),
+                Visibility::default(),
+            ))
+            .with_children(|parent| counter.spawn(parent));
+        model(commands, &assets.parasol, center + Vec3::Y * 0.05, 5.3, 0.0);
     }
     raised_stage(commands, meshes, &stone, &wood_light, &landing);
 
@@ -223,27 +199,25 @@ pub(super) fn build(
         ],
     );
     for &position in &layout.trees {
-        let (x, z) = (position.x, position.y);
-        model(commands, &assets.tree, Vec3::new(x, 0.0, z), 2.1, 0.0);
+        model(commands, &assets.tree, position, 2.1, 0.0);
     }
     for &position in &layout.lamps {
         let x = position.x;
         model(
             commands,
             &assets.lamp,
-            Vec3::new(x, 0.0, position.y),
+            position,
             4.0,
             if x < 0.0 { 0.0 } else { std::f32::consts::PI },
         );
     }
     for &position in &layout.benches {
-        let (x, z) = (position.x, position.y);
-        model(commands, &assets.bench, Vec3::new(x, 0.05, z), 3.0, 0.0);
+        model(commands, &assets.bench, position + Vec3::Y * 0.05, 3.0, 0.0);
     }
     model(
         commands,
         &assets.sign,
-        Vec3::new(layout.sign.x, 0.05, layout.sign.y),
+        layout.sign + Vec3::Y * 0.05,
         3.0,
         std::f32::consts::PI,
     );
@@ -345,7 +319,7 @@ mod tests {
         mut terrain: ResMut<Terrain>,
     ) {
         let area = PlayableArea {
-            half_size: Vec2::splat(AREA_HALF_SIZE),
+            half_size: Vec3::splat(AREA_HALF_SIZE),
             ..default()
         };
         let (_, shared_obstacles, shared_terrain) = civic_game::market_geometry();
@@ -397,15 +371,13 @@ mod tests {
             assert!(
                 transforms
                     .iter()
-                    .any(|transform| transform.translation.xz() == position
+                    .any(|transform| transform.translation.xz() == position.xz()
                         && transform.rotation.dot(Quat::from_rotation_y(yaw)).abs() > 0.9999),
                 "missing visual at {position} with yaw {yaw}"
             );
-            assert!(
-                obstacles
-                    .iter()
-                    .any(|obstacle| obstacle.center == position && obstacle.half_size == footprint)
-            );
+            assert!(obstacles.iter().any(|obstacle| obstacle.center
+                == position + Vec3::Y * footprint.y
+                && obstacle.bounds() == footprint));
         }
     }
 
@@ -416,7 +388,7 @@ mod tests {
             .init_resource::<Assets<StandardMaterial>>()
             .insert_resource(Time::<Fixed>::from_seconds(0.1))
             .insert_resource(PlayableArea {
-                half_size: Vec2::splat(AREA_HALF_SIZE),
+                half_size: Vec3::splat(AREA_HALF_SIZE),
                 ..default()
             })
             .add_plugins(MovementPlugin)
@@ -429,46 +401,46 @@ mod tests {
             .world_mut()
             .spawn((
                 Character,
-                Position(Vec2::new(5.5, -12.0)),
-                MoveIntent(-Vec2::Y),
+                Position(Vec3::new(5.5, 0., -12.0)),
+                MoveIntent(-Vec3::Z),
             ))
             .id();
 
         for _ in 0..49 {
             app.world_mut().run_schedule(FixedUpdate);
         }
-        assert!(app.world().get::<Position>(player).unwrap().0.y < -29.0);
-        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = -Vec2::X;
+        assert!(app.world().get::<Position>(player).unwrap().0.z < -29.0);
+        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = -Vec3::X;
         for _ in 0..32 {
             app.world_mut().run_schedule(FixedUpdate);
         }
         assert!(app.world().get::<Position>(player).unwrap().0.x < -5.5);
-        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec2::Y;
+        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec3::Z;
         for _ in 0..49 {
             app.world_mut().run_schedule(FixedUpdate);
         }
-        assert!(app.world().get::<Position>(player).unwrap().0.y > -12.1);
+        assert!(app.world().get::<Position>(player).unwrap().0.z > -12.1);
 
-        app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec2::new(0.0, -12.0);
-        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = -Vec2::Y;
+        app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::new(0.0, 0., -12.0);
+        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = -Vec3::Z;
         for _ in 0..30 {
             app.world_mut().run_schedule(FixedUpdate);
         }
         let stopped = app.world().get::<Position>(player).unwrap().0;
-        assert!(stopped.y > -16.5 && stopped.y < -15.5);
+        assert!(stopped.z > -16.5 && stopped.z < -15.5);
 
-        app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec2::new(0.0, -27.0);
+        app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::new(0.0, 0., -27.0);
         for _ in 0..26 {
             app.world_mut().run_schedule(FixedUpdate);
         }
-        assert!(app.world().get::<Position>(player).unwrap().0.y < -36.0);
+        assert!(app.world().get::<Position>(player).unwrap().0.z < -36.0);
 
-        app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec2::new(-16.0, -27.0);
+        app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::new(-16.0, 0., -27.0);
         for _ in 0..20 {
             app.world_mut().run_schedule(FixedUpdate);
         }
         let stopped_at_car = app.world().get::<Position>(player).unwrap().0;
-        assert!(stopped_at_car.y > -29.0 && stopped_at_car.y < -28.0);
+        assert!(stopped_at_car.z > -29.0 && stopped_at_car.z < -28.0);
     }
 
     #[test]
@@ -487,17 +459,17 @@ mod tests {
                 assert!(
                     a.max.x <= b.min.x
                         || b.max.x <= a.min.x
-                        || a.max.y <= b.min.y
-                        || b.max.y <= a.min.y
+                        || a.max.z <= b.min.z
+                        || b.max.z <= a.min.z
                 );
             }
         }
         for point in [
-            Vec2::new(6.0, -10.5),  // courtyard approach
-            Vec2::new(6.0, -20.0),  // lane between buildings
-            Vec2::new(0.0, -27.25), // outer sidewalk
-            Vec2::new(0.0, -32.0),  // pedestrian crossing
-            Vec2::new(1.0, -15.0),  // shop entrance approach
+            Vec3::new(6.0, 0., -10.5),  // courtyard approach
+            Vec3::new(6.0, 0., -20.0),  // lane between buildings
+            Vec3::new(0.0, 0., -27.25), // outer sidewalk
+            Vec3::new(0.0, 0., -32.0),  // pedestrian crossing
+            Vec3::new(1.0, 0., -15.0),  // shop entrance approach
         ] {
             assert!(
                 rects
@@ -506,11 +478,11 @@ mod tests {
                 "missing ground at {point}"
             );
         }
-        let ramp = Vec2::new(0.0, -4.5);
+        let ramp = Vec3::new(0.0, 0., -4.5);
         assert!(
             !rects
                 .iter()
-                .any(|rect| ramp.cmpgt(rect.min).all() && ramp.cmplt(rect.max).all())
+                .any(|rect| ramp.cmpge(rect.min).all() && ramp.cmple(rect.max).all())
         );
     }
 
@@ -525,7 +497,7 @@ mod tests {
         app.world_mut().run_schedule(Startup);
         let player = app
             .world_mut()
-            .spawn((Character, MoveIntent(-Vec2::Y)))
+            .spawn((Character, MoveIntent(-Vec3::Z)))
             .id();
         app.world_mut()
             .resource_mut::<Time<Fixed>>()
@@ -535,20 +507,20 @@ mod tests {
             app.world_mut().run_schedule(FixedUpdate);
         }
         let on_ramp = app.world().get::<Position>(player).unwrap().0;
-        let height = app.world().resource::<Terrain>().height_at(on_ramp);
+        let height = on_ramp.y;
         assert!(height > 0.0 && height < 0.9);
 
         for _ in 0..7 {
             app.world_mut().run_schedule(FixedUpdate);
         }
         let on_landing = app.world().get::<Position>(player).unwrap().0;
-        assert!((app.world().resource::<Terrain>().height_at(on_landing) - 0.9).abs() < 0.001);
-        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec2::Y;
+        assert!((on_landing.y - 0.9).abs() < 0.001);
+        app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec3::Z;
         for _ in 0..20 {
             app.world_mut().run_schedule(FixedUpdate);
         }
         let returned = app.world().get::<Position>(player).unwrap().0;
         assert!(returned.length() < 0.001);
-        assert_eq!(app.world().resource::<Terrain>().height_at(returned), 0.0);
+        assert_eq!(returned.y, 0.0);
     }
 }

@@ -12,7 +12,7 @@ use super::*;
 pub fn spawn_character(
     commands: &mut Commands,
     assets: &CharacterAssets,
-    position: Vec2,
+    position: Vec3,
 ) -> Entity {
     let owner = commands
         .spawn((
@@ -21,7 +21,7 @@ pub fn spawn_character(
             MoveIntent::default(),
             Velocity::default(),
             CharacterView,
-            Transform::from_xyz(position.x, 0.02, position.y),
+            Transform::from_translation(position + Vec3::Y * 0.02),
             Visibility::default(),
         ))
         .id();

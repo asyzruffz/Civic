@@ -7,7 +7,7 @@ pub use crate::entity::NetworkEntityId;
 pub struct MovementInput {
     /// Monotonically increasing within one connection.
     pub sequence: u64,
-    pub direction: [f32; 2],
+    pub direction: [f32; 3],
     pub run: bool,
 }
 
@@ -15,7 +15,7 @@ pub struct MovementInput {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CharacterState {
     pub entity: NetworkEntityId,
-    pub position: [f32; 2],
-    pub velocity: [f32; 2],
+    pub position: [f32; 3],
+    pub velocity: [f32; 3],
     pub running: bool,
 }

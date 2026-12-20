@@ -9,9 +9,12 @@ pub(super) fn move_characters(
     obstacles: Res<AreaObstacles>,
     scene_obstacles: Query<&AreaObstacle>,
     settings: Res<MovementSettings>,
+    terrain: Res<crate::Terrain>,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
-    let limit = (area.half_size - Vec2::splat(area.clearance_radius)).max(Vec2::ZERO);
+    let limit = (area.half_size
+        - Vec3::new(area.clearance_radius, BODY_HEIGHT, area.clearance_radius))
+    .max(Vec3::ZERO);
     for (mut position, intent, run, mut velocity) in &mut characters {
         let previous = position.0;
         let speed = if run.0 {
@@ -19,14 +22,45 @@ pub(super) fn move_characters(
         } else {
             settings.walk_speed
         };
-        let delta = intent.0.clamp_length_max(1.0) * speed * time.delta_secs();
-        position.0 = move_with_obstacles(
-            previous,
-            delta,
-            limit,
-            area.clearance_radius,
-            obstacles.0.iter().chain(&scene_obstacles),
-        );
-        velocity.0 = (position.0 - previous) / time.delta_secs().max(f32::EPSILON);
+        let dt = time.delta_secs();
+        if dt <= 0. {
+            continue;
+        }
+        // Feet follow the terrain. Gravity and solid surfaces determine vertical
+        // travel, so a network movement sample cannot lift a player through a ceiling.
+        let direction = Vec3::new(intent.0.x, 0., intent.0.z).clamp_length_max(1.);
+        let stride = direction * speed * dt;
+        let steps = (stride.length() / 0.2).ceil().clamp(1., 256.) as usize;
+        let mut fall = velocity.0.y.min(0.);
+        let mut feet = previous;
+        let solids = obstacles.0.iter().chain(&scene_obstacles);
+        for _ in 0..steps {
+            let mut motion = stride / steps as f32;
+            let floor = terrain.height_at(feet);
+            let next_floor = terrain.height_at(feet + motion);
+            if feet.y <= floor + 1e-4 {
+                motion.y = next_floor - feet.y;
+                fall = 0.;
+            }
+            let moved =
+                move_with_obstacles(feet, motion, limit, area.clearance_radius, solids.clone());
+            let ground = terrain.height_at(moved);
+            if moved.y + 1e-4 < ground && next_floor > floor {
+                break;
+            }
+            feet = moved;
+            let step = dt / steps as f32;
+            fall -= 9.81 * step;
+            let drop = (fall * step).max(ground - feet.y);
+            feet = move_with_obstacles(
+                feet,
+                Vec3::Y * drop,
+                limit,
+                area.clearance_radius,
+                solids.clone(),
+            );
+        }
+        position.0 = feet;
+        velocity.0 = (feet - previous) / dt;
     }
 }

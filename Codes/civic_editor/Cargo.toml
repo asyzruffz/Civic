@@ -1,0 +1,12 @@
+[package]
+name = "civic_editor"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bevy = { workspace = true, features = ["3d", "ui", "png", "bevy_feathers", "bevy_gltf", "bevy_gizmos_render"] }
+civic_client = { path = "../civic_client" }
+civic_game = { path = "../civic_game" }
+
+[lints]
+workspace = true

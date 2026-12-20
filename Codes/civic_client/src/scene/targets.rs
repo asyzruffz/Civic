@@ -23,7 +23,7 @@ pub(super) fn spawn_targets(
                 target.interactable,
                 Mesh3d(meshes.add(Cuboid::new(1.3, 1.5, 0.2))),
                 MeshMaterial3d(materials.add(Color::srgb(0.45, 0.25, 0.1))),
-                Transform::from_xyz(position.x, 0.75, position.y),
+                Transform::from_translation(position + Vec3::Y * 0.75),
             ));
         }
     }

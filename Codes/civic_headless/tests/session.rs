@@ -136,7 +136,7 @@ fn read_messages(
         for state in receiver.receive() {
             observed.moved |= state.position[0] > 0.05;
             observed.near_target |= state.position[0] > 2.0;
-            observed.stopped |= observed.near_target && state.velocity == [0.0, 0.0];
+            observed.stopped |= observed.near_target && state.velocity == [0.0, 0.0, 0.0];
         }
     }
     for mut receiver in &mut replies {
@@ -226,9 +226,9 @@ fn child_server_handles_gameplay_and_shutdown() {
         if client.world().get::<Connected>(link).is_some() {
             sequence += 1;
             let direction = if client.world().resource::<Observed>().near_target {
-                [0.0, 0.0]
+                [0.0, 0.0, 0.0]
             } else {
-                [1.0, 0.0]
+                [1.0, 0.0, 0.0]
             };
             if client.world().resource::<Observed>().bad_value_rejected
                 && !client.world().resource::<Observed>().near_target

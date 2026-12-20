@@ -12,7 +12,7 @@ A designer can place four copies of a stall, a generator can fill a row of pitch
 
 Use the [Bevy 0.20.1 world serialization API](https://docs.rs/bevy_world_serialization/0.20.1/bevy_world_serialization/). The built-in loader reads `.scn.ron` into `Handle<DynamicWorld>`. A Bevy resource can track active instances and their handles. Keep the file's own `resources` map empty because [writing a dynamic world](https://github.com/bevyengine/bevy/blob/v0.20.1/crates/bevy_world_serialization/src/dynamic_world.rs) can overwrite destination resources.
 
-Each document contains one metadata entity with `SceneInfo` (stable key, format version, district or micro scene) and entities with local IDs. A district supplies area bounds and arrival markers. A micro scene describes a group relative to its own origin. The following single-placement example comes from a Bevy serialization experiment, with the district metadata outside the excerpt.
+Each document contains one metadata entity with `SceneInfo` (stable key, format version, optional bounds) and entities with local IDs. Scenes may have bounds and any number of spawn points. Each scene describes entities relative to its own origin. The following single-placement example comes from a Bevy serialization experiment, with the district metadata outside the excerpt.
 
 ```ron
 (
@@ -22,9 +22,9 @@ Each document contains one metadata entity with `SceneInfo` (stable key, format 
       components: {
         "civic::scene::LocalId": ("west-01"),
         "civic::scene::Placement": (
-          x: -6.4,
-          z: -4.6,
-          quarter_turns: 1,
+          translation: (-6.4, 0.0, -4.6),
+          rotation_degrees: (0.0, 90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::SceneRef": (
           key: "market.stall",
@@ -43,7 +43,7 @@ Register the same authored types in the game, editor and server using `Component
 
 | Authored data | Meaning at runtime |
 | --- | --- |
-| `LocalId`, `Placement` | Identity and local XZ pose. Use world units, Y up, positive rotation around +Y. Quarter turns preserve the current axis-aligned collision model. |
+| `LocalId`, `Placement` | Identity and local XYZ translation, Euler angles in degrees and per-axis scale. Use world units and Y up. |
 | `SceneRef` | Linked child with its own identity and lifetime. Its placement specifies the child origin. |
 | `SolidBox`, `Landing`, `Doorway` | Derive collision, heights, ramps, railings, paths and camera occlusion from shared dimensions. |
 | `PlayerSpawn`, `InteractionPoint` | Arrival and interaction parameters. The server owns character creation, target selection and dialogue resolution. |
@@ -72,7 +72,7 @@ Districts/alder-market.scn.ron
 
 For example, a Market Day rule requests `market.stall` in a free courtyard slot, then uses the returned instance ID to attach a vendor at its `vendor` socket. Closing the event releases the stall and its owned decorations. A resident who continues to exist after the event stays owned by the district and only references the socket while working there.
 
-- Compose child world position as `parent position + rotate(parent yaw, child position)`. Add turns modulo four. Rotate collision offsets and swap box half-extents on odd turns. Compute world-space gameplay coordinates explicitly because Civic movement reads `Position` and `AreaObstacles`. Apply each transform once to visuals.
+- Multiply parent and local affine transforms. Keep the full world matrix to preserve shear when nonuniform scale precedes child rotation. Transform the box center and all three half edges. Movement and spawn validation test the same 3D volume. Apply each transform once to visuals.
 - Resolve the reference graph before activation. Track the active recursion path to detect cycles while allowing repeated siblings. Bound nesting and total expanded entities. Report the reference chain for missing keys, incompatible scene kinds, invalid socket types or limits.
 - Keep variation explicit. A stall can expose an awning palette and a vendor socket. Validate parameter values and socket compatibility. Editing one placement changes its pose or supported parameters. Editing the source changes the template.
 
@@ -97,7 +97,7 @@ Use the same lifecycle for district startup and additions to a running district.
 | --- | --- |
 | Request | Record the ticket and parent generation. Deduplicate asset loads by key and keep each placement independent. |
 | Load | Use `AssetServer` and `WorldSerializationPlugin`. Follow Civic's logical references explicitly. Track required model dependencies on the client and in preview. A string key by itself creates no Bevy dependency. |
-| Validate | Check reflected types, empty resources, schema version, IDs, references, placement constraints and full expansion. Verify one clear arrival for the initial district. Prepare spatial changes before touching active gameplay. |
+| Validate | Check reflected types, empty resources, schema version, IDs, references, placement constraints and full expansion. Choose a clear spawn when starting a session. Prepare spatial changes before touching active gameplay. |
 | Instantiate | In an exclusive system, call `DynamicWorld::write_to_world_with` with a **fresh entity map for each occurrence**. Attach the resulting authored entities to an instance root and index local IDs. Track every created entity immediately, including entries in the map on error. |
 | Activate | Resolve links, derive runtime components, then publish the complete group. On the server commit before movement in `FixedUpdate`. On the client attach GLB `WorldAssetRoot` children and show the group when its required visuals are ready. |
 | Release | Cancel pending descendants, remove owned spatial entries and links, despawn the owned hierarchy, clear maps and drop strong handles. Removing one stall leaves its siblings active. |
@@ -108,7 +108,7 @@ A write can fail after creating entities. Restrict preparation to inert authored
 
 ### Simulation and session integration
 
-Keep obstacle and terrain contributions scoped to their instance. The [movement step](../../Codes/civic_game/src/movement/step.rs) queries entity-owned `AreaObstacle` components alongside the static `AreaObstacles` resource. A released hierarchy takes its obstacles with it. Keep one active district per simulation world until spatial queries are scoped to district copies. Check late placements against character clearance before activation.
+Keep obstacle and terrain contributions scoped to their instance. The [movement step](../../Codes/civic_game/src/movement/step.rs) queries entity-owned `AreaObstacle` components alongside the static `AreaObstacles` resource. A released hierarchy takes its obstacles with it. Keep one active district per simulation world until spatial queries are scoped to district copies. Session rules can check placement clearance before activation.
 
 Configure the headless executable with asset loading and world serialization alongside its minimal plugins. Keep rendering, UI, glTF loading and window setup in graphical executables. The serialization crate itself depends on camera and transform types. Check the headless dependency tree separately and test startup with gameplay files alone.
 

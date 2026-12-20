@@ -5,7 +5,30 @@ use bevy::{
     prelude::*,
     world_serialization::{DynamicWorld, DynamicWorldBuilder, WorldFilter},
 };
+use serde::de::DeserializeSeed;
 use std::collections::HashSet;
+
+/// Editable authored entities, isolated from the running world and its descendants.
+pub struct SceneDocument {
+    pub world: World,
+    pub metadata: Entity,
+    pub entities: Vec<Entity>,
+}
+
+impl SceneDocument {
+    pub fn info(&self) -> &SceneInfo {
+        self.world
+            .get::<SceneInfo>(self.metadata)
+            .expect("document metadata")
+    }
+
+    pub fn serialize(&self, schema: &SceneSchema) -> Result<String, SceneError> {
+        schema.serialize(
+            &self.world,
+            std::iter::once(self.metadata).chain(self.entities.iter().copied()),
+        )
+    }
+}
 
 #[derive(Resource)]
 pub struct SceneSchema {
@@ -28,10 +51,31 @@ pub(super) struct Item {
     pub placement: Placement,
     pub reference: Option<String>,
     pub solid: Option<SolidBox>,
-    pub arrival: bool,
 }
 
 impl SceneSchema {
+    /// Parse a single document from disk or an undo snapshot using Bevy's world format.
+    pub fn deserialize(
+        &self,
+        mut server: &AssetServer,
+        text: &str,
+        path: &str,
+    ) -> Result<SceneDocument, SceneError> {
+        let mut reader = ron::de::Deserializer::from_str(text)
+            .map_err(|e| SceneError::new(path, e.to_string()))?;
+        let scene = bevy::world_serialization::serde::WorldDeserializer {
+            type_registry: &self.registry.read(),
+            load_from_path: &mut server,
+        }
+        .deserialize(&mut reader)
+        .map_err(|e| SceneError::new(path, reader.span_error(e).to_string()))?;
+        reader
+            .end()
+            .map_err(|e| SceneError::new(path, reader.span_error(e).to_string()))?;
+        let (_, document) = self.read(&scene, path)?;
+        Ok(document)
+    }
+
     pub(super) fn register(app: &mut App) -> Self {
         let mut allowed = WorldFilter::deny_all();
         macro_rules! include_types {
@@ -42,7 +86,6 @@ impl SceneSchema {
                 )*
             }
         }
-        app.register_type::<SceneKind>();
         include_types!(
             SceneInfo,
             LocalId,
@@ -109,6 +152,14 @@ impl SceneSchema {
     /// Check the allowlist before any reflected write, including the isolated
     /// scratch world used to validate typed fields.
     pub(super) fn inspect(&self, scene: &DynamicWorld, path: &str) -> Result<Document, SceneError> {
+        self.read(scene, path).map(|(definition, _)| definition)
+    }
+
+    fn read(
+        &self,
+        scene: &DynamicWorld,
+        path: &str,
+    ) -> Result<(Document, SceneDocument), SceneError> {
         if !scene.resources.is_empty() {
             return Err(SceneError::new(path, "scene resources must be empty"));
         }
@@ -150,17 +201,18 @@ impl SceneSchema {
                         format!("invalid key or unsupported version in {metadata:?}"),
                     ));
                 }
-                if let SceneKind::District { half_size } = metadata.kind
-                    && (!half_size.is_finite() || half_size.min_element() <= 0.0)
+                if metadata
+                    .bounds
+                    .is_some_and(|v| !v.is_finite() || v.min_element() <= 0.)
                 {
-                    return Err(SceneError::new(path, "invalid district half_size"));
+                    return Err(SceneError::new(path, "invalid scene bounds"));
                 }
-                info = Some(metadata.clone());
+                info = Some((metadata.clone(), entity.id()));
             } else {
                 items.push(Item::read(entity, entry.entity, path)?);
             }
         }
-        let info = info.ok_or_else(|| SceneError::new(path, "missing SceneInfo"))?;
+        let (info, metadata) = info.ok_or_else(|| SceneError::new(path, "missing SceneInfo"))?;
         items.sort_by(|a, b| a.id.cmp(&b.id));
         if let Some(pair) = items.windows(2).find(|pair| pair[0].id == pair[1].id) {
             return Err(SceneError::new(
@@ -168,14 +220,18 @@ impl SceneSchema {
                 format!("duplicate LocalId {}", pair[0].id),
             ));
         }
-        let arrivals = items.iter().filter(|item| item.arrival).count();
-        if arrivals != usize::from(matches!(info.kind, SceneKind::District { .. })) {
-            return Err(SceneError::new(
-                path,
-                "districts require one PlayerSpawn, micro scenes require zero",
-            ));
+        let entities = items.iter().map(|item| map[&item.file_id]).collect();
+        for (key, entity) in map {
+            scratch.entity_mut(entity).insert(FileEntity(key));
         }
-        Ok(Document { info, items })
+        Ok((
+            Document { info, items },
+            SceneDocument {
+                world: scratch,
+                metadata,
+                entities,
+            },
+        ))
     }
 }
 
@@ -220,7 +276,6 @@ impl Item {
             placement,
             reference,
             solid,
-            arrival: entity.contains::<PlayerSpawn>(),
         })
     }
 }

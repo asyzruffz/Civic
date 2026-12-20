@@ -28,7 +28,7 @@ fn console_speed_updates_authoritative_movement() {
         .resource_mut::<crate::console::ConsoleState>()
         .debug = true;
     crate::console::execute("set walk.speed 8", app.world_mut());
-    let player = app.world_mut().spawn((Character, MoveIntent(Vec2::X))).id();
+    let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
         .advance_by(Duration::from_millis(100));
@@ -48,7 +48,7 @@ fn direct_speed_changes_remain_authoritative_and_visible_in_console() {
     app.world_mut()
         .resource_mut::<MovementSettings>()
         .walk_speed = 7.0;
-    let player = app.world_mut().spawn((Character, MoveIntent(Vec2::X))).id();
+    let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
         .advance_by(Duration::from_millis(100));

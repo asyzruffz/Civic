@@ -24,7 +24,7 @@ pub(super) fn apply_input(
     }
     state.age += time.delta();
     if state.age >= INPUT_TIMEOUT {
-        state.direction = Vec2::ZERO;
+        state.direction = Vec3::ZERO;
         state.run = false;
     }
     direction.0 = state.direction;

@@ -18,6 +18,7 @@ mod title_screen;
 
 pub use app_info::NAME;
 use bevy::prelude::*;
+pub use scene::SceneVisualsPlugin;
 
 /// Client feature composition; the executable supplies engine and presentation resources.
 pub struct CivicClientPlugin {
@@ -28,7 +29,7 @@ impl Plugin for CivicClientPlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
-            civic_game::CivicScenePlugin,
+            (civic_game::CivicScenePlugin, SceneVisualsPlugin),
             input::PlayerInputPlugin,
             civic_game::SimulationPlugin,
             interaction::InteractionPlugin,

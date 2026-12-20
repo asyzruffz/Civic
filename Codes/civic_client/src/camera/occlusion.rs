@@ -1,7 +1,7 @@
 //! Keep the controlled character visible when scenery crosses the camera view.
 use super::{ControlledCamera, OrbitCamera};
 use bevy::prelude::*;
-use civic_game::{Position, Terrain};
+use civic_game::Position;
 use std::collections::HashMap;
 
 const OBSTRUCTION_OPACITY: f32 = 0.3;
@@ -22,7 +22,6 @@ pub(super) fn fade_obstructions(
     mut commands: Commands,
     cameras: Query<&OrbitCamera, With<ControlledCamera>>,
     targets: Query<&Position>,
-    terrain: Res<Terrain>,
     scenery: Query<(Entity, &Transform, &CameraOccluder)>,
     parents: Query<&ChildOf>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -46,11 +45,7 @@ pub(super) fn fade_obstructions(
             let Ok(position) = targets.get(camera.target) else {
                 return false;
             };
-            let target = Vec3::new(
-                position.0.x,
-                terrain.height_at(position.0) + camera.target_height,
-                position.0.y,
-            );
+            let target = position.0 + Vec3::Y * camera.target_height;
             let origin = target
                 + Vec3::new(
                     camera.yaw.sin() * camera.distance,
@@ -153,7 +148,7 @@ mod tests {
     #[test]
     fn obstruction_is_translucent_and_restores_shared_material_when_camera_rotates() {
         let mut app = App::new();
-        app.init_resource::<Terrain>()
+        app.init_resource::<civic_game::Terrain>()
             .init_resource::<Assets<StandardMaterial>>()
             .add_systems(Update, fade_obstructions);
         let original = app
@@ -163,7 +158,7 @@ mod tests {
                 base_color: Color::srgba(0.3, 0.5, 0.7, 0.8),
                 ..default()
             });
-        let player = app.world_mut().spawn(Position(Vec2::ZERO)).id();
+        let player = app.world_mut().spawn(Position(Vec3::ZERO)).id();
         let camera = app
             .world_mut()
             .spawn((ControlledCamera, OrbitCamera::new(player)))

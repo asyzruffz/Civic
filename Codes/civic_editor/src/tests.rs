@@ -1,0 +1,329 @@
+use crate::{
+    document::{Codec, Library},
+    inspector::{Edit, Field},
+};
+use bevy::{asset::AssetPlugin, prelude::*};
+use civic_game::{
+    CivicScenePlugin, Placement, SceneError, SceneInstance, ScenePose, SceneRequest, SolidBox,
+};
+use std::{
+    fs,
+    path::PathBuf,
+    sync::atomic::{AtomicU32, Ordering},
+    time::{Duration, Instant},
+};
+
+const ROW: &str = include_str!("../../../Assets/Scenes/Market/row.scn.ron");
+const STALL: &str = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
+
+#[test]
+fn quick_undo_survives_key_release_in_the_same_frame() {
+    use crate::controls::{Action, shortcuts};
+    let mut app = App::new();
+    let mut keys = ButtonInput::default();
+    keys.press(KeyCode::ControlLeft);
+    keys.press(KeyCode::KeyZ);
+    keys.release(KeyCode::KeyZ);
+    keys.release(KeyCode::ControlLeft);
+    app.insert_resource(keys)
+        .init_resource::<bevy::input_focus::InputFocus>()
+        .add_message::<bevy::window::WindowCloseRequested>()
+        .add_message::<Action>()
+        .add_systems(Update, shortcuts);
+    app.update();
+    let mut actions = app.world_mut().resource_mut::<Messages<Action>>();
+    assert!(matches!(actions.drain().next(), Some(Action::Undo)));
+}
+
+struct Fixture {
+    root: PathBuf,
+    app: App,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        static SEQ: AtomicU32 = AtomicU32::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "civic-editor-{}-{}",
+            std::process::id(),
+            SEQ.fetch_add(1, Ordering::Relaxed)
+        ));
+        let folder = root.join("Scenes/Market");
+        fs::create_dir(&root).unwrap();
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("row.scn.ron"), ROW).unwrap();
+        fs::write(folder.join("stall.scn.ron"), STALL).unwrap();
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            AssetPlugin {
+                file_path: root.display().to_string(),
+                ..default()
+            },
+            CivicScenePlugin,
+        ));
+        app.finish();
+        app.cleanup();
+        Self { root, app }
+    }
+
+    fn row(&self) -> PathBuf {
+        self.root.join("Scenes/Market/row.scn.ron")
+    }
+
+    fn codec(&self) -> Codec<'_> {
+        Codec {
+            schema: self.app.world().resource(),
+            server: self.app.world().resource(),
+        }
+    }
+
+    fn load(&self) -> Library {
+        let mut lib = Library::default();
+        lib.load(&self.row(), &self.codec()).unwrap();
+        lib
+    }
+
+    fn edit(&self, lib: &mut Library, edit: Edit) -> Result<(), String> {
+        lib.edit(&self.codec(), |doc, sel| edit.apply(doc, sel))
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+
+#[test]
+fn move_undo_save_and_spawn_the_same_linked_footprint() {
+    let mut f = Fixture::new();
+    let mut lib = f.load();
+    assert_eq!(lib.selected, "east");
+    assert_eq!(lib.members.len(), 8);
+    lib.save(&f.codec()).unwrap();
+    assert_eq!(fs::read_to_string(f.row()).unwrap(), ROW);
+    f.edit(
+        &mut lib,
+        Edit::Transform(Placement {
+            translation: Vec3::X * 8.5,
+            ..default()
+        }),
+    )
+    .unwrap();
+    lib.history(&f.codec(), false).unwrap();
+    assert!(!lib.active().unwrap().dirty());
+    lib.history(&f.codec(), true).unwrap();
+    assert!(lib.active().unwrap().dirty());
+    lib.save(&f.codec()).unwrap();
+    assert_eq!(
+        fs::read_to_string(f.row()).unwrap(),
+        ROW.replace("(6.4,", "(8.5,")
+    );
+    let mut reopened = f.load();
+    reopened.selected = "east/counter".into();
+    let item = reopened.member().unwrap();
+    let expected = reopened
+        .entity(item)
+        .get::<SolidBox>()
+        .unwrap()
+        .obstacle(item.pose);
+    assert_eq!(expected.center.x, 8.5);
+
+    let ticket = f
+        .app
+        .world_mut()
+        .spawn(SceneRequest::new("market.row", Placement::default()))
+        .id();
+    let start = Instant::now();
+    loop {
+        f.app.update();
+        let world = f.app.world();
+        assert!(world.get::<SceneError>(ticket).is_none());
+        if world.get::<SceneInstance>(ticket).is_some() {
+            break;
+        }
+        assert!(start.elapsed() < Duration::from_secs(5));
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let world = f.app.world_mut();
+    let mut counters = world.query::<(&ScenePose, &SolidBox)>();
+    assert!(counters.iter(world).any(|(pose, shape)| {
+        let live = shape.obstacle(pose.0);
+        live.center == expected.center && live.half_axes == expected.half_axes
+    }));
+}
+
+#[test]
+fn source_edits_refresh_both_copies_and_preserve_parent_history() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    f.edit(
+        &mut lib,
+        Edit::Fields(vec![(Field::Rotation(1), "90".into())]),
+    )
+    .unwrap();
+    lib.open("market.stall").unwrap();
+    f.edit(&mut lib, Edit::Fields(vec![(Field::Half(0), "1.5".into())]))
+        .unwrap();
+    lib.save(&f.codec()).unwrap();
+    lib.open("market.row").unwrap();
+    assert!(
+        lib.member()
+            .unwrap()
+            .pose
+            .rotation()
+            .abs_diff_eq(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2), 1e-5)
+    );
+    assert_eq!(
+        lib.members
+            .iter()
+            .filter(|item| lib
+                .entity(item)
+                .get::<SolidBox>()
+                .is_some_and(|shape| shape.half_size.x == 1.5))
+            .count(),
+        2
+    );
+    lib.history(&f.codec(), false).unwrap();
+    assert!(!lib.active().unwrap().dirty());
+    assert_eq!(fs::read_to_string(f.row()).unwrap(), ROW);
+}
+
+#[test]
+fn invalid_edits_leave_document_selection_and_history_intact() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    for (field, value) in [
+        (Field::Id, "west"),
+        (Field::Translation(0), "NaN"),
+        (Field::Scale(1), "0"),
+        (Field::Rotation(2), "inf"),
+        (Field::Link, "market.row"),
+        (Field::Link, "unknown"),
+    ] {
+        assert!(
+            f.edit(&mut lib, Edit::Fields(vec![(field, value.into())]))
+                .is_err()
+        );
+        assert_eq!(lib.selected, "east");
+        assert_eq!(lib.members.len(), 8);
+        assert!(!lib.active().unwrap().can_undo());
+    }
+    lib.selected = "east/counter".into();
+    assert!(f.edit(&mut lib, Edit::Delete).is_err());
+    assert!(!lib.active().unwrap().dirty());
+}
+
+#[test]
+fn inserting_and_deleting_a_link_preserves_surviving_keys() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    f.edit(&mut lib, Edit::New(Some("market.stall".into())))
+        .unwrap();
+    assert_eq!(lib.members.len(), 12);
+    f.edit(&mut lib, Edit::Duplicate).unwrap();
+    assert_eq!(lib.members.len(), 16);
+    f.edit(&mut lib, Edit::Delete).unwrap();
+    lib.selected = "stall-01".into();
+    f.edit(&mut lib, Edit::Delete).unwrap();
+    assert!(!lib.active().unwrap().dirty());
+}
+
+#[test]
+fn save_refuses_to_overwrite_external_changes() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    f.edit(
+        &mut lib,
+        Edit::Fields(vec![(Field::Rotation(1), "-90".into())]),
+    )
+    .unwrap();
+    let external = format!("// Author note\n{ROW}");
+    fs::write(f.row(), &external).unwrap();
+    assert!(lib.save(&f.codec()).unwrap_err().contains("External edits"));
+    assert!(lib.active().unwrap().dirty());
+    assert_eq!(fs::read_to_string(f.row()).unwrap(), external);
+    assert_eq!(fs::read_dir(f.row().parent().unwrap()).unwrap().count(), 2);
+}
+
+#[test]
+fn new_micro_scene_round_trips_xyz_fields_and_keeps_other_edits() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    f.edit(&mut lib, Edit::Duplicate).unwrap();
+    let path = f.row().with_file_name("roof.scn.ron");
+    lib.create(&f.codec(), &path).unwrap();
+    assert!(!path.exists());
+    f.edit(&mut lib, Edit::New(Some("market.stall".into())))
+        .unwrap();
+    f.edit(
+        &mut lib,
+        Edit::Fields(vec![
+            (Field::Translation(1), "4.5".into()),
+            (Field::Rotation(0), "30".into()),
+            (Field::Rotation(2), "75".into()),
+            (Field::Scale(1), "2".into()),
+        ]),
+    )
+    .unwrap();
+    lib.save(&f.codec()).unwrap();
+    assert!(lib.files["market.row"].dirty());
+    let mut reopened = Library::default();
+    reopened.open_path(&f.codec(), &path).unwrap();
+    let member = reopened.member().unwrap();
+    let local = reopened.entity(member).get::<Placement>().unwrap();
+    assert_eq!(local.translation, Vec3::Y * 4.5);
+    assert_eq!(local.rotation_degrees, Vec3::new(30., 0., 75.));
+    assert_eq!(local.scale, Vec3::new(1., 2., 1.));
+    assert_eq!(reopened.members.len(), 4);
+    assert!(reopened.create(&f.codec(), &path).is_err());
+}
+
+#[test]
+fn new_district_has_a_spawn_and_first_save_respects_conflicts() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let path = f.row().with_file_name("district.scn.ron");
+    lib.create(&f.codec(), &path).unwrap();
+
+    fs::write(&path, "created externally").unwrap();
+    assert!(lib.save(&f.codec()).is_err());
+    assert_eq!(fs::read_to_string(path).unwrap(), "created externally");
+    assert!(lib.active().unwrap().dirty());
+}
+
+#[test]
+fn scene_accepts_multiple_spawn_components_and_optional_bounds() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let path = f.row().with_file_name("new.scn.ron");
+    lib.create(&f.codec(), &path).unwrap();
+    lib.edit(&f.codec(), |doc, _| {
+        doc.world
+            .get_mut::<civic_game::SceneInfo>(doc.metadata)
+            .unwrap()
+            .bounds = Some(Vec3::new(8., 9., 10.));
+        Ok(())
+    })
+    .unwrap();
+    for _ in 0..2 {
+        f.edit(&mut lib, Edit::New(None)).unwrap();
+        f.edit(&mut lib, Edit::ToggleSpawn).unwrap();
+    }
+    lib.save(&f.codec()).unwrap();
+    let mut opened = Library::default();
+    opened.open_path(&f.codec(), &path).unwrap();
+    assert_eq!(
+        opened.active().unwrap().doc.info().bounds,
+        Some(Vec3::new(8., 9., 10.))
+    );
+    assert_eq!(
+        opened
+            .members
+            .iter()
+            .filter(|m| opened.entity(m).contains::<civic_game::PlayerSpawn>())
+            .count(),
+        2
+    );
+}

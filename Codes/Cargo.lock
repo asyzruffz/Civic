@@ -2670,10 +2670,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "civic_editor"
+version = "0.4.0"
+dependencies = [
+ "bevy",
+ "civic_client",
+ "civic_game",
+]
+
+[[package]]
 name = "civic_game"
 version = "0.4.0"
 dependencies = [
  "bevy",
+ "ron",
+ "serde",
 ]
 
 [[package]]

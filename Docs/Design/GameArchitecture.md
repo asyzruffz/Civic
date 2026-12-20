@@ -6,7 +6,7 @@
 
 Organize code around shared game simulation, client presentation, and application composition. Iterations select which features to deliver within these boundaries. The walking sandbox is the first use of the movement and world systems, not a separate game architecture.
 
-The workspace contains `civic`, `civic_game`, `civic_client`, `civic_ui`, `civic_headless`, `civic_server`, and `civic_protocol`.
+The workspace contains `civic`, `civic_game`, `civic_client`, `civic_ui`, `civic_editor`, `civic_headless`, `civic_server`, and `civic_protocol`.
 
 ## Workspace and dependencies
 
@@ -16,11 +16,12 @@ The workspace contains `civic`, `civic_game`, `civic_client`, `civic_ui`, `civic
 | `civic_game` | Library of shared domain types, ECS components, rules, and simulation plugins. Depends on the required non-rendering Bevy facilities, never on client UI or server infrastructure. | Existing walking simulation; expand by feature. |
 | `civic_client` | Client library: application screens and flow, input mapping, camera, rendering, animation, audio, and game-specific HUD. Depends on `civic_ui` and `civic_game`. | Existing title screen and walking sandbox; expand by feature. |
 | `civic_ui` | Reusable UI components, theme, and assets. Contains no gameplay rules or application flow. | Existing; continue using its showcase as the visual reference. |
+| `civic_editor` | Standalone [scene editor](../Implementations/Assets.md#scene-editor) using the `civic_game` scene schema and `civic_client` visual preview plugin. | Edits and validates linked scene documents. |
 | `civic_headless` | Server executable: process configuration, headless engine setup, and server/plugin composition. | Runs the single-player session. |
 | `civic_server` | Server library: authority checks, transport integration, and world operations. Depends on `civic_game`. | Owns the market simulation and session requests. |
 | `civic_protocol` | Shared wire contracts and protocol versioning for commands, replies, and character state. | Used by the Lightyear client and server adapters. |
 
-Dependency direction is from applications and adapters toward shared rules. `civic_game` does not depend on `civic_client`, `civic_server`, or `civic_protocol`; adapters translate external requests into game operations. `civic_ui` remains independent of `civic_game`. Neither executable owns feature systems. Introduce future crates when their functionality is implemented.
+Dependency direction is from applications and adapters toward shared rules. `civic_game` does not depend on `civic_client`, `civic_server`, or `civic_protocol`. Adapters translate external requests into game operations. `civic_ui` remains independent of `civic_game`. The client and server executables compose the gameplay plugins. Introduce future crates when their functionality is implemented.
 
 Title-screen behavior and client metadata live in `civic_client`, with the executable's displayed version passed through plugin configuration. Showcase composition lives alongside the UI library as a runnable example. Asset-root and window configuration remain in the client executable.
 

@@ -17,7 +17,7 @@ use lightyear::prelude::*;
 
 /// Increment when the interpretation of the protocol changes incompatibly
 /// compared to the previous version.
-pub const PROTOCOL_VERSION: u32 = 1;
+pub const PROTOCOL_VERSION: u32 = 2;
 
 /// Registers the shared message types after Lightyear's client or server plugins.
 pub struct CivicProtocolPlugin;

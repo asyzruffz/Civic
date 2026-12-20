@@ -24,9 +24,8 @@ impl OrbitCamera {
         }
     }
 
-    pub fn world_direction(&self, axis: Vec2) -> Vec2 {
-        let (sin, cos) = self.yaw.sin_cos();
-        Vec2::new(cos * axis.x + sin * axis.y, -sin * axis.x + cos * axis.y)
+    pub fn world_direction(&self, axis: Vec3) -> Vec3 {
+        Quat::from_rotation_y(self.yaw) * axis
     }
 }
 

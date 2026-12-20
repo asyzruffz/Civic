@@ -90,7 +90,7 @@ fn loopback_client_can_move_server_character() {
             {
                 sender.send::<MovementChannel>(MovementInput {
                     sequence,
-                    direction: [1.0, 0.0],
+                    direction: [1.0, 0.0, 0.0],
                     run: false,
                 });
             }

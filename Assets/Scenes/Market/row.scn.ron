@@ -5,9 +5,9 @@
       components: {
         "civic::scene::LocalId": ("east"),
         "civic::scene::Placement": (
-          x: 6.4,
-          z: 0.0,
-          quarter_turns: 0,
+          translation: (6.4, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::SceneRef": (
           key: "market.stall",
@@ -18,9 +18,9 @@
       components: {
         "civic::scene::LocalId": ("west"),
         "civic::scene::Placement": (
-          x: -6.4,
-          z: 0.0,
-          quarter_turns: 0,
+          translation: (-6.4, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::SceneRef": (
           key: "market.stall",
@@ -32,7 +32,7 @@
         "civic::scene::SceneInfo": (
           key: "market.row",
           version: 1,
-          kind: Micro,
+          bounds: None,
         ),
       },
     ),

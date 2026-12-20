@@ -34,15 +34,15 @@ fn focus_loss_and_ui_press_clear_held_controls() {
         .resource_mut::<AccumulatedMouseMotion>()
         .delta = Vec2::new(20.0, 0.0);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::NEG_Z);
     assert_eq!(app.world().resource::<PlayerInput>().orbit_delta, -20.0);
     app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::ZERO);
     app.world_mut().get_mut::<Window>(window).unwrap().focused = true;
     app.world_mut().spawn((Hovered::default(), Pressed));
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::ZERO);
     assert_eq!(app.world().resource::<PlayerInput>().orbit_delta, 0.0);
 }
 
@@ -71,12 +71,12 @@ fn remapped_action_drives_movement_and_conflicts_are_rejected() {
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::KeyW);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::ZERO);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::ArrowUp);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::NEG_Z);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::ShiftRight);
@@ -117,17 +117,17 @@ fn dialogue_blocks_held_movement_until_closed() {
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::KeyW);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::NEG_Z);
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
         .set(InputBlocker::Dialogue, true);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::ZERO);
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
         .set(InputBlocker::Dialogue, false);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::NEG_Z);
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn blocking_set_runs_before_sampling_and_controls() {
         )
         .add_systems(
             PreUpdate,
-            (|input: Res<PlayerInput>| assert_eq!(input.movement, Vec2::ZERO))
+            (|input: Res<PlayerInput>| assert_eq!(input.movement, Vec3::ZERO))
                 .in_set(ControlSystems::Character),
         );
     app.world_mut().spawn((
@@ -157,14 +157,14 @@ fn blocking_set_runs_before_sampling_and_controls() {
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::KeyW);
-    app.world_mut().resource_mut::<PlayerInput>().movement = Vec2::X;
+    app.world_mut().resource_mut::<PlayerInput>().movement = Vec3::X;
     app.update();
     assert!(
         app.world()
             .resource::<GameplayInputBlocked>()
             .contains(InputBlocker::Dialogue)
     );
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::ZERO);
 }
 
 #[test]
@@ -195,10 +195,10 @@ fn overlapping_blockers_keep_movement_blocked_until_all_close() {
         assert!(blocked.contains(InputBlocker::PauseMenu));
     }
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::ZERO);
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
         .set(InputBlocker::PauseMenu, false);
     app.update();
-    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::NEG_Z);
 }

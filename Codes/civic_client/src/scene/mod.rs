@@ -1,6 +1,9 @@
 mod market;
 mod scene;
 mod targets;
+mod visuals;
+
+pub use visuals::SceneVisualsPlugin;
 
 use crate::flow::Screen;
 use bevy::prelude::*;

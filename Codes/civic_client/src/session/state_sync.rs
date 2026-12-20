@@ -30,8 +30,8 @@ pub(super) fn apply_state(
     let Ok((mut position, mut velocity, mut run)) = player.single_mut() else {
         return;
     };
-    position.0 = Vec2::from_array(state.position);
-    velocity.0 = Vec2::from_array(state.velocity);
+    position.0 = Vec3::from_array(state.position);
+    velocity.0 = Vec3::from_array(state.velocity);
     run.0 = state.running;
 }
 
@@ -46,7 +46,7 @@ pub(super) fn send_input(
     };
     let (direction, run) = player
         .single()
-        .map_or((Vec2::ZERO, false), |(direction, run)| (direction.0, run.0));
+        .map_or((Vec3::ZERO, false), |(direction, run)| (direction.0, run.0));
     session.sequence = session.sequence.saturating_add(1);
     sender.send::<MovementChannel>(MovementInput {
         sequence: session.sequence,

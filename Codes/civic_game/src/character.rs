@@ -5,4 +5,4 @@ use bevy::prelude::*;
 pub struct Character;
 
 #[derive(Component, Default)]
-pub struct Position(pub Vec2);
+pub struct Position(pub Vec3);

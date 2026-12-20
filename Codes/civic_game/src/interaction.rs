@@ -15,10 +15,10 @@ pub enum Interaction {
     },
 }
 
-/// Select the closest reachable target in the horizontal world plane.
+/// Select the closest reachable target in the world.
 pub fn nearest_interaction<'a>(
-    origin: Vec2,
-    targets: impl IntoIterator<Item = (Vec2, &'a Interactable)>,
+    origin: Vec3,
+    targets: impl IntoIterator<Item = (Vec3, &'a Interactable)>,
 ) -> Option<&'a Interaction> {
     targets
         .into_iter()
@@ -44,18 +44,19 @@ mod tests {
             },
         };
         let near = target(2.0);
+        assert!(nearest_interaction(Vec3::ZERO, [(Vec3::Y * 3., &near)]).is_none());
         let far = target(5.0);
         let out = target(1.0);
         let selected = nearest_interaction(
-            Vec2::ZERO,
+            Vec3::ZERO,
             [
-                (Vec2::new(3.0, 0.0), &far),
-                (Vec2::new(1.0, 0.0), &near),
-                (Vec2::new(0.0, 2.0), &out),
+                (Vec3::new(3.0, 0., 0.0), &far),
+                (Vec3::new(1.0, 0., 0.0), &near),
+                (Vec3::new(0.0, 0., 2.0), &out),
             ],
         )
         .unwrap();
         assert!(std::ptr::eq(selected, &near.interaction));
-        assert!(nearest_interaction(Vec2::ZERO, [(Vec2::new(0.0, 2.0), &out)]).is_none());
+        assert!(nearest_interaction(Vec3::ZERO, [(Vec3::new(0.0, 0., 2.0), &out)]).is_none());
     }
 }

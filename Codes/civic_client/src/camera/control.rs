@@ -2,7 +2,7 @@
 
 use crate::input::PlayerInput;
 use bevy::prelude::*;
-use civic_game::{Position, Terrain};
+use civic_game::Position;
 
 use super::*;
 
@@ -17,7 +17,6 @@ pub(super) fn rotate(
 }
 
 pub(super) fn follow(
-    terrain: Res<Terrain>,
     targets: Query<&Position>,
     mut cameras: Query<(&OrbitCamera, &mut Transform)>,
 ) {
@@ -25,11 +24,7 @@ pub(super) fn follow(
         let Ok(position) = targets.get(camera.target) else {
             continue;
         };
-        let target = Vec3::new(
-            position.0.x,
-            terrain.height_at(position.0) + camera.target_height,
-            position.0.y,
-        );
+        let target = position.0 + Vec3::Y * camera.target_height;
         let offset = Vec3::new(
             camera.yaw.sin() * camera.distance,
             camera.height,

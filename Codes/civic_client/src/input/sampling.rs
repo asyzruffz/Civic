@@ -25,9 +25,10 @@ pub(super) fn sample(
     {
         return;
     }
-    input.movement = Vec2::new(
+    input.movement = Vec3::new(
         f32::from(bindings.pressed(Action::Right, &keys))
             - f32::from(bindings.pressed(Action::Left, &keys)),
+        0.,
         f32::from(bindings.pressed(Action::Backward, &keys))
             - f32::from(bindings.pressed(Action::Forward, &keys)),
     );

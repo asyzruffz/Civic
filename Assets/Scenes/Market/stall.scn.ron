@@ -5,9 +5,9 @@
       components: {
         "civic::scene::LocalId": ("vendor"),
         "civic::scene::Placement": (
-          x: 0.0,
-          z: -1.8,
-          quarter_turns: 0,
+          translation: (0.0, 0.0, -1.8),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::Socket": (
           kind: "resident",
@@ -18,9 +18,9 @@
       components: {
         "civic::scene::LocalId": ("parasol"),
         "civic::scene::Placement": (
-          x: 0.0,
-          z: 0.0,
-          quarter_turns: 0,
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::VisualKey": ("market.parasol"),
       },
@@ -29,13 +29,13 @@
       components: {
         "civic::scene::LocalId": ("counter"),
         "civic::scene::Placement": (
-          x: 0.0,
-          z: 0.0,
-          quarter_turns: 0,
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::SolidBox": (
-          offset: (0.0, 0.0),
-          half_size: (1.2, 0.7),
+          offset: (0.0, 0.525, 0.0),
+          half_size: (1.1, 0.5, 0.62),
         ),
         "civic::scene::VisualKey": ("market.counter"),
       },
@@ -45,7 +45,7 @@
         "civic::scene::SceneInfo": (
           key: "market.stall",
           version: 1,
-          kind: Micro,
+          bounds: None,
         ),
       },
     ),

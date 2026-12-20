@@ -3,12 +3,12 @@ use super::{
     instance::{self, SceneInstance, ScenePose},
     serialization::{Document, SceneSchema},
 };
-use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position};
+use crate::AreaObstacle;
 use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
 use std::collections::HashMap;
 
-const MAX_DEPTH: usize = 32;
-const MAX_ENTITIES: usize = 16_384;
+pub(super) const MAX_DEPTH: usize = 32;
+pub(super) const MAX_ENTITIES: usize = 16_384;
 
 /// Asset-root-relative paths. Only requests and live instances hold strong handles.
 #[derive(Resource)]
@@ -52,7 +52,7 @@ impl SceneCatalog {
 #[derive(Component)]
 pub struct SceneRequest {
     key: String,
-    pose: Placement,
+    pub(super) pose: Placement,
     handles: HashMap<String, Handle<DynamicWorld>>,
 }
 
@@ -68,7 +68,7 @@ impl SceneRequest {
 
 pub(super) struct Plan {
     pub handle: Handle<DynamicWorld>,
-    pub pose: Placement,
+    pub pose: GlobalTransform,
     pub path: String,
     pub children: Vec<(Entity, Plan)>,
 }
@@ -86,55 +86,12 @@ struct Resolver<'a> {
 }
 
 #[derive(Default)]
-struct Layout {
-    arrival: Option<(Vec2, Vec2)>,
-    solids: Vec<(String, AreaObstacle)>,
+pub(super) struct Layout {
+    pub(super) solids: Vec<(String, AreaObstacle)>,
 }
 
 impl Layout {
-    fn check(&self, world: &mut World, path: &str) -> Result<(), SceneError> {
-        let radius = world.get_resource::<PlayableArea>().map_or_else(
-            || PlayableArea::default().clearance_radius,
-            |area| area.clearance_radius,
-        );
-        let blocks = |obstacle: &AreaObstacle, point: Vec2| {
-            (point - obstacle.center)
-                .abs()
-                .cmplt(obstacle.half_size + Vec2::splat(radius))
-                .all()
-        };
-        if let Some((arrival, margin)) = self.arrival {
-            if margin.min_element() < radius {
-                return Err(SceneError::new(path, "PlayerSpawn outside district bounds"));
-            }
-            let mut live = world.query::<&AreaObstacle>();
-            if live
-                .iter(world)
-                .chain(
-                    world
-                        .get_resource::<AreaObstacles>()
-                        .into_iter()
-                        .flat_map(|o| &o.0),
-                )
-                .any(|obstacle| blocks(obstacle, arrival))
-            {
-                return Err(SceneError::new(
-                    path,
-                    "PlayerSpawn overlaps existing geometry",
-                ));
-            }
-        }
-        let mut characters = world.query_filtered::<&Position, With<Character>>();
-        for (id, obstacle) in &self.solids {
-            if self.arrival.is_some_and(|(p, _)| blocks(obstacle, p))
-                || characters.iter(world).any(|p| blocks(obstacle, p.0))
-            {
-                return Err(SceneError::new(
-                    id,
-                    "solid overlaps a character or PlayerSpawn",
-                ));
-            }
-        }
+    pub(super) fn check(&self, _world: &mut World, _path: &str) -> Result<(), SceneError> {
         Ok(())
     }
 }
@@ -143,7 +100,7 @@ impl Resolver<'_> {
     fn resolve(
         &mut self,
         key: &str,
-        pose: Placement,
+        pose: GlobalTransform,
         path: &str,
     ) -> Result<Option<Plan>, SceneError> {
         if self.stack.iter().any(|ancestor| ancestor == key) {
@@ -152,7 +109,7 @@ impl Resolver<'_> {
         if self.stack.len() >= MAX_DEPTH {
             return Err(SceneError::new(path, "nesting limit exceeded"));
         }
-        if !pose.valid() {
+        if !valid_pose(pose) {
             return Err(SceneError::new(path, "invalid pose"));
         }
         let source = self
@@ -186,33 +143,21 @@ impl Resolver<'_> {
             self.documents.insert(key.to_owned(), doc);
         }
         let doc = &self.documents[key];
-        if !self.stack.is_empty() && !matches!(doc.info.kind, SceneKind::Micro) {
-            return Err(SceneError::new(
-                path,
-                "a nested scene must be a micro scene",
-            ));
-        }
+
         let mut links = Vec::new();
         for item in &doc.items {
-            let composed = pose.compose(item.placement);
-            if !composed.valid() {
+            let composed = pose.mul_transform(item.placement.transform());
+            if !valid_pose(composed) {
                 return Err(SceneError::new(
                     format!("{path}/{}", item.id),
                     "non-finite world coordinates",
                 ));
             }
-            if item.arrival
-                && let SceneKind::District { half_size } = doc.info.kind
-            {
-                self.layout.arrival = Some((
-                    composed.position(),
-                    half_size - item.placement.position().abs(),
-                ));
-            }
+
             if let Some(shape) = item.solid {
                 let obstacle = shape.obstacle(composed);
                 let id = format!("{path}/{}", item.id);
-                if !(obstacle.center.abs() + obstacle.half_size).is_finite() {
+                if !(obstacle.center.abs() + obstacle.bounds()).is_finite() {
                     return Err(SceneError::new(id, "invalid world-space solid"));
                 }
                 self.layout.solids.push((id, obstacle));
@@ -251,9 +196,12 @@ fn placement(
     world: &World,
     ticket: Entity,
     request: &SceneRequest,
-) -> Result<Placement, SceneError> {
+) -> Result<GlobalTransform, SceneError> {
+    if !request.pose.valid() {
+        return Err(SceneError::new(&request.key, "invalid pose"));
+    }
     let Some(parent) = world.get::<ChildOf>(ticket).map(ChildOf::parent) else {
-        return Ok(request.pose);
+        return Ok(GlobalTransform::from(request.pose.transform()));
     };
     let Some(pose) = world.get::<ScenePose>(parent) else {
         return Err(SceneError::new(
@@ -261,9 +209,6 @@ fn placement(
             "parent has no active scene pose",
         ));
     };
-    if !request.pose.valid() {
-        return Err(SceneError::new(&request.key, "invalid pose"));
-    }
     if world.get::<Socket>(parent).is_some()
         && world.get::<Children>(parent).is_some_and(|children| {
             children
@@ -273,7 +218,7 @@ fn placement(
     {
         return Err(SceneError::new(&request.key, "socket is already occupied"));
     }
-    Ok(pose.0.compose(request.pose))
+    Ok(pose.0.mul_transform(request.pose.transform()))
 }
 
 // Validate and write under one exclusive borrow. A hot reload or a second
@@ -303,12 +248,6 @@ pub(super) fn advance(world: &mut World, tickets: &mut QueryState<Entity, With<S
         let layout = resolver.layout;
         let result = result.and_then(|plan| {
             if let Some(plan) = &plan {
-                if world.get::<ChildOf>(ticket).is_some() && layout.arrival.is_some() {
-                    return Err(SceneError::new(
-                        &plan.path,
-                        "only micro scenes can be attached",
-                    ));
-                }
                 layout.check(world, &plan.path)?;
             }
             Ok(plan)

@@ -9,14 +9,7 @@ pub const SCENE_VERSION: u32 = 1;
 pub struct SceneInfo {
     pub key: String,
     pub version: u32,
-    pub kind: SceneKind,
-}
-
-#[derive(Reflect, Debug, Clone, Copy)]
-#[type_path = "civic::scene"]
-pub enum SceneKind {
-    District { half_size: Vec2 },
-    Micro,
+    pub bounds: Option<Vec3>,
 }
 
 /// Stable within a single document, independent of Bevy's numeric entity keys.
@@ -25,42 +18,47 @@ pub enum SceneKind {
 #[type_path = "civic::scene"]
 pub struct LocalId(pub String);
 
-#[derive(Component, Reflect, Debug, Default, Clone, Copy, PartialEq)]
+/// Local translation in world units, XYZ angles in degrees and per-axis scale.
+#[derive(Component, Reflect, Debug, Clone, Copy, PartialEq)]
 #[reflect(Component)]
 #[type_path = "civic::scene"]
 pub struct Placement {
-    pub x: f32,
-    pub z: f32,
-    /// Positive quarter turns about +Y in the XZ plane.
-    pub quarter_turns: u8,
+    pub translation: Vec3,
+    pub rotation_degrees: Vec3,
+    pub scale: Vec3,
+}
+
+impl Default for Placement {
+    fn default() -> Self {
+        Self {
+            translation: Vec3::ZERO,
+            rotation_degrees: Vec3::ZERO,
+            scale: Vec3::ONE,
+        }
+    }
 }
 
 impl Placement {
-    pub fn position(self) -> Vec2 {
-        Vec2::new(self.x, self.z)
-    }
-
-    pub fn rotate(self, point: Vec2) -> Vec2 {
-        match self.quarter_turns % 4 {
-            0 => point,
-            1 => Vec2::new(point.y, -point.x),
-            2 => -point,
-            _ => Vec2::new(-point.y, point.x),
-        }
-    }
-
-    pub fn compose(self, local: Self) -> Self {
-        let position = self.position() + self.rotate(local.position());
-        Self {
-            x: position.x,
-            z: position.y,
-            quarter_turns: self.quarter_turns.wrapping_add(local.quarter_turns) % 4,
+    pub fn transform(self) -> Transform {
+        let a = self.rotation_degrees.map(f32::to_radians);
+        Transform {
+            translation: self.translation,
+            rotation: Quat::from_euler(EulerRot::YXZ, a.y, a.x, a.z),
+            scale: self.scale,
         }
     }
 
     pub(super) fn valid(self) -> bool {
-        self.position().is_finite() && self.quarter_turns < 4
+        self.translation.is_finite()
+            && self.rotation_degrees.is_finite()
+            && self.scale.is_finite()
+            && self.scale.abs().min_element() > 0.
     }
+}
+
+pub(super) fn valid_pose(pose: GlobalTransform) -> bool {
+    let affine = pose.affine();
+    affine.is_finite() && affine.matrix3.determinant() != 0. && affine.inverse().is_finite()
 }
 
 #[derive(Component, Reflect, Debug, Clone)]
@@ -74,15 +72,15 @@ pub struct SceneRef {
 #[reflect(Component)]
 #[type_path = "civic::scene"]
 pub struct SolidBox {
-    pub offset: Vec2,
-    pub half_size: Vec2,
+    pub offset: Vec3,
+    pub half_size: Vec3,
 }
 
 impl SolidBox {
-    pub fn obstacle(self, pose: Placement) -> AreaObstacle {
+    pub fn obstacle(self, pose: GlobalTransform) -> AreaObstacle {
         AreaObstacle {
-            center: pose.position() + pose.rotate(self.offset),
-            half_size: pose.rotate(self.half_size).abs(),
+            center: pose.transform_point(self.offset),
+            half_axes: Mat3::from(pose.affine().matrix3) * Mat3::from_diagonal(self.half_size),
         }
     }
 }
