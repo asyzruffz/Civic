@@ -5,6 +5,14 @@ use bevy::prelude::*;
 /// Use an editable widget when collecting input.
 pub fn field_display(assets: &UiAssets, value: impl Into<String>) -> impl Bundle {
     (
+        field_display_surface(assets),
+        children![text(value, assets.regular.clone(), 14.0, MUTED)],
+    )
+}
+
+/// A non-editable field frame for custom content, such as a scrolling viewport.
+pub fn field_display_surface(assets: &UiAssets) -> impl Bundle {
+    (
         Node {
             width: percent(100),
             height: px(40),
@@ -14,6 +22,5 @@ pub fn field_display(assets: &UiAssets, value: impl Into<String>) -> impl Bundle
             ..default()
         },
         surface(assets.field.clone(), 16.0),
-        children![text(value, assets.regular.clone(), 14.0, MUTED)],
     )
 }

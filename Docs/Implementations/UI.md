@@ -25,9 +25,9 @@ Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset
 | Buttons | `button` supports primary/secondary styles and emits Bevy `Activate`; attach an observer. `disabled_button` is non-interactive. |
 | Text links | `text_link` emits `Activate`; use `InteractionDisabled` to disable. `browser_link` opens a URL or local path and logs failures. |
 | Checkbox, switch, radio | Checkbox and switch expose `Checked`; `radio_group` owns direct `radio_option` children, and the selected option carries Bevy's checked marker. |
-| Fields | `text_input` uses `EditableText` and a cursor; the host supplies its label and validation. `field_display` is non-editable. |
+| Fields | `text_input` uses `EditableText` and a cursor; the host supplies its label and validation. `field_display` is non-editable; `field_display_surface` provides the same frame for custom content. |
 | Slider and progress | `slider` uses Bevy's `SliderValue` and `SliderRange`, with pointer/keyboard behavior. `progress` clamps a value to 0–1. |
-| Scrolling | `scroll_area` creates a vertical viewport and scrollbar. Wheel, track clicks, dragging, and focused arrow, Page Up/Down, Home, and End keys scroll it. `vertical_scrollbar(&assets, target)` styles a scrollbar for an existing Bevy `ScrollArea`. |
+| Scrolling | `scroll_area` creates a vertical viewport and a scrollbar that appears when content overflows. Wheel, track clicks, dragging, and focused arrow, Page Up/Down, Home, and End keys scroll it. `vertical_scrollbar(&assets, target)` styles an automatically hidden scrollbar for an existing Bevy `ScrollArea`. |
 | Navigation | `tabs_group`, `navigation_group`, `navigation_item`, `pagination_item`, and `pagination_step` use `GroupSelection`. Breadcrumbs and stepper provide presentation; the host supplies navigation actions. |
 | Character dialogue | `character_dialogue(&assets, speaker, message)` emits `DialogueAdvance`. `skippable_character_dialogue` also emits `DialogueSkip`. Update `CharacterDialogue` to change the current message or switch between `Some(name)` and `None`. |
 | Display | Cards, list items, avatars, badges, and `table` are composable. `table` rebuilds when `TableData` changes. |

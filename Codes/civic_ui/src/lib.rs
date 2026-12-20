@@ -37,7 +37,10 @@ impl Plugin for CivicUiPlugin {
         );
         app.add_systems(
             PostUpdate,
-            widgets::constrain_tooltips
+            (
+                widgets::constrain_tooltips,
+                widgets::sync_scrollbar_visibility,
+            )
                 .after(UiSystems::Layout)
                 .before(UiSystems::PostLayout),
         );

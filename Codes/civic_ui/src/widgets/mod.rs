@@ -68,6 +68,7 @@ pub(crate) use dialog::sync_dialogs;
 pub(crate) use group_selection::selectable_item;
 pub(crate) use navigation::sync_navigation;
 pub(crate) use radio_option::sync_radio_options;
+pub(crate) use scroll::sync_scrollbar_visibility;
 pub(crate) use slider::sync_sliders;
 pub(crate) use spinner::sync_spinners;
 pub(crate) use switch::sync_switches;

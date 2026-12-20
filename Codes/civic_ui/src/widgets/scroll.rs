@@ -9,14 +9,19 @@ use bevy::{
 
 use crate::{UiAssets, WHITE, pill_surface, raised_shadow};
 
+#[derive(Component)]
+pub(crate) struct AutoHideScrollbar;
+
 /// A vertical scrollbar targeting an entity with `ScrollArea` and scroll overflow.
 pub fn vertical_scrollbar(assets: &UiAssets, target: Entity) -> impl Bundle {
     (
         Scrollbar::new(target, ControlOrientation::Vertical, 24.0),
+        AutoHideScrollbar,
         Node {
             width: px(14),
             height: percent(100),
             flex_shrink: 0.0,
+            display: Display::None,
             border_radius: BorderRadius::MAX,
             ..default()
         },
@@ -30,6 +35,28 @@ pub fn vertical_scrollbar(assets: &UiAssets, target: Entity) -> impl Bundle {
             raised_shadow(2.0, 5.0),
         )],
     )
+}
+
+pub(crate) fn sync_scrollbar_visibility(
+    viewports: Query<&ComputedNode, With<ScrollArea>>,
+    mut bars: Query<(&Scrollbar, &mut Node), With<AutoHideScrollbar>>,
+) {
+    for (bar, mut node) in &mut bars {
+        let visible = viewports.get(bar.target).is_ok_and(|viewport| {
+            let height =
+                (viewport.size().y - viewport.scrollbar_size.y) * viewport.inverse_scale_factor;
+            let content = viewport.content_size().y * viewport.inverse_scale_factor;
+            height > 0.0 && content > height
+        });
+        let display = if visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
 }
 
 /// Creates a scrollable viewport and scrollbar, returning the outer entity.
@@ -147,5 +174,47 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn scrollbar_appears_only_when_content_overflows() {
+        let mut app = App::new();
+        app.add_systems(Update, sync_scrollbar_visibility);
+        let viewport = app
+            .world_mut()
+            .spawn((
+                ScrollArea,
+                ComputedNode {
+                    size: Vec2::new(100.0, 100.0),
+                    content_size: Vec2::new(100.0, 80.0),
+                    inverse_scale_factor: 1.0,
+                    ..default()
+                },
+            ))
+            .id();
+        let bar = app
+            .world_mut()
+            .spawn((
+                Scrollbar::new(viewport, ControlOrientation::Vertical, 24.0),
+                AutoHideScrollbar,
+                Node::default(),
+            ))
+            .id();
+        app.update();
+        assert_eq!(app.world().get::<Node>(bar).unwrap().display, Display::None);
+        app.world_mut()
+            .get_mut::<ComputedNode>(viewport)
+            .unwrap()
+            .content_size
+            .y = 200.0;
+        app.update();
+        assert_eq!(app.world().get::<Node>(bar).unwrap().display, Display::Flex);
+        app.world_mut()
+            .get_mut::<ComputedNode>(viewport)
+            .unwrap()
+            .size
+            .y = 240.0;
+        app.update();
+        assert_eq!(app.world().get::<Node>(bar).unwrap().display, Display::None);
     }
 }

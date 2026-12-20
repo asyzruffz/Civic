@@ -27,6 +27,10 @@ impl Plugin for ConsolePlugin {
                     .in_set(ControlSystems::UpdateBlocking),
             )
             .add_systems(Update, (view::sync, receive_replies))
-            .add_systems(PostUpdate, submit.after(bevy::text::EditableTextSystems));
+            .add_systems(PostUpdate, submit.after(bevy::text::EditableTextSystems))
+            .add_systems(
+                PostUpdate,
+                view::fit_output.after(bevy::ui::UiSystems::Layout),
+            );
     }
 }
