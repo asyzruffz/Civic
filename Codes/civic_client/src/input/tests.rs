@@ -120,12 +120,85 @@ fn dialogue_blocks_held_movement_until_closed() {
     assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
-        .dialogue = true;
+        .set(InputBlocker::Dialogue, true);
     app.update();
     assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
-        .dialogue = false;
+        .set(InputBlocker::Dialogue, false);
+    app.update();
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
+}
+
+#[test]
+fn blocking_set_runs_before_sampling_and_controls() {
+    let mut app = App::new();
+    app.init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<ButtonInput<MouseButton>>()
+        .init_resource::<AccumulatedMouseMotion>()
+        .add_plugins(PlayerInputPlugin)
+        .add_systems(
+            PreUpdate,
+            (|mut blocked: ResMut<GameplayInputBlocked>| blocked.set(InputBlocker::Dialogue, true))
+                .in_set(ControlSystems::UpdateBlocking),
+        )
+        .add_systems(
+            PreUpdate,
+            (|input: Res<PlayerInput>| assert_eq!(input.movement, Vec2::ZERO))
+                .in_set(ControlSystems::Character),
+        );
+    app.world_mut().spawn((
+        Window {
+            focused: true,
+            ..default()
+        },
+        PrimaryWindow,
+    ));
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::KeyW);
+    app.world_mut().resource_mut::<PlayerInput>().movement = Vec2::X;
+    app.update();
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Dialogue)
+    );
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+}
+
+#[test]
+fn overlapping_blockers_keep_movement_blocked_until_all_close() {
+    let mut app = App::new();
+    app.init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<ButtonInput<MouseButton>>()
+        .init_resource::<AccumulatedMouseMotion>()
+        .init_resource::<PlayerInput>()
+        .init_resource::<KeyBindings>()
+        .init_resource::<GameplayInputBlocked>()
+        .add_systems(Update, sample);
+    app.world_mut().spawn((
+        Window {
+            focused: true,
+            ..default()
+        },
+        PrimaryWindow,
+    ));
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::KeyW);
+    {
+        let mut blocked = app.world_mut().resource_mut::<GameplayInputBlocked>();
+        blocked.set(InputBlocker::PauseMenu, true);
+        blocked.set(InputBlocker::Settings, true);
+        blocked.set(InputBlocker::Settings, false);
+        assert!(blocked.contains(InputBlocker::PauseMenu));
+    }
+    app.update();
+    assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::ZERO);
+    app.world_mut()
+        .resource_mut::<GameplayInputBlocked>()
+        .set(InputBlocker::PauseMenu, false);
     app.update();
     assert_eq!(app.world().resource::<PlayerInput>().movement, Vec2::NEG_Y);
 }

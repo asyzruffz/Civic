@@ -14,12 +14,15 @@ pub(crate) struct InteractionPlugin;
 
 impl Plugin for InteractionPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PreUpdate, block_input.before(ControlSystems::Sample))
-            .init_resource::<PendingInteraction>()
-            .add_systems(OnExit(Screen::Sandbox), clear_pending)
-            .add_systems(
-                Update,
-                (interact, receive_interaction, keyboard_continue).run_if(is_gameplay),
-            );
+        app.add_systems(
+            PreUpdate,
+            block_input.in_set(ControlSystems::UpdateBlocking),
+        )
+        .init_resource::<PendingInteraction>()
+        .add_systems(OnExit(Screen::Sandbox), clear_pending)
+        .add_systems(
+            Update,
+            (interact, receive_interaction, keyboard_continue).run_if(is_gameplay),
+        );
     }
 }

@@ -1,10 +1,35 @@
 use bevy::prelude::*;
+use std::collections::HashSet;
 
-/// Blocks local gameplay devices while a menu or another client overlay is active.
+/// An overlay that prevents local gameplay input.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum InputBlocker {
+    PauseMenu,
+    Console,
+    Settings,
+    Dialogue,
+}
+
+/// Active reasons for blocking local gameplay input.
 #[derive(Resource, Default)]
 pub struct GameplayInputBlocked {
-    pub pause_menu: bool,
-    pub console: bool,
-    pub settings: bool,
-    pub dialogue: bool,
+    reasons: HashSet<InputBlocker>,
+}
+
+impl GameplayInputBlocked {
+    pub fn set(&mut self, reason: InputBlocker, active: bool) {
+        if active {
+            self.reasons.insert(reason);
+        } else {
+            self.reasons.remove(&reason);
+        }
+    }
+
+    pub fn contains(&self, reason: InputBlocker) -> bool {
+        self.reasons.contains(&reason)
+    }
+
+    pub fn is_blocked(&self) -> bool {
+        !self.reasons.is_empty()
+    }
 }

@@ -2,7 +2,7 @@
 
 use super::*;
 
-use crate::input::GameplayInputBlocked;
+use crate::input::{GameplayInputBlocked, InputBlocker};
 use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
@@ -119,13 +119,21 @@ fn escape_closes_settings_and_releases_gameplay_input() {
         .init_resource::<ButtonInput<KeyCode>>()
         .add_systems(Update, (close_on_escape, block_input).chain());
     app.update();
-    assert!(app.world().resource::<GameplayInputBlocked>().settings);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Settings)
+    );
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::Escape);
     app.update();
     assert!(!app.world().resource::<SettingsMenu>().open);
-    assert!(!app.world().resource::<GameplayInputBlocked>().settings);
+    assert!(
+        !app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Settings)
+    );
 }
 
 #[test]
@@ -156,7 +164,11 @@ fn escape_cancels_rebinding_before_closing_settings() {
             .pending
             .is_none()
     );
-    assert!(app.world().resource::<GameplayInputBlocked>().settings);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Settings)
+    );
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .clear();

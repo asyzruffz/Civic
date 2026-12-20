@@ -36,7 +36,7 @@ impl Plugin for SettingsPlugin {
                     .in_set(SettingsEscape)
                     .after(bevy::input::InputSystems)
                     .before(ConsoleToggle)
-                    .before(ControlSystems::Sample),
+                    .in_set(ControlSystems::UpdateBlocking),
             )
             .add_systems(Update, (sync_dialog, sync_pages, controls::sync))
             .add_systems(

@@ -18,10 +18,7 @@ pub(super) fn sample(
     bindings: Res<KeyBindings>,
 ) {
     *input = PlayerInput::default();
-    if blocked.pause_menu
-        || blocked.console
-        || blocked.settings
-        || blocked.dialogue
+    if blocked.is_blocked()
         || !windows.single().is_ok_and(|window| window.focused)
         || ui.iter().any(|(hovered, pressed)| hovered.get() || pressed)
         || keys.pressed(KeyCode::Escape)

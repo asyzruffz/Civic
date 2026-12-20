@@ -24,7 +24,7 @@ impl Plugin for ConsolePlugin {
                 toggle
                     .in_set(ConsoleToggle)
                     .after(bevy::input::InputSystems)
-                    .before(ControlSystems::Sample),
+                    .in_set(ControlSystems::UpdateBlocking),
             )
             .add_systems(Update, (view::sync, receive_replies))
             .add_systems(PostUpdate, submit.after(bevy::text::EditableTextSystems));

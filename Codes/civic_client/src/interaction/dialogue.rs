@@ -1,4 +1,7 @@
-use crate::{flow::Screen, input::GameplayInputBlocked};
+use crate::{
+    flow::Screen,
+    input::{GameplayInputBlocked, InputBlocker},
+};
 use bevy::prelude::*;
 use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
 
@@ -10,7 +13,10 @@ pub(super) fn block_input(
     panels: Query<Entity, With<InteractionPanel>>,
     mut blocked: ResMut<GameplayInputBlocked>,
 ) {
-    blocked.dialogue = screen.get().is_gameplay() && !panels.is_empty();
+    blocked.set(
+        InputBlocker::Dialogue,
+        screen.get().is_gameplay() && !panels.is_empty(),
+    );
     if !screen.get().is_gameplay() {
         for panel in &panels {
             commands.entity(panel).despawn();
@@ -63,9 +69,9 @@ pub(super) fn keyboard_continue(
     dialogues: Query<Entity, With<DialoguePages>>,
     mut commands: Commands,
 ) {
-    if blocked.pause_menu
-        || blocked.console
-        || blocked.settings
+    if blocked.contains(InputBlocker::PauseMenu)
+        || blocked.contains(InputBlocker::Console)
+        || blocked.contains(InputBlocker::Settings)
         || !windows.single().is_ok_and(|window| window.focused)
         || !keys.just_pressed(KeyCode::Space)
         || focus.get().is_some_and(|entity| buttons.contains(entity))

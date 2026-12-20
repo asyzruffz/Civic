@@ -1,6 +1,10 @@
 //! Gameplay-wide local pause overlay.
 
-use crate::{flow::Screen, input::GameplayInputBlocked, settings::SettingsMenu};
+use crate::{
+    flow::Screen,
+    input::{GameplayInputBlocked, InputBlocker},
+    settings::SettingsMenu,
+};
 use bevy::prelude::*;
 
 use super::*;
@@ -19,7 +23,11 @@ fn escape_leaves_pause_open_while_settings_is_open() {
         .press(KeyCode::Escape);
     app.update();
     assert!(app.world().resource::<PauseMenu>().open);
-    assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::PauseMenu)
+    );
 }
 
 #[test]
@@ -39,7 +47,11 @@ fn escape_toggles_only_during_gameplay_and_blocks_input() {
     app.world_mut().insert_resource(State::new(Screen::Sandbox));
     app.update();
     assert!(app.world().resource::<PauseMenu>().open);
-    assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::PauseMenu)
+    );
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .clear();
@@ -51,11 +63,19 @@ fn escape_toggles_only_during_gameplay_and_blocks_input() {
         .press(KeyCode::Escape);
     app.update();
     assert!(!app.world().resource::<PauseMenu>().open);
-    assert!(!app.world().resource::<GameplayInputBlocked>().pause_menu);
+    assert!(
+        !app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::PauseMenu)
+    );
     app.world_mut().resource_mut::<PauseMenu>().open = true;
     app.world_mut().insert_resource(State::new(Screen::Title));
     app.update();
-    assert!(!app.world().resource::<GameplayInputBlocked>().pause_menu);
+    assert!(
+        !app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::PauseMenu)
+    );
 }
 
 #[test]
@@ -81,6 +101,10 @@ fn open_menu_does_not_stop_the_simulation() {
         .resource_mut::<Time<Fixed>>()
         .advance_by(Duration::from_millis(100));
     app.world_mut().run_schedule(FixedUpdate);
-    assert!(app.world().resource::<GameplayInputBlocked>().pause_menu);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::PauseMenu)
+    );
     assert!(app.world().get::<Position>(player).unwrap().0.x > 0.0);
 }

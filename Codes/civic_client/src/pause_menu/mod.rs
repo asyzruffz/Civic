@@ -22,7 +22,7 @@ impl Plugin for PauseMenuPlugin {
                     .after(bevy::input::InputSystems)
                     .before(ConsoleToggle)
                     .before(SettingsEscape)
-                    .before(ControlSystems::Sample),
+                    .in_set(ControlSystems::UpdateBlocking),
             )
             .add_systems(Update, sync);
     }

@@ -1,4 +1,7 @@
-use crate::{flow::Screen, input::GameplayInputBlocked};
+use crate::{
+    flow::Screen,
+    input::{GameplayInputBlocked, InputBlocker},
+};
 use bevy::prelude::*;
 use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
 
@@ -12,10 +15,18 @@ fn panel_lifetime_controls_input_block() {
         .add_systems(Update, block_input);
     let panel = app.world_mut().spawn(InteractionPanel).id();
     app.update();
-    assert!(app.world().resource::<GameplayInputBlocked>().dialogue);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Dialogue)
+    );
     app.world_mut().despawn(panel);
     app.update();
-    assert!(!app.world().resource::<GameplayInputBlocked>().dialogue);
+    assert!(
+        !app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Dialogue)
+    );
 }
 
 #[test]
@@ -26,10 +37,18 @@ fn leaving_gameplay_cleans_up_dialogue_and_unblocks_input() {
         .add_systems(PreUpdate, block_input);
     let (panel, _) = spawn_test_dialogue(&mut app);
     app.update();
-    assert!(app.world().resource::<GameplayInputBlocked>().dialogue);
+    assert!(
+        app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Dialogue)
+    );
     app.insert_resource(State::new(Screen::Title));
     app.update();
-    assert!(!app.world().resource::<GameplayInputBlocked>().dialogue);
+    assert!(
+        !app.world()
+            .resource::<GameplayInputBlocked>()
+            .contains(InputBlocker::Dialogue)
+    );
     assert!(app.world().get_entity(panel).is_err());
 }
 
@@ -103,7 +122,7 @@ fn space_advances_dialogue_and_respects_other_overlays() {
     let (_, dialogue) = spawn_test_dialogue(&mut app);
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
-        .console = true;
+        .set(InputBlocker::Console, true);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::Space);
@@ -117,7 +136,7 @@ fn space_advances_dialogue_and_respects_other_overlays() {
     );
     app.world_mut()
         .resource_mut::<GameplayInputBlocked>()
-        .console = false;
+        .set(InputBlocker::Console, false);
     app.update();
     assert_eq!(
         app.world()

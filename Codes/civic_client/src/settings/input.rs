@@ -2,7 +2,7 @@
 
 use super::*;
 
-use crate::input::GameplayInputBlocked;
+use crate::input::{GameplayInputBlocked, InputBlocker};
 use bevy::{prelude::*, ui_widgets::Activate};
 
 pub(crate) fn open(_: On<Activate>, mut settings: ResMut<SettingsMenu>) {
@@ -20,5 +20,5 @@ pub(super) fn close_on_escape(
 }
 
 pub(super) fn block_input(settings: Res<SettingsMenu>, mut blocked: ResMut<GameplayInputBlocked>) {
-    blocked.settings = settings.open;
+    blocked.set(InputBlocker::Settings, settings.open);
 }

@@ -1,6 +1,6 @@
 use crate::{
     flow::Screen,
-    input::{Action, GameplayInputBlocked, KeyBindings},
+    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
     session::Session,
 };
 use bevy::prelude::*;
@@ -26,9 +26,9 @@ pub(super) fn interact(
     mut pending: ResMut<PendingInteraction>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
 ) {
-    if blocked.pause_menu
-        || blocked.console
-        || blocked.settings
+    if blocked.contains(InputBlocker::PauseMenu)
+        || blocked.contains(InputBlocker::Console)
+        || blocked.contains(InputBlocker::Settings)
         || !windows.single().is_ok_and(|w| w.focused)
         || !bindings.just_pressed(Action::Interact, &keys)
         || !panels.is_empty()

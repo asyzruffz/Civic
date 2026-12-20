@@ -1,7 +1,11 @@
 //! Gameplay command console.
 
 use crate::console::interface::{Console, ConsoleInput};
-use crate::{flow::Screen, input::GameplayInputBlocked, session::Session};
+use crate::{
+    flow::Screen,
+    input::{GameplayInputBlocked, InputBlocker},
+    session::Session,
+};
 use bevy::{
     input_focus::{FocusCause, InputFocus},
     prelude::*,
@@ -19,14 +23,17 @@ pub(super) fn toggle(
     entities: Query<()>,
 ) {
     let was_open = console.open;
-    if !screen.get().is_gameplay() || blocked.pause_menu || blocked.settings {
+    if !screen.get().is_gameplay()
+        || blocked.contains(InputBlocker::PauseMenu)
+        || blocked.contains(InputBlocker::Settings)
+    {
         console.open = false;
     } else if was_open && keys.just_pressed(KeyCode::Escape) {
         console.open = false;
     } else if keys.just_pressed(KeyCode::Backquote) {
         console.open = !console.open;
     }
-    blocked.console = console.open;
+    blocked.set(InputBlocker::Console, console.open);
     if console.open != was_open
         && let Ok((_, mut input)) = inputs.single_mut()
     {

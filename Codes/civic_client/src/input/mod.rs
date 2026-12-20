@@ -7,7 +7,7 @@ mod schedule;
 mod tests;
 
 pub(crate) use bindings::{Action, KeyBindings};
-pub use blocking::GameplayInputBlocked;
+pub use blocking::{GameplayInputBlocked, InputBlocker};
 pub use player_input::PlayerInput;
 pub use schedule::ControlSystems;
 
@@ -24,6 +24,7 @@ impl Plugin for PlayerInputPlugin {
             .configure_sets(
                 PreUpdate,
                 (
+                    ControlSystems::UpdateBlocking,
                     ControlSystems::Sample,
                     ControlSystems::Camera,
                     ControlSystems::Character,
