@@ -1,0 +1,24 @@
+//! Shared settings dialog for application and gameplay menus.
+
+use super::*;
+
+use crate::input::GameplayInputBlocked;
+use bevy::{prelude::*, ui_widgets::Activate};
+
+pub(crate) fn open(_: On<Activate>, mut settings: ResMut<SettingsMenu>) {
+    settings.open = true;
+}
+
+pub(super) fn close_on_escape(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut settings: ResMut<SettingsMenu>,
+    rebinding: Res<controls::RebindState>,
+) {
+    if settings.open && rebinding.pending.is_none() && keys.just_pressed(KeyCode::Escape) {
+        settings.open = false;
+    }
+}
+
+pub(super) fn block_input(settings: Res<SettingsMenu>, mut blocked: ResMut<GameplayInputBlocked>) {
+    blocked.settings = settings.open;
+}

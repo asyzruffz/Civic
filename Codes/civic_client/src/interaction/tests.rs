@@ -1,0 +1,129 @@
+use crate::{flow::Screen, input::GameplayInputBlocked};
+use bevy::prelude::*;
+use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
+
+use super::*;
+
+#[test]
+fn panel_lifetime_controls_input_block() {
+    let mut app = App::new();
+    app.init_resource::<GameplayInputBlocked>()
+        .insert_resource(State::new(Screen::Sandbox))
+        .add_systems(Update, block_input);
+    let panel = app.world_mut().spawn(InteractionPanel).id();
+    app.update();
+    assert!(app.world().resource::<GameplayInputBlocked>().dialogue);
+    app.world_mut().despawn(panel);
+    app.update();
+    assert!(!app.world().resource::<GameplayInputBlocked>().dialogue);
+}
+
+#[test]
+fn leaving_gameplay_cleans_up_dialogue_and_unblocks_input() {
+    let mut app = App::new();
+    app.init_resource::<GameplayInputBlocked>()
+        .insert_resource(State::new(Screen::Sandbox))
+        .add_systems(PreUpdate, block_input);
+    let (panel, _) = spawn_test_dialogue(&mut app);
+    app.update();
+    assert!(app.world().resource::<GameplayInputBlocked>().dialogue);
+    app.insert_resource(State::new(Screen::Title));
+    app.update();
+    assert!(!app.world().resource::<GameplayInputBlocked>().dialogue);
+    assert!(app.world().get_entity(panel).is_err());
+}
+
+fn spawn_test_dialogue(app: &mut App) -> (Entity, Entity) {
+    let panel = app.world_mut().spawn(InteractionPanel).id();
+    let dialogue = app
+        .world_mut()
+        .spawn((
+            CharacterDialogue {
+                speaker: None,
+                message: "first".into(),
+            },
+            DialoguePages {
+                messages: vec!["first".into(), "second".into(), "third".into()],
+                index: 0,
+            },
+            ChildOf(panel),
+            bevy::ui_widgets::observe(advance_dialogue),
+            bevy::ui_widgets::observe(skip_dialogue),
+        ))
+        .id();
+    (panel, dialogue)
+}
+
+#[test]
+fn continue_advances_and_skip_closes() {
+    let mut app = App::new();
+    let (panel, dialogue) = spawn_test_dialogue(&mut app);
+    app.world_mut()
+        .trigger(DialogueAdvance { entity: dialogue });
+    assert_eq!(
+        app.world()
+            .get::<CharacterDialogue>(dialogue)
+            .unwrap()
+            .message,
+        "second"
+    );
+    app.world_mut()
+        .trigger(DialogueAdvance { entity: dialogue });
+    assert_eq!(
+        app.world()
+            .get::<CharacterDialogue>(dialogue)
+            .unwrap()
+            .message,
+        "third"
+    );
+    app.world_mut()
+        .trigger(DialogueAdvance { entity: dialogue });
+    app.world_mut().flush();
+    assert!(app.world().get_entity(panel).is_err());
+    let (panel, dialogue) = spawn_test_dialogue(&mut app);
+    app.world_mut().trigger(DialogueSkip { entity: dialogue });
+    app.world_mut().flush();
+    assert!(app.world().get_entity(panel).is_err());
+}
+
+#[test]
+fn space_advances_dialogue_and_respects_other_overlays() {
+    let mut app = App::new();
+    app.init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<GameplayInputBlocked>()
+        .init_resource::<bevy::input_focus::InputFocus>()
+        .add_systems(Update, keyboard_continue);
+    app.world_mut().spawn((
+        Window {
+            focused: true,
+            ..default()
+        },
+        bevy::window::PrimaryWindow,
+    ));
+    let (_, dialogue) = spawn_test_dialogue(&mut app);
+    app.world_mut()
+        .resource_mut::<GameplayInputBlocked>()
+        .console = true;
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::Space);
+    app.update();
+    assert_eq!(
+        app.world()
+            .get::<CharacterDialogue>(dialogue)
+            .unwrap()
+            .message,
+        "first"
+    );
+    app.world_mut()
+        .resource_mut::<GameplayInputBlocked>()
+        .console = false;
+    app.update();
+    assert_eq!(
+        app.world()
+            .get::<CharacterDialogue>(dialogue)
+            .unwrap()
+            .message,
+        "second"
+    );
+}
