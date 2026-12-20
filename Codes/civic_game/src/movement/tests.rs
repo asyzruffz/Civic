@@ -3,6 +3,38 @@ use super::*;
 use crate::{AreaObstacle, Character, Position};
 use bevy::prelude::*;
 
+#[test]
+fn character_can_walk_beneath_an_elevated_scene_landing() {
+    let mut app = App::new();
+    app.insert_resource(Time::<Fixed>::from_seconds(0.1))
+        .add_plugins(MovementPlugin);
+    app.world_mut().spawn(crate::WorldLanding {
+        pose: GlobalTransform::from_translation(Vec3::Y * 4.),
+        landing: crate::RaisedLanding {
+            half_width: 2.6,
+            back_z: -9.,
+            platform_front_z: -6.,
+            ramp_end_z: -3.,
+            height: 0.9,
+        },
+    });
+    let player = app
+        .world_mut()
+        .spawn((
+            Character,
+            Position(Vec3::new(0., 0., -4.5)),
+            MoveIntent(Vec3::X),
+        ))
+        .id();
+    app.world_mut()
+        .resource_mut::<Time<Fixed>>()
+        .advance_by(std::time::Duration::from_millis(100));
+    app.world_mut().run_schedule(FixedUpdate);
+    let position = app.world().get::<Position>(player).unwrap().0;
+    assert!(position.x > 0.);
+    assert_eq!(position.y, 0.);
+}
+
 fn travel(direction: Vec3, ticks: usize, step: f64) -> Vec3 {
     let mut app = App::new();
     app.insert_resource(Time::<Fixed>::from_seconds(step))

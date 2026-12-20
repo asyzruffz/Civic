@@ -19,6 +19,8 @@ pub enum Action {
     ResizeBounds(usize, f32),
     NewFile,
     OpenFile,
+    Extract,
+    Mark(String),
     Browse(std::path::PathBuf),
     Page(usize),
     Change(Edit),
@@ -206,7 +208,9 @@ fn file_action(
         dialog.text.clear();
         return Some(Ok("Select a folder or scene".into()));
     }
-    let result = if dialog.create {
+    let result = if dialog.extract {
+        lib.extract(codec, &path)
+    } else if dialog.create {
         lib.create(codec, &path)
     } else {
         lib.open_path(codec, &path)
@@ -219,7 +223,7 @@ fn file_action(
 
 fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) -> Result<String> {
     match action {
-        Action::NewFile | Action::OpenFile => {
+        Action::NewFile | Action::OpenFile | Action::Extract => {
             view.cancel_drag();
             let folder = lib
                 .active()
@@ -227,12 +231,18 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
                 .map(|v| v.to_owned())
                 .unwrap_or_else(|| lib.folder.clone());
             lib.dialog = Some(FileDialog {
-                create: matches!(action, Action::NewFile),
+                create: matches!(action, Action::NewFile | Action::Extract),
+                extract: matches!(action, Action::Extract),
                 folder,
                 text: String::new(),
                 page: 0,
             });
             return Ok("Enter a file name or path".into());
+        }
+        Action::Mark(id) => {
+            if !lib.extraction_selection.insert(id.clone()) {
+                lib.extraction_selection.remove(&id);
+            }
         }
         Action::ResizeBounds(axis, amount) => {
             lib.edit(codec, |doc, _| {

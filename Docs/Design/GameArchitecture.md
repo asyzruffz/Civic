@@ -62,7 +62,7 @@ Shared rules validate and calculate outcomes; server adapters authenticate calle
 
 ## Local and online execution
 
-For the walking iteration, `civic` composes `civic_client` and `civic_ui`, and launches `civic_headless` for each session. Lightyear connects them over loopback UDP using a per-session key. The server owns the market character, movement, and interaction decisions. The client sends requests and displays the returned state; its gameplay menu blocks local input while the server continues running. Shared market geometry supplies area bounds, collision, and terrain; the client builds the visible scene.
+For the walking iteration, `civic` composes `civic_client` and `civic_ui`, and launches `civic_headless` for each session. Lightyear connects them over loopback UDP using a per-session key. The server owns the market character, movement, and interaction decisions. The client sends requests and displays the returned state; its gameplay menu blocks local input while the server continues running. The server loads authored bounds, collision, terrain and dialogue from the market root scene. The client builds the visible scene from the market layout.
 
 `civic_headless` composes `civic_server` and `civic_game` with a headless runner. Client adapters submit requests and apply server state; they do not independently award money, progression, or city changes. The shared library makes rules reusable without requiring clients to run every authoritative plugin. Prediction, reconciliation, district-copy hosting, and persistence need separate plans against the [online acceptance checks](../Design/Prototype.md).
 

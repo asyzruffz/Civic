@@ -2,8 +2,8 @@
 use crate::document::Result;
 use bevy::prelude::*;
 use civic_game::{
-    InteractionPoint, LocalId, Placement, PlayerSpawn, SceneDocument, SceneRef, Socket, SolidBox,
-    VisualKey,
+    InteractionPoint, LocalId, Placement, PlayerSpawn, SceneDialogue, SceneDocument, SceneLanding,
+    SceneRef, Socket, SolidBox, VisualKey,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -89,6 +89,8 @@ impl Edit {
                 source.get::<InteractionPoint>().cloned(),
                 source.get::<SolidBox>().copied(),
                 source.contains::<PlayerSpawn>(),
+                source.get::<SceneDialogue>().cloned(),
+                source.get::<SceneLanding>().copied(),
             );
             let mut entity = doc.world.spawn((LocalId(selection.clone()), pose));
             if let Some(v) = copies.0 {
@@ -108,6 +110,12 @@ impl Edit {
             }
             if copies.5 {
                 entity.insert(PlayerSpawn);
+            }
+            if let Some(v) = copies.6 {
+                entity.insert(v);
+            }
+            if let Some(v) = copies.7 {
+                entity.insert(v);
             }
             doc.entities.push(entity.id());
             return Ok(());

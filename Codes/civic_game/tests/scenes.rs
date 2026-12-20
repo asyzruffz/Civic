@@ -356,7 +356,7 @@ fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
 fn invalid_content_is_rejected_at_the_loading_boundary() {
     let stall = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
     for (from, to, reason) in [
-        ("version: 3", "version: 99", "version"),
+        ("version: 1", "version: 99", "version"),
         ("bounds: None", "bounds: Some((0.0, 1.0, 1.0))", "bounds"),
         ("market.stall", "wrong.key", "declares"),
         ("4294967291", "4294967292", "numeric file key"),
@@ -369,6 +369,7 @@ fn invalid_content_is_rejected_at_the_loading_boundary() {
             "resources",
         ),
     ] {
+        assert!(stall.contains(from), "fixture has no {from}");
         let (mut app, files) = memory_app();
         files.insert_asset_text(
             "Scenes/Market/stall.scn.ron".as_ref(),
@@ -558,4 +559,114 @@ fn bounded_scene_with_multiple_spawns_can_be_linked_and_loaded_as_root() {
     );
     let other = spawn(&mut app, "child", Placement::default());
     assert!(SceneInstance::find(app.world(), other, "one").is_some());
+}
+
+#[test]
+fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
+    let mut app = market();
+    let root = spawn(&mut app, "market.root", Placement::default());
+    let spawn_id = select_scene_spawn(app.world_mut(), root, 0.85).unwrap();
+    assert_eq!(
+        app.world()
+            .get::<ScenePose>(spawn_id)
+            .unwrap()
+            .0
+            .translation(),
+        PLAYER_SPAWN
+    );
+    let mut colliders = app.world_mut().query::<&AreaObstacle>();
+    assert_eq!(
+        colliders.iter(app.world()).count(),
+        market_geometry().1.0.len()
+    );
+    for expected in &market_geometry().1.0 {
+        assert!(
+            colliders.iter(app.world()).any(|actual| {
+                actual.center.abs_diff_eq(expected.center, 1e-5)
+                    && actual.bounds().abs_diff_eq(expected.bounds(), 1e-5)
+            }),
+            "missing collider at {}",
+            expected.center
+        );
+    }
+    let mut landings = app.world_mut().query::<&WorldLanding>();
+    let landing = landings.iter(app.world()).next().unwrap();
+    assert!((landing.height_at(Vec3::new(0., 0., -4.5)).unwrap() - 0.45).abs() < 0.0001);
+    let mut conversations = app.world_mut().query::<(&Position, &Interactable)>();
+    let interaction = nearest_interaction(
+        Vec3::new(3., 0., 3.),
+        conversations.iter(app.world()).map(|(p, v)| (p.0, v)),
+    )
+    .unwrap();
+    assert!(
+        matches!(interaction,civic_game::Interaction::Dialogue{speaker:Some(s),..} if s=="Mara")
+    );
+    app.world_mut().entity_mut(root).despawn();
+    assert_eq!(colliders.iter(app.world()).count(), 0);
+    assert_eq!(landings.iter(app.world()).count(), 0);
+    assert_eq!(conversations.iter(app.world()).count(), 0);
+}
+
+#[test]
+fn landing_supports_translated_and_rotated_scene_instances() {
+    let landing = WorldLanding {
+        landing: RaisedLanding {
+            half_width: 2.6,
+            back_z: -9.,
+            platform_front_z: -6.,
+            ramp_end_z: -3.,
+            height: 0.9,
+        },
+        pose: GlobalTransform::from(
+            Transform::from_xyz(7., 2., 4.)
+                .with_rotation(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2)),
+        ),
+    };
+    let world = landing.pose.transform_point(Vec3::new(0., 0., -4.5));
+    assert!((landing.height_at(world).unwrap() - 2.45).abs() < 1e-5);
+}
+
+#[test]
+fn scene_instantiation_applies_the_parent_transform_to_landing() {
+    let mut app = market();
+    let root = spawn(
+        &mut app,
+        "market.root",
+        Placement {
+            translation: Vec3::new(7., 2., 4.),
+            rotation_degrees: Vec3::new(0., 90., 0.),
+            ..default()
+        },
+    );
+    let terrain = SceneInstance::find(app.world(), root, "terrain-000").unwrap();
+    let landing = app.world().get::<WorldLanding>(terrain).unwrap();
+    let position = landing.pose.transform_point(Vec3::new(0., 0., -4.5));
+    assert!((landing.height_at(position).unwrap() - 2.45).abs() < 1e-5);
+}
+
+#[test]
+fn malformed_scene_gameplay_components_are_rejected() {
+    let root = include_str!("../../../Assets/Scenes/Market/root.scn.ron");
+    for (from, to, expected) in [
+        ("half_width: 2.6", "half_width: -2.6", "landing"),
+        ("range: 2.5", "range: 0.0", "dialogue"),
+    ] {
+        assert!(root.contains(from));
+        let (mut app, files) = memory_app();
+        files.insert_asset_text(
+            "Scenes/Market/root.scn.ron".as_ref(),
+            &root.replace(from, to),
+        );
+        let ticket = app
+            .world_mut()
+            .spawn(SceneRequest::new("market.root", Placement::default()))
+            .id();
+        assert!(
+            wait(&mut app, ticket)
+                .unwrap_err()
+                .to_string()
+                .contains(expected)
+        );
+        assert!(app.world().get::<Children>(ticket).is_none());
+    }
 }

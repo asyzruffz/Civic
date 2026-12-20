@@ -49,6 +49,52 @@ impl RaisedLanding {
     }
 }
 
+/// An authored landing and its scene transform.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct WorldLanding {
+    pub landing: RaisedLanding,
+    pub pose: GlobalTransform,
+}
+
+impl WorldLanding {
+    pub fn height_at(&self, position: Vec3) -> Option<f32> {
+        let inv = self.pose.affine().inverse();
+        let origin = inv.transform_point3(Vec3::new(position.x, 0., position.z));
+        let direction = inv.transform_vector3(Vec3::Y);
+        let mut best = None;
+        let landing = self.landing;
+        for ramp in [false, true] {
+            let slope = if ramp {
+                -landing.height / (landing.ramp_end_z - landing.platform_front_z)
+            } else {
+                0.
+            };
+            let intercept = if ramp {
+                landing.height * landing.ramp_end_z
+                    / (landing.ramp_end_z - landing.platform_front_z)
+            } else {
+                landing.height
+            };
+            let den = direction.y - slope * direction.z;
+            if den.abs() < 1e-6 {
+                continue;
+            }
+            let y = (slope * origin.z + intercept - origin.y) / den;
+            let local = origin + direction * y;
+            let inside = local.x.abs() <= landing.half_width
+                && if ramp {
+                    local.z >= landing.platform_front_z && local.z <= landing.ramp_end_z
+                } else {
+                    local.z >= landing.back_z && local.z <= landing.platform_front_z
+                };
+            if inside && y.is_finite() {
+                best = Some(best.map_or(y, |v: f32| v.max(y)));
+            }
+        }
+        best
+    }
+}
+
 /// Walkable ground heights in the active area.
 #[derive(Resource, Default)]
 pub struct Terrain(pub Vec<RaisedLanding>);

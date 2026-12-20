@@ -31,7 +31,14 @@ fn loopback_client_can_move_server_character() {
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
     let key = [17; 32];
     let mut server = App::new();
-    server.add_plugins((MinimalPlugins, StatesPlugin, AssetPlugin::default()));
+    server.add_plugins((
+        MinimalPlugins,
+        StatesPlugin,
+        AssetPlugin {
+            file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets").into(),
+            ..default()
+        },
+    ));
     server.insert_resource(ServerTransportConfig {
         address,
         protocol_id: 5,

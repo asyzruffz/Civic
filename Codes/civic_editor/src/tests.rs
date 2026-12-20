@@ -17,6 +17,69 @@ const ROW: &str = include_str!("../../../Assets/Scenes/Market/row.scn.ron");
 const STALL: &str = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
 
 #[test]
+fn duplicating_scene_gameplay_entities_preserves_their_components() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let path = f.row().with_file_name("root.scn.ron");
+    fs::write(
+        &path,
+        include_str!("../../../Assets/Scenes/Market/root.scn.ron"),
+    )
+    .unwrap();
+    lib.open_path(&f.codec(), &path).unwrap();
+    for (selected, is_dialogue) in [("interaction-000", true), ("terrain-000", false)] {
+        lib.selected = selected.into();
+        f.edit(&mut lib, Edit::Duplicate).unwrap();
+        let entity = lib.entity(lib.member().unwrap());
+        if is_dialogue {
+            assert!(entity.contains::<civic_game::SceneDialogue>());
+        } else {
+            assert!(entity.contains::<civic_game::SceneLanding>());
+        }
+    }
+}
+
+#[test]
+fn extract_preserves_composed_transforms_and_saves_both_scenes() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let before = lib
+        .members
+        .iter()
+        .map(|m| (m.path.clone(), m.pose.to_matrix()))
+        .collect::<Vec<_>>();
+    lib.extraction_selection
+        .extend(["east".to_string(), "west".to_string()]);
+    let path = f.row().with_file_name("pair.scn.ron");
+    lib.extract(&f.codec(), &path).unwrap();
+    assert_eq!(lib.selected, "pair");
+    for (path, pose) in before {
+        let nested = format!("pair/{path}");
+        let current = lib.members.iter().find(|m| m.path == nested).unwrap();
+        assert!(current.pose.to_matrix().abs_diff_eq(pose, 1e-5));
+    }
+    lib.history(&f.codec(), false).unwrap();
+    assert!(lib.members.iter().any(|m| m.path == "east/counter"));
+    lib.history(&f.codec(), true).unwrap();
+    lib.save(&f.codec()).unwrap();
+    lib.open("pair").unwrap();
+    lib.save(&f.codec()).unwrap();
+    let mut reopened = Library::default();
+    reopened.open_path(&f.codec(), &f.row()).unwrap();
+    assert_eq!(reopened.members.len(), 9);
+}
+
+#[test]
+fn extraction_rejects_an_existing_file_without_changing_the_parent() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    lib.extraction_selection.insert("east".into());
+    assert!(lib.extract(&f.codec(), &f.row()).is_err());
+    assert_eq!(lib.members.len(), 8);
+    assert!(!lib.active().unwrap().dirty());
+}
+
+#[test]
 fn quick_undo_survives_key_release_in_the_same_frame() {
     use crate::controls::{Action, shortcuts};
     let mut app = App::new();

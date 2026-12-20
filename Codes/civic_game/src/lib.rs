@@ -18,4 +18,4 @@ pub use scene::market::{
 };
 pub use scene::*;
 pub use simulation::SimulationPlugin;
-pub use world::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain};
+pub use world::{AreaObstacle, AreaObstacles, PlayableArea, RaisedLanding, Terrain, WorldLanding};

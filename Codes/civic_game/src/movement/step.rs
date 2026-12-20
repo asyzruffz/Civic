@@ -3,13 +3,22 @@ use super::*;
 use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position};
 use bevy::prelude::*;
 
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct Ground<'w, 's> {
+    terrain: Res<'w, crate::Terrain>,
+    scene_terrain: Query<'w, 's, &'static crate::WorldLanding>,
+}
+
 pub(super) fn move_characters(
     time: Res<Time<Fixed>>,
     area: Res<PlayableArea>,
     obstacles: Res<AreaObstacles>,
     scene_obstacles: Query<&AreaObstacle>,
     settings: Res<MovementSettings>,
-    terrain: Res<crate::Terrain>,
+    Ground {
+        terrain,
+        scene_terrain,
+    }: Ground,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
     let limit = (area.half_size
@@ -36,15 +45,23 @@ pub(super) fn move_characters(
         let solids = obstacles.0.iter().chain(&scene_obstacles);
         for _ in 0..steps {
             let mut motion = stride / steps as f32;
-            let floor = terrain.height_at(feet);
-            let next_floor = terrain.height_at(feet + motion);
+            let reachable_height = feet.y + 0.2;
+            let height = |p| {
+                scene_terrain
+                    .iter()
+                    .filter_map(|v| v.height_at(p))
+                    .filter(|height| *height <= reachable_height)
+                    .fold(terrain.height_at(p), f32::max)
+            };
+            let floor = height(feet);
+            let next_floor = height(feet + motion);
             if feet.y <= floor + 1e-4 {
                 motion.y = next_floor - feet.y;
                 fall = 0.;
             }
             let moved =
                 move_with_obstacles(feet, motion, limit, area.clearance_radius, solids.clone());
-            let ground = terrain.height_at(moved);
+            let ground = height(moved);
             if moved.y + 1e-4 < ground && next_floor > floor {
                 break;
             }

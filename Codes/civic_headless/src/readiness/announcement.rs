@@ -1,10 +1,17 @@
 use bevy::prelude::*;
 use civic_protocol::ServerReady;
-use civic_server::ServerListenerAddress;
+use civic_server::{ServerListenerAddress, SessionSceneStatus};
 use std::io::{self, Write};
 
-pub(super) fn announce(address: Res<ServerListenerAddress>, mut announced: Local<bool>) {
+pub(super) fn announce(
+    address: Res<ServerListenerAddress>,
+    scene: Res<SessionSceneStatus>,
+    mut announced: Local<bool>,
+) {
     if *announced {
+        return;
+    }
+    if !matches!(*scene, SessionSceneStatus::Ready) {
         return;
     }
     let Some(address) = address.0 else { return };

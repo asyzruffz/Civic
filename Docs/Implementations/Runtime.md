@@ -49,7 +49,7 @@ Movement sweeps an upright 1.81-unit character box along its 3D displacement and
 
 Protocol v2 sends XYZ direction samples, positions and resolved velocities. Build the client and server together when changing this schema.
 
-Market placements, shop footprints, vehicle footprints, and the landing are defined in the shared scene layout. The server derives collision geometry from that layout, and the client uses the same placements to build the visible market.
+The server loads `market.root` from the scene catalog. Its scene entities provide collision boxes, the landing and dialogue. The server selects a clear authored spawn and announces readiness after activation. The client builds the visible market from the shared market layout.
 
 Reusable `civic_client` modules separate device input, camera, character presentation, animation, and asset handling from the sandbox scene:
 

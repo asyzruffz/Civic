@@ -295,7 +295,9 @@ impl Fonts {
             .with_children(|p| {
                 self.label(
                     p,
-                    if dialog.create {
+                    if dialog.extract {
+                        "Extract selected"
+                    } else if dialog.create {
                         "New scene"
                     } else {
                         "Open scene"
@@ -363,7 +365,13 @@ impl Fonts {
 
                     self.button(
                         p,
-                        if dialog.create { "New scene" } else { "Open" },
+                        if dialog.extract {
+                            "Extract"
+                        } else if dialog.create {
+                            "New scene"
+                        } else {
+                            "Open"
+                        },
                         Action::Apply,
                         true,
                     );
@@ -391,6 +399,18 @@ impl Fonts {
                 ..row()
             })
             .with_children(|p| {
+                if depth == 0 {
+                    self.button(
+                        p,
+                        if lib.extraction_selection.contains(&member.path) {
+                            "[x]"
+                        } else {
+                            "[ ]"
+                        },
+                        Action::Mark(member.path.clone()),
+                        false,
+                    );
+                }
                 self.button(
                     p,
                     format!("{prefix}   {id}"),
@@ -400,6 +420,16 @@ impl Fonts {
             });
         }
         self.button(p, "+  Entity", Action::Change(Edit::New(None)), false);
+        self.button(
+            p,
+            "Extract selected",
+            if lib.extraction_selection.is_empty() {
+                Action::Disabled
+            } else {
+                Action::Extract
+            },
+            false,
+        );
         rule(p);
         if let Some(file) = lib.active() {
             self.button(

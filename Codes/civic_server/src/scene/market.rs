@@ -1,13 +1,69 @@
 use bevy::prelude::*;
-use civic_game::{Character, PLAYER_SPAWN, Position, market_geometry, targets};
+use civic_game::{
+    Character, Placement, PlayableArea, Position, SceneError, SceneInfo, SceneInstance, ScenePose,
+    SceneRequest, select_scene_spawn,
+};
+
+#[derive(Resource, Default)]
+pub enum SessionSceneStatus {
+    #[default]
+    Loading,
+    Ready,
+    Failed(String),
+}
+
+#[derive(Component)]
+struct SessionRoot;
 
 pub(crate) fn setup_market(mut commands: Commands) {
-    let (area, obstacles, terrain) = market_geometry();
-    commands.insert_resource(area);
-    commands.insert_resource(obstacles);
-    commands.insert_resource(terrain);
-    commands.spawn((Character, Position(PLAYER_SPAWN)));
-    for target in targets() {
-        commands.spawn((Position(target.position), target.interactable));
+    commands.spawn((
+        SessionRoot,
+        SceneRequest::new("market.root", Placement::default()),
+    ));
+}
+
+pub(crate) fn activate_market(world: &mut World) {
+    if !matches!(
+        world.resource::<SessionSceneStatus>(),
+        SessionSceneStatus::Loading
+    ) {
+        return;
     }
+    let mut roots = world.query_filtered::<Entity, With<SessionRoot>>();
+    let Ok(root) = roots.single(world) else {
+        return;
+    };
+    if let Some(error) = world.get::<SceneError>(root) {
+        let message = error.to_string();
+        *world.resource_mut::<SessionSceneStatus>() = SessionSceneStatus::Failed(message.clone());
+        eprintln!("Session scene failed: {message}");
+        world.write_message(AppExit::error());
+        return;
+    }
+    if world.get::<SceneInstance>(root).is_none() {
+        return;
+    }
+    let radius = world.resource::<PlayableArea>().clearance_radius;
+    let spawn = match select_scene_spawn(world, root, radius) {
+        Ok(entity) => entity,
+        Err(error) => {
+            let message = error.to_string();
+            *world.resource_mut::<SessionSceneStatus>() =
+                SessionSceneStatus::Failed(message.clone());
+            eprintln!("Session scene failed: {message}");
+            world.write_message(AppExit::error());
+            return;
+        }
+    };
+    let position = world.get::<ScenePose>(spawn).unwrap().0.translation();
+    let bounds = world
+        .get::<Children>(root)
+        .into_iter()
+        .flatten()
+        .find_map(|child| world.get::<SceneInfo>(*child).and_then(|info| info.bounds));
+    if let Some(half_size) = bounds {
+        world.resource_mut::<PlayableArea>().half_size = half_size;
+    }
+    world.spawn((Character, Position(position)));
+    *world.resource_mut::<SessionSceneStatus>() = SessionSceneStatus::Ready;
 }

@@ -20,6 +20,7 @@ impl Default for SceneCatalog {
     fn default() -> Self {
         Self {
             paths: HashMap::from([
+                ("market.root".into(), "Scenes/Market/root.scn.ron".into()),
                 ("market.row".into(), "Scenes/Market/row.scn.ron".into()),
                 ("market.stall".into(), "Scenes/Market/stall.scn.ron".into()),
             ]),

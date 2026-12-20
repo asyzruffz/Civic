@@ -90,6 +90,27 @@ fn instantiate(
             let local = local.transform();
             let pose = plan.pose.mul_transform(local);
             entity.insert((local, pose, ScenePose(pose), Position(pose.translation())));
+            if let Some(d) = entity.get::<SceneDialogue>().cloned() {
+                entity.insert(crate::Interactable {
+                    range: d.range,
+                    interaction: crate::Interaction::Dialogue {
+                        speaker: d.speaker,
+                        messages: d.messages,
+                    },
+                });
+            }
+            if let Some(t) = entity.get::<SceneLanding>().copied() {
+                entity.insert(crate::WorldLanding {
+                    landing: crate::RaisedLanding {
+                        half_width: t.half_width,
+                        back_z: t.back_z,
+                        platform_front_z: t.platform_front_z,
+                        ramp_end_z: t.ramp_end_z,
+                        height: t.height,
+                    },
+                    pose,
+                });
+            }
             if let Some(shape) = entity.get::<SolidBox>().copied() {
                 entity.insert(shape.obstacle(pose));
             }

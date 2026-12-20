@@ -105,6 +105,26 @@ pub struct InteractionPoint {
     pub dialogue: String,
 }
 
+#[derive(Component, Reflect, Debug, Clone)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct SceneDialogue {
+    pub range: f32,
+    pub speaker: Option<String>,
+    pub messages: Vec<String>,
+}
+
+#[derive(Component, Reflect, Debug, Clone, Copy)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct SceneLanding {
+    pub half_width: f32,
+    pub back_z: f32,
+    pub platform_front_z: f32,
+    pub ramp_end_z: f32,
+    pub height: f32,
+}
+
 #[derive(Component, Reflect, Debug, Clone, Copy)]
 #[reflect(Component)]
 #[type_path = "civic::scene"]

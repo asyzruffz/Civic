@@ -95,7 +95,9 @@ impl SceneSchema {
             VisualKey,
             Socket,
             InteractionPoint,
-            PlayerSpawn
+            PlayerSpawn,
+            SceneDialogue,
+            SceneLanding
         );
         Self {
             registry: app.world().resource::<AppTypeRegistry>().clone(),
@@ -262,6 +264,27 @@ impl Item {
             .is_some_and(|i| !i.range.is_finite() || i.range <= 0.0 || !valid_key(&i.dialogue))
         {
             return Err(error("invalid interaction range or dialogue key"));
+        }
+        if entity.get::<SceneDialogue>().is_some_and(|v| {
+            !v.range.is_finite()
+                || v.range <= 0.
+                || v.messages.is_empty()
+                || v.messages.iter().any(|m| m.trim().is_empty())
+        }) {
+            return Err(error("invalid dialogue"));
+        }
+        if entity.get::<SceneLanding>().is_some_and(|v| {
+            !v.half_width.is_finite()
+                || !v.back_z.is_finite()
+                || !v.platform_front_z.is_finite()
+                || !v.ramp_end_z.is_finite()
+                || !v.height.is_finite()
+                || v.half_width <= 0.
+                || v.height <= 0.
+                || v.back_z >= v.platform_front_z
+                || v.platform_front_z >= v.ramp_end_z
+        }) {
+            return Err(error("invalid landing"));
         }
         let reference = entity.get::<SceneRef>().map(|r| r.key.clone());
         if reference.as_deref().is_some_and(|key| !valid_key(key))
