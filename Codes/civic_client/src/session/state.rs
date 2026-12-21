@@ -14,6 +14,7 @@ pub(crate) struct Session {
     pub(super) link: Option<Entity>,
     pub(super) started: Option<Instant>,
     pub ready: bool,
+    pub scene_ready: bool,
     pub error: Option<String>,
     pub(super) latest: Option<CharacterState>,
     pub(super) sequence: u64,
@@ -57,6 +58,7 @@ impl Session {
         self.link = None;
         self.started = None;
         self.ready = false;
+        self.scene_ready = false;
         self.latest = None;
         self.sequence = 0;
         self.retry = false;

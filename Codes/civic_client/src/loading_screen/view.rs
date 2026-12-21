@@ -106,10 +106,12 @@ pub(super) fn update(
         return;
     }
     match &*status {
-        AssetStatus::Ready if session.ready && scene.ready => next.set(Screen::Sandbox),
+        AssetStatus::Ready if session.ready && session.scene_ready && scene.ready => {
+            next.set(Screen::Sandbox)
+        }
         AssetStatus::Ready if session.ready => {
             for mut text in &mut messages {
-                text.0 = "Loading the market scene…".into();
+                text.0 = "Loading the scene…".into();
             }
         }
         AssetStatus::Ready => {
@@ -124,7 +126,7 @@ pub(super) fn update(
         }
         AssetStatus::Loading => {
             for mut text in &mut messages {
-                text.0 = "Loading the market…".into();
+                text.0 = "Loading the area…".into();
             }
         }
     }

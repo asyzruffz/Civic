@@ -14,7 +14,7 @@ use civic_protocol::CivicProtocolPlugin;
 use lightyear::prelude::server::ServerPlugins;
 use std::time::Duration;
 
-pub use scene::SessionSceneStatus;
+pub use scene::{SceneEditStatus, SceneEdits, SessionSceneStatus};
 pub use transport::{ServerListenerAddress, ServerTransportConfig};
 
 /// Installs the server networking and authoritative simulation facilities.

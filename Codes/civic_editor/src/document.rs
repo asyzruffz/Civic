@@ -8,6 +8,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::generation::Generator;
+
 pub type Result<T> = std::result::Result<T, String>;
 
 pub struct File {
@@ -57,6 +59,7 @@ pub struct Library {
     pub folder: PathBuf,
     pub frame: bool,
     pub confirm_close: bool,
+    pub generator: Generator,
 }
 
 pub struct Codec<'a> {
@@ -409,6 +412,7 @@ impl Library {
         self.active = key.to_string();
         self.extraction_selection.clear();
         self.members = members;
+        crate::generation::restore(self);
         self.revision += 1;
         self.content_revision += 1;
         self.frame = true;
@@ -444,6 +448,9 @@ impl Library {
         }
         file.redo.clear();
         file.doc = doc;
+        self.generator.preview.clear();
+        self.generator.diagnostics.clear();
+        crate::generation::restore(self);
         self.selected = selected;
         self.revision += 1;
         self.content_revision += 1;
@@ -464,6 +471,9 @@ impl Library {
         };
         to.push(std::mem::replace(&mut file.current, from.pop().unwrap()));
         file.doc = doc;
+        self.generator.preview.clear();
+        self.generator.diagnostics.clear();
+        crate::generation::restore(self);
         if self.member().is_none() {
             self.selected.clear();
         }

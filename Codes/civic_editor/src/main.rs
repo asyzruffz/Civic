@@ -8,6 +8,7 @@ use civic_game::CivicScenePlugin;
 
 mod controls;
 mod document;
+mod generation;
 mod gizmo;
 mod inspector;
 mod panels;

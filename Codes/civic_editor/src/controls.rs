@@ -21,6 +21,15 @@ pub enum Action {
     OpenFile,
     Extract,
     Mark(String),
+    CapturePitches,
+    Candidate(String),
+    CandidateWeight(String, i32),
+    Generate,
+    Reroll,
+    PinPitch,
+    TogglePitch,
+    Bake,
+    ClearPreview,
     Browse(std::path::PathBuf),
     Page(usize),
     Change(Edit),
@@ -243,6 +252,64 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
             if !lib.extraction_selection.insert(id.clone()) {
                 lib.extraction_selection.remove(&id);
             }
+        }
+        Action::CapturePitches => {
+            let result = crate::generation::capture(lib)?;
+            crate::generation::persist(lib, codec)?;
+            return Ok(result);
+        }
+        Action::Candidate(key) => {
+            let result = crate::generation::candidate(lib, &key)?;
+            crate::generation::persist(lib, codec)?;
+            return Ok(result);
+        }
+        Action::CandidateWeight(key, amount) => {
+            let weight = lib
+                .generator
+                .candidates
+                .get_mut(&key)
+                .ok_or("Select candidate first")?;
+            *weight = weight.saturating_add_signed(amount).clamp(1, 1000);
+            lib.generator.preview.clear();
+            lib.content_revision += 1;
+            crate::generation::persist(lib, codec)?;
+            return Ok("Candidate weight updated".into());
+        }
+        Action::Generate => return crate::generation::preview(lib, false),
+        Action::Reroll => {
+            let result = crate::generation::preview(lib, true)?;
+            crate::generation::persist(lib, codec)?;
+            return Ok(result);
+        }
+        Action::PinPitch => {
+            let result = crate::generation::pin(lib)?;
+            crate::generation::persist(lib, codec)?;
+            return Ok(result);
+        }
+        Action::TogglePitch => {
+            let selected = lib.selected.clone();
+            if !lib
+                .generator
+                .pitches
+                .iter()
+                .any(|pitch| pitch.id == selected)
+            {
+                return Err("Select a captured pitch".into());
+            }
+            if !lib.generator.disabled.insert(selected.clone()) {
+                lib.generator.disabled.remove(&selected);
+            }
+            lib.generator.preview.clear();
+            lib.content_revision += 1;
+            crate::generation::persist(lib, codec)?;
+            return Ok("Pitch enabled state updated".into());
+        }
+        Action::Bake => return crate::generation::bake(lib, codec),
+        Action::ClearPreview => {
+            lib.generator = default();
+            lib.content_revision += 1;
+            crate::generation::persist(lib, codec)?;
+            return Ok("Generator preview cleared".into());
         }
         Action::ResizeBounds(axis, amount) => {
             lib.edit(codec, |doc, _| {

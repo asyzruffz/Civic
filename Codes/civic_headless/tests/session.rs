@@ -1,8 +1,8 @@
 use bevy::{prelude::*, state::app::StatesPlugin};
 use civic_protocol::{
     CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, PROTOCOL_VERSION,
-    ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation, SessionReply,
-    SessionResult,
+    SceneSnapshot, ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation,
+    SessionReply, SessionResult,
 };
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -116,6 +116,9 @@ fn concurrent_servers_bind_distinct_ports() {
 
 #[derive(Resource, Default)]
 struct Observed {
+    scene_snapshot: bool,
+    scene_added: bool,
+    scene_removed: bool,
     moved: bool,
     status_received: bool,
     debug_enabled: bool,
@@ -130,8 +133,21 @@ struct Observed {
 fn read_messages(
     mut states: Query<&mut MessageReceiver<CharacterState>>,
     mut replies: Query<&mut MessageReceiver<SessionReply>>,
+    mut scenes: Query<&mut MessageReceiver<SceneSnapshot>>,
     mut observed: ResMut<Observed>,
 ) {
+    for mut receiver in &mut scenes {
+        for snapshot in receiver.receive() {
+            observed.scene_snapshot |= snapshot.revision == 0 && snapshot.placements.is_empty();
+            observed.scene_added |= snapshot.revision == 1
+                && snapshot.placements.iter().any(|placement| {
+                    placement.slot == "event-stall"
+                        && placement.seed == Some(123)
+                        && !placement.footprints.is_empty()
+                });
+            observed.scene_removed |= snapshot.revision == 2 && snapshot.placements.is_empty();
+        }
+    }
     for mut receiver in &mut states {
         for state in receiver.receive() {
             observed.moved |= state.position[0] > 0.05;
@@ -217,6 +233,8 @@ fn child_server_handles_gameplay_and_shutdown() {
     let mut debug_sent = false;
     let mut tuning_sent = false;
     let mut bad_value_sent = false;
+    let mut scene_add_sent = false;
+    let mut scene_remove_sent = false;
     while Instant::now() < deadline {
         assert!(
             server.0.try_wait().unwrap().is_none(),
@@ -319,8 +337,37 @@ fn child_server_handles_gameplay_and_shutdown() {
                     dialogue_sent = true;
                 }
             }
+            if client.world().resource::<Observed>().dialogue
+                && !scene_add_sent
+                && let Some(mut sender) = client
+                    .world_mut()
+                    .get_mut::<MessageSender<SessionCommand>>(link)
+            {
+                sender.send::<SessionChannel>(SessionCommand {
+                    id: 7,
+                    operation: SessionOperation::Console(
+                        "scene add event-stall market.stall 0 0 28 123".into(),
+                    ),
+                });
+                scene_add_sent = true;
+            }
+            if client.world().resource::<Observed>().scene_added
+                && !scene_remove_sent
+                && let Some(mut sender) = client
+                    .world_mut()
+                    .get_mut::<MessageSender<SessionCommand>>(link)
+            {
+                sender.send::<SessionChannel>(SessionCommand {
+                    id: 8,
+                    operation: SessionOperation::Console("scene remove event-stall".into()),
+                });
+                scene_remove_sent = true;
+            }
         }
-        if client.world().resource::<Observed>().dialogue {
+        if client.world().resource::<Observed>().dialogue
+            && client.world().resource::<Observed>().scene_snapshot
+            && client.world().resource::<Observed>().scene_removed
+        {
             server
                 .0
                 .stdin

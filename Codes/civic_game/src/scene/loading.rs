@@ -13,7 +13,7 @@ pub(super) const MAX_ENTITIES: usize = 16_384;
 /// Asset-root-relative paths. Only requests and live instances hold strong handles.
 #[derive(Resource)]
 pub struct SceneCatalog {
-    paths: HashMap<String, String>,
+    pub(super) paths: HashMap<String, String>,
 }
 
 impl Default for SceneCatalog {
@@ -132,6 +132,8 @@ pub struct SceneRequest {
     pub(super) pose: Placement,
     pub(super) mode: SceneInstanceMode,
     handles: HashMap<String, Handle<DynamicWorld>>,
+    clearance: Option<Option<Entity>>,
+    seed: Option<u64>,
 }
 
 impl SceneRequest {
@@ -145,12 +147,27 @@ impl SceneRequest {
             pose,
             mode,
             handles: default(),
+            clearance: None,
+            seed: None,
         }
     }
 
     /// Load the authored hierarchy for presentation without creating gameplay state.
     pub fn for_client(key: impl Into<String>, pose: Placement) -> Self {
         Self::with_mode(key, pose, SceneInstanceMode::Client)
+    }
+
+    /// Recheck existing scene geometry and characters immediately before activation.
+    /// A replacement can disregard the instance it will atomically replace.
+    pub fn with_clearance(mut self, replacing: Option<Entity>) -> Self {
+        self.clearance = Some(replacing);
+        self
+    }
+
+    /// Override the root scene recipe's authored seed for this instance.
+    pub fn with_seed(mut self, seed: u64) -> Self {
+        self.seed = Some(seed);
+        self
     }
 }
 
@@ -159,6 +176,7 @@ pub(super) struct Plan {
     pub pose: GlobalTransform,
     pub path: String,
     pub children: Vec<(Entity, Plan)>,
+    pub generated: Vec<(super::GeneratedScene, Plan)>,
 }
 
 struct Resolver<'a> {
@@ -166,6 +184,9 @@ struct Resolver<'a> {
     server: &'a AssetServer,
     assets: &'a Assets<DynamicWorld>,
     schema: &'a SceneSchema,
+    generated: &'a super::SceneGenerated,
+    content: &'a super::SceneContent,
+    seed: Option<u64>,
     handles: &'a mut HashMap<String, Handle<DynamicWorld>>,
     documents: &'a mut HashMap<String, Document>,
     stack: Vec<String>,
@@ -180,6 +201,54 @@ pub(super) struct Layout {
 
 impl Layout {
     pub(super) fn check(&self, _world: &mut World, _path: &str) -> Result<(), SceneError> {
+        Ok(())
+    }
+
+    fn check_clearance(
+        &self,
+        world: &mut World,
+        replacing: Option<Entity>,
+    ) -> Result<(), SceneError> {
+        let mut query = world.query::<(Entity, &AreaObstacle)>();
+        let belongs_to_replacement = |mut entity: Entity| {
+            while let Ok(current) = world.get_entity(entity) {
+                if Some(entity) == replacing {
+                    return true;
+                }
+                let Some(parent) = current.get::<ChildOf>() else {
+                    break;
+                };
+                entity = parent.parent();
+            }
+            false
+        };
+        let solids: Vec<_> = query
+            .iter(world)
+            .filter(|(entity, _)| !belongs_to_replacement(*entity))
+            .map(|(_, solid)| *solid)
+            .chain(
+                world
+                    .get_resource::<crate::AreaObstacles>()
+                    .into_iter()
+                    .flat_map(|v| v.0.iter().copied()),
+            )
+            .collect();
+        let mut query = world.query_filtered::<&crate::Position, With<crate::Character>>();
+        let characters: Vec<_> = query.iter(world).map(|p| p.0).collect();
+        let radius = world
+            .get_resource::<crate::PlayableArea>()
+            .map_or(0.85, |a| a.clearance_radius);
+        for (path, solid) in &self.solids {
+            if solids.iter().any(|other| {
+                (solid.center - other.center)
+                    .abs()
+                    .cmplt(solid.bounds() + other.bounds())
+                    .all()
+            }) || characters.iter().any(|feet| solid.blocks(*feet, radius))
+            {
+                return Err(SceneError::new(path, "placement is obstructed"));
+            }
+        }
         Ok(())
     }
 }
@@ -231,6 +300,33 @@ impl Resolver<'_> {
             self.documents.insert(key.to_owned(), doc);
         }
         let doc = &self.documents[key];
+        let generated = if doc.generator {
+            match (self.content, self.seed.filter(|_| self.stack.is_empty())) {
+                (super::SceneContent::Loading, _) => return Ok(None),
+                (super::SceneContent::Failed(error), _) => {
+                    return Err(SceneError::new(path, error.clone()));
+                }
+                (super::SceneContent::Ready(_), Some(seed)) => {
+                    let mut recipe = self
+                        .generated
+                        .1
+                        .get(key)
+                        .ok_or_else(|| SceneError::new(path, "missing generator recipe"))?
+                        .clone();
+                    recipe.seed = seed;
+                    super::generate_scenes(&recipe)?.placements
+                }
+                (super::SceneContent::Ready(_), None) => self
+                    .generated
+                    .0
+                    .get(key)
+                    .ok_or_else(|| SceneError::new(path, "missing resolved generator"))?
+                    .placements
+                    .clone(),
+            }
+        } else {
+            Vec::new()
+        };
 
         let mut links = Vec::new();
         for item in &doc.items {
@@ -270,12 +366,26 @@ impl Resolver<'_> {
                 None => ready = false,
             }
         }
+        let mut generated_children = Vec::new();
+        for item in generated {
+            self.remaining = self
+                .remaining
+                .checked_sub(1)
+                .ok_or_else(|| SceneError::new(path, "expanded entity limit exceeded"))?;
+            let child_pose = pose.mul_transform(item.placement.transform());
+            let child_path = format!("{path}/generated-{}", item.pitch);
+            match self.resolve(&item.key, child_pose, &child_path)? {
+                Some(plan) => generated_children.push((item, plan)),
+                None => ready = false,
+            }
+        }
         self.stack.pop();
         Ok(ready.then(|| Plan {
             handle,
             pose,
             path: path.to_owned(),
             children,
+            generated: generated_children,
         }))
     }
 }
@@ -325,6 +435,9 @@ pub(super) fn advance(world: &mut World, tickets: &mut QueryState<Entity, With<S
             server: world.resource(),
             assets: world.resource(),
             schema: world.resource(),
+            generated: world.resource(),
+            content: world.resource(),
+            seed: request.seed,
             handles: &mut handles,
             documents: &mut documents,
             stack: Vec::new(),
@@ -334,9 +447,13 @@ pub(super) fn advance(world: &mut World, tickets: &mut QueryState<Entity, With<S
         let result = placement(world, ticket, request)
             .and_then(|pose| resolver.resolve(&request.key, pose, &request.key));
         let layout = resolver.layout;
+        let clearance = request.clearance;
         let result = result.and_then(|plan| {
             if let Some(plan) = &plan {
                 layout.check(world, &plan.path)?;
+                if let Some(replacing) = clearance {
+                    layout.check_clearance(world, replacing)?;
+                }
             }
             Ok(plan)
         });

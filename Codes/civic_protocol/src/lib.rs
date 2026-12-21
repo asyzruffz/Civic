@@ -3,11 +3,13 @@
 mod channel;
 mod character;
 mod entity;
+mod scene;
 mod session;
 
 pub use channel::{MovementChannel, SessionChannel};
 pub use character::{CharacterState, MovementInput};
 pub use entity::NetworkEntityId;
+pub use scene::{GeneratedChoice, SceneFootprint, ScenePlacement, SceneSnapshot};
 pub use session::{
     ServerBootstrap, ServerReady, SessionCommand, SessionOperation, SessionReply, SessionResult,
 };
@@ -17,7 +19,7 @@ use lightyear::prelude::*;
 
 /// Increment when the interpretation of the protocol changes incompatibly
 /// compared to the previous version.
-pub const PROTOCOL_VERSION: u32 = 2;
+pub const PROTOCOL_VERSION: u32 = 7;
 
 /// Registers the shared message types after Lightyear's client or server plugins.
 pub struct CivicProtocolPlugin;
@@ -41,6 +43,8 @@ impl Plugin for CivicProtocolPlugin {
         app.register_message::<SessionCommand>()
             .add_direction(NetworkDirection::ClientToServer);
         app.register_message::<SessionReply>()
+            .add_direction(NetworkDirection::ServerToClient);
+        app.register_message::<SceneSnapshot>()
             .add_direction(NetworkDirection::ServerToClient);
     }
 }

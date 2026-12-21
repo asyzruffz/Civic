@@ -2,8 +2,8 @@
 mod community;
 mod conversation;
 mod district;
+mod layout;
 mod loadout;
-mod systems;
 
 use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
 use civic_ui::{self as ui, GroupSelection, UiAssets};

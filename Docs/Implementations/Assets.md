@@ -24,6 +24,24 @@ fn add_row(mut commands: Commands) {
 
 The request entity owns pending handles. During `PreUpdate` the loader follows references, checks the complete placement and replaces the request with either `SceneInstance` or `SceneError`. `SceneRequest::with_mode` accepts `SceneInstanceMode::Client` or `SceneInstanceMode::Server`. The client builds presentation, and the server derives collision, terrain and interaction components. `SceneRequest::new` defaults to server mode. Inspect an error's `path` and `reason` for failures. Despawn the request to cancel, or despawn a live root to release its hierarchy and handles. Each linked instance owns its own strong handle. Returning to the title releases the client scene handles. `ClientAssets` retains shared model and animation handles across sessions.
 
+`civic_server::SceneEdits` queues authoritative additions, replacements, removals and cancellations using a stable slot name. Each operation returns a ticket whose `SceneEditStatus` can be inspected and forgotten after completion. `place_generated` queues generated records through the same placement path. Dynamic placement checks the candidate's transformed solid bounds against existing scene solids and characters immediately before activation; existing solid comparisons use conservative axis-aligned bounds. A replacement retains the old instance until its successor succeeds. The server sends a revisioned complete snapshot over the reliable session channel to each connection and after changes, including generated choices and collision footprints. The client compares the choices, displays footprint proxies while presentation assets load, and waits for the initial snapshot during session startup. With console debug mode enabled, `scene add <slot> <key> <x> <y> <z> [seed]`, `scene replace`, `scene remove`, `scene cancel` and `scene status` exercise the same API.
+
+`generate_scenes` in `civic_game` accepts a `SceneRecipe` with named pitches, weighted scene candidates, reserved volumes and optional pinned choices. It sorts IDs and uses a versioned integer random algorithm seeded independently per pitch. It returns placement records and optional-pitch diagnostics or an error for an invalid recipe or blocked required pitch. Candidate and reserved collision checks use conservative transformed bounding boxes; callers supply the footprints and reserved paths appropriate to their scene. A scene can store a `SceneGenerator` on its metadata entity. The runtime expands enabled pitches when the scene is loaded as a root, a linked scene or a dynamic instance. Generated links are owned by that instance and are omitted from serialization until baked.
+
+For example, this component on the scene's metadata entity generates `market.stall` at the local marker entity named `pitch-a`:
+
+```ron
+"civic::scene::SceneGenerator": (
+  seed: 7,
+  pitches: [(id: "pitch-a", pinned: Some("market.stall"), enabled: true)],
+  candidates: [(key: "market.stall", weight: 1)],
+),
+```
+
+Each marker has a `LocalId` and `Placement`. The generator creates an owned link named `generated-pitch-a`; its child entities can be addressed through `SceneInstance::find`. Disable a pitch when its generated link is baked into the authored scene. `SceneRequest::with_seed` overrides the root recipe's seed for a runtime instance. On the server, `SceneEdits::place_seeded` and `replace_seeded` send that seed and the resolved choices to clients.
+
+The client and server compare a BLAKE3 fingerprint of the registered scene catalog before entering the session. The fingerprint includes generator candidate definitions and canonical shared components, while ignoring file-local entity numbers, formatting and visual keys. Referenced keys must be registered in both catalogs. A mismatch reports a scene-content error.
+
 Use `SceneInstance::find(world, root, "west/vendor")` to locate a socket. Spawn a fresh request with `ChildOf(socket)` to place a scene relative to that socket. A socket accepts one live attachment. Scene format v1 uses local XYZ `translation`, `rotation_degrees` and `scale`. Angles are stored as X, Y, Z and evaluated in YXZ order. Scale defaults to one on each axis and must be finite and nonzero. `ScenePose` stores the full affine world transform at activation. `Position` holds the XYZ world position. Bevy's `Transform` and `GlobalTransform` components carry the local and world transforms for rendering. A server-mode request turns each `SolidBox` into an entity-owned `AreaObstacle`. A client-mode request keeps authored visual data without creating the gameplay components. `SceneLanding` produces a transformed walkable ramp and platform. `SceneDialogue` produces an interaction with its authored speaker and messages. These runtime components are owned by the scene hierarchy. Scene metadata, arrival markers, interaction keys and visual keys are available to the consuming systems.
 
 ### Authoring and validation
@@ -50,6 +68,8 @@ Choose **New** or **Ctrl+N**, select a folder and enter the scene key as the fil
 Select a scene in **Scene library**. Use **+** beside a scene to place a link at the origin. Click a mesh to select its owning placement, or select a row in **Scene hierarchy**. Indented children show the linked source's values. **Open source** edits that file. Returning to the parent shows all instances with the current source edits. Each file retains its own undo history and unsaved changes.
 
 To extract entities, mark local rows using the checkboxes in the hierarchy and choose **Extract selected**. Enter a new scene key and choose a folder. The editor places the new scene origin at the first selected entity, moves the selected entities into the new document, and replaces them with one linked placement. Save the new scene and its parent separately. Undo restores the parent entities while the new document remains available in the library.
+
+For procedural placement, create local marker entities at the desired pitch transforms, mark them in the hierarchy and choose **Use marked as pitches**. Use **G** beside library scenes to select candidates; candidates need solid geometry for their footprints. Adjust their weights, then choose **Preview** or **Reroll**. Select a pitch marker and choose **Pin** to keep its current choice across rerolls. The recipe, seed, candidate weights and pins are saved in the scene. **Bake** adds ordinary scene links and disables their recipe pitches; **Toggle pitch** changes the selected pitch's enabled state. Existing scene solids reserve space during preview. The status line reports errors and blocked optional pitches are listed in the generator controls.
 
 | Task | Controls |
 | --- | --- |

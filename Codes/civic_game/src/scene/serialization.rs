@@ -1,5 +1,6 @@
 //! The same type list controls registration, extraction and loading.
 use super::definition::*;
+use super::generation::SceneGenerator;
 use bevy::{
     ecs::entity::EntityHashMap,
     prelude::*,
@@ -43,6 +44,7 @@ pub(super) struct FileEntity(pub Entity);
 pub(super) struct Document {
     pub info: SceneInfo,
     pub items: Vec<Item>,
+    pub generator: bool,
 }
 
 pub(super) struct Item {
@@ -97,7 +99,8 @@ impl SceneSchema {
             InteractionPoint,
             PlayerSpawn,
             SceneDialogue,
-            SceneLanding
+            SceneLanding,
+            SceneGenerator
         );
         Self {
             registry: app.world().resource::<AppTypeRegistry>().clone(),
@@ -113,7 +116,14 @@ impl SceneSchema {
         world: &World,
         entities: impl IntoIterator<Item = Entity>,
     ) -> Result<String, SceneError> {
-        let ids: Vec<_> = entities.into_iter().collect();
+        let ids: Vec<_> = entities
+            .into_iter()
+            .filter(|id| {
+                world
+                    .get::<super::instance::GeneratedSceneInstance>(*id)
+                    .is_none()
+            })
+            .collect();
         if let Some(id) = ids.iter().find(|id| world.get_entity(**id).is_err()) {
             return Err(SceneError::new("document", format!("missing entity {id}")));
         }
@@ -123,6 +133,13 @@ impl SceneSchema {
             .extract_entities(ids.into_iter())
             .remove_empty_entities()
             .build();
+        for entity in &mut scene.entities {
+            entity.components.sort_by_key(|component| {
+                component
+                    .get_represented_type_info()
+                    .map(|info| info.type_path())
+            });
+        }
         // Keep existing file keys through edits. Allocate keys for new records
         // independently of the ECS allocation order in the editor or game.
         let reserved: HashSet<_> = scene
@@ -157,7 +174,7 @@ impl SceneSchema {
         self.read(scene, path).map(|(definition, _)| definition)
     }
 
-    fn read(
+    pub(super) fn read(
         &self,
         scene: &DynamicWorld,
         path: &str,
@@ -194,7 +211,10 @@ impl SceneSchema {
         for entry in &scene.entities {
             let entity = scratch.entity(map[&entry.entity]);
             if let Some(metadata) = entity.get::<SceneInfo>() {
-                if info.is_some() || entry.components.len() != 1 {
+                if info.is_some()
+                    || entry.components.len()
+                        != 1 + usize::from(entity.contains::<SceneGenerator>())
+                {
                     return Err(SceneError::new(path, "expected one standalone SceneInfo"));
                 }
                 if metadata.version != SCENE_VERSION || !valid_key(&metadata.key) {
@@ -222,12 +242,59 @@ impl SceneSchema {
                 format!("duplicate LocalId {}", pair[0].id),
             ));
         }
+        if let Some(generator) = scratch.get::<SceneGenerator>(metadata) {
+            let mut pitch_ids = HashSet::new();
+            let mut candidates = HashSet::new();
+            for candidate in &generator.candidates {
+                if !valid_key(&candidate.key)
+                    || candidate.weight == 0
+                    || !candidates.insert(&candidate.key)
+                {
+                    return Err(SceneError::new(
+                        path,
+                        "invalid or duplicate generator candidate",
+                    ));
+                }
+            }
+            for pitch in &generator.pitches {
+                if !valid_key(&pitch.id)
+                    || !pitch_ids.insert(&pitch.id)
+                    || !items.iter().any(|item| {
+                        item.id == pitch.id && item.reference.is_none() && item.solid.is_none()
+                    })
+                    || pitch
+                        .pinned
+                        .as_ref()
+                        .is_some_and(|key| !candidates.contains(key))
+                {
+                    return Err(SceneError::new(
+                        path,
+                        format!("invalid generator pitch {}", pitch.id),
+                    ));
+                }
+                if pitch.enabled
+                    && items
+                        .iter()
+                        .any(|item| item.id == format!("generated-{}", pitch.id))
+                {
+                    return Err(SceneError::new(
+                        path,
+                        format!("generated slot for {} already exists", pitch.id),
+                    ));
+                }
+            }
+        }
+        let generator = scratch.get::<SceneGenerator>(metadata).is_some();
         let entities = items.iter().map(|item| map[&item.file_id]).collect();
         for (key, entity) in map {
             scratch.entity_mut(entity).insert(FileEntity(key));
         }
         Ok((
-            Document { info, items },
+            Document {
+                info,
+                items,
+                generator,
+            },
             SceneDocument {
                 world: scratch,
                 metadata,
@@ -239,6 +306,9 @@ impl SceneSchema {
 
 impl Item {
     fn read(entity: EntityRef, file_id: Entity, path: &str) -> Result<Self, SceneError> {
+        if entity.contains::<SceneGenerator>() {
+            return Err(SceneError::new(path, "generator must be on scene metadata"));
+        }
         let id = &entity
             .get::<LocalId>()
             .ok_or_else(|| SceneError::new(path, format!("missing LocalId on {file_id}")))?

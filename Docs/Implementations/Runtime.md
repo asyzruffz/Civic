@@ -47,9 +47,9 @@ The gameplay menu contains Resume, Settings, Return to Menu, and Quit. Settings 
 
 Movement sweeps an upright 1.81-unit character box along its 3D displacement and slides on contact. The same collision test checks spawn clearance against rotated and scaled solids. Characters can pass below a high obstacle, land on top of it and walk off. Interaction range uses 3D distance.
 
-Protocol v2 sends XYZ direction samples, positions and resolved velocities. Build the client and server together when changing this schema.
+Protocol v7 sends XYZ direction samples, positions, resolved velocities and revisioned scene snapshots. Build the client and server together when changing this schema.
 
-The server loads `market.root` from the scene catalog. Its scene entities provide collision boxes, the landing and dialogue. The server selects a clear authored spawn and announces readiness after activation. The client loads the same root in client mode and resolves its visual keys. Loading waits for the scene and server, reports errors and supports retry. Returning to the title releases the scene hierarchy.
+The server loads `market.root` from the scene catalog. Its scene entities provide collision boxes, the landing and dialogue. Enabled generation recipes expand during scene loading, including in linked and dynamically loaded scenes. The server selects a clear authored spawn and announces readiness after activation. The client loads the same root in client mode and checks the catalog fingerprint and server's generated choices. For live additions, collision-footprint proxies remain visible while presentation assets load. Loading reports errors and supports retry. Returning to the title releases the scene hierarchy.
 
 Reusable `civic_client` modules separate device input, camera, character presentation, animation, and asset handling from the sandbox scene:
 

@@ -153,6 +153,7 @@ pub fn sync(
     library: Res<Library>,
     mut last: Local<u64>,
     mut objects: Query<(Entity, &Preview, &mut Transform)>,
+    generated: Query<Entity, With<GeneratedPreview>>,
     view: Res<View>,
 ) {
     if *last != library.content_revision {
@@ -161,6 +162,9 @@ pub fn sync(
             if !obj.path.contains('/') {
                 commands.entity(id).despawn();
             }
+        }
+        for entity in &generated {
+            commands.entity(entity).despawn();
         }
         // Reproduce the local hierarchy instead of decomposing a sheared world matrix.
         let mut ids = std::collections::HashMap::new();
@@ -189,6 +193,46 @@ pub fn sync(
             }
             ids.insert(item.path.as_str(), obj.id());
         }
+        if library.generator.owner == library.active {
+            for placement in &library.generator.preview {
+                let Some(file) = library.files.get(&placement.key) else {
+                    continue;
+                };
+                let Ok(members) = library.check(&file.doc) else {
+                    continue;
+                };
+                let root = commands
+                    .spawn((
+                        GeneratedPreview,
+                        placement.placement.transform(),
+                        Visibility::default(),
+                    ))
+                    .id();
+                let mut ids = std::collections::HashMap::new();
+                for item in &members {
+                    let source = library.entity(item);
+                    let mut obj = commands.spawn((
+                        source.get::<Placement>().unwrap().transform(),
+                        Visibility::default(),
+                    ));
+                    if let Some(key) = source.get::<VisualKey>() {
+                        obj.insert(key.clone());
+                    }
+                    if let Some(shape) = source.get::<SolidBox>() {
+                        obj.insert(*shape);
+                    }
+                    if let Some(landing) = source.get::<civic_game::SceneLanding>() {
+                        obj.insert(*landing);
+                    }
+                    let parent = item
+                        .path
+                        .rsplit_once('/')
+                        .map_or(root, |(parent, _)| ids[parent]);
+                    obj.insert(ChildOf(parent));
+                    ids.insert(item.path.as_str(), obj.id());
+                }
+            }
+        }
     } else if view.is_changed() {
         for (_, obj, mut transform) in &mut objects {
             let next = view.local(&obj.path, obj.original).transform();
@@ -198,6 +242,9 @@ pub fn sync(
         }
     }
 }
+
+#[derive(Component)]
+pub(crate) struct GeneratedPreview;
 
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct Pointer<'w, 's> {

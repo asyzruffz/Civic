@@ -17,6 +17,99 @@ const ROW: &str = include_str!("../../../Assets/Scenes/Market/row.scn.ron");
 const STALL: &str = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
 
 #[test]
+fn generated_preview_pin_and_bake_survive_save_and_reopen() {
+    use civic_game::LocalId;
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let path = f.row().with_file_name("generated.scene.scn.ron");
+    lib.create(&f.codec(), &path).unwrap();
+    lib.edit(&f.codec(), |doc, _| {
+        for (name, x) in [("pitch-a", -5.), ("pitch-b", 5.)] {
+            let entity = doc
+                .world
+                .spawn((
+                    LocalId(name.into()),
+                    Placement {
+                        translation: Vec3::new(x, 0., 0.),
+                        ..default()
+                    },
+                ))
+                .id();
+            doc.entities.push(entity);
+        }
+        Ok(())
+    })
+    .unwrap();
+    lib.extraction_selection
+        .extend(["pitch-a".into(), "pitch-b".into()]);
+    crate::generation::capture(&mut lib).unwrap();
+    crate::generation::candidate(&mut lib, "market.stall").unwrap();
+    crate::generation::preview(&mut lib, false).unwrap();
+    assert_eq!(lib.generator.preview.len(), 2);
+    lib.selected = "pitch-a".into();
+    crate::generation::pin(&mut lib).unwrap();
+    crate::generation::preview(&mut lib, true).unwrap();
+    crate::generation::persist(&mut lib, &f.codec()).unwrap();
+    lib.save(&f.codec()).unwrap();
+    let mut loaded_recipe = Library::default();
+    loaded_recipe.open_path(&f.codec(), &path).unwrap();
+    assert_eq!(loaded_recipe.generator.seed, lib.generator.seed);
+    assert_eq!(
+        loaded_recipe.generator.pitches[0].pinned.as_deref(),
+        Some("market.stall")
+    );
+    crate::generation::preview(&mut loaded_recipe, false).unwrap();
+    assert_eq!(loaded_recipe.generator.preview, lib.generator.preview);
+    assert_eq!(
+        lib.generator.pitches[0].pinned.as_deref(),
+        Some("market.stall")
+    );
+    let expected = lib.generator.preview.clone();
+    let mut preview = App::new();
+    preview
+        .add_plugins(MinimalPlugins)
+        .init_resource::<crate::viewport::View>()
+        .insert_resource(lib)
+        .add_systems(Update, crate::viewport::sync);
+    preview.update();
+    assert_eq!(
+        preview
+            .world_mut()
+            .query::<&crate::viewport::GeneratedPreview>()
+            .iter(preview.world())
+            .count(),
+        2
+    );
+    assert!(
+        preview
+            .world_mut()
+            .query::<&civic_game::VisualKey>()
+            .iter(preview.world())
+            .count()
+            >= 2
+    );
+    let mut lib = preview.world_mut().remove_resource::<Library>().unwrap();
+    crate::generation::bake(&mut lib, &f.codec()).unwrap();
+    for generated in &expected {
+        let path = format!("generated-{}/counter", generated.pitch);
+        let member = lib.members.iter().find(|m| m.path == path).unwrap();
+        assert!(member.pose.translation().is_finite());
+    }
+    lib.save(&f.codec()).unwrap();
+    let mut reopened = Library::default();
+    reopened.open_path(&f.codec(), &path).unwrap();
+    assert_eq!(reopened.generator.disabled.len(), 2);
+    for generated in expected {
+        assert!(
+            reopened
+                .members
+                .iter()
+                .any(|m| m.path == format!("generated-{}/counter", generated.pitch))
+        );
+    }
+}
+
+#[test]
 fn duplicating_scene_gameplay_entities_preserves_their_components() {
     let f = Fixture::new();
     let mut lib = f.load();

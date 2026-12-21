@@ -13,7 +13,7 @@ pub enum SessionSceneStatus {
 }
 
 #[derive(Component)]
-struct SessionRoot;
+pub(super) struct SessionRoot;
 
 pub(crate) fn setup_market(mut commands: Commands) {
     commands.spawn((
@@ -32,6 +32,16 @@ pub(crate) fn activate_market(world: &mut World) {
         SessionSceneStatus::Loading
     ) {
         return;
+    }
+    match world.resource::<civic_game::SceneContent>() {
+        civic_game::SceneContent::Loading => return,
+        civic_game::SceneContent::Failed(error) => {
+            let message = error.clone();
+            *world.resource_mut::<SessionSceneStatus>() = SessionSceneStatus::Failed(message);
+            world.write_message(AppExit::error());
+            return;
+        }
+        civic_game::SceneContent::Ready(_) => {}
     }
     let mut roots = world.query_filtered::<Entity, With<SessionRoot>>();
     let Ok(root) = roots.single(world) else {

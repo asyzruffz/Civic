@@ -24,6 +24,42 @@ impl SceneInstance {
             })
         })
     }
+
+    /// Stable generated choices within an instance, including nested scenes.
+    pub fn generated(world: &World, root: Entity) -> Vec<(String, String, Placement)> {
+        fn visit(
+            world: &World,
+            root: Entity,
+            prefix: &str,
+            output: &mut Vec<(String, String, Placement)>,
+        ) {
+            if let Some(children) = world.get::<Children>(root) {
+                for child in children.iter() {
+                    let Some(id) = world.get::<LocalId>(child) else {
+                        continue;
+                    };
+                    let path = if prefix.is_empty() {
+                        id.0.clone()
+                    } else {
+                        format!("{prefix}/{}", id.0)
+                    };
+                    if world.get::<GeneratedSceneInstance>(child).is_some()
+                        && let (Some(reference), Some(placement)) =
+                            (world.get::<SceneRef>(child), world.get::<Placement>(child))
+                    {
+                        output.push((path.clone(), reference.key.clone(), *placement));
+                    }
+                    if world.get::<SceneInstance>(child).is_some() {
+                        visit(world, child, &path, output);
+                    }
+                }
+            }
+        }
+        let mut result = Vec::new();
+        visit(world, root, "", &mut result);
+        result.sort_by(|a, b| a.0.cmp(&b.0));
+        result
+    }
 }
 
 /// Derived world pose. Authored Placement remains local to its document.
@@ -33,6 +69,10 @@ pub struct ScenePose(pub GlobalTransform);
 /// Marks a presentation-mode scene entity for client adapters.
 #[derive(Component)]
 pub struct ClientSceneEntity;
+
+/// A runtime-generated link is rebuilt from its recipe, not saved as authored content.
+#[derive(Component)]
+pub(super) struct GeneratedSceneInstance;
 
 pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
     let registry = world.resource::<AppTypeRegistry>().clone();
@@ -137,6 +177,31 @@ fn instantiate(
     }
     for (source, child) in &plan.children {
         let linked = map[source];
+        instantiate(world, assets, registry, linked, child, mode, created)?;
+        world.entity_mut(linked).insert(SceneInstance {
+            handle: child.handle.clone(),
+        });
+    }
+    for (item, child) in &plan.generated {
+        let local = item.placement.transform();
+        let mut entity = world.spawn((
+            LocalId(format!("generated-{}", item.pitch)),
+            item.placement,
+            SceneRef {
+                key: item.key.clone(),
+            },
+            GeneratedSceneInstance,
+            local,
+            child.pose,
+            ScenePose(child.pose),
+            Position(child.pose.translation()),
+            ChildOf(root),
+        ));
+        if mode == SceneInstanceMode::Client {
+            entity.insert(ClientSceneEntity);
+        }
+        let linked = entity.id();
+        created.push(linked);
         instantiate(world, assets, registry, linked, child, mode, created)?;
         world.entity_mut(linked).insert(SceneInstance {
             handle: child.handle.clone(),
