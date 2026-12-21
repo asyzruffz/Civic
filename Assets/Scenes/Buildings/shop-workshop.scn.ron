@@ -1,0 +1,29 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("shop-workshop"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.0, 0.0),
+          half_size: (3.7127998, 5.9219995, 6.72),
+        ),
+        "civic::scene::VisualKey": ("buildings.shop.workshop"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "buildings.shop-workshop",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

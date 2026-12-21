@@ -346,7 +346,7 @@ fn child_server_handles_gameplay_and_shutdown() {
                 sender.send::<SessionChannel>(SessionCommand {
                     id: 7,
                     operation: SessionOperation::Console(
-                        "scene add event-stall market.stall 0 0 28 123".into(),
+                        "scene add event-stall props.stall 0 0 28 123".into(),
                     ),
                 });
                 scene_add_sent = true;

@@ -177,7 +177,7 @@ impl Edit {
                     half_size: Vec3::splat(0.5),
                 },
             ),
-            Self::ToggleVisual => toggle(&mut entity, VisualKey("market.counter".into())),
+            Self::ToggleVisual => toggle(&mut entity, VisualKey("props.counter".into())),
             Self::ToggleSocket => toggle(
                 &mut entity,
                 Socket {

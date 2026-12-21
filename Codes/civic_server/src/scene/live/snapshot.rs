@@ -1,5 +1,5 @@
 use super::edits::SceneEdits;
-use crate::scene::market::SessionRoot;
+use crate::scene::venue::SessionRoot;
 use bevy::prelude::*;
 use civic_game::SceneInstance;
 use civic_protocol::{GeneratedChoice, SceneSnapshot, SessionChannel};

@@ -1,6 +1,6 @@
 use super::edits::{Edit, LiveScene, Pending, SceneEditStatus, SceneEdits};
 use super::snapshot::generated_choices;
-use crate::scene::{SessionSceneStatus, market::SessionRoot};
+use crate::scene::{SessionSceneStatus, venue::SessionRoot};
 use bevy::prelude::*;
 use civic_game::{SceneError, SceneInstance, SceneRequest};
 use civic_protocol::{SceneFootprint, ScenePlacement};

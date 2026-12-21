@@ -3,7 +3,9 @@ use super::Session;
 use crate::flow::Screen;
 use crate::scene::ClientScene;
 use bevy::prelude::*;
-use civic_game::{Placement, SceneError, SceneInstance, SceneRequest};
+use civic_game::{
+    Placement, SceneContent, SceneError, SceneInstance, SceneRequest, default_scene_key,
+};
 use civic_protocol::{GeneratedChoice, ScenePlacement, SceneSnapshot};
 use lightyear::prelude::{Connected, MessageReceiver};
 use std::collections::BTreeMap;
@@ -76,22 +78,22 @@ pub(super) fn reconcile(world: &mut World) {
         let Some(snapshot) = state.snapshot.clone() else {
             return;
         };
-        match world.resource::<civic_game::SceneContent>() {
-            civic_game::SceneContent::Loading => return,
-            civic_game::SceneContent::Failed(error) => {
+        match world.resource::<SceneContent>() {
+            SceneContent::Loading => return,
+            SceneContent::Failed(error) => {
                 let message = error.clone();
                 world.resource_mut::<Session>().error =
                     Some(format!("Scene content failed: {message}"));
                 return;
             }
-            civic_game::SceneContent::Ready(local)
-                if snapshot.root_key != "market.root" || *local != snapshot.content =>
+            SceneContent::Ready(local)
+                if snapshot.root_key != default_scene_key() || *local != snapshot.content =>
             {
                 world.resource_mut::<Session>().error =
                     Some("Scene content does not match the server.".into());
                 return;
             }
-            civic_game::SceneContent::Ready(_) => {}
+            SceneContent::Ready(_) => {}
         }
         if generated_choices(world, root) != snapshot.generated {
             world.resource_mut::<Session>().error =
@@ -325,7 +327,7 @@ mod tests {
         let root = app
             .world_mut()
             .spawn(SceneRequest::for_client(
-                "market.stall",
+                "props.stall",
                 Placement::default(),
             ))
             .id();
@@ -333,9 +335,7 @@ mod tests {
         let deadline = Instant::now() + Duration::from_secs(5);
         let content = loop {
             app.update();
-            if let civic_game::SceneContent::Ready(digest) =
-                *app.world().resource::<civic_game::SceneContent>()
-            {
+            if let SceneContent::Ready(digest) = *app.world().resource::<SceneContent>() {
                 break digest;
             }
             assert!(Instant::now() < deadline);
@@ -343,7 +343,7 @@ mod tests {
         };
         let placement = ScenePlacement {
             slot: "event".into(),
-            key: "market.stall".into(),
+            key: "props.stall".into(),
             translation: [10., 0., 0.],
             rotation_degrees: [0.; 3],
             scale: [1.; 3],
@@ -356,7 +356,7 @@ mod tests {
         };
         app.world_mut().resource_mut::<RemoteScenes>().snapshot = Some(SceneSnapshot {
             revision: 1,
-            root_key: "market.root".into(),
+            root_key: "locations.market".into(),
             content,
             generated: vec![],
             placements: vec![placement.clone()],
@@ -384,7 +384,7 @@ mod tests {
         moved.translation[0] = 12.;
         app.world_mut().resource_mut::<RemoteScenes>().snapshot = Some(SceneSnapshot {
             revision: 2,
-            root_key: "market.root".into(),
+            root_key: "locations.market".into(),
             content,
             generated: vec![],
             placements: vec![moved],
@@ -403,7 +403,7 @@ mod tests {
         );
         app.world_mut().resource_mut::<RemoteScenes>().snapshot = Some(SceneSnapshot {
             revision: 3,
-            root_key: "market.root".into(),
+            root_key: "locations.market".into(),
             content,
             generated: vec![],
             placements: vec![],
@@ -412,7 +412,7 @@ mod tests {
         assert!(app.world().get_entity(second).is_err());
         app.world_mut().resource_mut::<RemoteScenes>().snapshot = Some(SceneSnapshot {
             revision: 4,
-            root_key: "market.root".into(),
+            root_key: "locations.market".into(),
             content: [7; 32],
             generated: vec![],
             placements: vec![placement],

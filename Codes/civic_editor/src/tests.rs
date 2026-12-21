@@ -13,8 +13,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-const ROW: &str = include_str!("../../../Assets/Scenes/Market/row.scn.ron");
-const STALL: &str = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
+const ROW: &str = include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron");
+const STALL: &str = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
 
 #[test]
 fn nested_generator_preview_matches_runtime_and_baked_scene() {
@@ -33,11 +33,11 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             seed: 19,
             pitches: vec![GeneratorPitch {
                 id: "cluster-pitch".into(),
-                pinned: Some("market.stall".into()),
+                pinned: Some("props.stall".into()),
                 enabled: true,
             }],
             candidates: vec![GeneratorCandidate {
-                key: "market.stall".into(),
+                key: "props.stall".into(),
                 weight: 1,
             }],
         });
@@ -88,7 +88,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
     ]);
     crate::generation::capture(&mut lib).unwrap();
     crate::generation::candidate(&mut lib, "generator.cluster").unwrap();
-    crate::generation::candidate(&mut lib, "market.stall").unwrap();
+    crate::generation::candidate(&mut lib, "props.stall").unwrap();
     crate::generation::preview(&mut lib, &f.codec(), false).unwrap();
     for _ in 0..32 {
         if lib
@@ -132,19 +132,19 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
     lib.save(&f.codec()).unwrap();
 
     // Supply the default game catalog alongside the two authoring fixtures.
-    let source = std::path::Path::new(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../Assets/Scenes/Market"
-    ));
-    let market = f.root.join("Scenes/Market");
-    fs::copy(source.join("root.scn.ron"), market.join("root.scn.ron")).unwrap();
-    for folder in ["Groups", "Parts"] {
-        fs::create_dir_all(market.join(folder)).unwrap();
-        for entry in fs::read_dir(source.join(folder)).unwrap() {
+    fn copy_scenes(source: &std::path::Path, target: &std::path::Path) {
+        fs::create_dir_all(target).unwrap();
+        for entry in fs::read_dir(source).unwrap() {
             let entry = entry.unwrap();
-            fs::copy(entry.path(), market.join(folder).join(entry.file_name())).unwrap();
+            if entry.path().is_dir() {
+                copy_scenes(&entry.path(), &target.join(entry.file_name()));
+            } else {
+                fs::copy(entry.path(), target.join(entry.file_name())).unwrap();
+            }
         }
     }
+    let source = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+    copy_scenes(source, &f.root.join("Scenes"));
     let mut runtime = App::new();
     runtime.add_plugins((
         MinimalPlugins,
@@ -394,7 +394,7 @@ fn generated_preview_pin_and_bake_survive_save_and_reopen() {
     lib.extraction_selection
         .extend(["pitch-a".into(), "pitch-b".into()]);
     crate::generation::capture(&mut lib).unwrap();
-    crate::generation::candidate(&mut lib, "market.stall").unwrap();
+    crate::generation::candidate(&mut lib, "props.stall").unwrap();
     crate::generation::preview(&mut lib, &f.codec(), false).unwrap();
     assert_eq!(lib.generator.preview.len(), 2);
     lib.selected = "pitch-a".into();
@@ -407,13 +407,13 @@ fn generated_preview_pin_and_bake_survive_save_and_reopen() {
     assert_eq!(loaded_recipe.generator.seed, lib.generator.seed);
     assert_eq!(
         loaded_recipe.generator.pitches[0].pinned.as_deref(),
-        Some("market.stall")
+        Some("props.stall")
     );
     crate::generation::preview(&mut loaded_recipe, &f.codec(), false).unwrap();
     assert_eq!(loaded_recipe.generator.preview, lib.generator.preview);
     assert_eq!(
         lib.generator.pitches[0].pinned.as_deref(),
-        Some("market.stall")
+        Some("props.stall")
     );
     let expected = lib.generator.preview.clone();
     let mut preview = App::new();
@@ -467,12 +467,12 @@ fn duplicating_scene_gameplay_entities_preserves_their_components() {
     for (name, source, is_dialogue) in [
         (
             "mara",
-            include_str!("../../../Assets/Scenes/Market/Parts/mara.scn.ron"),
+            include_str!("../../../Assets/Scenes/Characters/mara.scn.ron"),
             true,
         ),
         (
             "performance-landing",
-            include_str!("../../../Assets/Scenes/Market/Parts/performance-landing.scn.ron"),
+            include_str!("../../../Assets/Scenes/Interactables/performance-landing.scn.ron"),
             false,
         ),
     ] {
@@ -562,11 +562,13 @@ impl Fixture {
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
-        let folder = root.join("Scenes/Market");
+        let folder = root.join("Scenes/Locations/Market");
         fs::create_dir(&root).unwrap();
         fs::create_dir_all(&folder).unwrap();
+        fs::create_dir_all(root.join("Scenes/Market")).unwrap();
         fs::write(folder.join("row.scn.ron"), ROW).unwrap();
-        fs::write(folder.join("stall.scn.ron"), STALL).unwrap();
+        fs::create_dir_all(root.join("Scenes/Props")).unwrap();
+        fs::write(root.join("Scenes/Props/stall.scn.ron"), STALL).unwrap();
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
@@ -582,7 +584,7 @@ impl Fixture {
     }
 
     fn row(&self) -> PathBuf {
-        self.root.join("Scenes/Market/row.scn.ron")
+        self.root.join("Scenes/Locations/Market/row.scn.ron")
     }
 
     fn codec(&self) -> Codec<'_> {
@@ -647,7 +649,10 @@ fn move_undo_save_and_spawn_the_same_linked_footprint() {
     let ticket = f
         .app
         .world_mut()
-        .spawn(SceneRequest::new("market.row", Placement::default()))
+        .spawn(SceneRequest::new(
+            "locations.market.row",
+            Placement::default(),
+        ))
         .id();
     let start = Instant::now();
     loop {
@@ -677,11 +682,11 @@ fn source_edits_refresh_both_copies_and_preserve_parent_history() {
         Edit::Fields(vec![(Field::Rotation(1), "90".into())]),
     )
     .unwrap();
-    lib.open("market.stall").unwrap();
+    lib.open("props.stall").unwrap();
     f.edit(&mut lib, Edit::Fields(vec![(Field::Half(0), "1.5".into())]))
         .unwrap();
     lib.save(&f.codec()).unwrap();
-    lib.open("market.row").unwrap();
+    lib.open("locations.market.row").unwrap();
     assert!(
         lib.member()
             .unwrap()
@@ -713,7 +718,7 @@ fn invalid_edits_leave_document_selection_and_history_intact() {
         (Field::Translation(0), "NaN"),
         (Field::Scale(1), "0"),
         (Field::Rotation(2), "inf"),
-        (Field::Link, "market.row"),
+        (Field::Link, "locations.market.row"),
         (Field::Link, "unknown"),
     ] {
         assert!(
@@ -733,7 +738,7 @@ fn invalid_edits_leave_document_selection_and_history_intact() {
 fn inserting_and_deleting_a_link_preserves_surviving_keys() {
     let f = Fixture::new();
     let mut lib = f.load();
-    f.edit(&mut lib, Edit::New(Some("market.stall".into())))
+    f.edit(&mut lib, Edit::New(Some("props.stall".into())))
         .unwrap();
     assert_eq!(lib.members.len(), 12);
     f.edit(&mut lib, Edit::Duplicate).unwrap();
@@ -758,7 +763,7 @@ fn save_refuses_to_overwrite_external_changes() {
     assert!(lib.save(&f.codec()).unwrap_err().contains("External edits"));
     assert!(lib.active().unwrap().dirty());
     assert_eq!(fs::read_to_string(f.row()).unwrap(), external);
-    assert_eq!(fs::read_dir(f.row().parent().unwrap()).unwrap().count(), 2);
+    assert_eq!(fs::read_dir(f.row().parent().unwrap()).unwrap().count(), 1);
 }
 
 #[test]
@@ -769,7 +774,7 @@ fn new_micro_scene_round_trips_xyz_fields_and_keeps_other_edits() {
     let path = f.row().with_file_name("roof.scn.ron");
     lib.create(&f.codec(), &path).unwrap();
     assert!(!path.exists());
-    f.edit(&mut lib, Edit::New(Some("market.stall".into())))
+    f.edit(&mut lib, Edit::New(Some("props.stall".into())))
         .unwrap();
     f.edit(
         &mut lib,
@@ -782,7 +787,7 @@ fn new_micro_scene_round_trips_xyz_fields_and_keeps_other_edits() {
     )
     .unwrap();
     lib.save(&f.codec()).unwrap();
-    assert!(lib.files["market.row"].dirty());
+    assert!(lib.files["locations.market.row"].dirty());
     let mut reopened = Library::default();
     reopened.open_path(&f.codec(), &path).unwrap();
     let member = reopened.member().unwrap();

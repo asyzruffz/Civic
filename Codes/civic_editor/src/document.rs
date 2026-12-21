@@ -243,7 +243,11 @@ impl Library {
             path.parent().ok_or("Invalid scene path")?
         };
         self.folder = folder.to_owned();
-        collect(folder, &mut paths)?;
+        let library_root = folder
+            .ancestors()
+            .find(|p| p.file_name().is_some_and(|name| name == "Scenes"))
+            .unwrap_or(folder);
+        collect(library_root, &mut paths)?;
         paths.sort();
         let mut first_error = None;
         let mut start = None;
@@ -268,12 +272,7 @@ impl Library {
             return Err(first_error
                 .unwrap_or_else(|| format!("Expected a .scn.ron file at {}", path.display())));
         }
-        if let Some(key) = start.or_else(|| {
-            self.files
-                .get_key_value("market.stall")
-                .or_else(|| self.files.first_key_value())
-                .map(|(k, _)| k.clone())
-        }) {
+        if let Some(key) = start.or_else(|| self.files.first_key_value().map(|(k, _)| k.clone())) {
             self.open(&key)?;
         }
         if let Some(error) = first_error {
@@ -303,17 +302,14 @@ impl Library {
             return Err(format!("Another file already owns {key}"));
         }
         let folder = path.parent().ok_or("Missing folder")?;
-        // Also index sibling scenes for links in libraries opened after startup.
+        // Index the scene library so links can cross category folders.
+        let library_root = folder
+            .ancestors()
+            .find(|p| p.file_name().is_some_and(|name| name == "Scenes"))
+            .unwrap_or(folder);
         let mut paths = vec![];
-        for entry in fs::read_dir(folder).map_err(|e| e.to_string())?.flatten() {
-            let sibling = entry.path();
-            if sibling != path
-                && sibling.to_string_lossy().ends_with(".scn.ron")
-                && sibling.is_file()
-            {
-                paths.push(sibling);
-            }
-        }
+        collect(library_root, &mut paths)?;
+        paths.retain(|sibling| sibling != &path);
         paths.sort();
         for sibling in paths {
             if let Ok(other) = codec.read(sibling)

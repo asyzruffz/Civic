@@ -26,6 +26,11 @@ pub use serialization::{SceneDocument, SceneSchema};
 
 use bevy::{prelude::*, world_serialization::WorldSerializationPlugin};
 
+/// Scene selected for a new session.
+pub fn default_scene_key() -> &'static str {
+    include_str!("../../../../Assets/Scenes/default-location.txt").trim()
+}
+
 /// Install after Bevy's asset plugin. Works with both MinimalPlugins and DefaultPlugins.
 pub struct CivicScenePlugin;
 

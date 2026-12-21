@@ -1,0 +1,26 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("market-roads"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::VisualKey": ("locations.market.ground.roads"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "terrain.market-roads",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+
+  },
+)

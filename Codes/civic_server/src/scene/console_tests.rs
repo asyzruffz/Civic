@@ -1,4 +1,4 @@
-use super::{SandboxPlugin, SceneEditStatus, SceneEdits};
+use super::{SceneEditStatus, SceneEdits, VenuePlugin};
 use crate::console::{ConsoleState, ServerConsolePlugin, execute};
 use bevy::prelude::*;
 
@@ -9,7 +9,7 @@ fn scene_command_is_owned_by_the_scene_plugin() {
     assert!(execute("help", app.world_mut()).contains("debug civic"));
     assert!(execute("scene status 1", app.world_mut()).contains("Unknown command"));
 
-    app.add_plugins(SandboxPlugin);
+    app.add_plugins(VenuePlugin);
     let world = app.world_mut();
     assert!(execute("help", world).contains("scene <add|replace|remove|cancel|status>"));
     world.resource_mut::<ConsoleState>().debug = false;
@@ -36,6 +36,6 @@ fn scene_command_is_owned_by_the_scene_plugin() {
 #[test]
 fn scene_command_registration_survives_console_plugin_added_after_scene() {
     let mut app = App::new();
-    app.add_plugins((SandboxPlugin, ServerConsolePlugin));
+    app.add_plugins((VenuePlugin, ServerConsolePlugin));
     assert!(execute("help", app.world_mut()).contains("scene <add|replace|remove|cancel|status>"));
 }

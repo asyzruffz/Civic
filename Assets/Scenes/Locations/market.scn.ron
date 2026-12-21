@@ -1,0 +1,170 @@
+(
+  resources: {},
+  entities: {
+    4294967283: (
+      components: {
+        "civic::scene::LocalId": ("shop-entrances"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.shop-entrances",
+        ),
+      },
+    ),
+    4294967284: (
+      components: {
+        "civic::scene::LocalId": ("spawns"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.spawns",
+        ),
+      },
+    ),
+    4294967285: (
+      components: {
+        "civic::scene::LocalId": ("interactions"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.interactions",
+        ),
+      },
+    ),
+    4294967286: (
+      components: {
+        "civic::scene::LocalId": ("sign"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.sign",
+        ),
+      },
+    ),
+    4294967287: (
+      components: {
+        "civic::scene::LocalId": ("benches"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.benches",
+        ),
+      },
+    ),
+    4294967288: (
+      components: {
+        "civic::scene::LocalId": ("lamps"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.lamps",
+        ),
+      },
+    ),
+    4294967289: (
+      components: {
+        "civic::scene::LocalId": ("trees"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.trees",
+        ),
+      },
+    ),
+    4294967290: (
+      components: {
+        "civic::scene::LocalId": ("shops"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.shops",
+        ),
+      },
+    ),
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("stalls"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.stalls",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("vehicles"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.vehicles",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("landing"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.landing",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("ground"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.ground",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market",
+          version: 1,
+          bounds: Some((38.0, 38.0, 38.0)),
+        ),
+      },
+    ),
+  },
+)

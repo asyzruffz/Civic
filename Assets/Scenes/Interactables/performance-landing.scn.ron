@@ -1,0 +1,32 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("performance-landing"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneLanding": (
+          half_width: 2.6,
+          back_z: -9.0,
+          platform_front_z: -6.0,
+          ramp_end_z: -3.0,
+          height: 0.9,
+        ),
+        "civic::scene::VisualKey": ("interactables.landing"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "interactables.performance-landing",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

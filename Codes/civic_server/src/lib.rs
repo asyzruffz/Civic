@@ -31,7 +31,7 @@ impl Plugin for CivicServerPlugin {
             MovementPlugin,
             animation::ServerAnimationPlugin,
             console::ServerConsolePlugin,
-            scene::SandboxPlugin,
+            scene::VenuePlugin,
             input::ServerInputPlugin,
             movement::ServerMovementPlugin,
             session::SessionPlugin,

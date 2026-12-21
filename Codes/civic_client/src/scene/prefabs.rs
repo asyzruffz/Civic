@@ -64,7 +64,7 @@ pub(super) fn ground(
     kind: &str,
     bounds: Vec3,
 ) {
-    let all = kind == "market.ground";
+    let all = kind == "ground";
     let grass = materials.add(Color::srgb(0.42, 0.56, 0.35));
     let road = materials.add(Color::srgb(0.22, 0.25, 0.27));
     let paving = materials.add(Color::srgb(0.62, 0.61, 0.56));
@@ -74,7 +74,7 @@ pub(super) fn ground(
         materials.add(Color::srgb(0.74, 0.71, 0.63)),
         materials.add(Color::srgb(0.70, 0.68, 0.60)),
     ];
-    if all || kind == "market.ground.grass" {
+    if all || kind == "ground.grass" {
         block(
             parent,
             meshes,
@@ -93,9 +93,9 @@ pub(super) fn ground(
         ] {
             if all
                 || if size.x == 7. || size.z == 7. {
-                    kind == "market.ground.roads"
+                    kind == "ground.roads"
                 } else {
-                    kind == "market.ground.sidewalks"
+                    kind == "ground.sidewalks"
                 }
             {
                 block(
@@ -119,12 +119,12 @@ pub(super) fn ground(
                 (Vec3::new(0., -0.01, offset), Vec3::new(length, 0.04, 2.5)),
                 (Vec3::new(offset, -0.01, 0.), Vec3::new(2.5, 0.04, length)),
             ] {
-                if all || kind == "market.ground.sidewalks" {
+                if all || kind == "ground.sidewalks" {
                     block(parent, meshes, &paving, pos, size, Quat::IDENTITY);
                 }
             }
         }
-        if all || kind == "market.ground.sidewalks" {
+        if all || kind == "ground.sidewalks" {
             for other in [-27.25, 27.25] {
                 block(
                     parent,
@@ -155,7 +155,7 @@ pub(super) fn ground(
                     Vec3::new(5., 0.04, 2.5),
                 ),
             ] {
-                if all || kind == "market.ground.sidewalks" {
+                if all || kind == "ground.sidewalks" {
                     block(parent, meshes, &paving, pos, size, Quat::IDENTITY);
                 }
             }
@@ -175,7 +175,7 @@ pub(super) fn ground(
                     Vec3::new(0.12, 0.01, 2.),
                 ),
             ] {
-                if all || kind == "market.ground.markings" {
+                if all || kind == "ground.markings" {
                     block(parent, meshes, &paint, pos, size, Quat::IDENTITY);
                 }
             }
@@ -186,7 +186,7 @@ pub(super) fn ground(
                 (Vec3::new(0., 0.006, across), Vec3::new(2.4, 0.01, 0.45)),
                 (Vec3::new(across, 0.006, 0.), Vec3::new(0.45, 0.01, 2.4)),
             ] {
-                if all || kind == "market.ground.markings" {
+                if all || kind == "ground.markings" {
                     block(parent, meshes, &paint, pos, size, Quat::IDENTITY);
                 }
             }
@@ -201,12 +201,12 @@ pub(super) fn ground(
                 Vec3::new(0.22, 0.32, bounds.z * 2.),
             ),
         ] {
-            if all || kind == "market.ground.boundaries" {
+            if all || kind == "ground.boundaries" {
                 block(parent, meshes, &stone, pos, size, Quat::IDENTITY);
             }
         }
     }
-    if all || kind == "market.ground.paving" {
+    if all || kind == "ground.paving" {
         for (position, size) in [
             (Vec3::new(-5.3, -0.045, 0.), Vec3::new(5.4, 0.02, 16.)),
             (Vec3::new(5.3, -0.045, 0.), Vec3::new(5.4, 0.02, 16.)),
@@ -221,7 +221,7 @@ pub(super) fn ground(
             if center.x.abs() < 3. && center.z > -9. && center.z < -3. {
                 continue;
             }
-            if all || kind == "market.ground.paving" {
+            if all || kind == "ground.paving" {
                 block(
                     parent,
                     meshes,

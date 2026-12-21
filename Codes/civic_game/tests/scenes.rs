@@ -63,7 +63,7 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
     let mut app = market();
     let root = spawn(
         &mut app,
-        "market.row",
+        "locations.market.row",
         Placement {
             translation: Vec3::new(1.0, 0., 2.0),
             rotation_degrees: Vec3::Y * 90.,
@@ -105,13 +105,13 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
     );
     assert_eq!(
         save(&app, root),
-        include_str!("../../../Assets/Scenes/Market/row.scn.ron")
+        include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron")
             .replace("\r\n", "\n")
             .trim_end()
     );
     assert_eq!(
         save(&app, west),
-        include_str!("../../../Assets/Scenes/Market/stall.scn.ron")
+        include_str!("../../../Assets/Scenes/Props/stall.scn.ron")
             .replace("\r\n", "\n")
             .trim_end()
     );
@@ -145,7 +145,10 @@ fn overlapping_scene_can_load_without_selecting_spawn() {
         .spawn((Character, Position(Vec3::new(6.4, 0., 0.))));
     let ticket = app
         .world_mut()
-        .spawn(SceneRequest::new("market.row", Placement::default()))
+        .spawn(SceneRequest::new(
+            "locations.market.row",
+            Placement::default(),
+        ))
         .id();
     assert!(wait(&mut app, ticket).is_ok());
 }
@@ -155,11 +158,11 @@ fn cancelled_request_cannot_spawn_later() {
     let mut app = market();
     let ticket = app
         .world_mut()
-        .spawn(SceneRequest::new("market.stall", Placement::default()))
+        .spawn(SceneRequest::new("props.stall", Placement::default()))
         .id();
     app.update();
     app.world_mut().entity_mut(ticket).despawn();
-    let second = spawn(&mut app, "market.stall", Placement::default());
+    let second = spawn(&mut app, "props.stall", Placement::default());
     assert!(app.world().get::<SceneInstance>(second).is_some());
     assert_eq!(
         app.world_mut()
@@ -175,7 +178,7 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
     let mut app = market();
     let root = spawn(
         &mut app,
-        "market.stall",
+        "props.stall",
         Placement {
             translation: Vec3::new(3., 0., 2.),
             rotation_degrees: Vec3::Y * 90.,
@@ -188,7 +191,7 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
             .spawn((
                 ChildOf(socket),
                 SceneRequest::new(
-                    "market.stall",
+                    "props.stall",
                     Placement {
                         translation: Vec3::new(0., 0., -5.),
                         rotation_degrees: Vec3::Y * 270.,
@@ -278,7 +281,7 @@ fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
                 ..default()
             },
             SceneRef {
-                key: "market.row".into(),
+                key: "locations.market.row".into(),
             },
         ))
         .id();
@@ -290,12 +293,12 @@ fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
     assert!(!source.contains("Position"));
     files.insert_asset_text("district.scn.ron".as_ref(), &source);
     files.insert_asset_text(
-        "Scenes/Market/row.scn.ron".as_ref(),
-        include_str!("../../../Assets/Scenes/Market/row.scn.ron"),
+        "Scenes/Locations/Market/row.scn.ron".as_ref(),
+        include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron"),
     );
     files.insert_asset_text(
-        "Scenes/Market/stall.scn.ron".as_ref(),
-        include_str!("../../../Assets/Scenes/Market/stall.scn.ron"),
+        "Scenes/Props/stall.scn.ron".as_ref(),
+        include_str!("../../../Assets/Scenes/Props/stall.scn.ron"),
     );
     app.world_mut()
         .resource_mut::<SceneCatalog>()
@@ -329,23 +332,23 @@ fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
 
 #[test]
 fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
-    let row = include_str!("../../../Assets/Scenes/Market/row.scn.ron");
+    let row = include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron");
     for (key, reason) in [
-        ("market.row", "cycle"),
+        ("locations.market.row", "cycle"),
         ("unknown", "unknown scene"),
-        ("market.stall", "stall.scn.ron"),
+        ("props.stall", "stall.scn.ron"),
     ] {
         let (mut app, files) = memory_app();
         files.insert_asset_text(
-            "Scenes/Market/row.scn.ron".as_ref(),
-            &row.replace("market.stall", key),
+            "Scenes/Locations/Market/row.scn.ron".as_ref(),
+            &row.replace("props.stall", key),
         );
         let ticket = app
             .world_mut()
-            .spawn(SceneRequest::new("market.row", default()))
+            .spawn(SceneRequest::new("locations.market.row", default()))
             .id();
         let error = wait(&mut app, ticket).unwrap_err();
-        assert!(error.path.contains("market.row/east"), "{error}");
+        assert!(error.path.contains("locations.market.row/east"), "{error}");
         assert!(error.reason.contains(reason), "{error}");
         assert!(app.world().get::<Children>(ticket).is_none());
         assert!(app.world().get::<SceneRequest>(ticket).is_none());
@@ -354,11 +357,11 @@ fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
 
 #[test]
 fn invalid_content_is_rejected_at_the_loading_boundary() {
-    let stall = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
+    let stall = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
     for (from, to, reason) in [
         ("version: 1", "version: 99", "version"),
         ("bounds: None", "bounds: Some((0.0, 1.0, 1.0))", "bounds"),
-        ("market.stall", "wrong.key", "declares"),
+        ("props.stall", "wrong.key", "declares"),
         ("4294967291", "4294967292", "numeric file key"),
         ("vendor", "counter", "duplicate LocalId"),
         ("scale: (1.0,", "scale: (0.0,", "Placement"),
@@ -372,12 +375,12 @@ fn invalid_content_is_rejected_at_the_loading_boundary() {
         assert!(stall.contains(from), "fixture has no {from}");
         let (mut app, files) = memory_app();
         files.insert_asset_text(
-            "Scenes/Market/stall.scn.ron".as_ref(),
+            "Scenes/Props/stall.scn.ron".as_ref(),
             &stall.replace(from, to),
         );
         let ticket = app
             .world_mut()
-            .spawn(SceneRequest::new("market.stall", default()))
+            .spawn(SceneRequest::new("props.stall", default()))
             .id();
         let error = wait(&mut app, ticket).unwrap_err();
         assert!(error.to_string().contains(reason), "{error}");
@@ -399,15 +402,15 @@ fn rotated_child_under_nonuniform_scale_keeps_its_full_affine_transform() {
             LocalId("stall".into()),
             local,
             SceneRef {
-                key: "market.stall".into(),
+                key: "props.stall".into(),
             },
         ))
         .id();
     let schema = app.world().resource::<SceneSchema>();
     let source = schema.serialize(&world, [info, link]).unwrap();
-    let stall = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
+    let stall = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
     files.insert_asset_text("tilted.scn.ron".as_ref(), &source);
-    files.insert_asset_text("Scenes/Market/stall.scn.ron".as_ref(), stall);
+    files.insert_asset_text("Scenes/Props/stall.scn.ron".as_ref(), stall);
     app.world_mut()
         .resource_mut::<SceneCatalog>()
         .register("tilted", "tilted.scn.ron")
@@ -444,7 +447,7 @@ fn rotated_child_under_nonuniform_scale_keeps_its_full_affine_transform() {
 #[test]
 fn scene_with_multiple_spawns_selects_clear_candidate_at_session_start() {
     let mut app = market();
-    let root = spawn(&mut app, "market.stall", Placement::default());
+    let root = spawn(&mut app, "props.stall", Placement::default());
     let a = app
         .world_mut()
         .spawn((
@@ -475,7 +478,7 @@ fn elevated_scene_can_spawn_over_a_character_and_preserves_its_local_solid() {
     app.world_mut().spawn((Character, Position(Vec3::ZERO)));
     let root = spawn(
         &mut app,
-        "market.stall",
+        "props.stall",
         Placement {
             translation: Vec3::Y * 4.,
             ..default()
@@ -564,7 +567,7 @@ fn bounded_scene_with_multiple_spawns_can_be_linked_and_loaded_as_root() {
 #[test]
 fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
     let mut app = market();
-    let root = spawn(&mut app, "market.root", Placement::default());
+    let root = spawn(&mut app, "locations.market", Placement::default());
     let spawn_id = select_scene_spawn(app.world_mut(), root, 0.85).unwrap();
     assert_eq!(
         app.world()
@@ -610,17 +613,17 @@ fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
 #[test]
 fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
     let mut app = market();
-    let server = spawn(&mut app, "market.root", Placement::default());
+    let server = spawn(&mut app, "locations.market", Placement::default());
     let ticket = app
         .world_mut()
         .spawn(SceneRequest::for_client(
-            "market.root",
+            "locations.market",
             Placement::default(),
         ))
         .id();
     wait(&mut app, ticket).unwrap();
     for path in [
-        "stalls/northwest-stall/northwest-stall",
+        "stalls/northwest-stall/market-stall",
         "landing/performance-landing/performance-landing",
         "interactions/mara/mara",
         "shop-entrances/northwest-shop-entrance/shop-entrance",
@@ -649,12 +652,8 @@ fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
         assert!(app.world().get::<WorldLanding>(b).is_none());
         assert!(app.world().get::<Interactable>(b).is_none());
     }
-    let stall = SceneInstance::find(
-        app.world(),
-        server,
-        "stalls/northwest-stall/northwest-stall",
-    )
-    .unwrap();
+    let stall =
+        SceneInstance::find(app.world(), server, "stalls/northwest-stall/market-stall").unwrap();
     assert!(app.world().get::<AreaObstacle>(stall).is_some());
     let landing = SceneInstance::find(
         app.world(),
@@ -673,44 +672,41 @@ fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
 #[test]
 fn editing_a_nested_placement_moves_both_client_and_server_instances() {
     let (mut app, files) = memory_app();
-    let base = std::path::Path::new(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../Assets/Scenes/Market"
-    ));
-    for folder in ["", "Groups", "Parts"] {
-        for entry in std::fs::read_dir(base.join(folder)).unwrap() {
+    fn add(files: &Dir, base: &std::path::Path, dir: &std::path::Path) {
+        for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
-            if !path.is_file() {
-                continue;
-            }
-            let name = path.file_name().unwrap().to_string_lossy();
-            if !name.ends_with(".scn.ron") {
-                continue;
-            }
-            let mut text = std::fs::read_to_string(&path).unwrap();
-            if folder == "Groups" && name == "stalls.scn.ron" {
-                let original = "translation: (-6.4, 0.55, -4.6)";
-                assert!(text.contains(original));
-                text = text.replace(original, "translation: (-10.0, 2.0, -4.6)");
-            }
-            let asset = if folder.is_empty() {
-                format!("Scenes/Market/{name}")
+            if path.is_dir() {
+                add(files, base, &path);
             } else {
-                format!("Scenes/Market/{folder}/{name}")
-            };
-            files.insert_asset_text(asset.as_str().as_ref(), &text);
+                let mut text = std::fs::read_to_string(&path).unwrap();
+                if path.ends_with("Locations/Market/stalls.scn.ron") {
+                    let original = "translation: (-6.4, 0.55, -4.6)";
+                    assert!(text.contains(original));
+                    text = text.replace(original, "translation: (-10.0, 2.0, -4.6)");
+                }
+                let asset = format!(
+                    "Scenes/{}",
+                    path.strip_prefix(base)
+                        .unwrap()
+                        .to_string_lossy()
+                        .replace('\\', "/")
+                );
+                files.insert_asset_text(asset.as_str().as_ref(), &text);
+            }
         }
     }
-    let server = spawn(&mut app, "market.root", Placement::default());
+    let base = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+    add(&files, base, base);
+    let server = spawn(&mut app, "locations.market", Placement::default());
     let client = app
         .world_mut()
         .spawn(SceneRequest::for_client(
-            "market.root",
+            "locations.market",
             Placement::default(),
         ))
         .id();
     wait(&mut app, client).unwrap();
-    let path = "stalls/northwest-stall/northwest-stall";
+    let path = "stalls/northwest-stall/market-stall";
     let server_item = SceneInstance::find(app.world(), server, path).unwrap();
     let client_item = SceneInstance::find(app.world(), client, path).unwrap();
     let expected = Vec3::new(-10., 2., -4.6);
@@ -755,7 +751,7 @@ fn scene_instantiation_applies_the_parent_transform_to_landing() {
     let mut app = market();
     let root = spawn(
         &mut app,
-        "market.root",
+        "locations.market",
         Placement {
             translation: Vec3::new(7., 2., 4.),
             rotation_degrees: Vec3::new(0., 90., 0.),
@@ -775,8 +771,8 @@ fn scene_instantiation_applies_the_parent_transform_to_landing() {
 
 #[test]
 fn malformed_scene_gameplay_components_are_rejected() {
-    let landing = include_str!("../../../Assets/Scenes/Market/Parts/performance-landing.scn.ron");
-    let dialogue = include_str!("../../../Assets/Scenes/Market/Parts/mara.scn.ron");
+    let landing = include_str!("../../../Assets/Scenes/Interactables/performance-landing.scn.ron");
+    let dialogue = include_str!("../../../Assets/Scenes/Characters/mara.scn.ron");
     for (source, from, to, expected) in [
         (landing, "half_width: 2.6", "half_width: -2.6", "landing"),
         (dialogue, "range: 2.5", "range: 0.0", "dialogue"),

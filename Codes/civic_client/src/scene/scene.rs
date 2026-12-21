@@ -5,7 +5,9 @@ use crate::{
     session::Session,
 };
 use bevy::prelude::*;
-use civic_game::{Placement, SceneError, SceneInstance, SceneInstanceMode, SceneRequest};
+use civic_game::{
+    Placement, SceneError, SceneInstance, SceneInstanceMode, SceneRequest, default_scene_key,
+};
 
 #[derive(Resource, Default)]
 pub(crate) struct ClientScene {
@@ -28,7 +30,7 @@ pub(crate) fn retry(commands: &mut Commands, scene: &mut ClientScene) {
         commands
             .spawn((
                 SceneRequest::with_mode(
-                    "market.root",
+                    default_scene_key(),
                     Placement::default(),
                     SceneInstanceMode::Client,
                 ),
@@ -149,31 +151,29 @@ mod tests {
     }
 
     fn populate(files: &Dir) {
-        let base = std::path::Path::new(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../Assets/Scenes/Market"
-        ));
-        for (folder, files_only) in [("", false), ("Groups", true), ("Parts", true)] {
-            for entry in std::fs::read_dir(base.join(folder)).unwrap() {
+        fn add(files: &Dir, base: &std::path::Path, dir: &std::path::Path) {
+            for entry in std::fs::read_dir(dir).unwrap() {
                 let path = entry.unwrap().path();
-                if !path.is_file() {
-                    continue;
-                }
-                let name = path.file_name().unwrap().to_string_lossy();
-                if !name.ends_with(".scn.ron") {
-                    continue;
-                }
-                let asset = if files_only {
-                    format!("Scenes/Market/{folder}/{name}")
+                if path.is_dir() {
+                    add(files, base, &path);
                 } else {
-                    format!("Scenes/Market/{name}")
-                };
-                files.insert_asset_text(
-                    asset.as_str().as_ref(),
-                    &std::fs::read_to_string(&path).unwrap(),
-                );
+                    let asset = format!(
+                        "Scenes/{}",
+                        path.strip_prefix(base)
+                            .unwrap()
+                            .to_string_lossy()
+                            .replace('\\', "/")
+                    );
+                    files.insert_asset_text(
+                        asset.as_str().as_ref(),
+                        &std::fs::read_to_string(&path).unwrap(),
+                    );
+                }
             }
         }
+        let base =
+            std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+        add(files, base, base);
     }
 
     fn advance(app: &mut App, ready: bool) {
@@ -204,7 +204,7 @@ mod tests {
         let descendant = civic_game::SceneInstance::find(
             app.world(),
             root,
-            "stalls/northwest-stall/northwest-stall",
+            "stalls/northwest-stall/market-stall",
         )
         .unwrap();
         assert!(
@@ -253,12 +253,12 @@ mod tests {
     fn missing_nested_scene_can_be_retried_after_it_is_restored() {
         let (mut app, files) = fixture();
         populate(&files);
-        let path = std::path::Path::new("Scenes/Market/Parts/northwest-stall.scn.ron");
+        let path = std::path::Path::new("Scenes/Props/market-stall.scn.ron");
         files.remove_asset(path).unwrap();
         advance(&mut app, false);
         files.insert_asset_text(
             path,
-            include_str!("../../../../Assets/Scenes/Market/Parts/northwest-stall.scn.ron"),
+            include_str!("../../../../Assets/Scenes/Props/market-stall.scn.ron"),
         );
         app.world_mut()
             .run_system_once(|mut commands: Commands, mut scene: ResMut<ClientScene>| {

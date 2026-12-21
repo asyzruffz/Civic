@@ -22,7 +22,7 @@ fn stall_visual_is_owned_by_its_scene_entity_and_follows_its_transform() {
     let owner = app
         .world_mut()
         .spawn((
-            VisualKey("market.stall".into()),
+            VisualKey("props.market-stall".into()),
             SolidBox {
                 offset: Vec3::ZERO,
                 half_size: Vec3::new(1.2, 0.55, 0.7),
@@ -72,8 +72,8 @@ fn named_market_sign_resolves_a_model_and_rotation() {
     let owner = app
         .world_mut()
         .spawn((
-            VisualKey("market.sign.p180".into()),
-            Transform::default(),
+            VisualKey("props.sign".into()),
+            Transform::from_rotation(Quat::from_rotation_y(std::f32::consts::PI)),
             Visibility::default(),
         ))
         .id();
@@ -85,7 +85,7 @@ fn named_market_sign_resolves_a_model_and_rotation() {
             .get::<Transform>(child)
             .unwrap()
             .rotation
-            .abs_diff_eq(Quat::from_rotation_y(std::f32::consts::PI), 1e-5)
+            .abs_diff_eq(Quat::IDENTITY, 1e-5)
     );
 }
 
@@ -105,7 +105,7 @@ fn separate_ground_scenes_render_the_same_parts_as_the_combined_prefab() {
     let combined = app
         .world_mut()
         .spawn((
-            VisualKey("market.ground".into()),
+            VisualKey("locations.market.ground".into()),
             Transform::default(),
             Visibility::default(),
         ))
@@ -121,7 +121,7 @@ fn separate_ground_scenes_render_the_same_parts_as_the_combined_prefab() {
     .map(|name| {
         app.world_mut()
             .spawn((
-                VisualKey(format!("market.ground.{name}")),
+                VisualKey(format!("locations.market.ground.{name}")),
                 Transform::default(),
                 Visibility::default(),
             ))
@@ -169,7 +169,7 @@ fn boundary_visuals_follow_authored_scene_bounds() {
         .world_mut()
         .spawn((
             ChildOf(root),
-            VisualKey("market.ground.boundaries".into()),
+            VisualKey("locations.market.ground.boundaries".into()),
             Transform::default(),
             Visibility::default(),
         ))

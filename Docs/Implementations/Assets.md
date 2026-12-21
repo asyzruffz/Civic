@@ -8,7 +8,7 @@ The client, headless server and UI showcase configure the repository's `Assets/`
 
 `CivicClientPlugin` and `CivicServerPlugin` each install [CivicScenePlugin](../../Codes/civic_game/src/scene/mod.rs). The executables provide Bevy's asset plugin and root. For a standalone tool, install `CivicScenePlugin` after `AssetPlugin`. It registers the authored components, the shared scene catalog and Bevy's world serialization support.
 
-The server loads [market.root](../../Assets/Scenes/Market/root.scn.ron) before announcing readiness. The root supplies bounds, a spawn, collision, the landing and dialogue. The catalog also maps `market.row` to [row.scn.ron](../../Assets/Scenes/Market/row.scn.ron), which links two copies of [stall.scn.ron](../../Assets/Scenes/Market/stall.scn.ron) under the names `west` and `east`. Use `SceneCatalog::register` to add keys with asset-root-relative paths. The client loads the same root in client mode and resolves authored visual keys. The root links grouped scenes under `Groups/`, which link individually reusable object scenes under `Parts/`. Ground layers have separate scenes for grass, roads, sidewalks, paving, markings and boundaries; shop entrances are individually placed copies of a reusable walkway scene. A session loads a snapshot of the scene graph. Restart the session after editing an asset to apply the change.
+The [default location](../../Assets/Scenes/default-location.txt) selects the session root. The server loads [locations.market](../../Assets/Scenes/Locations/market.scn.ron) before announcing readiness. The root supplies bounds, a spawn, collision, the landing and dialogue. The catalog also maps `locations.market.row` to [row.scn.ron](../../Assets/Scenes/Locations/Market/row.scn.ron), which links two copies of [stall.scn.ron](../../Assets/Scenes/Props/stall.scn.ron) under the names `west` and `east`. The bundled [scene catalog](../../Assets/Scenes/catalog.ron) maps keys to asset-root-relative paths, and [visual definitions](../../Assets/Scenes/visuals.json) map visual keys to rendering behaviors and model settings. These files are embedded at build time. Use `SceneCatalog::register` to add keys at runtime. The client loads the same root in client mode and resolves authored visual keys. The root links grouped scenes under `Locations/Market/`, which reference reusable scenes in categories such as `Props/`, `Characters/`, and `Vehicles/`. Ground layers have separate scenes for grass, roads, sidewalks, paving, markings and boundaries; shop entrances are individually placed copies of a reusable walkway scene. A session loads a snapshot of the scene graph. Restart the session after editing an asset to apply the change.
 
 ```rust
 use bevy::prelude::*;
@@ -16,7 +16,7 @@ use civic_game::{Placement, SceneRequest};
 
 fn add_row(mut commands: Commands) {
     commands.spawn(SceneRequest::new(
-        "market.row",
+        "locations.market.row",
         Placement { translation: Vec3::new(0.0, 0.0, -4.6), ..default() },
     ));
 }
@@ -28,13 +28,13 @@ The request entity owns pending handles. During `PreUpdate` the loader follows r
 
 `generate_scenes` in `civic_game` accepts a `SceneRecipe` with named pitches, weighted scene candidates, reserved volumes and optional pinned choices. It sorts IDs and uses a versioned integer random algorithm seeded independently per pitch. It returns placement records and optional-pitch diagnostics or an error for an invalid recipe or blocked required pitch. Candidate and reserved collision checks use conservative transformed bounding boxes; callers supply the footprints and reserved paths appropriate to their scene. A scene can store a `SceneGenerator` on its metadata entity. The runtime expands enabled pitches when the scene is loaded as a root, a linked scene or a dynamic instance. Generated links are owned by that instance and are omitted from serialization until baked.
 
-For example, this component on the scene's metadata entity generates `market.stall` at the local marker entity named `pitch-a`:
+For example, this component on the scene's metadata entity generates `props.stall` at the local marker entity named `pitch-a`:
 
 ```ron
 "civic::scene::SceneGenerator": (
   seed: 7,
-  pitches: [(id: "pitch-a", pinned: Some("market.stall"), enabled: true)],
-  candidates: [(key: "market.stall", weight: 1)],
+  pitches: [(id: "pitch-a", pinned: Some("props.stall"), enabled: true)],
+  candidates: [(key: "props.stall", weight: 1)],
 ),
 ```
 
@@ -57,11 +57,11 @@ Run `cargo test --manifest-path Codes/Cargo.toml -p civic_game --test scenes` fo
 Run the [editor](../../Codes/civic_editor/src/main.rs) from the repository root. The first command opens the market row. The second checks every scene under `Assets/Scenes` without opening a window.
 
 ```sh
-cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Market/row.scn.ron
+cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Locations/Market/row.scn.ron
 cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- --validate
 ```
 
-The editor scans the supplied directory recursively for `.scn.ron` files. A file argument selects that scene and uses its parent directory as the library. With no path it scans `Assets/Scenes` and selects `market.stall` when available. Each file declares a unique key. Use a common parent directory for links that cross folders. Register new keys in the game's `SceneCatalog` for runtime loading.
+The editor scans the supplied directory recursively for `.scn.ron` files. A file argument selects that scene and uses its parent directory as the library. With no path it scans `Assets/Scenes` and selects the first scene by key. Each file declares a unique key. Use a common parent directory for links that cross folders. Register new keys in the game's `SceneCatalog` for runtime loading.
 
 Choose **New** or **Ctrl+N**, select a folder and enter the scene key as the file name. Choose **New scene** to create an empty scene. Add player spawn components to entities and use the scene bounds controls when needed. The first save creates the file. **Open** or **Ctrl+O** browses folders and accepts a file path. Opening a file with unsaved edits returns to its in-memory document.
 

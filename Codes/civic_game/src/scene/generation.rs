@@ -233,7 +233,7 @@ mod tests {
                     pinned: None,
                 })
                 .collect(),
-            candidates: ["market.stall", "market.row"]
+            candidates: ["props.stall", "locations.market.row"]
                 .into_iter()
                 .map(|key| SceneCandidate {
                     key: key.into(),
@@ -257,19 +257,24 @@ mod tests {
                 .iter()
                 .map(|item| item.key.as_str())
                 .collect::<Vec<_>>(),
-            ["market.stall", "market.stall", "market.row", "market.row"]
+            [
+                "props.stall",
+                "props.stall",
+                "locations.market.row",
+                "locations.market.row"
+            ]
         );
         input.pitches.reverse();
         input.candidates.reverse();
         assert_eq!(expected, generate_scenes(&input).unwrap().placements);
-        input.pitches[0].pinned = Some("market.stall".into());
+        input.pitches[0].pinned = Some("props.stall".into());
         input.seed += 1;
         assert!(
             generate_scenes(&input)
                 .unwrap()
                 .placements
                 .iter()
-                .any(|v| v.pitch == "pitch-3" && v.key == "market.stall")
+                .any(|v| v.pitch == "pitch-3" && v.key == "props.stall")
         );
     }
 

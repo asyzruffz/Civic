@@ -1,5 +1,6 @@
 //! Presentation for authored visual keys, independent of screens and networking.
 
+mod catalog;
 mod counter;
 mod proxies;
 mod render;

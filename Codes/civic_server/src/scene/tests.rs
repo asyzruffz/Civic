@@ -30,37 +30,52 @@ fn run_scene_with_stalls(
     stalls_group: Option<&str>,
 ) -> App {
     let files = Dir::default();
-    files.insert_asset_text("Scenes/Market/root.scn.ron".as_ref(), text);
+    files.insert_asset_text("Scenes/Locations/market.scn.ron".as_ref(), text);
     files.insert_asset_text(
-        "Scenes/Market/stall.scn.ron".as_ref(),
-        include_str!("../../../../Assets/Scenes/Market/stall.scn.ron"),
+        "Scenes/Props/stall.scn.ron".as_ref(),
+        include_str!("../../../../Assets/Scenes/Props/stall.scn.ron"),
     );
     files.insert_asset_text(
-        "Scenes/Market/row.scn.ron".as_ref(),
-        include_str!("../../../../Assets/Scenes/Market/row.scn.ron"),
+        "Scenes/Locations/Market/row.scn.ron".as_ref(),
+        include_str!("../../../../Assets/Scenes/Locations/Market/row.scn.ron"),
     );
-    let base = std::path::Path::new(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../Assets/Scenes/Market"
-    ));
-    for folder in ["Groups", "Parts"] {
-        for entry in std::fs::read_dir(base.join(folder)).unwrap() {
+    fn add(
+        files: &Dir,
+        base: &std::path::Path,
+        dir: &std::path::Path,
+        spawn_group: Option<&str>,
+        spawn_part: Option<&str>,
+        stalls_group: Option<&str>,
+    ) {
+        for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
-            let name = path.file_name().unwrap().to_string_lossy();
-            let asset = format!("Scenes/Market/{folder}/{name}");
-            let original = std::fs::read_to_string(&path).unwrap();
-            let content = if name == "spawns.scn.ron" {
-                spawn_group.unwrap_or(&original)
-            } else if name == "player-spawn.scn.ron" {
-                spawn_part.unwrap_or(&original)
-            } else if name == "stalls.scn.ron" {
-                stalls_group.unwrap_or(&original)
+            if path.is_dir() {
+                add(files, base, &path, spawn_group, spawn_part, stalls_group);
             } else {
-                &original
-            };
-            files.insert_asset_text(asset.as_str().as_ref(), content);
+                let name = path.file_name().unwrap().to_string_lossy();
+                if path.ends_with("Locations/market.scn.ron") {
+                    continue;
+                }
+                let original = std::fs::read_to_string(&path).unwrap();
+                let content = match name.as_ref() {
+                    "spawns.scn.ron" => spawn_group.unwrap_or(&original),
+                    "player-spawn.scn.ron" => spawn_part.unwrap_or(&original),
+                    "stalls.scn.ron" => stalls_group.unwrap_or(&original),
+                    _ => &original,
+                };
+                let asset = format!(
+                    "Scenes/{}",
+                    path.strip_prefix(base)
+                        .unwrap()
+                        .to_string_lossy()
+                        .replace('\\', "/")
+                );
+                files.insert_asset_text(asset.as_str().as_ref(), content);
+            }
         }
     }
+    let base = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+    add(&files, base, base, spawn_group, spawn_part, stalls_group);
     let root = files.clone();
     let mut app = App::new();
     app.register_asset_source(
@@ -72,7 +87,7 @@ fn run_scene_with_stalls(
         AssetPlugin::default(),
         CivicScenePlugin,
         MovementPlugin,
-        SandboxPlugin,
+        VenuePlugin,
     ));
     app.finish();
     app.cleanup();
@@ -94,7 +109,7 @@ fn run_scene_with_stalls(
 #[test]
 fn scene_startup_selects_spawn_and_activates_world() {
     let mut app = run_scene(include_str!(
-        "../../../../Assets/Scenes/Market/root.scn.ron"
+        "../../../../Assets/Scenes/Locations/market.scn.ron"
     ));
     assert!(matches!(
         app.world().resource::<SessionSceneStatus>(),
@@ -112,7 +127,7 @@ fn scene_startup_selects_spawn_and_activates_world() {
 #[test]
 fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     use civic_game::{Placement, SceneInstance, SceneRequest};
-    let root = include_str!("../../../../Assets/Scenes/Market/root.scn.ron")
+    let root = include_str!("../../../../Assets/Scenes/Locations/market.scn.ron")
         .replace(
             "entities: {",
             r#"entities: {
@@ -129,8 +144,8 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
             r#""civic::scene::SceneInfo": ("#,
             r#""civic::scene::SceneGenerator": (
                     seed: 7,
-                    pitches: [(id: "event-pitch", pinned: Some("market.stall"), enabled: true)],
-                    candidates: [(key: "market.stall", weight: 1)],
+                    pitches: [(id: "event-pitch", pinned: Some("props.stall"), enabled: true)],
+                    candidates: [(key: "props.stall", weight: 1)],
                 ),
                 "civic::scene::SceneInfo": ("#,
         );
@@ -140,7 +155,7 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
         SessionSceneStatus::Ready
     ));
     assert_eq!(
-        app.world().resource::<civic_game::SceneGenerated>().0["market.root"]
+        app.world().resource::<civic_game::SceneGenerated>().0["locations.market"]
             .placements
             .len(),
         1
@@ -153,7 +168,7 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     );
     let server_root = app
         .world_mut()
-        .query_filtered::<Entity, With<super::market::SessionRoot>>()
+        .query_filtered::<Entity, With<super::venue::SessionRoot>>()
         .single(app.world())
         .unwrap();
     let expected = SceneInstance::generated(app.world(), server_root);
@@ -161,7 +176,7 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     let client = app
         .world_mut()
         .spawn(SceneRequest::for_client(
-            "market.root",
+            "locations.market",
             Placement::default(),
         ))
         .id();
@@ -180,7 +195,7 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
 #[test]
 fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     use civic_game::{Placement, SceneInstance, SceneRequest};
-    let group = include_str!("../../../../Assets/Scenes/Market/Groups/stalls.scn.ron")
+    let group = include_str!("../../../../Assets/Scenes/Locations/Market/stalls.scn.ron")
         .replace(
             "entities: {",
             r#"entities: {
@@ -197,13 +212,13 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
             r#""civic::scene::SceneInfo": ("#,
             r#""civic::scene::SceneGenerator": (
                     seed: 7,
-                    pitches: [(id: "event-pitch", pinned: Some("market.stall"), enabled: true)],
-                    candidates: [(key: "market.stall", weight: 1)],
+                    pitches: [(id: "event-pitch", pinned: Some("props.stall"), enabled: true)],
+                    candidates: [(key: "props.stall", weight: 1)],
                 ),
                 "civic::scene::SceneInfo": ("#,
         );
     let mut app = run_scene_with_stalls(
-        include_str!("../../../../Assets/Scenes/Market/root.scn.ron"),
+        include_str!("../../../../Assets/Scenes/Locations/market.scn.ron"),
         None,
         None,
         Some(&group),
@@ -214,7 +229,7 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     ));
     let root = app
         .world_mut()
-        .query_filtered::<Entity, With<super::market::SessionRoot>>()
+        .query_filtered::<Entity, With<super::venue::SessionRoot>>()
         .single(app.world())
         .unwrap();
     assert!(
@@ -223,7 +238,7 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     let dynamic = app
         .world_mut()
         .spawn(SceneRequest::new(
-            "market.group.stalls",
+            "locations.market.stalls",
             Placement {
                 translation: Vec3::new(0., 0., -60.),
                 rotation_degrees: Vec3::new(0., 90., 0.),
@@ -257,12 +272,12 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
 
 #[test]
 fn startup_uses_the_position_authored_in_the_scene() {
-    let group = include_str!("../../../../Assets/Scenes/Market/Groups/spawns.scn.ron").replace(
+    let group = include_str!("../../../../Assets/Scenes/Locations/Market/spawns.scn.ron").replace(
         "translation: (0.0, 0.0, 1.0)",
         "translation: (0.0, 0.0, -1.0)",
     );
     let mut app = run_scene_with_overrides(
-        include_str!("../../../../Assets/Scenes/Market/root.scn.ron"),
+        include_str!("../../../../Assets/Scenes/Locations/market.scn.ron"),
         Some(&group),
         None,
     );
@@ -277,10 +292,10 @@ fn startup_uses_the_position_authored_in_the_scene() {
 
 #[test]
 fn startup_fails_when_scene_has_no_spawn() {
-    let source = include_str!("../../../../Assets/Scenes/Market/Parts/player-spawn.scn.ron")
+    let source = include_str!("../../../../Assets/Scenes/Spawns/player-spawn.scn.ron")
         .replace("\"civic::scene::PlayerSpawn\": (),", "");
     let mut app = run_scene_with_overrides(
-        include_str!("../../../../Assets/Scenes/Market/root.scn.ron"),
+        include_str!("../../../../Assets/Scenes/Locations/market.scn.ron"),
         None,
         Some(&source),
     );
@@ -308,16 +323,16 @@ fn malformed_root_fails_before_a_player_is_created() {
 fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     use civic_game::{AreaObstacle, Placement};
     let mut app = run_scene(include_str!(
-        "../../../../Assets/Scenes/Market/root.scn.ron"
+        "../../../../Assets/Scenes/Locations/market.scn.ron"
     ));
     let pose = Placement {
         translation: Vec3::new(0., 0., 28.),
         ..default()
     };
-    let id =
-        app.world_mut()
-            .resource_mut::<SceneEdits>()
-            .place("event-stall", "market.stall", pose);
+    let id = app
+        .world_mut()
+        .resource_mut::<SceneEdits>()
+        .place("event-stall", "props.stall", pose);
     let wait = |app: &mut App, id| {
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
@@ -355,7 +370,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     );
     let replacement = app.world_mut().resource_mut::<SceneEdits>().replace(
         "event-stall",
-        "market.stall",
+        "props.stall",
         Placement {
             translation: Vec3::new(4., 0., 28.),
             ..default()
@@ -387,11 +402,11 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
 fn live_scene_rejects_obstructed_placements_and_cancels_pending_loads() {
     use civic_game::Placement;
     let mut app = run_scene(include_str!(
-        "../../../../Assets/Scenes/Market/root.scn.ron"
+        "../../../../Assets/Scenes/Locations/market.scn.ron"
     ));
     let blocked = app.world_mut().resource_mut::<SceneEdits>().place(
         "blocked",
-        "market.stall",
+        "props.stall",
         Placement {
             translation: Vec3::new(0., 0., 1.),
             ..default()
@@ -414,7 +429,7 @@ fn live_scene_rejects_obstructed_placements_and_cancels_pending_loads() {
     );
     let target = app.world_mut().resource_mut::<SceneEdits>().place(
         "cancelled",
-        "market.stall",
+        "props.stall",
         Placement {
             translation: Vec3::new(0., 0., 28.),
             ..default()

@@ -1,0 +1,53 @@
+(
+  resources: {},
+  entities: {
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("vendor"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, -1.8),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::Socket": (
+          kind: "resident",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("parasol"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::VisualKey": ("props.parasol"),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("counter"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.525, 0.0),
+          half_size: (1.1, 0.5, 0.62),
+        ),
+        "civic::scene::VisualKey": ("props.counter"),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "props.stall",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

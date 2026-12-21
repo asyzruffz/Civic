@@ -13,7 +13,7 @@ Use one window and one active document. The breadcrumb identifies the file being
  ┌──────────────────┬─────────────────────────────────┬────────────────────┐
  │ Scene tree       │ Top / Orbit     Grid   Solids   │ Inspector          │
  │   arrival        │                                 │ west-01            │
- │   landing        │         ┌── landing ──┐         │ Source market.stall│
+ │   landing        │         ┌── landing ──┐         │ Source props.stall │
  │ ▸ west-01      < │         └──── ramp ───┘         │ Open source        │
  │ ▸ east-01        │                                 │                    │
  │                  │     [west-01]     east-01       │ X    -6.4          │
@@ -36,7 +36,7 @@ Use one window and one active document. The breadcrumb identifies the file being
 
 ### Creating a micro scene
 
-Use **New → Micro scene** to choose a key and place an origin. Add entities and attach components from a filtered list. For a stall, add a counter with a visual and solid box, a parasol visual and a named vendor socket. Define a footprint for placement checks. Save under `Assets/Scenes/Market/` and register the key in the library. A dedicated palette entry can combine frequently used components.
+Use **New → Micro scene** to choose a key and place an origin. Add entities and attach components from a filtered list. For a stall, add a counter with a visual and solid box, a parasol visual and a named vendor socket. Define a footprint for placement checks. Save under `Assets/Scenes/Props/` and register the key in the library. A dedicated palette entry can combine frequently used components.
 
 Support **Save selection as micro scene** once creation and placement work. Choose a pivot, convert positions into local coordinates and replace the selection with a linked placement. Identify links crossing the selection boundary and require an explicit socket or an adjusted selection. Validate both documents before committing the edit.
 

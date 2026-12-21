@@ -1,0 +1,223 @@
+{
+  "props.walkway": {
+    "behavior": "walkway"
+  },
+  "interactables.landing": {
+    "behavior": "landing"
+  },
+  "props.market-stall": {
+    "behavior": "stall",
+    "model": {
+      "path": "3D/market/market-parasol.glb",
+      "scale": 5.3,
+      "offset": [
+        0,
+        0.05,
+        0
+      ],
+      "ground": false,
+      "occluder": false
+    }
+  },
+  "props.counter": {
+    "behavior": "counter"
+  },
+  "props.rail": {
+    "behavior": "rail"
+  },
+  "characters.resident": {
+    "behavior": "character"
+  },
+  "interactables.notice": {
+    "behavior": "notice"
+  },
+  "locations.market.ground": {
+    "behavior": "ground"
+  },
+  "locations.market.ground.grass": {
+    "behavior": "ground.grass"
+  },
+  "locations.market.ground.roads": {
+    "behavior": "ground.roads"
+  },
+  "locations.market.ground.sidewalks": {
+    "behavior": "ground.sidewalks"
+  },
+  "locations.market.ground.paving": {
+    "behavior": "ground.paving"
+  },
+  "locations.market.ground.markings": {
+    "behavior": "ground.markings"
+  },
+  "locations.market.ground.boundaries": {
+    "behavior": "ground.boundaries"
+  },
+  "buildings.shop.corner": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/shop-corner.glb",
+      "scale": 8.4,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": true
+    }
+  },
+  "buildings.shop.front": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/shop-front.glb",
+      "scale": 8.4,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": true
+    }
+  },
+  "buildings.shop.low": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/shop-low.glb",
+      "scale": 8.4,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": true
+    }
+  },
+  "buildings.shop.townhouse": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/townhouse.glb",
+      "scale": 8.4,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": true
+    }
+  },
+  "buildings.shop.workshop": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/workshop.glb",
+      "scale": 8.4,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": true
+    }
+  },
+  "vehicles.sedan": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/parked-sedan.glb",
+      "scale": 1.45,
+      "offset": [
+        0,
+        0.01,
+        0
+      ],
+      "ground": true,
+      "occluder": false
+    }
+  },
+  "vehicles.van": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/delivery-van.glb",
+      "scale": 1.45,
+      "offset": [
+        0,
+        0.01,
+        0
+      ],
+      "ground": true,
+      "occluder": false
+    }
+  },
+  "nature.tree": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/shade-tree.glb",
+      "scale": 2.1,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": false
+    }
+  },
+  "props.lamp": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/street-lamp.glb",
+      "scale": 4,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "occluder": false
+    }
+  },
+  "props.bench": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/park-bench.glb",
+      "scale": 3,
+      "offset": [
+        -0.6,
+        0.05,
+        0.3
+      ],
+      "ground": true,
+      "occluder": false
+    }
+  },
+  "props.sign": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/market-sign.glb",
+      "scale": 3,
+      "offset": [
+        0,
+        0.05,
+        0
+      ],
+      "ground": true,
+      "occluder": false
+    }
+  },
+  "props.parasol": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/market/market-parasol.glb",
+      "scale": 5.3,
+      "offset": [
+        0,
+        0.05,
+        0
+      ],
+      "ground": false,
+      "occluder": false
+    }
+  }
+}

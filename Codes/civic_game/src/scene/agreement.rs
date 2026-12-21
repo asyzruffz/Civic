@@ -134,7 +134,7 @@ mod tests {
         )
         .add_plugins((MinimalPlugins, AssetPlugin::default(), CivicScenePlugin))
         .insert_resource(SceneCatalog {
-            paths: HashMap::from([("market.stall".into(), "stall.scn.ron".into())]),
+            paths: HashMap::from([("props.stall".into(), "stall.scn.ron".into())]),
         });
         app.finish();
         app.cleanup();
@@ -153,11 +153,11 @@ mod tests {
 
     #[test]
     fn digest_ignores_file_keys_and_visual_paths_but_tracks_gameplay() {
-        let scene = include_str!("../../../../Assets/Scenes/Market/stall.scn.ron");
+        let scene = include_str!("../../../../Assets/Scenes/Props/stall.scn.ron");
         let baseline = digest(scene);
         let visual = scene
             .replace("4294967293", "4294967100")
-            .replace("market.counter", "other.counter");
+            .replace("props.counter", "other.counter");
         assert_eq!(digest(&visual), baseline);
         let first = scene.find("\"civic::scene::LocalId\"").unwrap();
         let second = scene[first..].find("\"civic::scene::Placement\"").unwrap() + first;
@@ -203,17 +203,17 @@ mod tests {
             )
         };
         files.insert_asset_text("a.scn.ron".as_ref(), &scene("gen.a", "gen.b", "a"));
-        files.insert_asset_text("b.scn.ron".as_ref(), &scene("gen.b", "market.stall", "b"));
+        files.insert_asset_text("b.scn.ron".as_ref(), &scene("gen.b", "props.stall", "b"));
         let varied = scene("gen.c", "gen.b", "c")
             .replace("pinned: Some(\"gen.b\")", "pinned: None")
             .replace(
                 "candidates: [(key: \"gen.b\", weight: 1)]",
-                "candidates: [(key: \"gen.b\", weight: 1), (key: \"market.stall\", weight: 1)]",
+                "candidates: [(key: \"gen.b\", weight: 1), (key: \"props.stall\", weight: 1)]",
             );
         files.insert_asset_text("c.scn.ron".as_ref(), &varied);
         files.insert_asset_text(
             "stall.scn.ron".as_ref(),
-            include_str!("../../../../Assets/Scenes/Market/stall.scn.ron"),
+            include_str!("../../../../Assets/Scenes/Props/stall.scn.ron"),
         );
         let root = files.clone();
         let mut app = App::new();
@@ -227,7 +227,7 @@ mod tests {
                 ("gen.a".into(), "a.scn.ron".into()),
                 ("gen.b".into(), "b.scn.ron".into()),
                 ("gen.c".into(), "c.scn.ron".into()),
-                ("market.stall".into(), "stall.scn.ron".into()),
+                ("props.stall".into(), "stall.scn.ron".into()),
             ]),
         });
         app.finish();

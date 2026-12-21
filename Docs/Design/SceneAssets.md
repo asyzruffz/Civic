@@ -27,7 +27,7 @@ Each document contains one metadata entity with `SceneInfo` (stable key, format 
           scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::SceneRef": (
-          key: "market.stall",
+          key: "props.stall",
         ),
       },
     ),
@@ -35,7 +35,7 @@ Each document contains one metadata entity with `SceneInfo` (stable key, format 
 )
 ```
 
-Bevy serializes and instantiates the components. Civic gives `SceneRef` its meaning by resolving `market.stall` to `Assets/Scenes/Market/stall.scn.ron`. Maintain a small shared key-to-path catalog for the first district. A file move changes the catalog entry. Use the configured `Assets/` root and relative paths in each executable.
+Bevy serializes and instantiates the components. Civic gives `SceneRef` its meaning by resolving `props.stall` to `Assets/Scenes/Props/stall.scn.ron`. Maintain a small shared key-to-path catalog for the first district. A file move changes the catalog entry. Use the configured `Assets/` root and relative paths in each executable.
 
 ### Component contract
 
@@ -59,18 +59,18 @@ Keep numeric Bevy file keys local to serialization. A stable authoring path such
 Start with a small library under `Assets/Scenes/`.
 
 ```text
-Districts/alder-market.scn.ron
-  ├─ Market/stall.scn.ron  × 4
+Locations/market.scn.ron
+  ├─ Props/stall.scn.ron  × 4
   │    ├─ counter with a solid box and visual
   │    ├─ parasol visual
   │    └─ vendor socket
-  ├─ Street/bench.scn.ron  × 2
-  └─ Market/landing.scn.ron
+  ├─ Props/bench.scn.ron  × 2
+  └─ Interactables/performance-landing.scn.ron
 ```
 
 **One placement operation** takes a parent instance, stable slot ID, scene key, local pose and optional typed parameters. It returns a ticket that can be tracked or cancelled before activation. Manual references, generated output and server event requests all produce these records. A slot can host one placement at a time. Replace explicitly. Keep generated output separate from authored references until the designer chooses to bake it.
 
-For example, a Market Day rule requests `market.stall` in a free courtyard slot, then uses the returned instance ID to attach a vendor at its `vendor` socket. Closing the event releases the stall and its owned decorations. A resident who continues to exist after the event stays owned by the district and only references the socket while working there.
+For example, a Market Day rule requests `props.stall` in a free courtyard slot, then uses the returned instance ID to attach a vendor at its `vendor` socket. Closing the event releases the stall and its owned decorations. A resident who continues to exist after the event stays owned by the district and only references the socket while working there.
 
 - Multiply parent and local affine transforms. Keep the full world matrix to preserve shear when nonuniform scale precedes child rotation. Transform the box center and all three half edges. Movement and spawn validation test the same 3D volume. Apply each transform once to visuals.
 - Resolve the reference graph before activation. Track the active recursion path to detect cycles while allowing repeated siblings. Bound nesting and total expanded entities. Report the reference chain for missing keys, incompatible scene kinds, invalid socket types or limits.
