@@ -275,9 +275,9 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
             crate::generation::persist(lib, codec)?;
             return Ok("Candidate weight updated".into());
         }
-        Action::Generate => return crate::generation::preview(lib, false),
+        Action::Generate => return crate::generation::preview(lib, codec, false),
         Action::Reroll => {
-            let result = crate::generation::preview(lib, true)?;
+            let result = crate::generation::preview(lib, codec, true)?;
             crate::generation::persist(lib, codec)?;
             return Ok(result);
         }

@@ -4,6 +4,7 @@ mod agreement;
 mod composition;
 mod definition;
 mod generation;
+mod generation_graph;
 mod instance;
 mod loading;
 pub mod market;
@@ -11,12 +12,13 @@ mod schedule;
 mod serialization;
 
 pub use agreement::{SceneContent, SceneGenerated};
-pub use composition::SceneMember;
+pub use composition::{GeneratedPreviewNode, SceneMember};
 pub use definition::*;
 pub use generation::{
     GeneratedScene, GenerationDiagnostic, GenerationResult, GeneratorCandidate, GeneratorPitch,
     SceneCandidate, SceneGenerator, ScenePitch, SceneRecipe, generate_scenes,
 };
+pub use generation_graph::{CompiledGenerators, compile_scene_generators, compile_scene_graph};
 pub use instance::{ClientSceneEntity, SceneInstance, ScenePose, select_scene_spawn};
 pub use loading::{SceneCatalog, SceneInstanceMode, SceneRequest};
 pub use schedule::SceneLoadingSet;

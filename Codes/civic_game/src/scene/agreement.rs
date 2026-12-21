@@ -1,10 +1,10 @@
 //! Canonical shared scene catalog fingerprint for session content agreement.
 use super::{
-    GenerationResult, SceneCandidate, SceneCatalog, SceneGenerator, ScenePitch, SceneRecipe,
-    SceneRef, SceneSchema, SolidBox, VisualKey, generate_scenes, serialization::FileEntity,
+    GenerationResult, SceneCatalog, SceneGenerator, SceneRecipe, SceneSchema, VisualKey,
+    serialization::FileEntity,
 };
 use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 #[derive(Resource, Default, Debug)]
 pub enum SceneContent {
@@ -74,199 +74,8 @@ pub(super) fn fingerprint(world: &mut World) {
             }
             docs.insert(key.clone(), doc);
         }
-        let mut graph: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        for (key, doc) in &docs {
-            let mut refs: Vec<String> = doc
-                .entities
-                .iter()
-                .filter_map(|id| doc.world.get::<SceneRef>(*id).map(|r| r.key.clone()))
-                .collect();
-            if let Some(generator) = doc.world.get::<SceneGenerator>(doc.metadata) {
-                refs.extend(
-                    generator
-                        .candidates
-                        .iter()
-                        .map(|candidate| candidate.key.clone()),
-                );
-            }
-            for reference in &refs {
-                if !docs.contains_key(reference) {
-                    return Err(format!("{key}: unknown referenced scene {reference}"));
-                }
-            }
-            graph.insert(key.clone(), refs);
-        }
-        fn visit(
-            key: &str,
-            graph: &BTreeMap<String, Vec<String>>,
-            path: &mut HashSet<String>,
-            done: &mut HashSet<String>,
-            order: &mut Vec<String>,
-        ) -> Result<(), String> {
-            if done.contains(key) {
-                return Ok(());
-            }
-            if path.len() >= super::loading::MAX_DEPTH {
-                return Err(format!("{key}: scene reference nesting limit exceeded"));
-            }
-            if !path.insert(key.to_string()) {
-                return Err(format!("scene reference cycle through {key}"));
-            }
-            for child in &graph[key] {
-                visit(child, graph, path, done, order)?;
-            }
-            path.remove(key);
-            done.insert(key.to_string());
-            order.push(key.to_string());
-            Ok(())
-        }
-        let mut done = HashSet::new();
-        let mut order = Vec::new();
-        for key in graph.keys() {
-            visit(key, &graph, &mut HashSet::new(), &mut done, &mut order)?;
-        }
-        fn solids(
-            key: &str,
-            docs: &BTreeMap<String, super::super::SceneDocument>,
-            generated: &BTreeMap<String, GenerationResult>,
-            parent: GlobalTransform,
-            depth: usize,
-            remaining: &mut usize,
-            output: &mut Vec<crate::AreaObstacle>,
-        ) -> Result<(), String> {
-            if depth >= super::loading::MAX_DEPTH {
-                return Err(format!("{key}: nesting limit exceeded"));
-            }
-            let doc = &docs[key];
-            for &entity in &doc.entities {
-                *remaining = remaining
-                    .checked_sub(1)
-                    .ok_or("expanded entity limit exceeded")?;
-                let local = doc.world.get::<super::super::Placement>(entity).unwrap();
-                let pose = parent.mul_transform(local.transform());
-                if !super::definition::valid_pose(pose) {
-                    return Err(format!("{key}: invalid composed generator transform"));
-                }
-                if let Some(shape) = doc.world.get::<SolidBox>(entity) {
-                    let obstacle = shape.obstacle(pose);
-                    if !(obstacle.center.abs() + obstacle.bounds()).is_finite() {
-                        return Err(format!("{key}: invalid generated footprint"));
-                    }
-                    output.push(obstacle);
-                }
-                if let Some(reference) = doc.world.get::<SceneRef>(entity) {
-                    solids(
-                        &reference.key,
-                        docs,
-                        generated,
-                        pose,
-                        depth + 1,
-                        remaining,
-                        output,
-                    )?;
-                }
-            }
-            if let Some(result) = generated.get(key) {
-                for item in &result.placements {
-                    solids(
-                        &item.key,
-                        docs,
-                        generated,
-                        parent.mul_transform(item.placement.transform()),
-                        depth + 1,
-                        remaining,
-                        output,
-                    )?;
-                }
-            }
-            Ok(())
-        }
-        let mut generated: BTreeMap<String, GenerationResult> = BTreeMap::new();
-        let mut recipes = BTreeMap::new();
-        for key in &order {
-            let doc = &docs[key];
-            let Some(generator) = doc.world.get::<SceneGenerator>(doc.metadata) else {
-                continue;
-            };
-            let members = doc
-                .compose(|key| docs.get(key))
-                .map_err(|e| e.to_string())?;
-            let mut candidates = Vec::new();
-            for candidate in &generator.candidates {
-                let mut shapes = Vec::new();
-                let mut remaining = super::loading::MAX_ENTITIES;
-                solids(
-                    &candidate.key,
-                    &docs,
-                    &generated,
-                    GlobalTransform::IDENTITY,
-                    0,
-                    &mut remaining,
-                    &mut shapes,
-                )?;
-                let mut min = Vec3::splat(f32::INFINITY);
-                let mut max = Vec3::splat(f32::NEG_INFINITY);
-                for solid in shapes {
-                    min = min.min(solid.center - solid.bounds());
-                    max = max.max(solid.center + solid.bounds());
-                }
-                if !min.is_finite() {
-                    return Err(format!(
-                        "{}: candidate {} has no solid footprint",
-                        key, candidate.key
-                    ));
-                }
-                candidates.push(SceneCandidate {
-                    key: candidate.key.clone(),
-                    weight: candidate.weight,
-                    footprint: SolidBox {
-                        offset: (min + max) / 2.,
-                        half_size: (max - min) / 2.,
-                    },
-                });
-            }
-            let pitches = generator
-                .pitches
-                .iter()
-                .filter(|pitch| pitch.enabled)
-                .map(|pitch| {
-                    let member = members
-                        .iter()
-                        .find(|member| member.path == pitch.id)
-                        .expect("validated pitch");
-                    ScenePitch {
-                        id: pitch.id.clone(),
-                        placement: *docs[&member.source]
-                            .world
-                            .get::<super::Placement>(member.entity)
-                            .unwrap(),
-                        required: false,
-                        pinned: pitch.pinned.clone(),
-                    }
-                })
-                .collect();
-            let mut reserved = Vec::new();
-            let mut remaining = super::loading::MAX_ENTITIES;
-            solids(
-                key,
-                &docs,
-                &generated,
-                GlobalTransform::IDENTITY,
-                0,
-                &mut remaining,
-                &mut reserved,
-            )?;
-            let recipe = SceneRecipe {
-                id: key.clone(),
-                seed: generator.seed,
-                pitches,
-                candidates,
-                reserved,
-            };
-            let result = generate_scenes(&recipe).map_err(|e| e.to_string())?;
-            recipes.insert(key.clone(), recipe);
-            generated.insert(key.clone(), result);
-        }
+        let documents = docs.iter().map(|(key, doc)| (key.clone(), doc)).collect();
+        let compiled = super::compile_scene_generators(&documents)?;
         let mut hasher = blake3::Hasher::new();
         hasher.update(b"civic-shared-scene-catalog-v1\0");
         for (key, mut doc) in docs {
@@ -285,7 +94,11 @@ pub(super) fn fingerprint(world: &mut World) {
                 hasher.update(bytes);
             }
         }
-        Ok(Some((*hasher.finalize().as_bytes(), generated, recipes)))
+        Ok(Some((
+            *hasher.finalize().as_bytes(),
+            compiled.results,
+            compiled.recipes,
+        )))
     })();
     match result {
         Ok(None) => world.resource_mut::<CatalogHandles>().handles = handles,
@@ -300,7 +113,7 @@ pub(super) fn fingerprint(world: &mut World) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::CivicScenePlugin;
+    use crate::{CivicScenePlugin, generate_scenes};
     use bevy::asset::{
         AssetPlugin,
         io::{

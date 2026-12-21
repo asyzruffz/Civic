@@ -2,8 +2,8 @@
 use crate::document::{Codec, Library, Result};
 use bevy::prelude::*;
 use civic_game::{
-    AreaObstacle, GeneratedScene, GeneratorCandidate, GeneratorPitch, LocalId, Placement,
-    SceneCandidate, SceneGenerator, ScenePitch, SceneRecipe, SceneRef, SolidBox, generate_scenes,
+    GeneratedScene, GenerationResult, GeneratorCandidate, GeneratorPitch, LocalId, Placement,
+    SceneGenerator, ScenePitch, SceneRef, SolidBox, compile_scene_graph,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -15,6 +15,7 @@ pub struct Generator {
     pub disabled: BTreeSet<String>,
     pub candidates: BTreeMap<String, u32>,
     pub preview: Vec<GeneratedScene>,
+    pub preview_graph: BTreeMap<String, GenerationResult>,
     pub diagnostics: Vec<String>,
 }
 
@@ -79,7 +80,8 @@ pub fn persist(lib: &mut Library, codec: &Codec) -> Result<()> {
     let recipe = definition(&lib.generator);
     let preview = lib.generator.preview.clone();
     let diagnostics = lib.generator.diagnostics.clone();
-    lib.edit(codec, |doc, _| {
+    let graph = lib.generator.preview_graph.clone();
+    let result = lib.edit(codec, |doc, _| {
         if recipe.pitches.is_empty() {
             doc.world
                 .entity_mut(doc.metadata)
@@ -88,9 +90,15 @@ pub fn persist(lib: &mut Library, codec: &Codec) -> Result<()> {
             doc.world.entity_mut(doc.metadata).insert(recipe);
         }
         Ok(())
-    })?;
+    });
+    if let Err(error) = result {
+        restore(lib);
+        lib.content_revision += 1;
+        return Err(error);
+    }
     lib.generator.preview = preview;
     lib.generator.diagnostics = diagnostics;
+    lib.generator.preview_graph = graph;
     Ok(())
 }
 
@@ -149,7 +157,7 @@ pub fn candidate(lib: &mut Library, key: &str) -> Result<String> {
     Ok("Candidate selection updated".into())
 }
 
-pub fn preview(lib: &mut Library, reroll: bool) -> Result<String> {
+pub fn preview(lib: &mut Library, codec: &Codec, reroll: bool) -> Result<String> {
     if lib.generator.owner != lib.active || lib.generator.pitches.is_empty() {
         return Err("Capture pitches first".into());
     }
@@ -167,65 +175,36 @@ pub fn preview(lib: &mut Library, reroll: bool) -> Result<String> {
             ));
         }
     }
-    let mut candidates = Vec::new();
-    for (key, &weight) in &lib.generator.candidates {
-        let file = lib
-            .files
-            .get(key)
-            .ok_or_else(|| format!("Missing scene {key}"))?;
-        let members = lib.check(&file.doc)?;
-        let mut min = Vec3::splat(f32::INFINITY);
-        let mut max = Vec3::splat(f32::NEG_INFINITY);
-        for member in members {
-            if let Some(shape) = lib.entity(&member).get::<SolidBox>() {
-                let solid = shape.obstacle(member.pose);
-                min = min.min(solid.center - solid.bounds());
-                max = max.max(solid.center + solid.bounds());
-            }
-        }
-        if !min.is_finite() {
-            return Err(format!("{key} needs a solid footprint"));
-        }
-        candidates.push(SceneCandidate {
-            key: key.clone(),
-            weight,
-            footprint: SolidBox {
-                offset: (min + max) / 2.,
-                half_size: (max - min) / 2.,
-            },
-        });
-    }
-    if candidates.is_empty() {
+    if lib.generator.candidates.is_empty() {
         return Err("Select at least one candidate".into());
     }
-    let reserved: Vec<AreaObstacle> = lib
-        .members
-        .iter()
-        .filter_map(|member| {
-            lib.entity(member)
-                .get::<SolidBox>()
-                .map(|shape| shape.obstacle(member.pose))
-        })
-        .collect();
     let seed = if reroll {
         lib.generator.seed.wrapping_add(1)
     } else {
         lib.generator.seed
     };
-    let result = generate_scenes(&SceneRecipe {
-        id: lib.active.clone(),
-        seed,
-        pitches: lib
-            .generator
-            .pitches
-            .iter()
-            .filter(|p| !lib.generator.disabled.contains(&p.id))
-            .cloned()
-            .collect(),
-        candidates,
-        reserved,
-    })
-    .map_err(|e| e.to_string())?;
+    let file = lib.active().ok_or("Open a scene first")?;
+    let text = file
+        .doc
+        .serialize(codec.schema)
+        .map_err(|e| e.to_string())?;
+    let mut document = codec.parse(&text, &file.path)?;
+    let mut recipe = definition(&lib.generator);
+    recipe.seed = seed;
+    document.world.entity_mut(document.metadata).insert(recipe);
+    let compiled = compile_scene_graph(&document, |key| {
+        if key == lib.active {
+            Some(&document)
+        } else {
+            lib.files.get(key).map(|file| &file.doc)
+        }
+    })?;
+    let result = compiled
+        .results
+        .get(&lib.active)
+        .cloned()
+        .ok_or("Missing generator recipe")?;
+    lib.generator.preview_graph = compiled.results;
     lib.generator.seed = seed;
     lib.generator.preview = result.placements;
     lib.generator.diagnostics = result
@@ -268,7 +247,7 @@ pub fn bake(lib: &mut Library, codec: &Codec) -> Result<String> {
         return Err("Preview placements first".into());
     }
     let displayed = lib.generator.preview.clone();
-    preview(lib, false)?;
+    preview(lib, codec, false)?;
     if lib.generator.preview != displayed {
         return Err("Scene changed; review the updated preview before baking".into());
     }

@@ -68,7 +68,7 @@ pub struct Codec<'a> {
 }
 
 impl Codec<'_> {
-    fn parse(&self, text: &str, path: &Path) -> Result<SceneDocument> {
+    pub(crate) fn parse(&self, text: &str, path: &Path) -> Result<SceneDocument> {
         self.schema
             .deserialize(self.server, text, &path.display().to_string())
             .map_err(|e| e.to_string())
@@ -420,9 +420,18 @@ impl Library {
     }
 
     pub fn check(&self, candidate: &SceneDocument) -> Result<Vec<SceneMember>> {
-        candidate
+        let lookup = |key: &str| {
+            if key == candidate.info().key {
+                Some(candidate)
+            } else {
+                self.files.get(key).map(|file| &file.doc)
+            }
+        };
+        let members = candidate
             .compose(|k| self.files.get(k).map(|f| &f.doc))
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?;
+        civic_game::compile_scene_graph(candidate, lookup)?;
+        Ok(members)
     }
 
     pub fn edit(
