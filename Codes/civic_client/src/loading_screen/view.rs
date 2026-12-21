@@ -1,6 +1,7 @@
 use crate::{
     assets::{AssetStatus, ClientAssets, retry_loading},
     flow::Screen,
+    scene::{ClientScene, retry},
     session::Session,
 };
 use bevy::{
@@ -52,13 +53,18 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                         TabIndex(0),
                         observe(
                             |_: On<Activate>,
+                             mut commands: Commands,
                              server: Res<AssetServer>,
                              assets: Res<ClientAssets>,
                              mut status: ResMut<AssetStatus>,
+                             mut scene: ResMut<ClientScene>,
                              mut session: ResMut<Session>| {
                                 retry_loading(&server, &assets, &mut status);
                                 if session.error.is_some() {
                                     session.retry = true;
+                                }
+                                if scene.error.is_some() {
+                                    retry(&mut commands, &mut scene);
                                 }
                             },
                         ),
@@ -78,6 +84,7 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
 pub(super) fn update(
     status: Res<AssetStatus>,
     session: Res<Session>,
+    scene: Res<ClientScene>,
     mut messages: Query<&mut Text, With<LoadingMessage>>,
     mut next: ResMut<NextState<Screen>>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -92,8 +99,19 @@ pub(super) fn update(
         }
         return;
     }
+    if let Some(error) = &scene.error {
+        for mut text in &mut messages {
+            text.0 = format!("Scene loading failed: {error}");
+        }
+        return;
+    }
     match &*status {
-        AssetStatus::Ready if session.ready => next.set(Screen::Sandbox),
+        AssetStatus::Ready if session.ready && scene.ready => next.set(Screen::Sandbox),
+        AssetStatus::Ready if session.ready => {
+            for mut text in &mut messages {
+                text.0 = "Loading the market scene…".into();
+            }
+        }
         AssetStatus::Ready => {
             for mut text in &mut messages {
                 text.0 = "Starting the game server…".into();

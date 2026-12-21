@@ -608,6 +608,130 @@ fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
 }
 
 #[test]
+fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
+    let mut app = market();
+    let server = spawn(&mut app, "market.root", Placement::default());
+    let ticket = app
+        .world_mut()
+        .spawn(SceneRequest::for_client(
+            "market.root",
+            Placement::default(),
+        ))
+        .id();
+    wait(&mut app, ticket).unwrap();
+    for path in [
+        "stalls/northwest-stall/northwest-stall",
+        "landing/performance-landing/performance-landing",
+        "interactions/mara/mara",
+        "shop-entrances/northwest-shop-entrance/shop-entrance",
+        "ground/market-grass/market-grass",
+        "ground/market-roads/market-roads",
+        "ground/market-sidewalks/market-sidewalks",
+        "ground/market-paving/market-paving",
+        "ground/market-markings/market-markings",
+        "ground/market-boundaries/market-boundaries",
+    ] {
+        let a = SceneInstance::find(app.world(), server, path).unwrap();
+        let b = SceneInstance::find(app.world(), ticket, path).unwrap();
+        assert_eq!(
+            app.world().get::<VisualKey>(a).unwrap().0,
+            app.world().get::<VisualKey>(b).unwrap().0
+        );
+        assert!(
+            app.world()
+                .get::<ScenePose>(a)
+                .unwrap()
+                .0
+                .to_matrix()
+                .abs_diff_eq(app.world().get::<ScenePose>(b).unwrap().0.to_matrix(), 1e-5)
+        );
+        assert!(app.world().get::<AreaObstacle>(b).is_none());
+        assert!(app.world().get::<WorldLanding>(b).is_none());
+        assert!(app.world().get::<Interactable>(b).is_none());
+    }
+    let stall = SceneInstance::find(
+        app.world(),
+        server,
+        "stalls/northwest-stall/northwest-stall",
+    )
+    .unwrap();
+    assert!(app.world().get::<AreaObstacle>(stall).is_some());
+    let landing = SceneInstance::find(
+        app.world(),
+        server,
+        "landing/performance-landing/performance-landing",
+    )
+    .unwrap();
+    assert!(app.world().get::<WorldLanding>(landing).is_some());
+    let resident = SceneInstance::find(app.world(), server, "interactions/mara/mara").unwrap();
+    assert!(app.world().get::<Interactable>(resident).is_some());
+    assert_eq!(save(&app, ticket), save(&app, server));
+    app.world_mut().entity_mut(ticket).despawn();
+    assert!(app.world().get_entity(stall).is_ok());
+}
+
+#[test]
+fn editing_a_nested_placement_moves_both_client_and_server_instances() {
+    let (mut app, files) = memory_app();
+    let base = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../Assets/Scenes/Market"
+    ));
+    for folder in ["", "Groups", "Parts"] {
+        for entry in std::fs::read_dir(base.join(folder)).unwrap() {
+            let path = entry.unwrap().path();
+            if !path.is_file() {
+                continue;
+            }
+            let name = path.file_name().unwrap().to_string_lossy();
+            if !name.ends_with(".scn.ron") {
+                continue;
+            }
+            let mut text = std::fs::read_to_string(&path).unwrap();
+            if folder == "Groups" && name == "stalls.scn.ron" {
+                let original = "translation: (-6.4, 0.55, -4.6)";
+                assert!(text.contains(original));
+                text = text.replace(original, "translation: (-10.0, 2.0, -4.6)");
+            }
+            let asset = if folder.is_empty() {
+                format!("Scenes/Market/{name}")
+            } else {
+                format!("Scenes/Market/{folder}/{name}")
+            };
+            files.insert_asset_text(asset.as_str().as_ref(), &text);
+        }
+    }
+    let server = spawn(&mut app, "market.root", Placement::default());
+    let client = app
+        .world_mut()
+        .spawn(SceneRequest::for_client(
+            "market.root",
+            Placement::default(),
+        ))
+        .id();
+    wait(&mut app, client).unwrap();
+    let path = "stalls/northwest-stall/northwest-stall";
+    let server_item = SceneInstance::find(app.world(), server, path).unwrap();
+    let client_item = SceneInstance::find(app.world(), client, path).unwrap();
+    let expected = Vec3::new(-10., 2., -4.6);
+    assert!(
+        app.world()
+            .get::<ScenePose>(client_item)
+            .unwrap()
+            .0
+            .translation()
+            .abs_diff_eq(expected, 1e-5)
+    );
+    assert!(
+        app.world()
+            .get::<AreaObstacle>(server_item)
+            .unwrap()
+            .center
+            .abs_diff_eq(expected, 1e-5)
+    );
+}
+
+#[test]
 fn landing_supports_translated_and_rotated_scene_instances() {
     let landing = WorldLanding {
         landing: RaisedLanding {
@@ -638,7 +762,12 @@ fn scene_instantiation_applies_the_parent_transform_to_landing() {
             ..default()
         },
     );
-    let terrain = SceneInstance::find(app.world(), root, "terrain-000").unwrap();
+    let terrain = SceneInstance::find(
+        app.world(),
+        root,
+        "landing/performance-landing/performance-landing",
+    )
+    .unwrap();
     let landing = app.world().get::<WorldLanding>(terrain).unwrap();
     let position = landing.pose.transform_point(Vec3::new(0., 0., -4.5));
     assert!((landing.height_at(position).unwrap() - 2.45).abs() < 1e-5);
@@ -646,27 +775,17 @@ fn scene_instantiation_applies_the_parent_transform_to_landing() {
 
 #[test]
 fn malformed_scene_gameplay_components_are_rejected() {
-    let root = include_str!("../../../Assets/Scenes/Market/root.scn.ron");
-    for (from, to, expected) in [
-        ("half_width: 2.6", "half_width: -2.6", "landing"),
-        ("range: 2.5", "range: 0.0", "dialogue"),
+    let landing = include_str!("../../../Assets/Scenes/Market/Parts/performance-landing.scn.ron");
+    let dialogue = include_str!("../../../Assets/Scenes/Market/Parts/mara.scn.ron");
+    for (source, from, to, expected) in [
+        (landing, "half_width: 2.6", "half_width: -2.6", "landing"),
+        (dialogue, "range: 2.5", "range: 0.0", "dialogue"),
     ] {
-        assert!(root.contains(from));
-        let (mut app, files) = memory_app();
-        files.insert_asset_text(
-            "Scenes/Market/root.scn.ron".as_ref(),
-            &root.replace(from, to),
-        );
-        let ticket = app
-            .world_mut()
-            .spawn(SceneRequest::new("market.root", Placement::default()))
-            .id();
-        assert!(
-            wait(&mut app, ticket)
-                .unwrap_err()
-                .to_string()
-                .contains(expected)
-        );
-        assert!(app.world().get::<Children>(ticket).is_none());
+        assert!(source.contains(from));
+        let (app, _) = memory_app();
+        let schema = app.world().resource::<SceneSchema>();
+        let server = app.world().resource::<AssetServer>();
+        let result = schema.deserialize(server, &source.replace(from, to), "bad");
+        assert!(result.err().unwrap().to_string().contains(expected));
     }
 }

@@ -1,6 +1,6 @@
 use super::{
     definition::*,
-    loading::{Plan, SceneRequest},
+    loading::{Plan, SceneInstanceMode, SceneRequest},
     serialization::FileEntity,
 };
 use crate::Position;
@@ -30,8 +30,13 @@ impl SceneInstance {
 #[derive(Component, Debug, Copy, Clone)]
 pub struct ScenePose(pub GlobalTransform);
 
+/// Marks a presentation-mode scene entity for client adapters.
+#[derive(Component)]
+pub struct ClientSceneEntity;
+
 pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
     let registry = world.resource::<AppTypeRegistry>().clone();
+    let mode = world.get::<SceneRequest>(ticket).unwrap().mode;
     let mut created = Vec::new();
     let result = world.resource_scope(|world, assets: Mut<Assets<DynamicWorld>>| {
         instantiate(
@@ -40,6 +45,7 @@ pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
             &registry.read(),
             ticket,
             &plan,
+            mode,
             &mut created,
         )
     });
@@ -56,6 +62,9 @@ pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
             .insert(error);
     } else {
         let local = world.get::<SceneRequest>(ticket).unwrap().pose.transform();
+        if mode == SceneInstanceMode::Client {
+            world.entity_mut(ticket).insert(ClientSceneEntity);
+        }
         world.entity_mut(ticket).remove::<SceneRequest>().insert((
             local,
             plan.pose,
@@ -73,6 +82,7 @@ fn instantiate(
     registry: &bevy::reflect::TypeRegistry,
     root: Entity,
     plan: &Plan,
+    mode: SceneInstanceMode,
     created: &mut Vec<Entity>,
 ) -> Result<(), SceneError> {
     let scene = assets
@@ -90,7 +100,12 @@ fn instantiate(
             let local = local.transform();
             let pose = plan.pose.mul_transform(local);
             entity.insert((local, pose, ScenePose(pose), Position(pose.translation())));
-            if let Some(d) = entity.get::<SceneDialogue>().cloned() {
+            if mode == SceneInstanceMode::Client {
+                entity.insert(ClientSceneEntity);
+            }
+            if mode == SceneInstanceMode::Server
+                && let Some(d) = entity.get::<SceneDialogue>().cloned()
+            {
                 entity.insert(crate::Interactable {
                     range: d.range,
                     interaction: crate::Interaction::Dialogue {
@@ -99,7 +114,9 @@ fn instantiate(
                     },
                 });
             }
-            if let Some(t) = entity.get::<SceneLanding>().copied() {
+            if mode == SceneInstanceMode::Server
+                && let Some(t) = entity.get::<SceneLanding>().copied()
+            {
                 entity.insert(crate::WorldLanding {
                     landing: crate::RaisedLanding {
                         half_width: t.half_width,
@@ -111,14 +128,16 @@ fn instantiate(
                     pose,
                 });
             }
-            if let Some(shape) = entity.get::<SolidBox>().copied() {
+            if mode == SceneInstanceMode::Server
+                && let Some(shape) = entity.get::<SolidBox>().copied()
+            {
                 entity.insert(shape.obstacle(pose));
             }
         }
     }
     for (source, child) in &plan.children {
         let linked = map[source];
-        instantiate(world, assets, registry, linked, child, created)?;
+        instantiate(world, assets, registry, linked, child, mode, created)?;
         world.entity_mut(linked).insert(SceneInstance {
             handle: child.handle.clone(),
         });

@@ -1,0 +1,29 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("east-landing-rail"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.0, 0.0),
+          half_size: (0.08, 1.0, 3.0),
+        ),
+        "civic::scene::VisualKey": ("market.rail"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.object.east-landing-rail",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

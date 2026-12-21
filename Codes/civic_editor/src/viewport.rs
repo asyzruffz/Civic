@@ -178,6 +178,12 @@ pub fn sync(
             if let Some(key) = source.get::<VisualKey>() {
                 obj.insert(key.clone());
             }
+            if let Some(shape) = source.get::<civic_game::SolidBox>() {
+                obj.insert(*shape);
+            }
+            if let Some(landing) = source.get::<civic_game::SceneLanding>() {
+                obj.insert(*landing);
+            }
             if let Some((parent, _)) = item.path.rsplit_once('/') {
                 obj.insert(ChildOf(ids[parent]));
             }

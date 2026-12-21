@@ -18,13 +18,83 @@ pub struct SceneCatalog {
 
 impl Default for SceneCatalog {
     fn default() -> Self {
-        Self {
-            paths: HashMap::from([
-                ("market.root".into(), "Scenes/Market/root.scn.ron".into()),
-                ("market.row".into(), "Scenes/Market/row.scn.ron".into()),
-                ("market.stall".into(), "Scenes/Market/stall.scn.ron".into()),
-            ]),
+        let mut paths = HashMap::from([
+            ("market.root".into(), "Scenes/Market/root.scn.ron".into()),
+            ("market.row".into(), "Scenes/Market/row.scn.ron".into()),
+            ("market.stall".into(), "Scenes/Market/stall.scn.ron".into()),
+        ]);
+        for group in [
+            "ground",
+            "landing",
+            "vehicles",
+            "stalls",
+            "shops",
+            "shop-entrances",
+            "trees",
+            "lamps",
+            "benches",
+            "sign",
+            "interactions",
+            "spawns",
+        ] {
+            paths.insert(
+                format!("market.group.{group}"),
+                format!("Scenes/Market/Groups/{group}.scn.ron"),
+            );
         }
+        for id in [
+            "market-grass",
+            "market-roads",
+            "market-sidewalks",
+            "market-paving",
+            "market-markings",
+            "market-boundaries",
+            "shop-entrance",
+            "performance-landing",
+            "player-spawn",
+            "mara",
+            "alex",
+            "notice-board",
+            "market-display",
+            "southwest-sedan",
+            "southeast-van",
+            "east-sedan",
+            "west-van",
+            "northwest-stall",
+            "southwest-stall",
+            "northeast-stall",
+            "southeast-stall",
+            "west-landing-rail",
+            "east-landing-rail",
+            "back-landing-rail",
+            "northwest-shop",
+            "southwest-shop",
+            "north-center-shop",
+            "south-center-shop",
+            "northeast-shop",
+            "southeast-shop",
+            "west-north-shop",
+            "west-center-shop",
+            "west-south-shop",
+            "east-north-shop",
+            "east-center-shop",
+            "east-south-shop",
+            "northwest-tree",
+            "northeast-tree",
+            "southwest-tree",
+            "southeast-tree",
+            "west-lamp",
+            "east-lamp",
+            "west-bench",
+            "east-bench",
+            "market-sign",
+        ] {
+            paths.insert(
+                format!("market.object.{id}"),
+                format!("Scenes/Market/Parts/{id}.scn.ron"),
+            );
+        }
+        Self { paths }
     }
 }
 
@@ -48,22 +118,39 @@ impl SceneCatalog {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SceneInstanceMode {
+    Client,
+    Server,
+}
+
 /// Spawn on a fresh entity, optionally as a ChildOf a live instance or socket.
 /// Despawn to cancel, or wait for SceneInstance or SceneError.
 #[derive(Component)]
 pub struct SceneRequest {
     key: String,
     pub(super) pose: Placement,
+    pub(super) mode: SceneInstanceMode,
     handles: HashMap<String, Handle<DynamicWorld>>,
 }
 
 impl SceneRequest {
     pub fn new(key: impl Into<String>, pose: Placement) -> Self {
+        Self::with_mode(key, pose, SceneInstanceMode::Server)
+    }
+
+    pub fn with_mode(key: impl Into<String>, pose: Placement, mode: SceneInstanceMode) -> Self {
         Self {
             key: key.into(),
             pose,
+            mode,
             handles: default(),
         }
+    }
+
+    /// Load the authored hierarchy for presentation without creating gameplay state.
+    pub fn for_client(key: impl Into<String>, pose: Placement) -> Self {
+        Self::with_mode(key, pose, SceneInstanceMode::Client)
     }
 }
 

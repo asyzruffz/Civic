@@ -29,6 +29,12 @@ pub(super) struct PendingServer {
 }
 
 impl Session {
+    pub(crate) fn position(&self) -> Option<Vec3> {
+        self.latest
+            .as_ref()
+            .map(|state| Vec3::from_array(state.position))
+    }
+
     pub(super) fn stop(&mut self) {
         if let Some(mut child) = self.child.take() {
             if let Some(mut stdin) = child.stdin.take() {

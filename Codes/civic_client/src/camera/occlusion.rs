@@ -1,7 +1,7 @@
 //! Keep the controlled character visible when scenery crosses the camera view.
 use super::{ControlledCamera, OrbitCamera};
 use bevy::prelude::*;
-use civic_game::Position;
+use civic_game::{Position, ScenePose, SolidBox};
 use std::collections::HashMap;
 
 const OBSTRUCTION_OPACITY: f32 = 0.3;
@@ -18,11 +18,19 @@ pub(super) struct OcclusionMaterials {
     faded: Handle<StandardMaterial>,
 }
 
+type SceneOccluder<'a> = (
+    Entity,
+    &'a Transform,
+    &'a CameraOccluder,
+    Option<&'a ScenePose>,
+    Option<&'a SolidBox>,
+);
+
 pub(super) fn fade_obstructions(
     mut commands: Commands,
     cameras: Query<&OrbitCamera, With<ControlledCamera>>,
     targets: Query<&Position>,
-    scenery: Query<(Entity, &Transform, &CameraOccluder)>,
+    scenery: Query<SceneOccluder>,
     parents: Query<&ChildOf>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut meshes: Query<
@@ -39,8 +47,16 @@ pub(super) fn fade_obstructions(
     >,
 ) {
     let mut obstructions = HashMap::new();
-    for (entity, transform, bounds) in &scenery {
-        let center = transform.translation + Vec3::Y * bounds.half_size.y;
+    for (entity, transform, bounds, pose, shape) in &scenery {
+        let (center, half_size) = if let (Some(pose), Some(shape)) = (pose, shape) {
+            let obstacle = shape.obstacle(pose.0);
+            (obstacle.center, obstacle.bounds())
+        } else {
+            (
+                transform.translation + Vec3::Y * bounds.half_size.y,
+                bounds.half_size,
+            )
+        };
         let blocked = cameras.iter().any(|camera| {
             let Ok(position) = targets.get(camera.target) else {
                 return false;
@@ -52,7 +68,7 @@ pub(super) fn fade_obstructions(
                     camera.height,
                     camera.yaw.cos() * camera.distance,
                 );
-            intersects_segment(origin, target, center, bounds.half_size)
+            intersects_segment(origin, target, center, half_size)
         });
         obstructions.insert(entity, blocked);
     }

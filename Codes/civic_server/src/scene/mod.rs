@@ -31,8 +31,36 @@ mod tests {
     use std::time::{Duration, Instant};
 
     fn run_scene(text: &str) -> App {
+        run_scene_with_overrides(text, None, None)
+    }
+
+    fn run_scene_with_overrides(
+        text: &str,
+        spawn_group: Option<&str>,
+        spawn_part: Option<&str>,
+    ) -> App {
         let files = Dir::default();
         files.insert_asset_text("Scenes/Market/root.scn.ron".as_ref(), text);
+        let base = std::path::Path::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../Assets/Scenes/Market"
+        ));
+        for folder in ["Groups", "Parts"] {
+            for entry in std::fs::read_dir(base.join(folder)).unwrap() {
+                let path = entry.unwrap().path();
+                let name = path.file_name().unwrap().to_string_lossy();
+                let asset = format!("Scenes/Market/{folder}/{name}");
+                let original = std::fs::read_to_string(&path).unwrap();
+                let content = if name == "spawns.scn.ron" {
+                    spawn_group.unwrap_or(&original)
+                } else if name == "player-spawn.scn.ron" {
+                    spawn_part.unwrap_or(&original)
+                } else {
+                    &original
+                };
+                files.insert_asset_text(asset.as_str().as_ref(), content);
+            }
+        }
         let root = files.clone();
         let mut app = App::new();
         app.register_asset_source(
@@ -83,11 +111,15 @@ mod tests {
 
     #[test]
     fn startup_uses_the_position_authored_in_the_scene() {
-        let source = include_str!("../../../../Assets/Scenes/Market/root.scn.ron").replace(
+        let group = include_str!("../../../../Assets/Scenes/Market/Groups/spawns.scn.ron").replace(
             "translation: (0.0, 0.0, 1.0)",
             "translation: (0.0, 0.0, -1.0)",
         );
-        let mut app = run_scene(&source);
+        let mut app = run_scene_with_overrides(
+            include_str!("../../../../Assets/Scenes/Market/root.scn.ron"),
+            Some(&group),
+            None,
+        );
         assert!(matches!(
             app.world().resource::<SessionSceneStatus>(),
             SessionSceneStatus::Ready
@@ -99,9 +131,13 @@ mod tests {
 
     #[test]
     fn startup_fails_when_scene_has_no_spawn() {
-        let source = include_str!("../../../../Assets/Scenes/Market/root.scn.ron")
+        let source = include_str!("../../../../Assets/Scenes/Market/Parts/player-spawn.scn.ron")
             .replace("\"civic::scene::PlayerSpawn\": (),", "");
-        let mut app = run_scene(&source);
+        let mut app = run_scene_with_overrides(
+            include_str!("../../../../Assets/Scenes/Market/root.scn.ron"),
+            None,
+            Some(&source),
+        );
         assert!(
             matches!(app.world().resource::<SessionSceneStatus>(),SessionSceneStatus::Failed(error) if error.contains("spawn"))
         );

@@ -1,0 +1,66 @@
+(
+  resources: {},
+  entities: {
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("back-landing-rail"),
+        "civic::scene::Placement": (
+          translation: (0.0, 1.0, -9.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.back-landing-rail",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("east-landing-rail"),
+        "civic::scene::Placement": (
+          translation: (2.6, 1.0, -6.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.east-landing-rail",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("west-landing-rail"),
+        "civic::scene::Placement": (
+          translation: (-2.6, 1.0, -6.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.west-landing-rail",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("performance-landing"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.performance-landing",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.group.landing",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

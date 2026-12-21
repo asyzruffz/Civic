@@ -1,0 +1,66 @@
+(
+  resources: {},
+  entities: {
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("market-display"),
+        "civic::scene::Placement": (
+          translation: (5.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.market-display",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("notice-board"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 5.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.notice-board",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("alex"),
+        "civic::scene::Placement": (
+          translation: (-4.0, 0.0, 3.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.alex",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("mara"),
+        "civic::scene::Placement": (
+          translation: (3.0, 0.0, 3.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "market.object.mara",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.group.interactions",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

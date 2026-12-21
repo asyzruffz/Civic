@@ -9,8 +9,8 @@ mod serialization;
 
 pub use composition::SceneMember;
 pub use definition::*;
-pub use instance::{SceneInstance, ScenePose, select_scene_spawn};
-pub use loading::{SceneCatalog, SceneRequest};
+pub use instance::{ClientSceneEntity, SceneInstance, ScenePose, select_scene_spawn};
+pub use loading::{SceneCatalog, SceneInstanceMode, SceneRequest};
 pub use serialization::{SceneDocument, SceneSchema};
 
 use bevy::{prelude::*, world_serialization::WorldSerializationPlugin};

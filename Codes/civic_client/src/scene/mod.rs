@@ -1,8 +1,10 @@
+#[cfg(test)]
 mod market;
+mod prefabs;
 mod scene;
-mod targets;
 mod visuals;
 
+pub(crate) use scene::{ClientScene, retry};
 pub use visuals::SceneVisualsPlugin;
 
 use crate::flow::Screen;
@@ -13,7 +15,11 @@ pub(crate) struct SandboxPlugin;
 
 impl Plugin for SandboxPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(Screen::Sandbox), setup)
+        app.init_resource::<ClientScene>()
+            .add_systems(OnEnter(Screen::Loading), scene::load)
+            .add_systems(Update, scene::check.run_if(in_state(Screen::Loading)))
+            .add_systems(OnEnter(Screen::Title), scene::unload)
+            .add_systems(OnEnter(Screen::Sandbox), setup)
             .add_systems(OnExit(Screen::Sandbox), cleanup);
     }
 }

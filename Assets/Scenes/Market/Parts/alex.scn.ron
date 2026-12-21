@@ -1,0 +1,32 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("alex"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneDialogue": (
+          range: 2.5,
+          speaker: Some("Alex"),
+          messages: [
+            "Have a look around. The neighborhood is yours to explore.",
+          ],
+        ),
+        "civic::scene::VisualKey": ("market.resident"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.object.alex",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

@@ -20,15 +20,22 @@ const STALL: &str = include_str!("../../../Assets/Scenes/Market/stall.scn.ron");
 fn duplicating_scene_gameplay_entities_preserves_their_components() {
     let f = Fixture::new();
     let mut lib = f.load();
-    let path = f.row().with_file_name("root.scn.ron");
-    fs::write(
-        &path,
-        include_str!("../../../Assets/Scenes/Market/root.scn.ron"),
-    )
-    .unwrap();
-    lib.open_path(&f.codec(), &path).unwrap();
-    for (selected, is_dialogue) in [("interaction-000", true), ("terrain-000", false)] {
-        lib.selected = selected.into();
+    for (name, source, is_dialogue) in [
+        (
+            "mara",
+            include_str!("../../../Assets/Scenes/Market/Parts/mara.scn.ron"),
+            true,
+        ),
+        (
+            "performance-landing",
+            include_str!("../../../Assets/Scenes/Market/Parts/performance-landing.scn.ron"),
+            false,
+        ),
+    ] {
+        let path = f.row().with_file_name(format!("{name}.scn.ron"));
+        fs::write(&path, source).unwrap();
+        lib.open_path(&f.codec(), &path).unwrap();
+        lib.selected = name.into();
         f.edit(&mut lib, Edit::Duplicate).unwrap();
         let entity = lib.entity(lib.member().unwrap());
         if is_dialogue {

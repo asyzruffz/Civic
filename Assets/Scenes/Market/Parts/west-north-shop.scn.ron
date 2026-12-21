@@ -1,0 +1,29 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("west-north-shop"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.0, 0.0),
+          half_size: (4.578, 3.7505999, 3.7127998),
+        ),
+        "civic::scene::VisualKey": ("market.shop.low.n90"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.object.west-north-shop",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

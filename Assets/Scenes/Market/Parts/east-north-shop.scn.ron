@@ -1,0 +1,29 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("east-north-shop"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.0, 0.0),
+          half_size: (4.284, 4.7879996, 4.284),
+        ),
+        "civic::scene::VisualKey": ("market.shop.townhouse.p90"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.object.east-north-shop",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

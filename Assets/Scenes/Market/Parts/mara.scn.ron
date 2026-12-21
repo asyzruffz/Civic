@@ -1,0 +1,34 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("mara"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneDialogue": (
+          range: 2.5,
+          speaker: Some("Mara"),
+          messages: [
+            "Welcome to the market! There\'s always something happening here.",
+            "Residents gather here to trade and share news.",
+            "Take your time exploring the neighborhood.",
+          ],
+        ),
+        "civic::scene::VisualKey": ("market.resident"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "market.object.mara",
+          version: 1,
+          bounds: None,
+        ),
+      },
+    ),
+  },
+)

@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use civic_game::{
-    Character, Placement, PlayableArea, Position, SceneError, SceneInfo, SceneInstance, ScenePose,
-    SceneRequest, select_scene_spawn,
+    Character, Placement, PlayableArea, Position, SceneError, SceneInfo, SceneInstance,
+    SceneInstanceMode, ScenePose, SceneRequest, select_scene_spawn,
 };
 
 #[derive(Resource, Default)]
@@ -18,7 +18,11 @@ struct SessionRoot;
 pub(crate) fn setup_market(mut commands: Commands) {
     commands.spawn((
         SessionRoot,
-        SceneRequest::new("market.root", Placement::default()),
+        SceneRequest::with_mode(
+            "market.root",
+            Placement::default(),
+            SceneInstanceMode::Server,
+        ),
     ));
 }
 
