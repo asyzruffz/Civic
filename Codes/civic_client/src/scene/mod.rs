@@ -1,10 +1,9 @@
-#[cfg(test)]
-mod market;
 mod prefabs;
 mod scene;
 mod visuals;
 
 pub(crate) use scene::{ClientScene, retry};
+pub(crate) use visuals::SceneVisualsEnabled;
 pub use visuals::SceneVisualsPlugin;
 
 use crate::flow::Screen;

@@ -7,7 +7,6 @@ mod generation;
 mod generation_graph;
 mod instance;
 mod loading;
-pub mod market;
 mod schedule;
 mod serialization;
 

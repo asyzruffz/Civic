@@ -80,7 +80,7 @@ For example, a Market Day rule requests `props.stall` in a free courtyard slot, 
 
 Borrow the idea of [placement points with bounds and seeds](https://dev.epicgames.com/documentation/en-us/unreal-engine/procedural-content-generation-framework-node-reference-in-unreal-engine). Implement one pure Rust function in `civic_game::scene` that consumes a recipe and returns placement records plus diagnostics. It can run without graphics or a live ECS world.
 
-1. Start with the [four existing stall centers](../../Codes/civic_game/src/scene/market/layout.rs) at X ±6.4 and Z −4.6 or 3.8. Give each pitch a persistent ID, orientation and usable bounds. Reserve hand-placed or locked pitches first.
+1. Start with the [four existing stall centers](../../Assets/Scenes/Locations/Market/stalls.scn.ron) at X ±6.4 and Z −4.6 or 3.8. Give each pitch a persistent ID, orientation and usable bounds. Reserve hand-placed or locked pitches first.
 2. Sort candidates and pitches by stable key. Use explicit integer weights and a versioned random algorithm. Derive a seed for each pitch from the district seed, generator ID and pitch ID. This isolates random choices from iteration order and unrelated edits.
 3. Check rotated bounds, clearance for the player, reserved paths, doors, ramp access and occupied space. Try eligible alternatives in a reproducible order. Leave an optional pitch empty with a reason. Fail a required pitch with a diagnostic. Recheck occupancy at activation if the world changed while loading.
 4. Preview the chosen placements in the editor. A designer can reroll the seed, pin individual choices or bake the results into ordinary linked `SceneRef` entities. Baking disables the corresponding recipe slots to prevent duplicate spawns.

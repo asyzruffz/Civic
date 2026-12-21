@@ -187,6 +187,40 @@ fn boundary_visuals_follow_authored_scene_bounds() {
 }
 
 #[test]
+fn rail_visuals_use_configuration_for_the_same_collision_shape() {
+    let mut app = App::new();
+    app.add_plugins((
+        MinimalPlugins,
+        AssetPlugin::default(),
+        CivicScenePlugin,
+        SceneVisualsPlugin,
+    ))
+    .init_resource::<Assets<Mesh>>()
+    .init_resource::<Assets<StandardMaterial>>();
+    app.finish();
+    app.cleanup();
+    let owners = ["props.rail", "props.rail.back"].map(|key| {
+        app.world_mut()
+            .spawn((
+                VisualKey(key.into()),
+                SolidBox {
+                    offset: Vec3::ZERO,
+                    half_size: Vec3::new(0.08, 1., 3.),
+                },
+                Transform::default(),
+                Visibility::default(),
+            ))
+            .id()
+    });
+    app.update();
+    let offsets = owners.map(|owner| {
+        let child = app.world().get::<Children>(owner).unwrap()[0];
+        app.world().get::<Transform>(child).unwrap().translation.y
+    });
+    assert_eq!(offsets, [-0.48, 0.12]);
+}
+
+#[test]
 fn loading_proxy_renders_server_collision_bounds() {
     let mut app = App::new();
     app.add_plugins((

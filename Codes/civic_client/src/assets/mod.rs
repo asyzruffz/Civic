@@ -2,7 +2,7 @@ mod catalog;
 mod loading;
 mod status;
 
-pub use catalog::{CharacterAssets, ClientAssets, MarketAssets};
+pub use catalog::{CharacterAssets, ClientAssets};
 pub use loading::retry_loading;
 pub use status::AssetStatus;
 

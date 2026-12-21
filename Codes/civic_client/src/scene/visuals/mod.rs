@@ -1,23 +1,23 @@
 //! Presentation for authored visual keys, independent of screens and networking.
 
 mod catalog;
-mod counter;
 mod proxies;
 mod render;
 #[cfg(test)]
 mod tests;
 
 use bevy::{camera::visibility::VisibilitySystems, prelude::*};
-#[cfg(test)]
-pub(super) use counter::Counter;
 use proxies::{build_loading_proxies, ensure_scene_visibility};
 use render::build_visuals;
+
+#[derive(Resource)]
+pub(crate) struct SceneVisualsEnabled;
 
 pub struct SceneVisualsPlugin;
 
 impl Plugin for SceneVisualsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.insert_resource(SceneVisualsEnabled).add_systems(
             PostUpdate,
             (
                 ensure_scene_visibility,

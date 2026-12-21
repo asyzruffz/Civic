@@ -40,17 +40,29 @@ pub(crate) fn retry(commands: &mut Commands, scene: &mut ClientScene) {
     );
 }
 
-pub(super) fn check(
-    mut scene: ResMut<ClientScene>,
-    query: Query<(Option<&SceneInstance>, Option<&SceneError>)>,
-) {
-    let Some(root) = scene.root else { return };
-    if let Ok((instance, error)) = query.get(root) {
-        if let Some(error) = error {
-            scene.error = Some(error.to_string());
-        }
-        scene.ready = instance.is_some();
+pub(super) fn check(world: &mut World) {
+    let Some(root) = world.resource::<ClientScene>().root else {
+        return;
+    };
+    if let Some(error) = world.get::<SceneError>(root) {
+        let message = error.to_string();
+        world.resource_mut::<ClientScene>().error = Some(message);
+        return;
     }
+    if world.get::<SceneInstance>(root).is_none() {
+        return;
+    }
+    if world.contains_resource::<super::SceneVisualsEnabled>() {
+        match crate::session::scenes::visuals_ready(world, root) {
+            Ok(false) => return,
+            Err(error) => {
+                world.resource_mut::<ClientScene>().error = Some(error);
+                return;
+            }
+            Ok(true) => {}
+        }
+    }
+    world.resource_mut::<ClientScene>().ready = true;
 }
 
 pub(super) fn unload(mut commands: Commands, mut scene: ResMut<ClientScene>) {

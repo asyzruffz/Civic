@@ -1,7 +1,27 @@
 #[derive(serde::Deserialize)]
 pub(super) struct VisualDefinition {
     pub(super) behavior: String,
+    pub(super) color: Option<[f32; 3]>,
     pub(super) model: Option<ModelDefinition>,
+    #[serde(default)]
+    pub(super) primitives: Vec<Primitive>,
+    #[serde(default)]
+    pub(super) ground_offset: bool,
+    #[serde(default)]
+    pub(super) includes: Vec<String>,
+}
+
+#[derive(serde::Deserialize)]
+pub(super) struct Primitive {
+    pub(super) position: [f32; 3],
+    pub(super) size: [f32; 3],
+    pub(super) color: [f32; 3],
+    #[serde(default)]
+    pub(super) position_from_bounds: [f32; 3],
+    #[serde(default)]
+    pub(super) size_from_bounds: [f32; 3],
+    #[serde(default)]
+    pub(super) size_from_solid: [f32; 3],
 }
 
 #[derive(serde::Deserialize)]

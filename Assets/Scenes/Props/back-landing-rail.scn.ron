@@ -13,7 +13,7 @@
           offset: (0.0, 0.0, 0.0),
           half_size: (2.6, 1.0, 0.08),
         ),
-        "civic::scene::VisualKey": ("props.rail"),
+        "civic::scene::VisualKey": ("props.rail.back"),
       },
     ),
     4294967295: (

@@ -269,13 +269,21 @@ fn generated_choices(world: &World, root: Entity) -> Vec<GeneratedChoice> {
         .collect()
 }
 
-fn visuals_ready(world: &World, root: Entity) -> Result<bool, String> {
+pub(crate) fn visuals_ready(world: &World, root: Entity) -> Result<bool, String> {
     use bevy::asset::{LoadState, RecursiveDependencyLoadState};
     use bevy::world_serialization::{WorldAssetRoot, WorldInstance};
     let mut entities = vec![root];
     let mut index = 0;
     while index < entities.len() {
         let entity = entities[index];
+        if world.contains_resource::<crate::scene::SceneVisualsEnabled>()
+            && world.get::<civic_game::VisualKey>(entity).is_some()
+            && world
+                .get::<Children>(entity)
+                .is_none_or(|children| children.is_empty())
+        {
+            return Ok(false);
+        }
         if let Some(asset) = world.get::<WorldAssetRoot>(entity) {
             let server = world.resource::<AssetServer>();
             if let LoadState::Failed(error) = server.load_state(asset.id()) {
@@ -306,6 +314,20 @@ mod tests {
     use bevy::asset::AssetPlugin;
     use civic_game::{AreaObstacle, CivicScenePlugin};
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn visual_readiness_waits_for_authored_visuals_to_be_built() {
+        let mut app = App::new();
+        app.insert_resource(crate::scene::SceneVisualsEnabled);
+        let root = app.world_mut().spawn_empty().id();
+        let visual = app
+            .world_mut()
+            .spawn((ChildOf(root), civic_game::VisualKey("test.visual".into())))
+            .id();
+        assert!(!visuals_ready(app.world(), root).unwrap());
+        app.world_mut().spawn(ChildOf(visual));
+        assert!(visuals_ready(app.world(), root).unwrap());
+    }
 
     #[test]
     fn snapshot_adds_replaces_and_removes_presentation_instances() {

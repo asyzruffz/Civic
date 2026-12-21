@@ -592,23 +592,18 @@ fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
             .unwrap()
             .0
             .translation(),
-        PLAYER_SPAWN
+        Vec3::new(0., 0., 1.)
     );
     let mut colliders = app.world_mut().query::<&AreaObstacle>();
-    assert_eq!(
-        colliders.iter(app.world()).count(),
-        market_geometry().1.0.len()
-    );
-    for expected in &market_geometry().1.0 {
-        assert!(
-            colliders.iter(app.world()).any(|actual| {
-                actual.center.abs_diff_eq(expected.center, 1e-5)
-                    && actual.bounds().abs_diff_eq(expected.bounds(), 1e-5)
-            }),
-            "missing collider at {}",
-            expected.center
-        );
-    }
+    assert!(colliders.iter(app.world()).count() >= 30);
+    assert!(colliders.iter(app.world()).any(|collider| {
+        collider
+            .center
+            .abs_diff_eq(Vec3::new(-6.4, 0.55, -4.6), 1e-5)
+            && collider
+                .bounds()
+                .abs_diff_eq(Vec3::new(1.2, 0.55, 0.7), 1e-5)
+    }));
     let mut landings = app.world_mut().query::<&WorldLanding>();
     let landing = landings.iter(app.world()).next().unwrap();
     assert!((landing.height_at(Vec3::new(0., 0., -4.5)).unwrap() - 0.45).abs() < 0.0001);

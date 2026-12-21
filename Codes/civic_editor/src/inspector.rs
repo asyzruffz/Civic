@@ -188,7 +188,7 @@ impl Edit {
                 &mut entity,
                 InteractionPoint {
                     range: 2.5,
-                    dialogue: "market.welcome".into(),
+                    dialogue: "dialogue.default".into(),
                 },
             ),
             Self::New(_) | Self::Duplicate => unreachable!(),
