@@ -1,0 +1,3 @@
+interface:
+  display_name: "Civic Feature Refactor"
+  short_description: "Review feature structure before testing"
