@@ -224,13 +224,30 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
             .reason
             .contains("occupied")
     );
+    // Fingerprinting temporarily owns every catalog asset, independently of scene instances.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        app.update();
+        match app.world().resource::<SceneContent>() {
+            SceneContent::Ready(_) => break,
+            SceneContent::Failed(error) => panic!("catalog fingerprint failed: {error}"),
+            SceneContent::Loading => {}
+        }
+        assert!(Instant::now() < deadline, "catalog fingerprint timed out");
+        std::thread::sleep(Duration::from_millis(1));
+    }
     let id = app.world().get::<SceneInstance>(root).unwrap().handle.id();
     app.world_mut().entity_mut(root).despawn();
     assert!(app.world().get_entity(child).is_err());
-    for _ in 0..5 {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
         app.update();
+        if !app.world().resource::<Assets<DynamicWorld>>().contains(id) {
+            break;
+        }
+        assert!(Instant::now() < deadline, "scene asset was not released");
+        std::thread::sleep(Duration::from_millis(1));
     }
-    assert!(!app.world().resource::<Assets<DynamicWorld>>().contains(id));
 }
 
 fn memory_app() -> (App, Dir) {
