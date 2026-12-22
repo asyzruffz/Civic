@@ -69,6 +69,7 @@ pub struct Library {
     pub generator: Generator,
     pub inspector_menu: InspectorMenu,
     pub expanded: BTreeSet<String>,
+    pub expanded_folders: BTreeSet<PathBuf>,
     pub scene_settings: bool,
     pub startup: String,
 }
@@ -394,6 +395,12 @@ impl Library {
             .get(key)
             .ok_or_else(|| format!("Unknown scene {key}"))?;
         let members = self.check(&file.doc)?;
+        let root = scene_directory(&self.folder).to_owned();
+        let mut folder = file.path.parent();
+        while let Some(path) = folder.filter(|path| *path != root && path.starts_with(&root)) {
+            self.expanded_folders.insert(path.to_owned());
+            folder = path.parent();
+        }
         self.selected = members.first().map(|m| m.path.clone()).unwrap_or_default();
         self.active = key.to_string();
         self.expanded.clear();

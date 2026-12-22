@@ -8,7 +8,7 @@ use bevy::{
 };
 use civic_client::VisualCatalog;
 
-use super::{FOOTER, Fonts, HEADER, HOVER, LEFT, PANEL, RIGHT, column, hierarchy};
+use super::{FOOTER, Fonts, HEADER, HOVER, LEFT, PANEL, RIGHT, column, scene_assets};
 
 #[derive(Component)]
 pub(super) struct Chrome;
@@ -40,7 +40,14 @@ impl Pane {
                     width: percent(100),
                     height: percent(100),
                     flex_shrink: 1.,
-                    padding: UiRect::all(px(if inspector { 14 } else { 8 })),
+                    padding: if inspector {
+                        UiRect::all(px(14))
+                    } else {
+                        UiRect {
+                            right: px(16),
+                            ..UiRect::all(px(8))
+                        }
+                    },
                     row_gap: px(if inspector { 10 } else { 3 }),
                     overflow: Overflow::scroll_y(),
                     ..column()
@@ -87,7 +94,7 @@ pub(super) fn build(
     mut state: Local<PanelState>,
     old: Query<Entity, With<Chrome>>,
     scroll: Query<(&Pane, &ScrollPosition)>,
-    mut search: ResMut<hierarchy::Search>,
+    mut search: ResMut<scene_assets::Search>,
 ) {
     if state.revision == Some(lib.revision) {
         return;

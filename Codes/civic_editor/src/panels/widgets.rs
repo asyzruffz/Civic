@@ -23,6 +23,14 @@ pub struct Control {
 #[derive(Resource)]
 pub struct Fonts(Handle<Font>, Handle<Font>);
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum TreeIcon {
+    Folder,
+    File,
+    Entity,
+    Link,
+}
+
 impl FromWorld for Fonts {
     fn from_world(world: &mut World) -> Self {
         Self::load(world.resource(), world.resource())
@@ -30,6 +38,126 @@ impl FromWorld for Fonts {
 }
 
 impl Fonts {
+    /// A compact tree control with a dedicated disclosure target and row target.
+    pub(super) fn tree_button(
+        &self,
+        p: &mut ChildSpawnerCommands,
+        label: &str,
+        action: Action,
+        active: bool,
+        icon: TreeIcon,
+    ) {
+        let base = if active { ACTIVE } else { PANEL };
+        p.spawn((
+            Button,
+            TabIndex(0),
+            Hovered::default(),
+            Control { action, base },
+            Node {
+                height: px(25),
+                min_width: px(0),
+                flex_grow: 1.,
+                flex_shrink: 1.,
+                padding: UiRect::horizontal(px(5)),
+                column_gap: px(6),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                overflow: Overflow::clip(),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(base),
+            BorderColor::all(Color::NONE),
+        ))
+        .with_children(|p| {
+            {
+                let folder = icon == TreeIcon::Folder;
+                let entity = matches!(icon, TreeIcon::Entity | TreeIcon::Link);
+                p.spawn((
+                    Node {
+                        width: px(if entity { 9 } else { 13 }),
+                        height: px(if entity { 9 } else { 11 }),
+                        flex_shrink: 0.,
+                        border: UiRect::all(px(1)),
+                        border_radius: BorderRadius::all(px(if folder { 2 } else { 1 })),
+                        ..default()
+                    },
+                    BorderColor::all(MUTED),
+                    UiTransform::from_rotation(Rot2::radians(if icon == TreeIcon::Link {
+                        std::f32::consts::FRAC_PI_4
+                    } else {
+                        0.
+                    })),
+                    Pickable::IGNORE,
+                ))
+                .with_children(|p| {
+                    if folder {
+                        p.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                width: px(6),
+                                height: px(3),
+                                left: px(0),
+                                top: px(-3),
+                                border: UiRect {
+                                    left: px(1),
+                                    top: px(1),
+                                    right: px(1),
+                                    ..default()
+                                },
+                                ..default()
+                            },
+                            BorderColor::all(MUTED),
+                            Pickable::IGNORE,
+                        ));
+                    }
+                });
+            }
+            self.label(p, label, 13., if active { MINT } else { TEXT });
+        });
+    }
+
+    pub(super) fn disclosure(&self, p: &mut ChildSpawnerCommands, action: Action, expanded: bool) {
+        let base = PANEL;
+        p.spawn((
+            Button,
+            TabIndex(0),
+            Hovered::default(),
+            Control { action, base },
+            Node {
+                width: px(18),
+                height: px(25),
+                flex_shrink: 0.,
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BackgroundColor(base),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                Node {
+                    width: px(7),
+                    height: px(7),
+                    border: UiRect {
+                        right: px(1.5),
+                        bottom: px(1.5),
+                        ..default()
+                    },
+                    ..default()
+                },
+                BorderColor::all(MUTED),
+                UiTransform::from_rotation(Rot2::radians(if expanded {
+                    std::f32::consts::FRAC_PI_4
+                } else {
+                    -std::f32::consts::FRAC_PI_4
+                })),
+                Pickable::IGNORE,
+            ));
+        });
+    }
+
     pub fn load(assets: &AssetServer, root: &civic_game::AssetRoot) -> Self {
         use bevy::feathers::constants::fonts;
         let font = |relative: &str, fallback: &'static str| {

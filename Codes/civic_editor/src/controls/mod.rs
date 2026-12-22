@@ -14,6 +14,7 @@ use bevy::{
     ui_widgets::TextInput, window::WindowCloseRequested,
 };
 use civic_game::{Placement, SceneSchema};
+use std::path::PathBuf;
 
 #[derive(Message, Clone, Debug)]
 pub enum Action {
@@ -26,6 +27,7 @@ pub enum Action {
     Extract,
     Mark(String),
     Expand(String),
+    ExpandFolder(PathBuf),
     InspectorMenu(InspectorMenu),
     SceneSettings(bool),
     AssetFolder,
@@ -40,7 +42,7 @@ pub enum Action {
     TogglePitch,
     Bake,
     ClearPreview,
-    Browse(std::path::PathBuf),
+    Browse(PathBuf),
     Page(usize),
     Change(Edit),
     Undo,
@@ -120,6 +122,7 @@ pub struct Inspector<'w, 's> {
     fields: Query<'w, 's, (&'static Input, &'static EditableText)>,
     focus: ResMut<'w, InputFocus>,
     file: Query<'w, 's, &'static EditableText, With<FileName>>,
+    was_editing: Local<'s, bool>,
 }
 
 pub fn process(
@@ -131,11 +134,20 @@ pub fn process(
         fields,
         mut focus,
         file,
+        mut was_editing,
     }: Inspector,
     mut project: Project,
     mut exit: MessageWriter<AppExit>,
 ) {
-    let Some(action) = actions.read().last().cloned() else {
+    let editing = focus.get().is_some_and(|entity| fields.contains(entity));
+    let left_inspector = *was_editing && !editing;
+    *was_editing = editing;
+    let Some(action) = actions
+        .read()
+        .last()
+        .cloned()
+        .or_else(|| left_inspector.then_some(Action::Apply))
+    else {
         return;
     };
     if matches!(action, Action::Disabled) {
@@ -222,6 +234,11 @@ fn execute(
         Action::Expand(id) => {
             if !lib.expanded.insert(id.clone()) {
                 lib.expanded.remove(&id);
+            }
+        }
+        Action::ExpandFolder(path) => {
+            if !lib.expanded_folders.insert(path.clone()) {
+                lib.expanded_folders.remove(&path);
             }
         }
         Action::AssetFolder => {

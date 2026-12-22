@@ -176,7 +176,6 @@ impl Fonts {
                 self.label(p, "Uses the entity position.", 12., MUTED);
             });
         }
-        self.button(p, "Apply changes     Enter", Action::Apply, true);
     }
 
     fn card(

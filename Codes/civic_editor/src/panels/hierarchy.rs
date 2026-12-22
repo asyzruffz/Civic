@@ -1,21 +1,10 @@
 use super::*;
-use crate::inspector::Edit;
 use bevy::{
     input_focus::tab_navigation::TabIndex,
-    text::EditableText,
     ui::Checked,
     ui_widgets::{Checkbox, ValueChange},
 };
 use civic_game::SceneRef;
-
-#[derive(Resource, Default)]
-pub(super) struct Search(String);
-
-#[derive(Component)]
-pub(super) struct QueryField;
-
-#[derive(Component)]
-pub(super) struct AssetRow(String);
 
 #[derive(Component)]
 pub(super) struct Mark(String);
@@ -27,23 +16,6 @@ pub(super) fn mark(
 ) {
     if let Ok(mark) = marks.get(event.source) {
         actions.write(Action::Mark(mark.0.clone()));
-    }
-}
-
-pub(super) fn filter(
-    input: Query<&EditableText, (With<QueryField>, Changed<EditableText>)>,
-    mut search: ResMut<Search>,
-    mut rows: Query<(&AssetRow, &mut Node)>,
-) {
-    let Ok(input) = input.single() else { return };
-    search.0 = input.value().to_string();
-    let query = search.0.trim().to_lowercase();
-    for (row, mut node) in &mut rows {
-        node.display = if row.0.contains(&query) {
-            Display::Flex
-        } else {
-            Display::None
-        };
     }
 }
 
@@ -121,78 +93,34 @@ impl Fonts {
             let linked = lib.entity(member).contains::<SceneRef>();
             p.spawn(Node {
                 padding: UiRect::left(px(5 + (depth * 14).min(108))),
-                column_gap: px(5),
+                column_gap: px(1),
                 ..row()
             })
             .with_children(|p| {
-                if depth == 0 {
-                    checkbox(p, id, lib.extraction_selection.contains(id));
-                }
                 if linked {
                     let open = lib.expanded.contains(&member.path);
-                    self.button(
-                        p,
-                        if open { "−" } else { "+" },
-                        Action::Expand(member.path.clone()),
-                        open,
-                    );
+                    self.disclosure(p, Action::Expand(member.path.clone()), open);
                 } else {
                     p.spawn(Node {
-                        width: px(25),
+                        width: px(18),
                         ..default()
                     });
                 }
-                self.button(
+                self.tree_button(
                     p,
                     id,
                     Action::Select(member.path.clone()),
                     lib.selected == member.path,
+                    if linked {
+                        TreeIcon::Link
+                    } else {
+                        TreeIcon::Entity
+                    },
                 );
+                if depth == 0 {
+                    checkbox(p, id, lib.extraction_selection.contains(id));
+                }
             });
-        }
-    }
-
-    pub(super) fn search_bar(&self, p: &mut ChildSpawnerCommands, search: &Search, count: usize) {
-        p.spawn((
-            Node {
-                padding: UiRect::axes(px(12), px(9)),
-                ..column()
-            },
-            BackgroundColor(BAR),
-        ))
-        .with_children(|p| {
-            p.spawn(row()).with_children(|p| {
-                self.section(p, "Scene assets");
-                gap(p);
-                self.label(p, count.to_string(), 12., MUTED);
-            });
-            p.spawn(row()).with_children(|p| {
-                self.label(p, "Filter", 12., MUTED);
-                p.spawn((QueryField, self.textbox(search.0.clone(), 204.)));
-            });
-        });
-    }
-
-    pub(super) fn assets(&self, p: &mut ChildSpawnerCommands, lib: &Library) {
-        for (key, file) in &lib.files {
-            p.spawn((AssetRow(key.to_lowercase()), row()))
-                .with_children(|p| {
-                    self.button(p, key, Action::Open(key.clone()), key == &lib.active);
-                    if file.dirty() {
-                        self.label(p, "*", 15., GOLD);
-                    }
-                    if key != &lib.active && lib.active().is_some() {
-                        self.button(p, "+", Action::Change(Edit::New(Some(key.clone()))), false);
-                        if lib.generator.owner == lib.active && !lib.generator.pitches.is_empty() {
-                            self.button(
-                                p,
-                                "G",
-                                Action::Candidate(key.clone()),
-                                lib.generator.candidates.contains_key(key),
-                            );
-                        }
-                    }
-                });
         }
     }
 }

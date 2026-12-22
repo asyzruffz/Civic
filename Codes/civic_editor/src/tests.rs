@@ -539,6 +539,81 @@ fn quick_undo_survives_key_release_in_the_same_frame() {
     assert!(matches!(actions.drain().next(), Some(Action::Undo)));
 }
 
+#[test]
+fn leaving_inspector_commits_fields_and_save_writes_them() {
+    use crate::{
+        controls::{Action, process},
+        panels::{Fonts, Input},
+        viewport::View,
+    };
+    use bevy::{input_focus::InputFocus, text::EditableText};
+    let fixture = Fixture::new();
+    let library = fixture.load();
+    let before = fs::read_to_string(fixture.row()).unwrap();
+    let mut app = App::new();
+    let mut root = AssetRoot::new(&fixture.root);
+    root.register_source(&mut app);
+    app.add_plugins((
+        MinimalPlugins,
+        root.asset_plugin(),
+        civic_game::SceneSchemaPlugin,
+    ))
+    .insert_resource(root)
+    .insert_resource(library)
+    .init_asset::<Font>()
+    .init_resource::<Fonts>()
+    .init_resource::<civic_client::VisualCatalog>()
+    .init_resource::<InputFocus>()
+    .init_resource::<View>()
+    .add_message::<Action>()
+    .add_systems(Update, process);
+    app.finish();
+    app.cleanup();
+    let field = app
+        .world_mut()
+        .spawn((
+            Input {
+                field: Field::Translation(0),
+                initial: "0".into(),
+            },
+            EditableText::new("7"),
+        ))
+        .id();
+    app.world_mut()
+        .insert_resource(InputFocus::from_entity(field));
+    app.update();
+    assert!(!app.world().resource::<Library>().active().unwrap().dirty());
+    app.world_mut().resource_mut::<InputFocus>().clear();
+    app.update();
+    assert!(app.world().resource::<Library>().active().unwrap().dirty());
+    assert_eq!(fs::read_to_string(fixture.row()).unwrap(), before);
+    app.world_mut().entity_mut(field).despawn();
+    app.world_mut().write_message(Action::Save);
+    app.update();
+    assert!(!app.world().resource::<Library>().active().unwrap().dirty());
+    assert_ne!(fs::read_to_string(fixture.row()).unwrap(), before);
+    let saved = fs::read_to_string(fixture.row()).unwrap();
+    let invalid = app
+        .world_mut()
+        .spawn((
+            Input {
+                field: Field::Translation(0),
+                initial: "7".into(),
+            },
+            EditableText::new("invalid"),
+        ))
+        .id();
+    app.world_mut()
+        .insert_resource(InputFocus::from_entity(invalid));
+    app.update();
+    app.world_mut().resource_mut::<InputFocus>().clear();
+    app.update();
+    let library = app.world().resource::<Library>();
+    assert!(library.problem);
+    assert!(!library.active().unwrap().dirty());
+    assert_eq!(fs::read_to_string(fixture.row()).unwrap(), saved);
+}
+
 struct Fixture {
     root: PathBuf,
     app: App,

@@ -3,6 +3,7 @@ mod dialog;
 mod entity_inspector;
 mod hierarchy;
 mod layout;
+mod scene_assets;
 mod scene_settings;
 mod toolbar;
 mod widgets;
@@ -12,7 +13,7 @@ use bevy::prelude::*;
 pub use layout::FileName;
 use layout::full_screen;
 pub use widgets::{Fonts, Input};
-use widgets::{column, gap, row, rule};
+use widgets::{TreeIcon, column, gap, row, rule};
 
 pub const LEFT: f32 = 270.;
 pub const RIGHT: f32 = 346.;
@@ -33,7 +34,7 @@ pub struct PanelsPlugin;
 impl Plugin for PanelsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Fonts>()
-            .init_resource::<hierarchy::Search>()
+            .init_resource::<scene_assets::Search>()
             .add_observer(widgets::activate)
             .add_observer(hierarchy::mark)
             .add_systems(
@@ -41,7 +42,7 @@ impl Plugin for PanelsPlugin {
                 (
                     layout::build,
                     toolbar::build,
-                    hierarchy::filter,
+                    scene_assets::filter,
                     widgets::interact,
                     layout::scroll_panels,
                 )
