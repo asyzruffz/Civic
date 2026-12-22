@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use civic_game::{SceneInfo, SolidBox, VisualKey};
+use civic_game::{SolidBox, VisualKey};
 
 use super::*;
 use bevy::asset::AssetPlugin;
@@ -110,15 +110,7 @@ fn separate_ground_scenes_render_the_same_parts_as_the_combined_prefab() {
             Visibility::default(),
         ))
         .id();
-    let pieces = [
-        "grass",
-        "roads",
-        "sidewalks",
-        "paving",
-        "markings",
-        "boundaries",
-    ]
-    .map(|name| {
+    let pieces = ["grass", "roads", "sidewalks", "paving", "markings"].map(|name| {
         app.world_mut()
             .spawn((
                 VisualKey(format!("locations.market.ground.{name}")),
@@ -141,7 +133,7 @@ fn separate_ground_scenes_render_the_same_parts_as_the_combined_prefab() {
 }
 
 #[test]
-fn boundary_visuals_follow_authored_scene_bounds() {
+fn curb_visuals_follow_collider_dimensions() {
     let mut app = App::new();
     app.add_plugins((
         MinimalPlugins,
@@ -153,37 +145,28 @@ fn boundary_visuals_follow_authored_scene_bounds() {
     .init_resource::<Assets<StandardMaterial>>();
     app.finish();
     app.cleanup();
-    let root = app
-        .world_mut()
-        .spawn((Transform::default(), Visibility::default()))
-        .id();
-    app.world_mut().spawn((
-        ChildOf(root),
-        SceneInfo {
-            key: "test".into(),
-            version: civic_game::SCENE_VERSION,
-            bounds: Some(Vec3::new(20., 10., 30.)),
-        },
-    ));
-    let boundary = app
+    let owner = app
         .world_mut()
         .spawn((
-            ChildOf(root),
-            VisualKey("locations.market.ground.boundaries".into()),
+            VisualKey("terrain.curb".into()),
+            SolidBox {
+                offset: Vec3::Y,
+                half_size: Vec3::new(20., 1., 0.11),
+            },
             Transform::default(),
             Visibility::default(),
         ))
         .id();
     app.update();
-    let positions = app
-        .world()
-        .get::<Children>(boundary)
-        .unwrap()
-        .iter()
-        .map(|e| app.world().get::<Transform>(e).unwrap().translation)
-        .collect::<Vec<_>>();
-    assert!(positions.contains(&Vec3::new(20., 0.16, 0.)));
-    assert!(positions.contains(&Vec3::new(0., 0.16, -30.)));
+    let world = app.world();
+    let child = world.get::<Children>(owner).unwrap()[0];
+    let mesh = world
+        .resource::<Assets<Mesh>>()
+        .get(&world.get::<Mesh3d>(child).unwrap().0)
+        .unwrap();
+    use bevy::camera::primitives::MeshAabb;
+    let size = Vec3::from(mesh.get_aabb().unwrap().half_extents) * 2.;
+    assert!(size.abs_diff_eq(Vec3::new(40., 0.32, 0.22), 1e-5));
 }
 
 #[test]
@@ -253,4 +236,41 @@ fn loading_proxy_renders_server_collision_bounds() {
     );
     app.world_mut().entity_mut(proxy).despawn();
     assert!(app.world().get_entity(child).is_err());
+}
+
+#[test]
+fn visual_catalog_reports_invalid_paths_cyclic_includes_and_missing_components() {
+    for path in [
+        "/outside.glb",
+        "other://art.glb",
+        "3D/../outside.glb",
+        "image.png",
+    ] {
+        let json =
+            format!(r#"{{"item":{{"behavior":"model","model":{{"path":"{path}","scale":1.0}}}}}}"#);
+        assert!(VisualCatalog::parse(&json).is_err(), "{path}");
+    }
+    let cycle = r#"{
+        "first":{"behavior":"cuboids","includes":["second"]},
+        "second":{"behavior":"cuboids","includes":["first"]}
+    }"#;
+    assert!(VisualCatalog::parse(cycle).err().unwrap().contains("cycle"));
+    let definitions = r#"{
+        "edge":{"behavior":"cuboids","primitives":[{"size":[0,1,1],"color":[0,0,0],"position":[0,0,0],"size_from_solid":[2,0,0]}]},
+        "wall":{"behavior":"cuboids","includes":["edge"]}
+    }"#;
+    let catalog = VisualCatalog::parse(definitions).unwrap();
+    let mut world = World::new();
+    let mut wall = world.spawn(VisualKey("wall".into()));
+    assert!(
+        catalog
+            .validate_entity(wall.as_readonly())
+            .unwrap_err()
+            .contains("SolidBox")
+    );
+    wall.insert(SolidBox {
+        offset: Vec3::ZERO,
+        half_size: Vec3::ONE,
+    });
+    catalog.validate_entity(wall.as_readonly()).unwrap();
 }

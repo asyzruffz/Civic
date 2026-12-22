@@ -58,7 +58,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.landing",
           version: 1,
-          bounds: None,
         ),
       },
     ),

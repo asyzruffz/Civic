@@ -8,6 +8,7 @@ bevy = { workspace = true, features = ["ui", "png"] }
 webbrowser = "1.2"
 
 [dev-dependencies]
+civic_game = { path = "../civic_game" }
 
 
 [lints]

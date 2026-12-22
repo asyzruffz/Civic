@@ -32,7 +32,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.lamps",
           version: 1,
-          bounds: None,
         ),
       },
     ),

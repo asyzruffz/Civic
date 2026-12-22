@@ -24,7 +24,6 @@
         "civic::scene::SceneInfo": (
           key: "characters.alex",
           version: 1,
-          bounds: None,
         ),
       },
     ),

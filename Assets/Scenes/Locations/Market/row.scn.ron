@@ -32,7 +32,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.row",
           version: 1,
-          bounds: None,
         ),
       },
     ),

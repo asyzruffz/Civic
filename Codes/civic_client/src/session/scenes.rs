@@ -1,12 +1,10 @@
 //! Reconcile server-owned scene snapshots with local presentation instances.
 use super::Session;
 use crate::flow::Screen;
-use crate::scene::ClientScene;
+use crate::scene::{ClientScene, visuals_ready};
 use bevy::prelude::*;
-use civic_game::{
-    Placement, SceneContent, SceneError, SceneInstance, SceneRequest, default_scene_key,
-};
-use civic_protocol::{GeneratedChoice, ScenePlacement, SceneSnapshot};
+use civic_game::{Placement, SceneCatalog, SceneContent, SceneError, SceneInstance, SceneRequest};
+use civic_protocol::{GeneratedChoice, SceneFootprint, ScenePlacement, SceneSnapshot};
 use lightyear::prelude::{Connected, MessageReceiver};
 use std::collections::BTreeMap;
 
@@ -14,12 +12,11 @@ struct LocalScene {
     placement: ScenePlacement,
     entity: Entity,
     proxy: Option<Entity>,
-    visuals_started: bool,
 }
 
 /// Server collision bounds displayed while presentation assets are loading.
 #[derive(Component)]
-pub(crate) struct LoadingFootprints(pub Vec<civic_protocol::SceneFootprint>);
+pub(crate) struct LoadingFootprints(pub Vec<SceneFootprint>);
 
 #[derive(Resource, Default)]
 pub(super) struct RemoteScenes {
@@ -87,7 +84,8 @@ pub(super) fn reconcile(world: &mut World) {
                 return;
             }
             SceneContent::Ready(local)
-                if snapshot.root_key != default_scene_key() || *local != snapshot.content =>
+                if snapshot.root_key != world.resource::<SceneCatalog>().default_location()
+                    || *local != snapshot.content =>
             {
                 world.resource_mut::<Session>().error =
                     Some("Scene content does not match the server.".into());
@@ -139,20 +137,13 @@ pub(super) fn reconcile(world: &mut World) {
                 entity.despawn();
             }
         }
-        let mut starting = Vec::new();
-        for (slot, local) in &mut state.pending {
-            if world.get::<SceneInstance>(local.entity).is_some() && !local.visuals_started {
-                local.visuals_started = true;
-                starting.push(slot.clone());
-            }
-        }
         let done: Vec<_> = state
             .pending
             .iter()
             .filter_map(|(slot, local)| {
                 if let Some(error) = world.get::<SceneError>(local.entity) {
                     Some((slot.clone(), Err(error.to_string())))
-                } else if local.visuals_started && !starting.contains(slot) {
+                } else if world.get::<SceneInstance>(local.entity).is_some() {
                     match visuals_ready(world, local.entity) {
                         Ok(true)
                             if generated_choices(world, local.entity)
@@ -248,7 +239,6 @@ pub(super) fn reconcile(world: &mut World) {
                     placement,
                     entity,
                     proxy,
-                    visuals_started: false,
                 },
             );
         }
@@ -269,65 +259,12 @@ fn generated_choices(world: &World, root: Entity) -> Vec<GeneratedChoice> {
         .collect()
 }
 
-pub(crate) fn visuals_ready(world: &World, root: Entity) -> Result<bool, String> {
-    use bevy::asset::{LoadState, RecursiveDependencyLoadState};
-    use bevy::world_serialization::{WorldAssetRoot, WorldInstance};
-    let mut entities = vec![root];
-    let mut index = 0;
-    while index < entities.len() {
-        let entity = entities[index];
-        if world.contains_resource::<crate::scene::SceneVisualsEnabled>()
-            && world.get::<civic_game::VisualKey>(entity).is_some()
-            && world
-                .get::<Children>(entity)
-                .is_none_or(|children| children.is_empty())
-        {
-            return Ok(false);
-        }
-        if let Some(asset) = world.get::<WorldAssetRoot>(entity) {
-            let server = world.resource::<AssetServer>();
-            if let LoadState::Failed(error) = server.load_state(asset.id()) {
-                return Err(error.to_string());
-            }
-            if let RecursiveDependencyLoadState::Failed(error) =
-                server.recursive_dependency_load_state(asset.id())
-            {
-                return Err(error.to_string());
-            }
-            if !server.is_loaded_with_dependencies(asset.id())
-                || world.get::<WorldInstance>(entity).is_none()
-            {
-                return Ok(false);
-            }
-        }
-        if let Some(children) = world.get::<Children>(entity) {
-            entities.extend(children.iter());
-        }
-        index += 1;
-    }
-    Ok(true)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
     use civic_game::{AreaObstacle, CivicScenePlugin};
     use std::time::{Duration, Instant};
-
-    #[test]
-    fn visual_readiness_waits_for_authored_visuals_to_be_built() {
-        let mut app = App::new();
-        app.insert_resource(crate::scene::SceneVisualsEnabled);
-        let root = app.world_mut().spawn_empty().id();
-        let visual = app
-            .world_mut()
-            .spawn((ChildOf(root), civic_game::VisualKey("test.visual".into())))
-            .id();
-        assert!(!visuals_ready(app.world(), root).unwrap());
-        app.world_mut().spawn(ChildOf(visual));
-        assert!(visuals_ready(app.world(), root).unwrap());
-    }
 
     #[test]
     fn snapshot_adds_replaces_and_removes_presentation_instances() {

@@ -1,8 +1,7 @@
 use bevy::prelude::*;
 use civic_game::{
-    Character, Placement, PlayableArea, Position, SceneContent, SceneError, SceneInfo,
-    SceneInstance, SceneInstanceMode, ScenePose, SceneRequest, default_scene_key,
-    select_scene_spawn,
+    Character, CharacterCollision, Placement, Position, SceneCatalog, SceneContent, SceneError,
+    SceneInstance, ScenePose, SceneRequest, select_scene_spawn,
 };
 
 #[derive(Resource, Default)]
@@ -16,14 +15,10 @@ pub enum SessionSceneStatus {
 #[derive(Component)]
 pub(super) struct SessionRoot;
 
-pub(crate) fn setup_venue(mut commands: Commands) {
+pub(crate) fn setup_venue(mut commands: Commands, catalog: Res<SceneCatalog>) {
     commands.spawn((
         SessionRoot,
-        SceneRequest::with_mode(
-            default_scene_key(),
-            Placement::default(),
-            SceneInstanceMode::Server,
-        ),
+        SceneRequest::new(catalog.default_location(), Placement::default()),
     ));
 }
 
@@ -38,6 +33,7 @@ pub(crate) fn activate_venue(world: &mut World) {
         SceneContent::Loading => return,
         SceneContent::Failed(error) => {
             let message = error.clone();
+            eprintln!("Session scene failed: {message}");
             *world.resource_mut::<SessionSceneStatus>() = SessionSceneStatus::Failed(message);
             world.write_message(AppExit::error());
             return;
@@ -58,7 +54,7 @@ pub(crate) fn activate_venue(world: &mut World) {
     if world.get::<SceneInstance>(root).is_none() {
         return;
     }
-    let radius = world.resource::<PlayableArea>().clearance_radius;
+    let radius = world.resource::<CharacterCollision>().clearance_radius;
     let spawn = match select_scene_spawn(world, root, radius) {
         Ok(entity) => entity,
         Err(error) => {
@@ -71,14 +67,6 @@ pub(crate) fn activate_venue(world: &mut World) {
         }
     };
     let position = world.get::<ScenePose>(spawn).unwrap().0.translation();
-    let bounds = world
-        .get::<Children>(root)
-        .into_iter()
-        .flatten()
-        .find_map(|child| world.get::<SceneInfo>(*child).and_then(|info| info.bounds));
-    if let Some(half_size) = bounds {
-        world.resource_mut::<PlayableArea>().half_size = half_size;
-    }
     world.spawn((Character, Position(position)));
     *world.resource_mut::<SessionSceneStatus>() = SessionSceneStatus::Ready;
 }

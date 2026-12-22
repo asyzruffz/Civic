@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "vehicles.van",
           version: 1,
-          bounds: None,
         ),
       },
     ),

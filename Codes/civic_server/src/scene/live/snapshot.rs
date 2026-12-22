@@ -1,7 +1,7 @@
 use super::edits::SceneEdits;
 use crate::scene::venue::SessionRoot;
 use bevy::prelude::*;
-use civic_game::SceneInstance;
+use civic_game::{SceneCatalog, SceneContent, SceneInstance};
 use civic_protocol::{GeneratedChoice, SceneSnapshot, SessionChannel};
 use lightyear::prelude::{Connected, MessageSender, server::ClientOf};
 
@@ -42,10 +42,11 @@ type SceneClients<'w, 's> = Query<
 
 pub(super) fn publish(
     mut edits: ResMut<SceneEdits>,
-    content: Res<civic_game::SceneContent>,
+    content: Res<SceneContent>,
+    catalog: Res<SceneCatalog>,
     mut clients: SceneClients,
 ) {
-    let civic_game::SceneContent::Ready(content) = *content else {
+    let SceneContent::Ready(content) = *content else {
         return;
     };
     let Ok((client, mut sender)) = clients.single_mut() else {
@@ -53,7 +54,7 @@ pub(super) fn publish(
         return;
     };
     if edits.sent != Some((client, edits.revision, content)) {
-        sender.send::<SessionChannel>(edits.snapshot(content));
+        sender.send::<SessionChannel>(edits.snapshot(catalog.default_location(), content));
         edits.sent = Some((client, edits.revision, content));
     }
 }

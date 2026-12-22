@@ -178,10 +178,10 @@ impl SceneEdits {
         }
     }
 
-    pub(super) fn snapshot(&self, content: [u8; 32]) -> SceneSnapshot {
+    pub(super) fn snapshot(&self, root_key: &str, content: [u8; 32]) -> SceneSnapshot {
         SceneSnapshot {
             revision: self.revision,
-            root_key: "locations.market".into(),
+            root_key: root_key.into(),
             content,
             generated: self.root_generated.clone().unwrap_or_default(),
             placements: self

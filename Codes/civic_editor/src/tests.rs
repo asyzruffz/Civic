@@ -4,7 +4,8 @@ use crate::{
 };
 use bevy::{asset::AssetPlugin, prelude::*};
 use civic_game::{
-    CivicScenePlugin, Placement, SceneError, SceneInstance, ScenePose, SceneRequest, SolidBox,
+    AssetRoot, CivicScenePlugin, Placement, SceneError, SceneInstance, ScenePose, SceneRequest,
+    SolidBox,
 };
 use std::{
     fs,
@@ -18,7 +19,7 @@ const STALL: &str = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
 
 #[test]
 fn nested_generator_preview_matches_runtime_and_baked_scene() {
-    use civic_game::{GeneratorCandidate, GeneratorPitch, LocalId, SceneCatalog, SceneGenerator};
+    use civic_game::{GeneratorCandidate, GeneratorPitch, LocalId, SceneGenerator};
     let f = Fixture::new();
     let mut lib = f.load();
     let child_path = f.row().with_file_name("generator.cluster.scn.ron");
@@ -146,6 +147,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
     let source = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
     copy_scenes(source, &f.root.join("Scenes"));
     let mut runtime = App::new();
+    runtime.insert_resource(AssetRoot::new(&f.root));
     runtime.add_plugins((
         MinimalPlugins,
         AssetPlugin {
@@ -154,18 +156,6 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
         },
         CivicScenePlugin,
     ));
-    {
-        let mut catalog = runtime.world_mut().resource_mut::<SceneCatalog>();
-        catalog
-            .register(
-                "generator.cluster",
-                "Scenes/Market/generator.cluster.scn.ron",
-            )
-            .unwrap();
-        catalog
-            .register("generator.market", "Scenes/Market/generator.market.scn.ron")
-            .unwrap();
-    }
     runtime.finish();
     runtime.cleanup();
     let ticket = runtime
@@ -565,11 +555,13 @@ impl Fixture {
         let folder = root.join("Scenes/Locations/Market");
         fs::create_dir(&root).unwrap();
         fs::create_dir_all(&folder).unwrap();
-        fs::create_dir_all(root.join("Scenes/Market")).unwrap();
         fs::write(folder.join("row.scn.ron"), ROW).unwrap();
         fs::create_dir_all(root.join("Scenes/Props")).unwrap();
         fs::write(root.join("Scenes/Props/stall.scn.ron"), STALL).unwrap();
         let mut app = App::new();
+        let assets = AssetRoot::new(&root);
+        fs::write(assets.default_location_path(), "locations.market.row").unwrap();
+        app.insert_resource(assets);
         app.add_plugins((
             MinimalPlugins,
             AssetPlugin {
@@ -813,19 +805,11 @@ fn new_district_has_a_spawn_and_first_save_respects_conflicts() {
 }
 
 #[test]
-fn scene_accepts_multiple_spawn_components_and_optional_bounds() {
+fn scene_accepts_multiple_spawn_components() {
     let f = Fixture::new();
     let mut lib = f.load();
     let path = f.row().with_file_name("new.scn.ron");
     lib.create(&f.codec(), &path).unwrap();
-    lib.edit(&f.codec(), |doc, _| {
-        doc.world
-            .get_mut::<civic_game::SceneInfo>(doc.metadata)
-            .unwrap()
-            .bounds = Some(Vec3::new(8., 9., 10.));
-        Ok(())
-    })
-    .unwrap();
     for _ in 0..2 {
         f.edit(&mut lib, Edit::New(None)).unwrap();
         f.edit(&mut lib, Edit::ToggleSpawn).unwrap();
@@ -834,15 +818,153 @@ fn scene_accepts_multiple_spawn_components_and_optional_bounds() {
     let mut opened = Library::default();
     opened.open_path(&f.codec(), &path).unwrap();
     assert_eq!(
-        opened.active().unwrap().doc.info().bounds,
-        Some(Vec3::new(8., 9., 10.))
-    );
-    assert_eq!(
         opened
             .members
             .iter()
             .filter(|m| opened.entity(m).contains::<civic_game::PlayerSpawn>())
             .count(),
         2
+    );
+}
+
+#[test]
+fn switching_projects_reloads_identical_paths_and_preserves_unsaved_work() {
+    use crate::{
+        controls::{Action, process},
+        panels::{FileName, Fonts},
+        viewport::View,
+    };
+    use bevy::{input_focus::InputFocus, text::EditableText, world_serialization::DynamicWorld};
+    use civic_client::VisualCatalog;
+    use civic_game::{AssetRoot, SceneSchemaPlugin};
+    let first = Fixture::new();
+    let second = Fixture::new();
+    fs::write(
+        second.row(),
+        ROW.replace("locations.market.row", "district"),
+    )
+    .unwrap();
+    fs::write(second.root.join("Scenes/default-location.txt"), "district").unwrap();
+    let json = second.root.join("Scenes/visuals.json");
+    fs::write(&json, "invalid").unwrap();
+    let mut app = App::new();
+    let mut root = AssetRoot::new(&first.root);
+    root.register_source(&mut app);
+    app.add_plugins((MinimalPlugins, root.asset_plugin(), SceneSchemaPlugin))
+        .insert_resource(root)
+        .insert_resource(first.load())
+        .init_asset::<Font>()
+        .init_resource::<Fonts>()
+        .init_resource::<VisualCatalog>()
+        .init_resource::<InputFocus>()
+        .init_resource::<View>()
+        .add_message::<Action>()
+        .add_systems(Update, process);
+    app.finish();
+    app.cleanup();
+    let action = |app: &mut App, action| {
+        app.world_mut().write_message(action);
+        app.update();
+    };
+    let handle = |app: &App| {
+        let path = app
+            .world()
+            .resource::<AssetRoot>()
+            .asset_path("Scenes/Locations/Market/row.scn.ron");
+        app.world()
+            .resource::<AssetServer>()
+            .load::<DynamicWorld>(path)
+    };
+    let previous = handle(&app);
+    action(&mut app, Action::AssetFolder);
+    app.world_mut()
+        .spawn((FileName, EditableText::new(second.root.to_string_lossy())));
+    action(&mut app, Action::Apply);
+    assert!(app.world().resource::<Library>().problem);
+    assert_eq!(handle(&app), previous);
+    assert_eq!(
+        app.world().resource::<Library>().active,
+        "locations.market.row"
+    );
+
+    fs::write(json, r#"{"new.avatar":{"behavior":"character"}}"#).unwrap();
+    action(&mut app, Action::Apply);
+    assert_eq!(app.world().resource::<Library>().active, "district");
+    assert!(
+        app.world()
+            .resource::<VisualCatalog>()
+            .contains("new.avatar")
+    );
+    let next = handle(&app);
+    assert_ne!(previous, next);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        app.update();
+        let worlds = app.world().resource::<Assets<DynamicWorld>>();
+        if worlds.contains(&previous) && worlds.contains(&next) {
+            let registry = app.world().resource::<AppTypeRegistry>().read();
+            assert!(
+                worlds
+                    .get(&next)
+                    .unwrap()
+                    .serialize(&registry)
+                    .unwrap()
+                    .contains("district")
+            );
+            assert!(
+                worlds
+                    .get(&previous)
+                    .unwrap()
+                    .serialize(&registry)
+                    .unwrap()
+                    .contains("locations.market.row")
+            );
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "multiple project sources failed to resolve"
+        );
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    action(&mut app, Action::Change(Edit::New(None)));
+    action(&mut app, Action::AssetFolder);
+    let lib = app.world().resource::<Library>();
+    assert!(lib.problem && lib.dialog.is_none());
+    assert!(lib.active().unwrap().dirty());
+    assert_eq!(handle(&app), next);
+}
+
+#[test]
+fn saved_scene_can_be_selected_as_startup_using_its_key() {
+    use civic_game::{AssetRoot, SceneCatalog};
+    let fixture = Fixture::new();
+    let root = AssetRoot::new(&fixture.root);
+    let mut lib = Library::default();
+    crate::project::load_documents(
+        &mut lib,
+        &root,
+        &root.path().join("Scenes"),
+        &fixture.codec(),
+    )
+    .unwrap();
+    let visuals = civic_client::VisualCatalog::default();
+    let path = fixture.row().with_file_name("lobby.scn.ron");
+    lib.create(&fixture.codec(), &path).unwrap();
+    fixture.edit(&mut lib, Edit::New(None)).unwrap();
+    lib.save_all(&fixture.codec()).unwrap();
+    assert!(crate::project::set_startup(&mut lib, &root, &visuals).is_err());
+    fixture.edit(&mut lib, Edit::ToggleSpawn).unwrap();
+    lib.save_all(&fixture.codec()).unwrap();
+    crate::project::set_startup(&mut lib, &root, &visuals).unwrap();
+    fs::rename(path, fixture.row().with_file_name("renamed.scn.ron")).unwrap();
+    let catalog = SceneCatalog::load(root.path()).unwrap();
+    assert_eq!(catalog.default_location(), "lobby");
+    fs::write(root.path().join("Scenes/duplicate.scn.ron"), ROW).unwrap();
+    assert!(
+        SceneCatalog::load(root.path())
+            .err()
+            .unwrap()
+            .contains("duplicate")
     );
 }

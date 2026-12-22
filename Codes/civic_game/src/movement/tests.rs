@@ -67,15 +67,10 @@ fn speed_is_independent_of_direction_and_tick_size() {
 }
 
 #[test]
-fn stops_at_both_corners() {
-    assert_eq!(
-        travel(Vec3::new(1., 0., 1.), 1000, 0.1),
-        Vec3::new(9.15, 0., 9.15)
-    );
-    assert_eq!(
-        travel(-Vec3::new(1., 0., 1.), 1000, 0.1),
-        Vec3::new(-9.15, 0., -9.15)
-    );
+fn open_ground_has_no_implicit_position_limit() {
+    for direction in [Vec3::X, -Vec3::Z] {
+        assert!(travel(direction, 120, 0.1).abs_diff_eq(direction * 42., 0.001));
+    }
 }
 
 #[test]
@@ -95,6 +90,8 @@ fn running_uses_tuned_speed_and_stops_at_boundary() {
     app.world_mut().resource_mut::<MovementSettings>().run_speed = 8.0;
     app.world_mut().run_schedule(FixedUpdate);
     assert!((app.world().get::<Velocity>(player).unwrap().0.x - 8.0).abs() < 0.001);
+    app.world_mut()
+        .spawn(AreaObstacle::axis_aligned(Vec3::X * 11., Vec3::ONE));
     app.world_mut().get_mut::<Position>(player).unwrap().0.x = 9.15;
     app.world_mut().run_schedule(FixedUpdate);
     assert_eq!(app.world().get::<Velocity>(player).unwrap().0, Vec3::ZERO);
@@ -103,11 +100,9 @@ fn running_uses_tuned_speed_and_stops_at_boundary() {
 #[test]
 fn obstacles_stop_large_steps_and_allow_sliding() {
     let obstacle = AreaObstacle::axis_aligned(Vec3::ZERO, Vec3::ONE);
-    let limit = Vec3::splat(20.0);
     let stop = move_with_obstacles(
         Vec3::new(-5.0, 0., 0.0),
         Vec3::new(10.0, 0., 0.0),
-        limit,
         0.5,
         &[obstacle],
     );
@@ -115,7 +110,6 @@ fn obstacles_stop_large_steps_and_allow_sliding() {
     let slide = move_with_obstacles(
         Vec3::new(-2.0, 0., 0.0),
         Vec3::new(2.0, 0., 2.0),
-        limit,
         0.5,
         &[obstacle],
     );
@@ -123,7 +117,6 @@ fn obstacles_stop_large_steps_and_allow_sliding() {
     let clear = move_with_obstacles(
         Vec3::new(-2.0, 0., 2.0),
         Vec3::new(4.0, 0., 0.0),
-        limit,
         0.5,
         &[obstacle],
     );
@@ -133,7 +126,7 @@ fn obstacles_stop_large_steps_and_allow_sliding() {
 #[test]
 fn elevated_box_allows_passing_underneath_and_stops_vertical_sweeps() {
     let bridge = AreaObstacle::axis_aligned(Vec3::new(0., 3., 0.), Vec3::new(1., 0.25, 1.));
-    let sweep = |start, delta| move_with_obstacles(start, delta, Vec3::splat(50.), 0.5, &[bridge]);
+    let sweep = |start, delta| move_with_obstacles(start, delta, 0.5, &[bridge]);
     assert!(!bridge.blocks(Vec3::ZERO, 0.5));
     assert!(bridge.blocks(Vec3::Y, 0.5));
     assert_eq!(sweep(-Vec3::X * 5., Vec3::X * 10.), Vec3::X * 5.);
@@ -153,7 +146,6 @@ fn rotated_box_has_clear_corners_inside_its_world_bounds() {
     let end = move_with_obstacles(
         Vec3::new(-4., 0., -4.),
         Vec3::new(8., 0., 8.),
-        Vec3::splat(10.),
         0.25,
         &[wall],
     );

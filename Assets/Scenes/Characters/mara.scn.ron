@@ -26,7 +26,6 @@
         "civic::scene::SceneInfo": (
           key: "characters.mara",
           version: 1,
-          bounds: None,
         ),
       },
     ),

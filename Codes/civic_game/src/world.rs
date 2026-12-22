@@ -130,18 +130,15 @@ mod tests {
     }
 }
 
-/// The same area definition drives movement limits and client scenery.
+/// Horizontal body clearance shared by movement, spawning and placement checks.
 #[derive(Resource)]
-pub struct PlayableArea {
-    pub half_size: Vec3,
+pub struct CharacterCollision {
     pub clearance_radius: f32,
 }
 
-impl Default for PlayableArea {
+impl Default for CharacterCollision {
     fn default() -> Self {
         Self {
-            half_size: Vec3::splat(10.0),
-            // Includes the resident's outstretched arms and boundary-wall clearance.
             clearance_radius: 0.85,
         }
     }

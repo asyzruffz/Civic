@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "buildings.shop-townhouse",
           version: 1,
-          bounds: None,
         ),
       },
     ),

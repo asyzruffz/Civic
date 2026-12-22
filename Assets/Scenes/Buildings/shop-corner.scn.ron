@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "buildings.shop-corner",
           version: 1,
-          bounds: None,
         ),
       },
     ),

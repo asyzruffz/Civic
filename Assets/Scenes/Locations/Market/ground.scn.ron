@@ -3,14 +3,14 @@
   entities: {
     4294967289: (
       components: {
-        "civic::scene::LocalId": ("market-boundaries"),
+        "civic::scene::LocalId": ("perimeter"),
         "civic::scene::Placement": (
           translation: (0.0, 0.0, 0.0),
           rotation_degrees: (0.0, 0.0, 0.0),
           scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::SceneRef": (
-          key: "terrain.market-boundaries",
+          key: "locations.market.perimeter",
         ),
       },
     ),
@@ -84,7 +84,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.ground",
           version: 1,
-          bounds: None,
         ),
       },
     ),

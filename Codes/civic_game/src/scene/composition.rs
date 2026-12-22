@@ -2,7 +2,7 @@
 use super::{
     SceneDocument,
     definition::*,
-    loading::{Layout, MAX_DEPTH, MAX_ENTITIES},
+    loading::{MAX_DEPTH, MAX_ENTITIES},
 };
 use bevy::prelude::*;
 use std::collections::BTreeMap;
@@ -25,7 +25,6 @@ pub struct GeneratedPreviewNode {
 struct Composition {
     stack: Vec<String>,
     members: Vec<SceneMember>,
-    layout: Layout,
     count: usize,
 }
 
@@ -37,7 +36,6 @@ impl SceneDocument {
     ) -> Result<Vec<SceneMember>, SceneError> {
         let mut tree = Composition::default();
         tree.visit(self, GlobalTransform::IDENTITY, "", &lookup)?;
-        tree.layout.check(&mut World::new(), &self.info().key)?;
         Ok(tree.members)
     }
 
@@ -195,7 +193,6 @@ impl Composition {
                 if !(obstacle.center.abs() + obstacle.bounds()).is_finite() {
                     return Err(SceneError::new(&path, "invalid world-space solid"));
                 }
-                self.layout.solids.push((path.clone(), obstacle));
             }
 
             self.members.push(SceneMember {

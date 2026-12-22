@@ -18,7 +18,7 @@ mod title_screen;
 
 pub use app_info::NAME;
 use bevy::prelude::*;
-pub use scene::SceneVisualsPlugin;
+pub use scene::{SceneVisualsPlugin, VisualCatalog};
 
 /// Client feature composition; the executable supplies engine and presentation resources.
 pub struct CivicClientPlugin {

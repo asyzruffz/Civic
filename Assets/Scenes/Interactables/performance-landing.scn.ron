@@ -24,7 +24,6 @@
         "civic::scene::SceneInfo": (
           key: "interactables.performance-landing",
           version: 1,
-          bounds: None,
         ),
       },
     ),

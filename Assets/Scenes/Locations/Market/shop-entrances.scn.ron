@@ -162,7 +162,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.shop-entrances",
           version: 1,
-          bounds: None,
         ),
       },
     ),

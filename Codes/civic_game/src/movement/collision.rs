@@ -73,7 +73,6 @@ impl AreaObstacle {
 pub(super) fn move_with_obstacles<'a>(
     mut position: Vec3,
     delta: Vec3,
-    limit: Vec3,
     radius: f32,
     obstacles: impl IntoIterator<Item = &'a AreaObstacle> + Clone,
 ) -> Vec3 {
@@ -95,5 +94,5 @@ pub(super) fn move_with_obstacles<'a>(
         remaining *= 1. - time;
         remaining -= normal * remaining.dot(normal);
     }
-    position.clamp(-limit, limit)
+    position
 }

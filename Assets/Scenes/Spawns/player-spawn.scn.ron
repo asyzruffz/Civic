@@ -17,7 +17,6 @@
         "civic::scene::SceneInfo": (
           key: "spawns.player-spawn",
           version: 1,
-          bounds: None,
         ),
       },
     ),

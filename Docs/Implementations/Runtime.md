@@ -9,7 +9,7 @@ cargo build --manifest-path Codes/Cargo.toml -p civic_headless
 cargo run --manifest-path Codes/Cargo.toml -p civic
 ```
 
-The Rust 2024 workspace uses Bevy and Lightyear. `civic` composes the client and UI plugins and starts the `civic_headless` executable from the same directory for each session. Build both executables for the selected profile and keep them together when distributing the game. The client configures `Assets/` as the development asset root and a 1440 × 900 window with a 960 × 640 minimum. The package version is passed to the client plugin.
+The Rust 2024 workspace uses Bevy and Lightyear. `civic` composes the client and UI plugins and starts the `civic_headless` executable from the same directory for each session. Build both executables for the selected profile and keep them together when distributing the game. The client uses the [configured asset root](Assets.md#asset-root) and a 1440 × 900 window with a 960 × 640 minimum. The package version is passed to the client plugin.
 
 To check interoperability with independently selected Cargo features, build the server separately and run the standalone client test (PowerShell):
 
@@ -43,7 +43,7 @@ The gameplay menu contains Resume, Settings, Return to Menu, and Quit. Settings 
 
 ## Simulation and presentation
 
-`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `PlayableArea`, `AreaObstacles`, and `Terrain`. The server runs `MovementPlugin` in `FixedUpdate`. Character positions are 3D coordinates at the feet. WASD sets the walking direction. Terrain, gravity and contact with solids determine elevation. Default walking and running speeds are 3.5 and 6.0 world units per second.
+`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `CharacterCollision`, `AreaObstacles`, and `Terrain`. The server runs `MovementPlugin` in `FixedUpdate`. Character positions are 3D coordinates at the feet. WASD sets the walking direction. Terrain, gravity and contact with solids determine elevation. Default walking and running speeds are 3.5 and 6.0 world units per second.
 
 Movement sweeps an upright 1.81-unit character box along its 3D displacement and slides on contact. The same collision test checks spawn clearance against rotated and scaled solids. Characters can pass below a high obstacle, land on top of it and walk off. Interaction range uses 3D distance.
 

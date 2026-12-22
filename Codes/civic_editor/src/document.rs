@@ -2,13 +2,13 @@
 use bevy::prelude::*;
 use civic_game::{SCENE_VERSION, SceneDocument, SceneInfo, SceneMember, SceneSchema};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     io::Write,
     path::{Path, PathBuf},
 };
 
-use crate::generation::Generator;
+use crate::{generation::Generator, inspector::InspectorMenu};
 
 pub type Result<T> = std::result::Result<T, String>;
 
@@ -36,9 +36,16 @@ impl File {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum DialogKind {
+    New,
+    Extract,
+    Open,
+    AssetRoot,
+}
+
 pub struct FileDialog {
-    pub create: bool,
-    pub extract: bool,
+    pub kind: DialogKind,
     pub folder: PathBuf,
     pub page: usize,
     pub text: String,
@@ -49,7 +56,7 @@ pub struct Library {
     pub files: BTreeMap<String, File>,
     pub active: String,
     pub selected: String,
-    pub extraction_selection: std::collections::BTreeSet<String>,
+    pub extraction_selection: BTreeSet<String>,
     pub members: Vec<SceneMember>,
     pub status: String,
     pub problem: bool,
@@ -60,6 +67,10 @@ pub struct Library {
     pub frame: bool,
     pub confirm_close: bool,
     pub generator: Generator,
+    pub inspector_menu: InspectorMenu,
+    pub expanded: BTreeSet<String>,
+    pub scene_settings: bool,
+    pub startup: String,
 }
 
 pub struct Codec<'a> {
@@ -90,17 +101,11 @@ impl Codec<'_> {
     }
 }
 
-fn collect(path: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
-    for entry in fs::read_dir(path).map_err(|e| format!("{}: {e}", path.display()))? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        let kind = entry.file_type().map_err(|e| e.to_string())?;
-        if kind.is_dir() {
-            collect(&entry.path(), found)?;
-        } else if kind.is_file() && entry.file_name().to_string_lossy().ends_with(".scn.ron") {
-            found.push(entry.path());
-        }
-    }
-    Ok(())
+pub fn scene_directory(folder: &Path) -> &Path {
+    folder
+        .ancestors()
+        .find(|p| p.file_name().is_some_and(|name| name == "Scenes"))
+        .unwrap_or(folder)
 }
 
 impl Library {
@@ -153,9 +158,8 @@ impl Library {
             .key = key.to_owned();
         child
             .world
-            .get_mut::<SceneInfo>(child.metadata)
-            .unwrap()
-            .bounds = None;
+            .entity_mut(child.metadata)
+            .remove::<civic_game::SceneGenerator>();
         child.entities.retain(|id| {
             child
                 .world
@@ -236,19 +240,14 @@ impl Library {
     }
 
     pub fn load(&mut self, path: &Path, codec: &Codec) -> Result<()> {
-        let mut paths = vec![];
         let folder = if path.is_dir() {
             path
         } else {
             path.parent().ok_or("Invalid scene path")?
         };
         self.folder = folder.to_owned();
-        let library_root = folder
-            .ancestors()
-            .find(|p| p.file_name().is_some_and(|name| name == "Scenes"))
-            .unwrap_or(folder);
-        collect(library_root, &mut paths)?;
-        paths.sort();
+        let library_root = scene_directory(folder);
+        let paths = civic_game::scene_files(library_root)?;
         let mut first_error = None;
         let mut start = None;
         for path_in_library in paths {
@@ -278,9 +277,6 @@ impl Library {
         if let Some(error) = first_error {
             return Err(error);
         }
-        if self.files.is_empty() {
-            return Err(format!("No .scn.ron files in {}", folder.display()));
-        }
         Ok(())
     }
 
@@ -303,14 +299,9 @@ impl Library {
         }
         let folder = path.parent().ok_or("Missing folder")?;
         // Index the scene library so links can cross category folders.
-        let library_root = folder
-            .ancestors()
-            .find(|p| p.file_name().is_some_and(|name| name == "Scenes"))
-            .unwrap_or(folder);
-        let mut paths = vec![];
-        collect(library_root, &mut paths)?;
+        let library_root = scene_directory(folder);
+        let mut paths = civic_game::scene_files(library_root)?;
         paths.retain(|sibling| sibling != &path);
-        paths.sort();
         for sibling in paths {
             if let Ok(other) = codec.read(sibling)
                 && other.doc.info().key != key
@@ -355,7 +346,6 @@ impl Library {
             .spawn(SceneInfo {
                 key: key.to_owned(),
                 version: SCENE_VERSION,
-                bounds: None,
             })
             .id();
         let ids = vec![metadata];
@@ -406,6 +396,9 @@ impl Library {
         let members = self.check(&file.doc)?;
         self.selected = members.first().map(|m| m.path.clone()).unwrap_or_default();
         self.active = key.to_string();
+        self.expanded.clear();
+        self.scene_settings = false;
+        self.inspector_menu = default();
         self.extraction_selection.clear();
         self.members = members;
         crate::generation::restore(self);
@@ -456,6 +449,13 @@ impl Library {
         self.generator.preview.clear();
         self.generator.diagnostics.clear();
         crate::generation::restore(self);
+        if selected != self.selected
+            && !self.members.iter().any(|item| item.path == self.selected)
+            && self.extraction_selection.remove(&self.selected)
+            && !selected.is_empty()
+        {
+            self.extraction_selection.insert(selected.clone());
+        }
         self.selected = selected;
         self.revision += 1;
         self.content_revision += 1;
@@ -487,8 +487,25 @@ impl Library {
         Ok(())
     }
 
+    pub fn save_all(&mut self, codec: &Codec) -> Result<String> {
+        let keys: Vec<_> = self
+            .files
+            .iter()
+            .filter(|(_, file)| file.dirty())
+            .map(|(key, _)| key.clone())
+            .collect();
+        for key in &keys {
+            self.save_file(codec, key)?;
+        }
+        Ok(format!("Saved {} scenes", keys.len()))
+    }
+
     pub fn save(&mut self, codec: &Codec) -> Result<String> {
-        let file = self.active().ok_or("Open a scene first")?;
+        self.save_file(codec, &self.active.clone())
+    }
+
+    fn save_file(&mut self, codec: &Codec, key: &str) -> Result<String> {
+        let file = self.files.get(key).ok_or("Open a scene first")?;
         let name = file.path.display().to_string();
         let name = name.trim_start_matches(r"\\?\");
         if !file.dirty() {
@@ -538,7 +555,7 @@ impl Library {
             let _ = fs::remove_file(tmp);
             return Err(error);
         }
-        let file = self.files.get_mut(&self.active).unwrap();
+        let file = self.files.get_mut(key).unwrap();
         file.original = text;
         file.saved.clone_from(&file.current);
         Ok(format!("Saved {name}"))

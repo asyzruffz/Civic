@@ -10,7 +10,9 @@ use bevy::{
     prelude::*,
     window::WindowEvent,
 };
-use civic_game::{InteractionPoint, Placement, PlayerSpawn, Socket, SolidBox, VisualKey};
+use civic_game::{
+    InteractionPoint, Placement, PlayerSpawn, SceneDialogue, Socket, SolidBox, VisualKey,
+};
 use std::f32::consts::FRAC_PI_2;
 
 #[derive(Resource)]
@@ -31,8 +33,8 @@ pub struct View {
 impl Default for View {
     fn default() -> Self {
         Self {
-            grid: true,
-            solids: true,
+            grid: false,
+            solids: false,
             snap: false,
             top: false,
             tool: Tool::Move,
@@ -82,7 +84,7 @@ pub struct Preview {
 }
 
 pub fn setup(mut commands: Commands) {
-    commands.insert_resource(ClearColor(Color::srgb(0.24, 0.30, 0.38)));
+    commands.insert_resource(ClearColor(Color::srgb_u8(44, 51, 62)));
     commands.spawn((
         Camera3d::default(),
         Projection::Orthographic(OrthographicProjection {
@@ -128,9 +130,23 @@ pub fn camera(
         let size = max - min;
         view.target = (min + max) * 0.5 + Vec3::Y * 0.35;
         let width = (window.width() - LEFT - RIGHT).max(100.);
-        view.span = ((size.length() + 3.) * window.height() / width)
-            .max(7.)
-            .max(size.y + 3.);
+        let height = (window.height() - HEADER - FOOTER).max(100.);
+        let (sin, cos) = if view.top {
+            (0., 1.)
+        } else {
+            view.yaw.sin_cos()
+        };
+        let projected_width = size.x * cos.abs() + size.z * sin.abs();
+        let depth = size.x * sin.abs() + size.z * cos.abs();
+        let projected_height = if view.top {
+            depth
+        } else {
+            depth * view.pitch.sin() + size.y * view.pitch.cos()
+        };
+        view.span =
+            ((projected_width / width).max(projected_height / height) * window.height() * 1.10
+                + 2.)
+                .max(7.);
         view.drag = None;
         library.frame = false;
     }
@@ -142,9 +158,29 @@ pub fn camera(
     let (transform, projection) = &mut *camera;
     transform.rotation = rotation;
     transform.translation = view.target
-        + rotation * Vec3::new((RIGHT - LEFT) * 0.5 * view.span / window.height(), 0., 100.);
+        + rotation
+            * Vec3::new(
+                (RIGHT - LEFT) * 0.5 * view.span / window.height(),
+                (HEADER - FOOTER) * 0.5 * view.span / window.height(),
+                100.,
+            );
     if let Projection::Orthographic(ortho) = projection.as_mut() {
         ortho.scale = view.span;
+    }
+}
+
+#[derive(Component)]
+pub struct PreviewRoot;
+
+fn attach_visual_data(obj: &mut EntityCommands, source: EntityRef) {
+    if let Some(key) = source.get::<VisualKey>() {
+        obj.insert(key.clone());
+    }
+    if let Some(shape) = source.get::<SolidBox>() {
+        obj.insert(*shape);
+    }
+    if let Some(landing) = source.get::<civic_game::SceneLanding>() {
+        obj.insert(*landing);
     }
 }
 
@@ -153,19 +189,18 @@ pub fn sync(
     library: Res<Library>,
     mut last: Local<u64>,
     mut objects: Query<(Entity, &Preview, &mut Transform)>,
-    generated: Query<Entity, With<GeneratedPreview>>,
+    roots: Query<Entity, With<PreviewRoot>>,
     view: Res<View>,
 ) {
     if *last != library.content_revision {
         *last = library.content_revision;
-        for (id, obj, _) in &objects {
-            if !obj.path.contains('/') {
-                commands.entity(id).despawn();
-            }
+        for root in &roots {
+            commands.entity(root).despawn();
         }
-        for entity in &generated {
-            commands.entity(entity).despawn();
-        }
+        let Some(_) = library.active() else { return };
+        let root = commands
+            .spawn((PreviewRoot, Transform::default(), Visibility::default()))
+            .id();
         // Reproduce the local hierarchy instead of decomposing a sheared world matrix.
         let mut ids = std::collections::HashMap::new();
         for item in &library.members {
@@ -179,18 +214,12 @@ pub fn sync(
                     original,
                 },
             ));
-            if let Some(key) = source.get::<VisualKey>() {
-                obj.insert(key.clone());
-            }
-            if let Some(shape) = source.get::<civic_game::SolidBox>() {
-                obj.insert(*shape);
-            }
-            if let Some(landing) = source.get::<civic_game::SceneLanding>() {
-                obj.insert(*landing);
-            }
-            if let Some((parent, _)) = item.path.rsplit_once('/') {
-                obj.insert(ChildOf(ids[parent]));
-            }
+            attach_visual_data(&mut obj, source);
+            let parent = item
+                .path
+                .rsplit_once('/')
+                .map_or(root, |(path, _)| ids[path]);
+            obj.insert(ChildOf(parent));
             ids.insert(item.path.clone(), obj.id());
         }
         // Linked scenes may contain generators of their own. Show those children
@@ -227,15 +256,7 @@ pub fn sync(
                 }
                 if let Some((source, entity)) = &item.source {
                     let source = library.files[source].doc.world.entity(*entity);
-                    if let Some(key) = source.get::<VisualKey>() {
-                        obj.insert(key.clone());
-                    }
-                    if let Some(shape) = source.get::<SolidBox>() {
-                        obj.insert(*shape);
-                    }
-                    if let Some(landing) = source.get::<civic_game::SceneLanding>() {
-                        obj.insert(*landing);
-                    }
+                    attach_visual_data(&mut obj, source);
                 }
                 obj.insert(ChildOf(ids[parent_path]));
                 let id = obj.id();
@@ -257,6 +278,7 @@ pub fn sync(
                 let root = commands
                     .spawn((
                         GeneratedPreview,
+                        ChildOf(root),
                         placement.placement.transform(),
                         Visibility::default(),
                     ))
@@ -267,15 +289,7 @@ pub fn sync(
                         commands.spawn((item.placement.transform(), Visibility::default()));
                     if let Some((source, entity)) = &item.source {
                         let source = library.files[source].doc.world.entity(*entity);
-                        if let Some(key) = source.get::<VisualKey>() {
-                            obj.insert(key.clone());
-                        }
-                        if let Some(shape) = source.get::<SolidBox>() {
-                            obj.insert(*shape);
-                        }
-                        if let Some(landing) = source.get::<civic_game::SceneLanding>() {
-                            obj.insert(*landing);
-                        }
+                        attach_visual_data(&mut obj, source);
                     }
                     let parent = item
                         .path
@@ -505,9 +519,9 @@ pub fn guides(
             let z = center.z + n as f32;
             let color = |p: f32| {
                 if p % 5. == 0. {
-                    Color::srgba(0.65, 0.77, 0.86, 0.34)
+                    Color::srgba(0.65, 0.77, 0.86, 0.22)
                 } else {
-                    Color::srgba(0.6, 0.72, 0.85, 0.14)
+                    Color::srgba(0.6, 0.72, 0.85, 0.08)
                 }
             };
             let r = extent as f32;
@@ -547,7 +561,7 @@ pub fn guides(
                 .path
                 .strip_prefix(&library.selected)
                 .is_some_and(|s| s.starts_with('/'));
-        if view.solids
+        if (view.solids || selected)
             && let Some(shape) = e.get::<SolidBox>()
         {
             let solid = shape.obstacle(pose);
@@ -572,9 +586,12 @@ pub fn guides(
             }
         }
         if view.solids
-            && let Some(i) = e.get::<InteractionPoint>()
+            && let Some(range) = e
+                .get::<SceneDialogue>()
+                .map(|d| d.range)
+                .or_else(|| e.get::<InteractionPoint>().map(|i| i.range))
         {
-            gizmos.sphere(Isometry3d::from_translation(pos), i.range, teal);
+            gizmos.sphere(Isometry3d::from_translation(pos), range, teal);
         }
         if item.path == library.selected && item.source == library.active {
             let local = view.local(&item.path, *e.get::<Placement>().unwrap());

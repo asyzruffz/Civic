@@ -162,7 +162,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.shops",
           version: 1,
-          bounds: None,
         ),
       },
     ),

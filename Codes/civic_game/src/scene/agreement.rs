@@ -135,6 +135,7 @@ mod tests {
         .add_plugins((MinimalPlugins, AssetPlugin::default(), CivicScenePlugin))
         .insert_resource(SceneCatalog {
             paths: HashMap::from([("props.stall".into(), "stall.scn.ron".into())]),
+            ..default()
         });
         app.finish();
         app.cleanup();
@@ -191,7 +192,7 @@ mod tests {
                     ),
                 }}),
                 4294967294: (components: {{
-                    "civic::scene::SceneInfo": (key: "{key}", version: 1, bounds: None),
+                    "civic::scene::SceneInfo": (key: "{key}", version: 1),
                     "civic::scene::SceneGenerator": (
                         seed: 1,
                         pitches: [(id: "{pitch}", pinned: Some("{candidate}"), enabled: true)],
@@ -229,6 +230,7 @@ mod tests {
                 ("gen.c".into(), "c.scn.ron".into()),
                 ("props.stall".into(), "stall.scn.ron".into()),
             ]),
+            ..default()
         });
         app.finish();
         app.cleanup();

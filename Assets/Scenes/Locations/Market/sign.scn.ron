@@ -19,7 +19,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.sign",
           version: 1,
-          bounds: None,
         ),
       },
     ),

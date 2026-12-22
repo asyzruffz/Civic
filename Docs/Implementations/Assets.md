@@ -2,15 +2,27 @@
 
 [Implementation guides](README.md) · [Runtime](Runtime.md) · [UI library](UI.md) · [Content inventory](../Roadmap/ContentResources.md)
 
-The client, headless server and UI showcase configure the repository's `Assets/` directory as their development asset root. Load paths relative to that directory, for example `Images/Title.png` or `UI/surfaces/raised.png`. This root is distinct from Bevy's conventional lowercase `assets` directory on case-sensitive systems. Packaged applications need their own asset-root configuration. The client enables Bevy features needed for UI, 3D, glTF, and PNG; verify additional requirements when importing other formats.
+## Asset root
+
+The client, server, editor and UI showcase use [AssetRoot](../../Codes/civic_game/src/assets/mod.rs). Bevy loads paths such as `Images/Title.png` relative to the configured directory. Package the whole asset tree with its original capitalization.
+
+| Configuration | Default | Set relative paths from |
+| --- | --- | --- |
+| `CIVIC_DEV_ASSET_ROOT` at build time, debug assertions enabled | Repository `Assets/` | Executable directory |
+| `CIVIC_RELEASE_ASSET_ROOT` at build time, debug assertions disabled | `Assets/` beside the executable | Executable directory |
+| `CIVIC_ASSET_ROOT` at launch, all profiles | Build setting | Working directory |
+
+All three settings accept absolute paths. The launch setting takes precedence. The editor's **Asset folder** dialog selects a root for the current session. Choose a directory containing `Scenes/`. Switching or reloading the same folder rebuilds the scene library, visual definitions and fonts with fresh Bevy asset handles. Save pending changes first.
 
 ## Shared scene assets
 
-`CivicClientPlugin` and `CivicServerPlugin` each install [CivicScenePlugin](../../Codes/civic_game/src/scene/mod.rs). The executables provide Bevy's asset plugin and root. For a standalone tool, install `CivicScenePlugin` after `AssetPlugin`. It registers the authored components, the shared scene catalog and Bevy's world serialization support.
+`CivicClientPlugin` and `CivicServerPlugin` install [CivicScenePlugin](../../Codes/civic_game/src/scene/mod.rs) after Bevy's asset plugin. The editor uses `SceneSchemaPlugin` to share component registration, serialization and validation with the game.
 
-The [default location](../../Assets/Scenes/default-location.txt) selects the session root. The server loads [locations.market](../../Assets/Scenes/Locations/market.scn.ron) before announcing readiness. The root supplies bounds, a spawn, collision, the landing and dialogue. The catalog also maps `locations.market.row` to [row.scn.ron](../../Assets/Scenes/Locations/Market/row.scn.ron), which links two copies of [stall.scn.ron](../../Assets/Scenes/Props/stall.scn.ron) under the names `west` and `east`. The bundled [scene catalog](../../Assets/Scenes/catalog.ron) maps keys to asset-root-relative paths, and [visual definitions](../../Assets/Scenes/visuals.json) map visual keys to rendering behaviors and model settings. These files are embedded at build time. Use `SceneCatalog::register` to add keys at runtime. The client loads the same root in client mode and resolves authored visual keys. The root links grouped scenes under `Locations/Market/`, which reference reusable scenes in categories such as `Props/`, `Characters/`, and `Vehicles/`. Ground layers have separate scenes for grass, roads, sidewalks, paving, markings and boundaries; shop entrances are individually placed copies of a reusable walkway scene. A session loads a snapshot of the scene graph. Restart the session after editing an asset to apply the change.
+[SceneCatalog](../../Codes/civic_game/src/scene/catalog.rs) discovers `.scn.ron` files under `Scenes/` at startup. Each `SceneInfo.key` identifies a scene independently of its file path. Keys must be unique. The [startup key](../../Assets/Scenes/default-location.txt) selects the session root for both client and server. In-memory sources may supply a populated catalog before installing the plugin.
 
-Visual definitions can describe `cuboids` with a position, size, and color. Optional `position_from_bounds` and `size_from_bounds` factors use the enclosing scene bounds; `size_from_solid` factors use the entity's collision half-size. A `composite` can combine cuboids with a model and use `ground_offset` to place them at the bottom of a collision box. Cuboid definitions may include other named cuboid definitions. Location-specific positions, dimensions, and colors live in the visual data.
+[The market](../../Assets/Scenes/Locations/market.scn.ron) links groups under `Locations/Market/`. These place reusable entities from categories including `Props/`, `Characters/`, `Vehicles/` and `Terrain/`. The [perimeter](../../Assets/Scenes/Locations/Market/perimeter.scn.ron) uses four ordinary `SolidBox` colliders. Their inner faces define the walking area. A scene with open edges allows movement through those edges.
+
+The client and editor read [visual definitions](../../Assets/Scenes/visuals.json) at runtime. Model paths are relative to the asset root. The `cuboids` behavior uses position, size and color. A primitive can add per-axis multiples of its entity’s `SolidBox.half_size` with `size_from_solid`. The `composite` behavior combines cuboids and a model and can use `ground_offset` to place them at the bottom of a collision box. Cuboid definitions can include other cuboid definitions. The `character` behavior supports a preview model in the editor.
 
 ```rust
 use bevy::prelude::*;
@@ -48,7 +60,7 @@ Use `SceneInstance::find(world, root, "west/vendor")` to locate a socket. Spawn 
 
 ### Authoring and validation
 
-Use one standalone `SceneInfo` entity per document with a unique catalog key, `SCENE_VERSION` and optional positive XYZ bounds. Any scene can be loaded as a root or linked from another scene. Each placed entity needs a unique `LocalId` and a `Placement`. Any number of entities may have `PlayerSpawn`. Keep the RON resources map empty. The server calls `select_scene_spawn` after loading the root. It chooses a clear spawn inside the root bounds when supplied. Startup fails if loading or spawn selection fails.
+Use one metadata entity per document with a unique `SceneInfo.key` and `version: 1`. It can also carry a `SceneGenerator`. Each placed entity needs a unique `LocalId` and a `Placement`. Keep the RON resources map empty. Any number of entities may have `PlayerSpawn`. The server calls `select_scene_spawn` to choose a spawn clear of solids and other characters. Place spawn points on the intended side of perimeter walls. Startup requires a clear spawn.
 
 Call `SceneSchema::serialize` with the source world and the document's entity IDs. For a loaded instance, pass its direct children. Extraction filters runtime components, preserves existing numeric file keys and retains linked scenes as references. Validate catalog references at load time. The resolver bounds a request to 32 levels and 16,384 expanded entities, checks for cycles before activation.
 
@@ -63,15 +75,17 @@ cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Loca
 cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- --validate
 ```
 
-The editor scans the supplied directory recursively for `.scn.ron` files. A file argument selects that scene and uses its parent directory as the library. With no path it scans `Assets/Scenes` and selects the first scene by key. Each file declares a unique key. Use a common parent directory for links that cross folders. Register new keys in the game's `SceneCatalog` for runtime loading.
+Without arguments the editor opens the startup scene. A scene file or directory under another project's `Scenes/` selects its asset root and indexes sibling categories for cross-folder links. **Asset folder** changes projects at runtime. **Use folder** applies the displayed folder or the entered path. The editor checks the new library before switching. The command-line validator also checks referenced visual keys, required components and model files.
 
-Choose **New** or **Ctrl+N**, select a folder and enter the scene key as the file name. Choose **New scene** to create an empty scene. Add player spawn components to entities and use the scene bounds controls when needed. The first save creates the file. **Open** or **Ctrl+O** browses folders and accepts a file path. Opening a file with unsaved edits returns to its in-memory document.
+Choose **New** or **Ctrl+N**, select a folder and enter a unique scene key. **Create** starts an empty scene. **Open** or **Ctrl+O** browses the library. **Scene → Set as startup scene** writes the saved scene key to `Scenes/default-location.txt`. Give the scene a player spawn before choosing it as the starting location.
 
-Select a scene in **Scene library**. Use **+** beside a scene to place a link at the origin. Click a mesh to select its owning placement, or select a row in **Scene hierarchy**. Indented children show the linked source's values. **Open source** edits that file. Returning to the parent shows all instances with the current source edits. Each file retains its own undo history and unsaved changes.
+Filter **Scene assets** by key. Click a key to open its document or **+** to place a linked copy at the origin. Select a mesh or a **Hierarchy** row. Expand a linked row with **+** and choose **Open source** to edit the shared document. Edits appear in every linked copy. Each file has its own undo history and unsaved changes.
 
-To extract entities, mark local rows using the checkboxes in the hierarchy and choose **Extract selected**. Enter a new scene key and choose a folder. The editor places the new scene origin at the first selected entity, moves the selected entities into the new document, and replaces them with one linked placement. Save the new scene and its parent separately. Undo restores the parent entities while the new document remains available in the library.
+Use **+ Entity** to place a local entity and **Add component** to attach a visual, solid box, scene reference, socket, spawn, dialogue, interaction key or landing. Use the scene and visual pickers for references. **Dialogue** stores the speaker, range and lines used in game. **Landing** defines the walkable platform and ramp. **Apply changes** checks the edited values before changing the document.
 
-For procedural placement, create local marker entities at the desired pitch transforms, mark them in the hierarchy and choose **Use marked as pitches**. Use **G** beside library scenes to select candidates; candidates need solid geometry for their footprints. Adjust their weights, then choose **Preview** or **Reroll**. Preview uses the same generator graph and nested generated footprints as the runtime. Select a pitch marker and choose **Pin** to keep its current choice across rerolls. The recipe, seed, candidate weights and pins are saved in the scene. **Bake** adds ordinary scene links and disables their recipe pitches; **Toggle pitch** changes the selected pitch's enabled state. Existing scene solids reserve space during preview. The status line reports errors and blocked optional pitches are listed in the generator controls.
+To extract entities, mark local rows using the checkboxes in the hierarchy and choose **Extract**. Enter a new scene key and choose a folder. The editor places the new scene origin at the first selected entity, moves the selected entities into the new document, and replaces them with one linked placement. Choose **Save all** to write both documents. Undo restores the parent entities while the new document remains available in the library.
+
+For procedural placement, create local marker entities at the desired pitch transforms, mark them in the hierarchy and choose **Scene → Use marked as pitches**. Use **G** beside library scenes to select candidates; candidates need solid geometry for their footprints. Adjust their weights, then choose **Preview** or **Reroll**. Preview uses the same generator graph and nested generated footprints as the runtime. Select a pitch marker and choose **Pin** to keep its current choice across rerolls. The recipe, seed, candidate weights and pins are saved in the scene. **Bake** adds ordinary scene links and disables their recipe pitches; **Toggle pitch** changes the selected pitch's enabled state. Existing scene solids reserve space during preview. The status line reports errors and blocked optional pitches are listed in the generator controls.
 
 | Task | Controls |
 | --- | --- |
@@ -81,9 +95,9 @@ For procedural placement, create local marker entities at the desired pitch tran
 | Inspect collision | **Solids** shows transformed boxes and interaction spheres. Each box uses an XYZ center offset and XYZ half-extents in local coordinates. |
 | Edit components | Use **+ Entity**, the component buttons and inspector fields. **Enter** applies fields and **Esc** resets pending input. **Ctrl+D** duplicates and **Delete** removes a local entity. |
 | Review changes | **Grid** and **Solids** toggle overlays. **Validate** checks the active scene and its links. **Ctrl+Z** and **Ctrl+Y** undo and redo. |
-| Save | **Ctrl+S** saves the active file. An asterisk marks each changed file. Save linked sources separately. |
+| Save | **Ctrl+S** saves the active file. An asterisk marks each changed file. **Ctrl+Shift+S** saves every changed file. |
 
-The [visual resolver](../../Codes/civic_client/src/scene/visuals.rs) provides the market's ground, landing, shops, vehicles, stalls, props and characters. Visuals are children of their authored entities and follow the same placements as gameplay. Unknown visual keys appear as coral cubes.
+The [visual resolver](../../Codes/civic_client/src/scene/visuals/mod.rs) attaches presentation to each authored entity. The inspector shows diagnostics for unresolved visuals, which appear as coral cubes in the viewport.
 
 The [document store](../../Codes/civic_editor/src/document.rs) keeps authored entities in isolated Bevy worlds. Saving preserves existing numeric keys and linked references. A clean save leaves the original bytes untouched. An edited file uses Bevy's RON formatting, which can discard comments. The editor verifies a temporary sibling file and checks for external edits before replacing the original.
 

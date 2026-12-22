@@ -2,22 +2,28 @@
 
 mod catalog;
 mod proxies;
+mod readiness;
 mod render;
 #[cfg(test)]
 mod tests;
 
 use bevy::{camera::visibility::VisibilitySystems, prelude::*};
+pub use catalog::VisualCatalog;
+use civic_game::AssetRoot;
 use proxies::{build_loading_proxies, ensure_scene_visibility};
+pub(crate) use readiness::visuals_ready;
 use render::build_visuals;
-
-#[derive(Resource)]
-pub(crate) struct SceneVisualsEnabled;
 
 pub struct SceneVisualsPlugin;
 
 impl Plugin for SceneVisualsPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(SceneVisualsEnabled).add_systems(
+        app.init_resource::<AssetRoot>();
+        if !app.world().contains_resource::<VisualCatalog>() {
+            let root = app.world().resource::<AssetRoot>();
+            app.insert_resource(VisualCatalog::open(root.path()));
+        }
+        app.add_systems(
             PostUpdate,
             (
                 ensure_scene_visibility,

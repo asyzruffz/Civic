@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "props.market-stall",
           version: 1,
-          bounds: None,
         ),
       },
     ),

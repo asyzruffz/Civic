@@ -24,7 +24,6 @@
         "civic::scene::SceneInfo": (
           key: "interactables.market-display",
           version: 1,
-          bounds: None,
         ),
       },
     ),

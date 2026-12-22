@@ -59,6 +59,46 @@ fn save(app: &App, root: Entity) -> String {
 }
 
 #[test]
+fn perimeter_solids_stop_movement_at_each_inner_face() {
+    let mut app = market();
+    let root = spawn(&mut app, "locations.market.perimeter", Placement::default());
+    let radius = app
+        .world()
+        .resource::<CharacterCollision>()
+        .clearance_radius;
+    for (name, direction) in [
+        ("north", -Vec3::Z),
+        ("east", Vec3::X),
+        ("south", Vec3::Z),
+        ("west", -Vec3::X),
+    ] {
+        let wall = SceneInstance::find(app.world(), root, name).unwrap();
+        let solid = app.world().get::<AreaObstacle>(wall).unwrap();
+        let edge = solid.center.dot(direction) - solid.bounds().dot(direction.abs());
+        assert!((edge - 38.).abs() < 1e-4);
+        let player = app
+            .world_mut()
+            .spawn((
+                Character,
+                Position(direction * (edge - 1.)),
+                MoveIntent(direction),
+                RunIntent(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(Duration::from_millis(500));
+        app.world_mut().run_schedule(FixedUpdate);
+        let end = app.world().get::<Position>(player).unwrap().0;
+        assert!(
+            end.abs_diff_eq(direction * (edge - radius), 1e-4),
+            "{name} ended at {end}"
+        );
+        app.world_mut().entity_mut(player).despawn();
+    }
+}
+
+#[test]
 fn linked_copies_share_assets_but_own_their_entities_and_collision() {
     let mut app = market();
     let root = spawn(
@@ -86,8 +126,12 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
         Vec3::new(1., 0., 8.4) + Vec3::new(local.offset.z, local.offset.y, -local.offset.x);
     assert!(shape.center.abs_diff_eq(center, 1e-5));
     assert!(shape.bounds().abs_diff_eq(local.half_size.zyx(), 1e-5));
-    let stop =
-        center.x - local.half_size.z - app.world().resource::<PlayableArea>().clearance_radius;
+    let stop = center.x
+        - local.half_size.z
+        - app
+            .world()
+            .resource::<CharacterCollision>()
+            .clearance_radius;
     assert!(
         app.world()
             .get::<Position>(right)
@@ -270,7 +314,6 @@ fn document(key: &str) -> (World, Entity) {
         .spawn(SceneInfo {
             key: key.into(),
             version: SCENE_VERSION,
-            bounds: None,
         })
         .id();
     (world, id)
@@ -280,7 +323,6 @@ fn document(key: &str) -> (World, Entity) {
 fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
     let (mut app, files) = memory_app();
     let (mut district, metadata) = document("test");
-    district.get_mut::<SceneInfo>(metadata).unwrap().bounds = Some(Vec3::splat(20.));
     let arrival = district
         .spawn((
             LocalId("arrival".into()),
@@ -376,8 +418,7 @@ fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
 fn invalid_content_is_rejected_at_the_loading_boundary() {
     let stall = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
     for (from, to, reason) in [
-        ("version: 1", "version: 99", "version"),
-        ("bounds: None", "bounds: Some((0.0, 1.0, 1.0))", "bounds"),
+        ("version: 2", "version: 99", "version"),
         ("props.stall", "wrong.key", "declares"),
         ("4294967291", "4294967292", "numeric file key"),
         ("vendor", "counter", "duplicate LocalId"),
@@ -511,10 +552,9 @@ fn elevated_scene_can_spawn_over_a_character_and_preserves_its_local_solid() {
 }
 
 #[test]
-fn bounded_scene_with_multiple_spawns_can_be_linked_and_loaded_as_root() {
+fn scene_with_multiple_spawns_can_be_linked_and_loaded_as_root() {
     let (mut app, files) = memory_app();
     let (mut child, meta) = document("child");
-    child.get_mut::<SceneInfo>(meta).unwrap().bounds = Some(Vec3::splat(5.));
     let first = child
         .spawn((LocalId("one".into()), Placement::default(), PlayerSpawn))
         .id();
@@ -644,7 +684,7 @@ fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
         "ground/market-sidewalks/market-sidewalks",
         "ground/market-paving/market-paving",
         "ground/market-markings/market-markings",
-        "ground/market-boundaries/market-boundaries",
+        "ground/perimeter/north",
     ] {
         let a = SceneInstance::find(app.world(), server, path).unwrap();
         let b = SceneInstance::find(app.world(), ticket, path).unwrap();

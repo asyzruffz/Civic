@@ -24,7 +24,6 @@
         "civic::scene::SceneInfo": (
           key: "interactables.notice-board",
           version: 1,
-          bounds: None,
         ),
       },
     ),

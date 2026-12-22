@@ -12,7 +12,7 @@ A designer can place four copies of a stall, a generator can fill a row of pitch
 
 Use the [Bevy 0.20.1 world serialization API](https://docs.rs/bevy_world_serialization/0.20.1/bevy_world_serialization/). The built-in loader reads `.scn.ron` into `Handle<DynamicWorld>`. A Bevy resource can track active instances and their handles. Keep the file's own `resources` map empty because [writing a dynamic world](https://github.com/bevyengine/bevy/blob/v0.20.1/crates/bevy_world_serialization/src/dynamic_world.rs) can overwrite destination resources.
 
-Each document contains one metadata entity with `SceneInfo` (stable key, format version, optional bounds) and entities with local IDs. Scenes may have bounds and any number of spawn points. Each scene describes entities relative to its own origin. The following single-placement example comes from a Bevy serialization experiment, with the district metadata outside the excerpt.
+Each document contains one metadata entity with `SceneInfo` (stable key and format version) and entities with local IDs. Place solid boxes along edges that should block movement. Scenes may have any number of spawn points. Each scene describes entities relative to its own origin. The following single-placement example comes from a Bevy serialization experiment, with the district metadata outside the excerpt.
 
 ```ron
 (
@@ -131,6 +131,6 @@ Each process owns its own [Bevy asset cache](https://docs.rs/bevy_asset/0.20.1/b
 ## Delivery and acceptance
 
 1. **Round trip and repeat.** Use the [editor workflow](SceneEditor.md) to save a stall, load it twice under distinct parents, rotate one, remove it and verify the other still renders and collides. Test the real file through the headless package independently.
-2. **Compose the market.** Verify nested rotation, offsets, stable IDs, links, missing references and cycles. Compare the market against current bounds, landing, streets, shops, vehicles, four targets and movement tests.
+2. **Compose the market.** Verify nested rotation, offsets, stable IDs, links, missing references and cycles. Compare the market against the perimeter, landing, streets, shops, vehicles, four targets and movement tests.
 3. **Change a live district.** Add and remove a stall during movement. Exercise cancellation, replacement failure, blocked placement, stale messages, reconnect and missing visual dependencies. Check repeated Play → Back returns owned entities and asset counts to baseline after engine maintenance.
 4. **Generate and bake.** Compare editor and server output over fixed seeds. Verify pinned choices, blocked slots, stable results under input reordering and identical placements after baking and reopening.

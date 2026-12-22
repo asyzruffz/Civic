@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "props.sign",
           version: 1,
-          bounds: None,
         ),
       },
     ),

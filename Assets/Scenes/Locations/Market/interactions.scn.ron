@@ -58,7 +58,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.interactions",
           version: 1,
-          bounds: None,
         ),
       },
     ),

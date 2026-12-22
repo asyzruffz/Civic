@@ -19,7 +19,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market.spawns",
           version: 1,
-          bounds: None,
         ),
       },
     ),

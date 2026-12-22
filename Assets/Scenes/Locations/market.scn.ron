@@ -162,7 +162,6 @@
         "civic::scene::SceneInfo": (
           key: "locations.market",
           version: 1,
-          bounds: Some((38.0, 38.0, 38.0)),
         ),
       },
     ),

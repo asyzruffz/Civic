@@ -1,6 +1,6 @@
 use super::*;
 
-use crate::{AreaObstacle, AreaObstacles, Character, PlayableArea, Position};
+use crate::{AreaObstacle, AreaObstacles, Character, CharacterCollision, Position};
 use bevy::prelude::*;
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -11,7 +11,7 @@ pub(super) struct Ground<'w, 's> {
 
 pub(super) fn move_characters(
     time: Res<Time<Fixed>>,
-    area: Res<PlayableArea>,
+    body: Res<CharacterCollision>,
     obstacles: Res<AreaObstacles>,
     scene_obstacles: Query<&AreaObstacle>,
     settings: Res<MovementSettings>,
@@ -21,9 +21,6 @@ pub(super) fn move_characters(
     }: Ground,
     mut characters: Query<(&mut Position, &MoveIntent, &RunIntent, &mut Velocity), With<Character>>,
 ) {
-    let limit = (area.half_size
-        - Vec3::new(area.clearance_radius, BODY_HEIGHT, area.clearance_radius))
-    .max(Vec3::ZERO);
     for (mut position, intent, run, mut velocity) in &mut characters {
         let previous = position.0;
         let speed = if run.0 {
@@ -59,8 +56,7 @@ pub(super) fn move_characters(
                 motion.y = next_floor - feet.y;
                 fall = 0.;
             }
-            let moved =
-                move_with_obstacles(feet, motion, limit, area.clearance_radius, solids.clone());
+            let moved = move_with_obstacles(feet, motion, body.clearance_radius, solids.clone());
             let ground = height(moved);
             if moved.y + 1e-4 < ground && next_floor > floor {
                 break;
@@ -69,13 +65,7 @@ pub(super) fn move_characters(
             let step = dt / steps as f32;
             fall -= 9.81 * step;
             let drop = (fall * step).max(ground - feet.y);
-            feet = move_with_obstacles(
-                feet,
-                Vec3::Y * drop,
-                limit,
-                area.clearance_radius,
-                solids.clone(),
-            );
+            feet = move_with_obstacles(feet, Vec3::Y * drop, body.clearance_radius, solids.clone());
         }
         position.0 = feet;
         velocity.0 = (feet - previous) / dt;

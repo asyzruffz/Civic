@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "nature.tree",
           version: 1,
-          bounds: None,
         ),
       },
     ),

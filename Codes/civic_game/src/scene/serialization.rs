@@ -223,12 +223,6 @@ impl SceneSchema {
                         format!("invalid key or unsupported version in {metadata:?}"),
                     ));
                 }
-                if metadata
-                    .bounds
-                    .is_some_and(|v| !v.is_finite() || v.min_element() <= 0.)
-                {
-                    return Err(SceneError::new(path, "invalid scene bounds"));
-                }
                 info = Some((metadata.clone(), entity.id()));
             } else {
                 items.push(Item::read(entity, entry.entity, path)?);

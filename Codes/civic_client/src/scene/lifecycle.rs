@@ -5,9 +5,7 @@ use crate::{
     session::Session,
 };
 use bevy::prelude::*;
-use civic_game::{
-    Placement, SceneError, SceneInstance, SceneInstanceMode, SceneRequest, default_scene_key,
-};
+use civic_game::{Placement, SceneCatalog, SceneContent, SceneError, SceneInstance, SceneRequest};
 
 #[derive(Resource, Default)]
 pub(crate) struct ClientScene {
@@ -16,11 +14,15 @@ pub(crate) struct ClientScene {
     pub error: Option<String>,
 }
 
-pub(super) fn load(mut commands: Commands, mut scene: ResMut<ClientScene>) {
-    retry(&mut commands, &mut scene);
+pub(super) fn load(
+    mut commands: Commands,
+    mut scene: ResMut<ClientScene>,
+    catalog: Res<SceneCatalog>,
+) {
+    retry(&mut commands, &mut scene, &catalog);
 }
 
-pub(crate) fn retry(commands: &mut Commands, scene: &mut ClientScene) {
+pub(crate) fn retry(commands: &mut Commands, scene: &mut ClientScene, catalog: &SceneCatalog) {
     if let Some(root) = scene.root.take() {
         commands.entity(root).despawn();
     }
@@ -29,11 +31,7 @@ pub(crate) fn retry(commands: &mut Commands, scene: &mut ClientScene) {
     scene.root = Some(
         commands
             .spawn((
-                SceneRequest::with_mode(
-                    default_scene_key(),
-                    Placement::default(),
-                    SceneInstanceMode::Client,
-                ),
+                SceneRequest::for_client(catalog.default_location(), Placement::default()),
                 Visibility::default(),
             ))
             .id(),
@@ -41,6 +39,16 @@ pub(crate) fn retry(commands: &mut Commands, scene: &mut ClientScene) {
 }
 
 pub(super) fn check(world: &mut World) {
+    if world
+        .resource::<SceneCatalog>()
+        .default_location()
+        .is_empty()
+        && let SceneContent::Failed(error) = world.resource::<SceneContent>()
+    {
+        let message = error.clone();
+        world.resource_mut::<ClientScene>().error = Some(message);
+        return;
+    }
     let Some(root) = world.resource::<ClientScene>().root else {
         return;
     };
@@ -52,17 +60,10 @@ pub(super) fn check(world: &mut World) {
     if world.get::<SceneInstance>(root).is_none() {
         return;
     }
-    if world.contains_resource::<super::SceneVisualsEnabled>() {
-        match crate::session::scenes::visuals_ready(world, root) {
-            Ok(false) => return,
-            Err(error) => {
-                world.resource_mut::<ClientScene>().error = Some(error);
-                return;
-            }
-            Ok(true) => {}
-        }
+    match super::visuals_ready(world, root) {
+        Ok(ready) => world.resource_mut::<ClientScene>().ready = ready,
+        Err(error) => world.resource_mut::<ClientScene>().error = Some(error),
     }
-    world.resource_mut::<ClientScene>().ready = true;
 }
 
 pub(super) fn unload(mut commands: Commands, mut scene: ResMut<ClientScene>) {
@@ -109,13 +110,11 @@ pub(super) fn cleanup(
     mut focus: ResMut<bevy::input_focus::InputFocus>,
     mut obstacles: ResMut<civic_game::AreaObstacles>,
     mut terrain: ResMut<civic_game::Terrain>,
-    mut area: ResMut<civic_game::PlayableArea>,
     mut scene: ResMut<ClientScene>,
 ) {
     focus.clear();
     obstacles.0.clear();
     terrain.0.clear();
-    *area = civic_game::PlayableArea::default();
     if let Some(root) = scene.root.take() {
         commands.entity(root).try_despawn();
     }
@@ -138,7 +137,7 @@ mod tests {
         },
         ecs::system::RunSystemOnce,
     };
-    use civic_game::{AreaObstacle, CivicScenePlugin, Interactable, WorldLanding};
+    use civic_game::{AreaObstacle, CivicScenePlugin, Interactable, VisualKey, WorldLanding};
     use std::time::{Duration, Instant};
 
     fn fixture() -> (App, Dir) {
@@ -207,23 +206,10 @@ mod tests {
         populate(&files);
         advance(&mut app, true);
         let root = app.world().resource::<ClientScene>().root.unwrap();
-        let asset_id = app
-            .world()
-            .get::<civic_game::SceneInstance>(root)
-            .unwrap()
-            .handle
-            .id();
-        let descendant = civic_game::SceneInstance::find(
-            app.world(),
-            root,
-            "stalls/northwest-stall/market-stall",
-        )
-        .unwrap();
-        assert!(
-            app.world()
-                .get::<civic_game::VisualKey>(descendant)
-                .is_some()
-        );
+        let asset_id = app.world().get::<SceneInstance>(root).unwrap().handle.id();
+        let descendant =
+            SceneInstance::find(app.world(), root, "stalls/northwest-stall/market-stall").unwrap();
+        assert!(app.world().get::<VisualKey>(descendant).is_some());
         assert!(app.world().get::<AreaObstacle>(descendant).is_none());
         let world = app.world_mut();
         let mut landings = world.query::<&WorldLanding>();
@@ -239,7 +225,7 @@ mod tests {
         }
         assert!(
             !app.world()
-                .resource::<Assets<bevy::world_serialization::DynamicWorld>>()
+                .resource::<Assets<DynamicWorld>>()
                 .contains(asset_id)
         );
     }
@@ -250,11 +236,7 @@ mod tests {
         advance(&mut app, false);
         let failed = app.world().resource::<ClientScene>().root.unwrap();
         populate(&files);
-        app.world_mut()
-            .run_system_once(|mut commands: Commands, mut scene: ResMut<ClientScene>| {
-                retry(&mut commands, &mut scene)
-            })
-            .unwrap();
+        app.world_mut().run_system_once(load).unwrap();
         app.world_mut().flush();
         advance(&mut app, true);
         assert!(app.world().get_entity(failed).is_err());
@@ -272,11 +254,7 @@ mod tests {
             path,
             include_str!("../../../../Assets/Scenes/Props/market-stall.scn.ron"),
         );
-        app.world_mut()
-            .run_system_once(|mut commands: Commands, mut scene: ResMut<ClientScene>| {
-                retry(&mut commands, &mut scene)
-            })
-            .unwrap();
+        app.world_mut().run_system_once(load).unwrap();
         app.world_mut().flush();
         advance(&mut app, true);
     }

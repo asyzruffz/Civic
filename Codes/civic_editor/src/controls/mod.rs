@@ -1,26 +1,36 @@
+mod files;
+
 use crate::{
-    document::FileDialog,
-    document::{Codec, Library, Result},
+    document::{Codec, DialogKind, FileDialog, Library, Result},
+    generation,
     gizmo::Tool,
-    inspector::Edit,
-    panels::Input,
+    inspector::{Edit, InspectorMenu},
+    panels::{FileName, Input},
+    project::{self, Project},
     viewport::View,
 };
-use bevy::{input_focus::InputFocus, prelude::*, text::EditableText, window::WindowCloseRequested};
-use civic_game::SceneSchema;
+use bevy::{
+    ecs::system::SystemParam, input_focus::InputFocus, prelude::*, text::EditableText,
+    ui_widgets::TextInput, window::WindowCloseRequested,
+};
+use civic_game::{Placement, SceneSchema};
 
 #[derive(Message, Clone, Debug)]
 pub enum Action {
     Open(String),
     Select(String),
-    Transform(String, civic_game::Placement),
+    Transform(String, Placement),
     Tool(Tool),
-    ToggleBounds,
-    ResizeBounds(usize, f32),
     NewFile,
     OpenFile,
     Extract,
     Mark(String),
+    Expand(String),
+    InspectorMenu(InspectorMenu),
+    SceneSettings(bool),
+    AssetFolder,
+    SetStartup,
+    SaveAll,
     CapturePitches,
     Candidate(String),
     CandidateWeight(String, i32),
@@ -54,7 +64,7 @@ pub enum Action {
 pub fn shortcuts(
     keys: Res<ButtonInput<KeyCode>>,
     focus: Res<InputFocus>,
-    fields: Query<(), With<Input>>,
+    fields: Query<(), With<TextInput>>,
     mut actions: MessageWriter<Action>,
     mut close: MessageReader<WindowCloseRequested>,
 ) {
@@ -72,8 +82,14 @@ pub fn shortcuts(
     } else if ctrl && keys.just_pressed(KeyCode::KeyO) {
         Action::OpenFile
     } else if ctrl && keys.just_pressed(KeyCode::KeyS) {
-        Action::Save
-    } else if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) {
+        if keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) {
+            Action::SaveAll
+        } else {
+            Action::Save
+        }
+    } else if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])
+        && focus.get().is_none_or(|id| fields.contains(id))
+    {
         Action::Apply
     } else if focus.get().is_some_and(|id| fields.contains(id)) {
         return;
@@ -99,24 +115,24 @@ pub fn shortcuts(
     actions.write(action);
 }
 
-#[derive(bevy::ecs::system::SystemParam)]
+#[derive(SystemParam)]
 pub struct Inspector<'w, 's> {
     fields: Query<'w, 's, (&'static Input, &'static EditableText)>,
     focus: ResMut<'w, InputFocus>,
-    file: Query<'w, 's, &'static EditableText, With<crate::panels::FileName>>,
+    file: Query<'w, 's, &'static EditableText, With<FileName>>,
 }
 
 pub fn process(
     mut actions: MessageReader<Action>,
     mut lib: ResMut<Library>,
     mut view: ResMut<View>,
-    server: Res<AssetServer>,
-    schema: Res<SceneSchema>,
+    (server, schema): (Res<AssetServer>, Res<SceneSchema>),
     Inspector {
         fields,
         mut focus,
         file,
     }: Inspector,
+    mut project: Project,
     mut exit: MessageWriter<AppExit>,
 ) {
     let Some(action) = actions.read().last().cloned() else {
@@ -132,6 +148,7 @@ pub fn process(
     if matches!(action, Action::Cancel) {
         view.cancel_drag();
         focus.clear();
+        lib.inspector_menu = default();
         if lib.confirm_close {
             lib.confirm_close = false;
         } else {
@@ -168,7 +185,9 @@ pub fn process(
             .single()
             .map(|v| v.value().to_string())
             .unwrap_or_default();
-        let Some(result) = file_action(&mut lib, &codec, action, value) else {
+        let Some(result) =
+            files::file_action(&mut lib, &codec, action, value, &mut project, &mut view)
+        else {
             return;
         };
         focus.clear();
@@ -185,53 +204,40 @@ pub fn process(
         }
     }
     focus.clear();
-    let result = execute(action, &mut lib, &mut view, &codec);
+    lib.inspector_menu = default();
+    let result = execute(action, &mut lib, &mut view, &codec, &project);
     lib.note(result);
 }
 
-fn file_action(
-    lib: &mut Library,
-    codec: &Codec,
+fn execute(
     action: Action,
-    value: String,
-) -> Option<Result<String>> {
-    let dialog = lib.dialog.as_mut()?;
-    dialog.text = value;
-    let path = match action {
-        Action::Page(index) => {
-            dialog.page = index;
-            return Some(Ok("Select a folder or scene".into()));
-        }
-        Action::Browse(path) => path,
-        Action::Apply => {
-            if dialog.text.trim().is_empty() {
-                return Some(Err("Enter a scene name or path".into()));
-            }
-            dialog.folder.join(dialog.text.trim())
-        }
-        _ => return None,
-    };
-    if path.is_dir() {
-        dialog.folder = path.canonicalize().unwrap_or(path);
-        dialog.page = 0;
-        dialog.text.clear();
-        return Some(Ok("Select a folder or scene".into()));
-    }
-    let result = if dialog.extract {
-        lib.extract(codec, &path)
-    } else if dialog.create {
-        lib.create(codec, &path)
-    } else {
-        lib.open_path(codec, &path)
-    };
-    Some(result.map(|()| {
-        lib.dialog = None;
-        format!("{}   /   {}", lib.active, lib.selected)
-    }))
-}
-
-fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) -> Result<String> {
+    lib: &mut Library,
+    view: &mut View,
+    codec: &Codec,
+    project: &Project,
+) -> Result<String> {
     match action {
+        Action::InspectorMenu(menu) => lib.inspector_menu = menu,
+        Action::SceneSettings(enabled) => lib.scene_settings = enabled,
+        Action::Expand(id) => {
+            if !lib.expanded.insert(id.clone()) {
+                lib.expanded.remove(&id);
+            }
+        }
+        Action::AssetFolder => {
+            if lib.files.values().any(|file| file.dirty()) {
+                return Err("Save all scenes before switching asset folders.".into());
+            }
+            view.cancel_drag();
+            lib.dialog = Some(FileDialog {
+                kind: DialogKind::AssetRoot,
+                folder: project.root.path().to_owned(),
+                text: String::new(),
+                page: 0,
+            });
+            return Ok("Choose the folder containing Scenes.".into());
+        }
+        Action::SetStartup => return project::set_startup(lib, &project.root, &project.visuals),
         Action::NewFile | Action::OpenFile | Action::Extract => {
             view.cancel_drag();
             let folder = lib
@@ -240,8 +246,11 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
                 .map(|v| v.to_owned())
                 .unwrap_or_else(|| lib.folder.clone());
             lib.dialog = Some(FileDialog {
-                create: matches!(action, Action::NewFile | Action::Extract),
-                extract: matches!(action, Action::Extract),
+                kind: match action {
+                    Action::Extract => DialogKind::Extract,
+                    Action::NewFile => DialogKind::New,
+                    _ => DialogKind::Open,
+                },
                 folder,
                 text: String::new(),
                 page: 0,
@@ -254,13 +263,13 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
             }
         }
         Action::CapturePitches => {
-            let result = crate::generation::capture(lib)?;
-            crate::generation::persist(lib, codec)?;
+            let result = generation::capture(lib)?;
+            generation::persist(lib, codec)?;
             return Ok(result);
         }
         Action::Candidate(key) => {
-            let result = crate::generation::candidate(lib, &key)?;
-            crate::generation::persist(lib, codec)?;
+            let result = generation::candidate(lib, &key)?;
+            generation::persist(lib, codec)?;
             return Ok(result);
         }
         Action::CandidateWeight(key, amount) => {
@@ -272,18 +281,18 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
             *weight = weight.saturating_add_signed(amount).clamp(1, 1000);
             lib.generator.preview.clear();
             lib.content_revision += 1;
-            crate::generation::persist(lib, codec)?;
+            generation::persist(lib, codec)?;
             return Ok("Candidate weight updated".into());
         }
-        Action::Generate => return crate::generation::preview(lib, codec, false),
+        Action::Generate => return generation::preview(lib, codec, false),
         Action::Reroll => {
-            let result = crate::generation::preview(lib, codec, true)?;
-            crate::generation::persist(lib, codec)?;
+            let result = generation::preview(lib, codec, true)?;
+            generation::persist(lib, codec)?;
             return Ok(result);
         }
         Action::PinPitch => {
-            let result = crate::generation::pin(lib)?;
-            crate::generation::persist(lib, codec)?;
+            let result = generation::pin(lib)?;
+            generation::persist(lib, codec)?;
             return Ok(result);
         }
         Action::TogglePitch => {
@@ -301,40 +310,15 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
             }
             lib.generator.preview.clear();
             lib.content_revision += 1;
-            crate::generation::persist(lib, codec)?;
+            generation::persist(lib, codec)?;
             return Ok("Pitch enabled state updated".into());
         }
-        Action::Bake => return crate::generation::bake(lib, codec),
+        Action::Bake => return generation::bake(lib, codec),
         Action::ClearPreview => {
             lib.generator = default();
             lib.content_revision += 1;
-            crate::generation::persist(lib, codec)?;
+            generation::persist(lib, codec)?;
             return Ok("Generator preview cleared".into());
-        }
-        Action::ResizeBounds(axis, amount) => {
-            lib.edit(codec, |doc, _| {
-                let mut info = doc
-                    .world
-                    .get_mut::<civic_game::SceneInfo>(doc.metadata)
-                    .unwrap();
-                let bounds = info.bounds.as_mut().ok_or("Add bounds first")?;
-                bounds[axis] = (bounds[axis] + amount).max(1.);
-                Ok(())
-            })?;
-        }
-        Action::ToggleBounds => {
-            lib.edit(codec, |doc, _| {
-                let mut info = doc
-                    .world
-                    .get_mut::<civic_game::SceneInfo>(doc.metadata)
-                    .unwrap();
-                info.bounds = if info.bounds.is_some() {
-                    None
-                } else {
-                    Some(Vec3::splat(38.))
-                };
-                Ok(())
-            })?;
         }
         Action::Tool(tool) => {
             view.cancel_drag();
@@ -354,17 +338,24 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
             };
             lib.open(&key)?;
         }
-        Action::Select(path) => lib.selected = path,
+        Action::Select(path) => {
+            lib.selected = path;
+            lib.scene_settings = false;
+        }
         Action::Transform(path, position) => {
             lib.edit(codec, |doc, sel| {
                 *sel = path;
                 Edit::Transform(position).apply(doc, sel)
             })?;
         }
+        Action::SaveAll => return lib.save_all(codec),
         Action::Save => return lib.save(codec),
         Action::Undo => lib.history(codec, false)?,
         Action::Redo => lib.history(codec, true)?,
-        Action::Change(edit) => lib.edit(codec, |doc, sel| edit.apply(doc, sel))?,
+        Action::Change(edit) => {
+            lib.edit(codec, |doc, sel| edit.apply(doc, sel))?;
+            lib.scene_settings = false;
+        }
         Action::Top => view.top = !view.top,
         Action::Grid => view.grid = !view.grid,
         Action::Solids => view.solids = !view.solids,
@@ -372,16 +363,8 @@ fn execute(action: Action, lib: &mut Library, view: &mut View, codec: &Codec) ->
         Action::Frame => lib.frame = true,
         Action::Focus => view.focus(lib),
         Action::Validate => {
-            let file = lib.active().ok_or("Open a scene first")?;
-            file.doc
-                .serialize(codec.schema)
-                .map_err(|e| e.to_string())?;
-            let members = lib.check(&file.doc)?;
-            return Ok(format!(
-                "{} validated · {} placements",
-                lib.active,
-                members.len()
-            ));
+            let count = project::validate_scene(lib, &project.visuals, &lib.active)?;
+            return Ok(format!("{} validated · {count} placements", lib.active));
         }
         _ => {}
     }

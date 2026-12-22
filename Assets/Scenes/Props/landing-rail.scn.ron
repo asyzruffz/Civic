@@ -21,7 +21,6 @@
         "civic::scene::SceneInfo": (
           key: "props.landing-rail",
           version: 1,
-          bounds: None,
         ),
       },
     ),

@@ -1,4 +1,5 @@
 use super::{
+    catalog::SceneCatalog,
     definition::*,
     instance::{self, SceneInstance, ScenePose},
     serialization::{Document, SceneSchema},
@@ -9,40 +10,6 @@ use std::collections::HashMap;
 
 pub(super) const MAX_DEPTH: usize = 32;
 pub(super) const MAX_ENTITIES: usize = 16_384;
-
-/// Asset-root-relative paths. Only requests and live instances hold strong handles.
-#[derive(Resource)]
-pub struct SceneCatalog {
-    pub(super) paths: HashMap<String, String>,
-}
-
-impl Default for SceneCatalog {
-    fn default() -> Self {
-        let paths = ron::from_str(include_str!("../../../../Assets/Scenes/catalog.ron"))
-            .expect("valid bundled scene catalog");
-        Self { paths }
-    }
-}
-
-impl SceneCatalog {
-    pub fn register(&mut self, key: &str, path: &str) -> Result<(), SceneError> {
-        if !valid_key(key)
-            || !path.ends_with(".scn.ron")
-            || path.contains([':', '#', '\\'])
-            || path.split('/').any(|s| matches!(s, "" | "." | ".."))
-        {
-            return Err(SceneError::new(
-                key,
-                format!("invalid scene key or path {path}"),
-            ));
-        }
-        if self.paths.contains_key(key) {
-            return Err(SceneError::new(key, "duplicate catalog key"));
-        }
-        self.paths.insert(key.to_owned(), path.to_owned());
-        Ok(())
-    }
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SceneInstanceMode {
@@ -121,15 +88,11 @@ struct Resolver<'a> {
 }
 
 #[derive(Default)]
-pub(super) struct Layout {
-    pub(super) solids: Vec<(String, AreaObstacle)>,
+struct Layout {
+    solids: Vec<(String, AreaObstacle)>,
 }
 
 impl Layout {
-    pub(super) fn check(&self, _world: &mut World, _path: &str) -> Result<(), SceneError> {
-        Ok(())
-    }
-
     fn check_clearance(
         &self,
         world: &mut World,
@@ -162,7 +125,7 @@ impl Layout {
         let mut query = world.query_filtered::<&crate::Position, With<crate::Character>>();
         let characters: Vec<_> = query.iter(world).map(|p| p.0).collect();
         let radius = world
-            .get_resource::<crate::PlayableArea>()
+            .get_resource::<crate::CharacterCollision>()
             .map_or(0.85, |a| a.clearance_radius);
         for (path, solid) in &self.solids {
             if solids.iter().any(|other| {
@@ -375,11 +338,10 @@ pub(super) fn advance(world: &mut World, tickets: &mut QueryState<Entity, With<S
         let layout = resolver.layout;
         let clearance = request.clearance;
         let result = result.and_then(|plan| {
-            if let Some(plan) = &plan {
-                layout.check(world, &plan.path)?;
-                if let Some(replacing) = clearance {
-                    layout.check_clearance(world, replacing)?;
-                }
+            if plan.is_some()
+                && let Some(replacing) = clearance
+            {
+                layout.check_clearance(world, replacing)?;
             }
             Ok(plan)
         });

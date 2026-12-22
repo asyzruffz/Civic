@@ -1,4 +1,8 @@
-use bevy::{app::ScheduleRunnerPlugin, asset::AssetPlugin, prelude::*, state::app::StatesPlugin};
+mod readiness;
+mod shutdown;
+
+use bevy::{app::ScheduleRunnerPlugin, prelude::*, state::app::StatesPlugin};
+use civic_game::AssetRoot;
 use civic_protocol::{PROTOCOL_VERSION, ServerBootstrap};
 use civic_server::{CivicServerPlugin, ServerTransportConfig};
 use std::{
@@ -6,9 +10,6 @@ use std::{
     net::{Ipv4Addr, SocketAddr},
     time::Duration,
 };
-
-mod readiness;
-mod shutdown;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut input = String::new();
@@ -18,16 +19,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("incompatible protocol version".into());
     }
 
+    let root = AssetRoot::default();
     App::new()
+        .insert_resource(root.clone())
         .add_plugins((
             MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
                 1.0 / 64.0,
             ))),
             StatesPlugin,
-            AssetPlugin {
-                file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets").into(),
-                ..default()
-            },
+            root.asset_plugin(),
         ))
         .add_plugins(CivicServerPlugin)
         .add_plugins(shutdown::ShutdownPlugin)
@@ -49,8 +49,12 @@ mod tests {
     #[test]
     fn headless_server_starts_and_updates() {
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, StatesPlugin, AssetPlugin::default()))
-            .add_plugins(CivicServerPlugin);
+        app.add_plugins((
+            MinimalPlugins,
+            StatesPlugin,
+            AssetRoot::default().asset_plugin(),
+        ))
+        .add_plugins(CivicServerPlugin);
         app.finish();
         app.cleanup();
         app.update();

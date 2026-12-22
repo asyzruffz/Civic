@@ -31,7 +31,7 @@ Begin with the following modules; each owns its related types and systems and ex
 
 | Library | Initial modules | Owns |
 | --- | --- | --- |
-| `civic_game` | `world`, `character`, `movement`; later `session` | Area bounds, character state, movement intent, resolved velocity, and movement rules; later shared session lifecycle. |
+| `civic_game` | `world`, `character`, `movement`; later `session` | Scene collision, character state, movement intent, resolved velocity, and movement rules; later shared session lifecycle. |
 | `civic_client` | `input`, `camera`, `character`, `animation`, `assets` | Reusable control mapping, targeted camera, character presentation, rig binding/playback, and typed asset loading. See [runtime](../Implementations/Runtime.md#simulation-and-presentation). |
 | `civic_client` | `flow`, `title_screen`, `loading_screen`, `sandbox`, `pause_menu`, `settings`, `console` | Screen transitions, loading feedback, scene assembly, gameplay menu, settings dialog, and console. |
 
@@ -53,7 +53,7 @@ Shared rules validate and calculate outcomes; server adapters authenticate calle
 
 - Compose small data components on entities for character and world state. Use resources for session-wide configuration and services, and ordinary Rust types/functions for calculations that do not require ECS access. Avoid a single manager resource holding all game state.
 - Give each feature a plugin that registers its components/resources and schedules its systems. Root game and client plugins compose feature plugins. Libraries do not install `DefaultPlugins`, open windows, or choose process runners.
-- Separate movement intent from movement resolution. Client input converts WASD through the camera's horizontal basis into world-space intent; the simulation normalizes/clamps it, applies configured speed and elapsed fixed time, and enforces area bounds. Simulation never reads a keyboard, mouse, camera, or HUD.
+- Separate movement intent from movement resolution. Client input converts WASD through the camera's horizontal basis into world-space intent; the simulation normalizes/clamps it, applies configured speed and elapsed fixed time, and resolves collisions against scene solids. Simulation never reads a keyboard, mouse, camera, or HUD.
 - Run continuous movement in `FixedUpdate`. Capture and retain input before the fixed loop so zero or multiple ticks per rendered frame do not lose held input or replay one-shot actions. Use explicit system sets and ordering for dependent stages; let unrelated systems run in parallel. Account for deferred entity creation before systems query new entities.
 - Run interface and visual updates per rendered frame, with camera follow after movement/presentation updates. Keep authoritative location separate from any smoothed visual pose. Changing the camera never changes world-space game rules.
 - Use components/resources for durable runtime state, buffered messages for queued requests/results, and observers for immediate local reactions where appropriate. Do not use transient notifications as the only record of an accepted job, reservation, or reward.

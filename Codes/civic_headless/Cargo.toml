@@ -14,6 +14,7 @@ bevy = { workspace = true, features = [
 serde_json.workspace = true
 
 civic_server = { path = "../civic_server" }
+civic_game = { path = "../civic_game" }
 civic_protocol = { path = "../civic_protocol" }
 
 [dev-dependencies]

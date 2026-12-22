@@ -1,6 +1,7 @@
 //! Shared scene definitions used by simulation and presentation.
 
 mod agreement;
+mod catalog;
 mod composition;
 mod definition;
 mod generation;
@@ -11,6 +12,7 @@ mod schedule;
 mod serialization;
 
 pub use agreement::{SceneContent, SceneGenerated};
+pub use catalog::{SceneCatalog, scene_files};
 pub use composition::{GeneratedPreviewNode, SceneMember};
 pub use definition::*;
 pub use generation::{
@@ -19,29 +21,47 @@ pub use generation::{
 };
 pub use generation_graph::{CompiledGenerators, compile_scene_generators, compile_scene_graph};
 pub use instance::{ClientSceneEntity, SceneInstance, ScenePose, select_scene_spawn};
-pub use loading::{SceneCatalog, SceneInstanceMode, SceneRequest};
+pub use loading::{SceneInstanceMode, SceneRequest};
 pub use schedule::SceneLoadingSet;
 pub use serialization::{SceneDocument, SceneSchema};
 
+use crate::AssetRoot;
 use bevy::{prelude::*, world_serialization::WorldSerializationPlugin};
 
-/// Scene selected for a new session.
-pub fn default_scene_key() -> &'static str {
-    include_str!("../../../../Assets/Scenes/default-location.txt").trim()
-}
+/// Serialization and component registration for tools that edit their own documents.
+pub struct SceneSchemaPlugin;
 
-/// Install after Bevy's asset plugin. Works with both MinimalPlugins and DefaultPlugins.
-pub struct CivicScenePlugin;
-
-impl Plugin for CivicScenePlugin {
+impl Plugin for SceneSchemaPlugin {
     fn build(&self, app: &mut App) {
+        app.init_resource::<AssetRoot>();
         if !app.is_plugin_added::<WorldSerializationPlugin>() {
             app.add_plugins(WorldSerializationPlugin);
         }
         let schema = SceneSchema::register(app);
-        app.insert_resource(schema)
-            .init_resource::<SceneCatalog>()
-            .init_resource::<SceneContent>()
+        app.insert_resource(schema);
+    }
+}
+
+/// Install after Bevy's asset plugin. A preconfigured catalog takes precedence over discovery.
+pub struct CivicScenePlugin;
+
+impl Plugin for CivicScenePlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<SceneSchemaPlugin>() {
+            app.add_plugins(SceneSchemaPlugin);
+        }
+        if !app.world().contains_resource::<SceneCatalog>() {
+            match SceneCatalog::load(app.world().resource::<crate::AssetRoot>().path()) {
+                Ok(catalog) => {
+                    app.insert_resource(catalog);
+                }
+                Err(error) => {
+                    app.init_resource::<SceneCatalog>()
+                        .insert_resource(SceneContent::Failed(error));
+                }
+            }
+        }
+        app.init_resource::<SceneContent>()
             .init_resource::<SceneGenerated>()
             .init_resource::<agreement::CatalogHandles>()
             .add_systems(

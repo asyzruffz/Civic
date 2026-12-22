@@ -9,7 +9,6 @@ pub const SCENE_VERSION: u32 = 1;
 pub struct SceneInfo {
     pub key: String,
     pub version: u32,
-    pub bounds: Option<Vec3>,
 }
 
 /// Stable within a single document, independent of Bevy's numeric entity keys.
@@ -154,7 +153,7 @@ impl std::fmt::Display for SceneError {
 
 impl std::error::Error for SceneError {}
 
-pub(super) fn valid_key(key: &str) -> bool {
+pub fn valid_key(key: &str) -> bool {
     !key.is_empty()
         && key
             .chars()

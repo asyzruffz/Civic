@@ -1,13 +1,17 @@
-use super::catalog::{Primitive, definitions};
+use super::{
+    catalog::{ModelDefinition, Primitive, VisualCatalog, VisualDefinition},
+    readiness::VisualBuild,
+};
 use crate::{
     animation::{AnimationRequest, AnimationRig},
     assets::ClientAssets,
     camera::CameraOccluder,
 };
 use bevy::prelude::*;
-use civic_game::{SceneInfo, SceneLanding, SolidBox, VisualKey};
+use civic_game::{AssetRoot, SceneLanding, SolidBox, VisualKey};
+use std::collections::HashMap;
 
-type NewVisual = (Added<VisualKey>, With<Transform>);
+type NewVisual = (Without<VisualBuild>, With<Transform>);
 type VisualData<'a> = (
     Entity,
     &'a VisualKey,
@@ -16,30 +20,9 @@ type VisualData<'a> = (
 );
 
 #[derive(bevy::ecs::system::SystemParam)]
-pub(super) struct SceneHierarchy<'w, 's> {
-    parents: Query<'w, 's, &'static ChildOf>,
-    children: Query<'w, 's, &'static Children>,
-    info: Query<'w, 's, &'static SceneInfo>,
-}
-
-impl SceneHierarchy<'_, '_> {
-    fn bounds(&self, entity: Entity) -> Vec3 {
-        self.parents
-            .iter_ancestors(entity)
-            .find_map(|ancestor| {
-                self.children
-                    .get(ancestor)
-                    .ok()?
-                    .iter()
-                    .find_map(|child| self.info.get(child).ok()?.bounds)
-            })
-            .unwrap_or(Vec3::ZERO)
-    }
-}
-
-#[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct VisualAssets<'w> {
     server: Res<'w, AssetServer>,
+    root: Res<'w, AssetRoot>,
     assets: Option<Res<'w, ClientAssets>>,
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
@@ -48,157 +31,158 @@ pub(super) struct VisualAssets<'w> {
 pub(super) fn build_visuals(
     mut commands: Commands,
     visuals: Query<VisualData, NewVisual>,
-    hierarchy: SceneHierarchy,
-    VisualAssets {
-        server,
-        assets,
-        mut meshes,
-        mut materials,
-    }: VisualAssets,
+    catalog: Res<VisualCatalog>,
+    mut assets: VisualAssets,
 ) {
+    let mut batch = CuboidBatch::default();
     for (entity, key, shape, landing) in &visuals {
-        let definition = definitions().get(&key.0);
-        let behavior = definition.map_or("unknown", |v| v.behavior.as_str());
-        if definition
-            .and_then(|v| v.model.as_ref())
-            .is_some_and(|v| v.occluder)
+        let mut owner = commands.entity(entity);
+        let definition = match catalog.resolve(key, shape, landing) {
+            Ok(definition) => definition,
+            Err(message) => {
+                owner
+                    .insert(VisualBuild::Failed(message))
+                    .with_children(|parent| {
+                        // Keep invalid visual references visible and selectable in the editor.
+                        parent.spawn((
+                            Mesh3d(assets.meshes.add(Cuboid::from_length(0.65))),
+                            MeshMaterial3d(assets.materials.add(Color::srgb(0.95, 0.35, 0.52))),
+                            Transform::from_xyz(0., 0.325, 0.),
+                        ));
+                    });
+                continue;
+            }
+        };
+        if let VisualDefinition::Model { model } | VisualDefinition::Composite { model, .. } =
+            definition
+            && model.occluder
             && let Some(shape) = shape
         {
-            commands.entity(entity).insert(CameraOccluder {
+            owner.insert(CameraOccluder {
                 half_size: shape.half_size,
             });
         }
-        commands.entity(entity).with_children(|parent| {
-            if behavior == "landing" {
-                if let Some(landing) = landing {
-                    if let Some([r, g, b]) = definition.and_then(|visual| visual.color) {
+        let solid = shape.map_or(Vec3::ZERO, |shape| shape.half_size);
+        owner
+            .insert(VisualBuild::Built)
+            .with_children(|parent| match definition {
+                VisualDefinition::Landing { color: [r, g, b] } => {
+                    if let Some(landing) = landing {
                         super::super::prefabs::landing(
                             parent,
-                            &mut meshes,
-                            &mut materials,
+                            &mut assets.meshes,
+                            &mut assets.materials,
                             *landing,
-                            Color::srgb(r, g, b),
+                            Color::srgb(*r, *g, *b),
                         );
                     }
                 }
-                return;
-            }
-            if matches!(behavior, "cuboids" | "composite") {
-                if let Some(definition) = definition {
-                    let bounds = hierarchy.bounds(entity);
-                    let solid = shape.map_or(Vec3::ZERO, |value| value.half_size);
-                    if behavior == "composite" {
-                        let offset = if definition.ground_offset {
-                            -solid.y
-                        } else {
-                            0.
-                        };
-                        parent
-                            .spawn((Transform::from_xyz(0., offset, 0.), Visibility::default()))
-                            .with_children(|parts| {
-                                spawn_primitives(
-                                    parts,
-                                    &definition.primitives,
-                                    bounds,
-                                    solid,
-                                    &mut meshes,
-                                    &mut materials,
-                                );
-                                if let Some(model) = &definition.model {
-                                    let asset =
-                                        GltfAssetLabel::Scene(0).from_asset(model.path.clone());
-                                    parts.spawn((
-                                        WorldAssetRoot(server.load(asset)),
-                                        Transform::from_translation(Vec3::from_array(model.offset))
-                                            .with_scale(Vec3::splat(model.scale)),
-                                    ));
-                                }
-                            });
-                    } else {
-                        spawn_primitives(
-                            parent,
-                            &definition.primitives,
-                            bounds,
-                            solid,
-                            &mut meshes,
-                            &mut materials,
-                        );
-                        for key in &definition.includes {
-                            if let Some(part) = definitions().get(key) {
-                                spawn_primitives(
-                                    parent,
-                                    &part.primitives,
-                                    bounds,
-                                    solid,
-                                    &mut meshes,
-                                    &mut materials,
-                                );
-                            }
-                        }
-                    }
+                VisualDefinition::Cuboids { primitives, .. } => {
+                    batch.spawn(parent, primitives, solid, &mut assets);
                 }
-                return;
-            }
-            if behavior == "character" {
-                if let Some(assets) = assets.as_ref() {
-                    parent.spawn((
-                        WorldAssetRoot(assets.character.scene.clone()),
-                        Transform::from_scale(Vec3::splat(assets.character.scale)),
-                        AnimationRig {
-                            graph: assets.character.graph.clone(),
-                            root_name: assets.character.skeleton_root.clone(),
-                        },
-                        AnimationRequest::looping(assets.character.idle),
-                    ));
-                } else {
-                    parent.spawn((
-                        Mesh3d(meshes.add(Capsule3d::new(0.28, 1.15))),
-                        MeshMaterial3d(materials.add(Color::srgb(0.38, 0.57, 0.75))),
-                        Transform::from_xyz(0., 0.86, 0.),
-                    ));
+                VisualDefinition::Composite {
+                    model,
+                    primitives,
+                    ground_offset,
+                    ..
+                } => {
+                    let y = if *ground_offset { -solid.y } else { 0. };
+                    parent
+                        .spawn((Transform::from_xyz(0., y, 0.), Visibility::default()))
+                        .with_children(|parts| {
+                            batch.spawn(parts, primitives, solid, &mut assets);
+                            assets.spawn_model(parts, model, solid.y);
+                        });
                 }
-                return;
-            }
-            if let Some(model) = definition.and_then(|v| v.model.as_ref()) {
-                let mut offset = Vec3::from_array(model.offset);
-                if model.ground {
-                    offset.y -= shape.map_or(0., |v| v.half_size.y);
+                VisualDefinition::Character { preview } => {
+                    assets.spawn_character(parent, preview.as_ref())
                 }
-                let asset = GltfAssetLabel::Scene(0).from_asset(model.path.clone());
-                parent.spawn((
-                    WorldAssetRoot(server.load(asset)),
-                    Transform::from_translation(offset).with_scale(Vec3::splat(model.scale)),
-                ));
-            } else {
-                parent.spawn((
-                    Mesh3d(meshes.add(Cuboid::from_length(0.65))),
-                    MeshMaterial3d(materials.add(Color::srgb(0.95, 0.35, 0.52))),
-                    Transform::from_xyz(0., 0.325, 0.),
-                ));
-            }
-        });
+                VisualDefinition::Model { model } => assets.spawn_model(parent, model, solid.y),
+            });
     }
 }
 
-fn spawn_primitives(
-    parent: &mut ChildSpawnerCommands,
-    primitives: &[Primitive],
-    bounds: Vec3,
-    solid: Vec3,
-    meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
-) {
-    for primitive in primitives {
-        let size = Vec3::from_array(primitive.size)
-            + Vec3::from_array(primitive.size_from_bounds) * bounds
-            + Vec3::from_array(primitive.size_from_solid) * solid;
-        let position = Vec3::from_array(primitive.position)
-            + Vec3::from_array(primitive.position_from_bounds) * bounds;
-        let [r, g, b] = primitive.color;
+impl VisualAssets<'_> {
+    fn spawn_model(
+        &self,
+        parent: &mut ChildSpawnerCommands,
+        model: &ModelDefinition,
+        half_height: f32,
+    ) {
+        let mut offset = Vec3::from_array(model.offset);
+        if model.ground {
+            offset.y -= half_height;
+        }
+        let asset = GltfAssetLabel::Scene(0).from_asset(self.root.asset_path(&model.path));
         parent.spawn((
-            Mesh3d(meshes.add(Cuboid::from_size(size))),
-            MeshMaterial3d(materials.add(Color::srgb(r, g, b))),
-            Transform::from_translation(position),
+            WorldAssetRoot(self.server.load(asset)),
+            Transform::from_translation(offset).with_scale(Vec3::splat(model.scale)),
         ));
+    }
+
+    fn spawn_character(
+        &mut self,
+        parent: &mut ChildSpawnerCommands,
+        preview: Option<&ModelDefinition>,
+    ) {
+        if let Some(assets) = &self.assets {
+            let character = &assets.character;
+            parent.spawn((
+                WorldAssetRoot(character.scene.clone()),
+                Transform::from_scale(Vec3::splat(character.scale)),
+                AnimationRig {
+                    graph: character.graph.clone(),
+                    root_name: character.skeleton_root.clone(),
+                },
+                AnimationRequest::looping(character.idle),
+            ));
+        } else if let Some(model) = preview {
+            self.spawn_model(parent, model, 0.);
+        } else {
+            parent.spawn((
+                Mesh3d(self.meshes.add(Capsule3d::new(0.28, 1.15))),
+                MeshMaterial3d(self.materials.add(Color::srgb(0.38, 0.57, 0.75))),
+                Transform::from_xyz(0., 0.86, 0.),
+            ));
+        }
+    }
+}
+
+/// Share identical geometry and colors during a scene build. Only spawned entities retain handles.
+#[derive(Default)]
+struct CuboidBatch {
+    meshes: HashMap<[u32; 3], Handle<Mesh>>,
+    materials: HashMap<[u32; 3], Handle<StandardMaterial>>,
+}
+
+impl CuboidBatch {
+    fn spawn(
+        &mut self,
+        parent: &mut ChildSpawnerCommands,
+        primitives: &[Primitive],
+        solid: Vec3,
+        assets: &mut VisualAssets,
+    ) {
+        for primitive in primitives {
+            let size = Vec3::from_array(primitive.size)
+                + Vec3::from_array(primitive.size_from_solid) * solid;
+            let position = Vec3::from_array(primitive.position);
+            let mesh = self
+                .meshes
+                .entry(size.to_array().map(f32::to_bits))
+                .or_insert_with(|| assets.meshes.add(Cuboid::from_size(size)));
+            let material = self
+                .materials
+                .entry(primitive.color.map(f32::to_bits))
+                .or_insert_with(|| {
+                    let [r, g, b] = primitive.color;
+                    assets.materials.add(Color::srgb(r, g, b))
+                });
+            parent.spawn((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                Transform::from_translation(position),
+            ));
+        }
     }
 }

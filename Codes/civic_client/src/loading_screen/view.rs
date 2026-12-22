@@ -9,6 +9,7 @@ use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
 };
+use civic_game::SceneCatalog;
 use civic_ui::{self as ui, UiAssets};
 
 #[derive(Component)]
@@ -57,6 +58,7 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                              server: Res<AssetServer>,
                              assets: Res<ClientAssets>,
                              mut status: ResMut<AssetStatus>,
+                             catalog: Res<SceneCatalog>,
                              mut scene: ResMut<ClientScene>,
                              mut session: ResMut<Session>| {
                                 retry_loading(&server, &assets, &mut status);
@@ -64,7 +66,7 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                                     session.retry = true;
                                 }
                                 if scene.error.is_some() {
-                                    retry(&mut commands, &mut scene);
+                                    retry(&mut commands, &mut scene, &catalog);
                                 }
                             },
                         ),

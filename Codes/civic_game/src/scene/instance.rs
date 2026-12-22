@@ -211,7 +211,6 @@ fn instantiate(
 }
 
 /// Choose the first clear spawn in stable local-ID order when starting a session.
-/// Bounds on the root document, when present, constrain the whole character.
 pub fn select_scene_spawn(
     world: &mut World,
     root: Entity,
@@ -228,14 +227,6 @@ pub fn select_scene_spawn(
         }
         i += 1;
     }
-    let bounds = world
-        .get::<Children>(root)
-        .into_iter()
-        .flatten()
-        .find_map(|id| world.get::<SceneInfo>(*id).and_then(|info| info.bounds));
-    let root_pose = world
-        .get::<ScenePose>(root)
-        .map_or(GlobalTransform::IDENTITY, |v| v.0);
     let mut spawns = entities
         .iter()
         .copied()
@@ -265,17 +256,6 @@ pub fn select_scene_spawn(
             continue;
         };
         let p = pose.0.translation();
-        let body = Vec3::new(radius, crate::movement::BODY_HEIGHT * 0.5, radius);
-        if let Some(half) = bounds {
-            let inv = root_pose.affine().inverse();
-            if (inv.transform_point3(p + Vec3::Y * body.y).abs()
-                + Mat3::from(inv.matrix3).abs() * body)
-                .cmpgt(half)
-                .any()
-            {
-                continue;
-            }
-        }
         if solids.iter().any(|obstacle| obstacle.blocks(p, radius))
             || occupied.iter().any(|other| {
                 let d = (p - *other).abs();

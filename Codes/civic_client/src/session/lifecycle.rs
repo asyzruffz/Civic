@@ -2,6 +2,7 @@
 
 use crate::flow::Screen;
 use bevy::prelude::*;
+use civic_game::{ASSET_ROOT_ENV, AssetRoot};
 use civic_protocol::{PROTOCOL_VERSION, ServerBootstrap, ServerReady};
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -17,7 +18,7 @@ use std::{
 
 use super::state::{PendingServer, Session};
 
-pub(super) fn start(mut commands: Commands, mut session: ResMut<Session>) {
+pub(super) fn start(mut commands: Commands, mut session: ResMut<Session>, root: Res<AssetRoot>) {
     if session.error.is_some() && !session.retry {
         return;
     }
@@ -27,7 +28,7 @@ pub(super) fn start(mut commands: Commands, mut session: ResMut<Session>) {
     session.stop();
     session.retry = false;
     session.error = None;
-    match start_process() {
+    match start_process(&root) {
         Ok((child, pending)) => {
             session.child = Some(child);
             session.pending = Some(pending);
@@ -41,7 +42,7 @@ pub(super) fn retry_requested(session: Res<Session>) -> bool {
     session.retry
 }
 
-pub(super) fn start_process() -> Result<(Child, PendingServer), String> {
+fn start_process(root: &AssetRoot) -> Result<(Child, PendingServer), String> {
     let executable = std::env::current_exe()
         .map_err(|error| error.to_string())?
         .with_file_name(if cfg!(windows) {
@@ -58,6 +59,7 @@ pub(super) fn start_process() -> Result<(Child, PendingServer), String> {
     };
     let mut command = Command::new(executable);
     command
+        .env(ASSET_ROOT_ENV, root.path())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());

@@ -17,7 +17,6 @@
         "civic::scene::SceneInfo": (
           key: "terrain.market-roads",
           version: 1,
-          bounds: None,
         ),
       },
     ),
