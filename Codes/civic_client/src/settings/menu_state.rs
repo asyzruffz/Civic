@@ -8,7 +8,7 @@ pub(crate) struct SettingsMenu {
 }
 
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct SettingsEscape;
+pub(crate) struct SettingsBackInput;
 
 #[derive(Component)]
 pub(super) struct SettingsDialog;

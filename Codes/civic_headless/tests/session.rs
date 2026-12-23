@@ -169,8 +169,15 @@ fn read_messages(
                 && matches!(reply.result, SessionResult::Console { ref output, .. } if output.contains("between"));
             observed.out_of_range_rejected |=
                 reply.id == 1 && matches!(reply.result, SessionResult::Rejected(_));
-            observed.dialogue |=
-                reply.id == 6 && matches!(reply.result, SessionResult::Dialogue { .. });
+            observed.dialogue |= reply.id == 6
+                && matches!(
+                    reply.result,
+                    SessionResult::Dialogue { .. }
+                        | SessionResult::Visit {
+                            greeting: Some(_),
+                            ..
+                        }
+                );
         }
     }
 }

@@ -3,7 +3,7 @@
 use crate::console::interface::{Console, ConsoleInput};
 use crate::{
     flow::Screen,
-    input::{GameplayInputBlocked, InputBlocker},
+    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
     session::Session,
 };
 use bevy::{
@@ -15,6 +15,7 @@ use civic_protocol::SessionOperation;
 
 pub(super) fn toggle(
     keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<KeyBindings>,
     screen: Res<State<Screen>>,
     mut console: ResMut<Console>,
     mut blocked: ResMut<GameplayInputBlocked>,
@@ -26,11 +27,12 @@ pub(super) fn toggle(
     if !screen.get().is_gameplay()
         || blocked.contains(InputBlocker::PauseMenu)
         || blocked.contains(InputBlocker::Settings)
+        || blocked.contains(InputBlocker::Career)
     {
         console.open = false;
-    } else if was_open && keys.just_pressed(KeyCode::Escape) {
+    } else if was_open && bindings.just_pressed(Action::Back, &keys) {
         console.open = false;
-    } else if keys.just_pressed(KeyCode::Backquote) {
+    } else if bindings.just_pressed(Action::Console, &keys) {
         console.open = !console.open;
     }
     blocked.set(InputBlocker::Console, console.open);
@@ -40,7 +42,7 @@ pub(super) fn toggle(
         input.clear();
         if console.open {
             console.previous_focus = focus.get();
-            // The opening backquote must not enter the field; focus after input dispatch.
+            // The opening key must not enter the field; focus after input dispatch.
         } else if let Some(previous) = console
             .previous_focus
             .take()
@@ -55,12 +57,13 @@ pub(super) fn toggle(
 
 pub(super) fn submit(
     keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<KeyBindings>,
     mut console: ResMut<Console>,
     focus: Res<InputFocus>,
     mut inputs: Query<(Entity, &mut EditableText), With<ConsoleInput>>,
     mut session: ResMut<Session>,
 ) {
-    if !console.open || !keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) {
+    if !console.open || !bindings.just_pressed(Action::Submit, &keys) {
         return;
     }
     let Ok((entity, mut input)) = inputs.single_mut() else {

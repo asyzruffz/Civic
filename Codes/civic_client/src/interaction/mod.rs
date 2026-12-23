@@ -4,6 +4,8 @@ mod request;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use dialogue_state::PendingInteraction;
+
 use crate::{flow::Screen, input::ControlSystems};
 use bevy::prelude::*;
 use dialogue::*;

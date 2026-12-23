@@ -1,6 +1,19 @@
 (
   resources: {},
   entities: {
+    4294967282: (
+      components: {
+        "civic::scene::LocalId": ("quests"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.quests",
+        ),
+      },
+    ),
     4294967283: (
       components: {
         "civic::scene::LocalId": ("shop-entrances"),

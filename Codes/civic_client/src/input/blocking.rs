@@ -8,6 +8,7 @@ pub enum InputBlocker {
     Console,
     Settings,
     Dialogue,
+    Career,
 }
 
 /// Active reasons for blocking local gameplay input.

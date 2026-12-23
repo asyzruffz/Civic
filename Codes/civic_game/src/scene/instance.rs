@@ -3,7 +3,10 @@ use super::{
     loading::{Plan, SceneInstanceMode, SceneRequest},
     serialization::FileEntity,
 };
-use crate::Position;
+use crate::{
+    AreaObstacle, AreaObstacles, CAREER_BOARD_KEY, Character, Interactable, Interaction, Position,
+    RaisedLanding, WorldLanding, movement,
+};
 use bevy::{ecs::entity::EntityHashMap, prelude::*, world_serialization::DynamicWorld};
 
 /// The ticket becomes the root. A linked placement is itself the root of its child scene.
@@ -146,19 +149,29 @@ fn instantiate(
             if mode == SceneInstanceMode::Server
                 && let Some(d) = entity.get::<SceneDialogue>().cloned()
             {
-                entity.insert(crate::Interactable {
+                entity.insert(Interactable {
                     range: d.range,
-                    interaction: crate::Interaction::Dialogue {
+                    interaction: Interaction::Dialogue {
                         speaker: d.speaker,
                         messages: d.messages,
                     },
                 });
             }
             if mode == SceneInstanceMode::Server
+                && let Some(point) = entity.get::<InteractionPoint>()
+                && point.dialogue == CAREER_BOARD_KEY
+            {
+                let range = point.range;
+                entity.insert(Interactable {
+                    range,
+                    interaction: Interaction::CareerBoard,
+                });
+            }
+            if mode == SceneInstanceMode::Server
                 && let Some(t) = entity.get::<SceneLanding>().copied()
             {
-                entity.insert(crate::WorldLanding {
-                    landing: crate::RaisedLanding {
+                entity.insert(WorldLanding {
+                    landing: RaisedLanding {
                         half_width: t.half_width,
                         back_z: t.back_z,
                         platform_front_z: t.platform_front_z,
@@ -238,18 +251,18 @@ pub fn select_scene_spawn(
             .map(|x| x.0.clone())
             .unwrap_or_default()
     });
-    let mut obstacle_query = world.query::<&crate::AreaObstacle>();
+    let mut obstacle_query = world.query::<&AreaObstacle>();
     let solids = obstacle_query
         .iter(world)
         .copied()
         .chain(
             world
-                .get_resource::<crate::AreaObstacles>()
+                .get_resource::<AreaObstacles>()
                 .into_iter()
                 .flat_map(|v| v.0.iter().copied()),
         )
         .collect::<Vec<_>>();
-    let mut characters = world.query_filtered::<&crate::Position, With<crate::Character>>();
+    let mut characters = world.query_filtered::<&Position, With<Character>>();
     let occupied = characters.iter(world).map(|v| v.0).collect::<Vec<_>>();
     for id in spawns {
         let Some(pose) = world.get::<ScenePose>(id) else {
@@ -259,7 +272,7 @@ pub fn select_scene_spawn(
         if solids.iter().any(|obstacle| obstacle.blocks(p, radius))
             || occupied.iter().any(|other| {
                 let d = (p - *other).abs();
-                d.x < radius * 2. && d.z < radius * 2. && d.y < crate::movement::BODY_HEIGHT
+                d.x < radius * 2. && d.z < radius * 2. && d.y < movement::BODY_HEIGHT
             })
         {
             continue;

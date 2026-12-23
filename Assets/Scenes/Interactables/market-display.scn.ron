@@ -9,6 +9,7 @@
           rotation_degrees: (0.0, 0.0, 0.0),
           scale: (1.0, 1.0, 1.0),
         ),
+        "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.display"),
         "civic::scene::SceneDialogue": (
           range: 2.5,
           speaker: None,

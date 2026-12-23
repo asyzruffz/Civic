@@ -1,3 +1,4 @@
+use civic_game::{Career, CareerAction};
 use serde::{Deserialize, Serialize};
 
 /// Startup configuration sent to the server over its inherited standard input.
@@ -25,6 +26,7 @@ pub struct SessionCommand {
 pub enum SessionOperation {
     Interact,
     Console(String),
+    Career(CareerAction),
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -35,6 +37,14 @@ pub struct SessionReply {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum SessionResult {
+    Career(Box<Career>),
+    CareerBoard,
+    Visit {
+        key: String,
+        greeting: Option<String>,
+        offers: Vec<civic_game::Profession>,
+        career: Box<Career>,
+    },
     Dialogue {
         speaker: Option<String>,
         messages: Vec<String>,

@@ -4,6 +4,7 @@ pub mod animation;
 mod app_info;
 pub mod assets;
 pub mod camera;
+mod career;
 pub mod character;
 mod console;
 mod flow;
@@ -29,7 +30,8 @@ impl Plugin for CivicClientPlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
-            (civic_game::CivicScenePlugin, SceneVisualsPlugin),
+            civic_game::CivicScenePlugin,
+            scene::SceneVisualsPlugin,
             input::PlayerInputPlugin,
             civic_game::SimulationPlugin,
             interaction::InteractionPlugin,
@@ -37,6 +39,10 @@ impl Plugin for CivicClientPlugin {
             camera::OrbitCameraPlugin,
             character::CharacterPresentationPlugin,
             animation::AnimationPlaybackPlugin,
+        ));
+        app.add_plugins((
+            civic_game::GameDataPlugin,
+            career::CareerPlugin,
             loading_screen::LoadingScreenPlugin,
             pause_menu::PauseMenuPlugin,
             settings::SettingsPlugin,

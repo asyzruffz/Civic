@@ -1,6 +1,7 @@
 use crate::{
     assets::{AssetStatus, ClientAssets, retry_loading},
     flow::Screen,
+    input::{Action, KeyBindings},
     scene::{ClientScene, retry},
     session::Session,
 };
@@ -90,8 +91,9 @@ pub(super) fn update(
     mut messages: Query<&mut Text, With<LoadingMessage>>,
     mut next: ResMut<NextState<Screen>>,
     keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<KeyBindings>,
 ) {
-    if keys.just_pressed(KeyCode::Escape) {
+    if bindings.just_pressed(Action::Back, &keys) {
         next.set(Screen::Title);
         return;
     }

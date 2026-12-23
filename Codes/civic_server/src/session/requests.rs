@@ -1,8 +1,7 @@
 //! Validation and execution of authoritative session requests.
 
-use crate::console;
+use crate::{career, console};
 use bevy::prelude::*;
-use civic_game::{Character, Interactable, Interaction, Position, nearest_interaction};
 use civic_protocol::{
     SessionChannel, SessionCommand, SessionOperation, SessionReply, SessionResult,
 };
@@ -51,24 +50,12 @@ pub(super) fn handle_requests(world: &mut World) {
             }
         }
         let result = match command.operation {
-            SessionOperation::Interact => {
-                let mut player = world.query_filtered::<&Position, With<Character>>();
-                let position = player.single(world).ok().map(|position| position.0);
-                let mut targets = world.query::<(&Position, &Interactable)>();
-                let interaction = position.and_then(|position| {
-                    nearest_interaction(
-                        position,
-                        targets.iter(world).map(|(p, target)| (p.0, target)),
-                    )
-                });
-                match interaction {
-                    Some(Interaction::Dialogue { speaker, messages }) => SessionResult::Dialogue {
-                        speaker: speaker.clone(),
-                        messages: messages.clone(),
-                    },
-                    None => SessionResult::Rejected("No interaction is in range.".into()),
-                }
-            }
+            SessionOperation::Career(action) => world
+                .run_system_cached_with(career::execute, action)
+                .expect("career request system"),
+            SessionOperation::Interact => world
+                .run_system_cached(career::interact)
+                .expect("world interaction system"),
             SessionOperation::Console(command) => {
                 let output = console::execute(&command, world);
                 SessionResult::Console {

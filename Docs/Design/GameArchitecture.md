@@ -37,11 +37,11 @@ Begin with the following modules; each owns its related types and systems and ex
 
 Each library has a small `lib.rs` exporting its supported configuration, plugins, and integration types. When a module has submodules in a directory, its entry point is that directory's `mod.rs`. A feature with a plugin and additional implementation uses a directory module, with `mod.rs` declaring and composing the plugin, declaring submodules, and exposing the feature's supported API. Put its types, functions, and tests in feature-local files grouped by their responsibility. Name files for that responsibility, such as `collision.rs`, `sampling.rs`, or `requests.rs`, rather than collecting unrelated code by Rust or Bevy item category in generic `components.rs` or `systems.rs` files. Related types and behavior may share a file. A feature with only a plugin may use a single file. Keep implementation details private or `pub(crate)`; expose only what another crate actually needs.
 
-Add later domain modules to `civic_game` according to the existing design:
+The domain modules in `civic_game` follow these design responsibilities.
 
 | Modules | Design responsibilities |
 | --- | --- |
-| `career`, `skills` | [Progression](../Design/Progression.md): profession graph, unlocks, practice, and loadouts. |
+| `career`, `skills` | [Progression](../Design/Progression.md) covers the profession graph, unlocks, practice, training and loadouts. The [market implementation](../Implementations/Runtime.md#careers-at-alder-market) uses `work` for the solo assignment rules. |
 | `inventory`, `effects` | [Equipment and buffs](../Design/EquipmentAndBuffs.md): ownership, supplies, eligibility, and temporary modifiers. |
 | `work`, `quests` | [Work and skills](../Design/WorkAndSkills.md) and [district quests](../Design/DistrictsAndQuests.md): validated actions, ordered resolution, outcomes, handoffs, and quest progress. |
 | `social`, `companies` | [Multiplayer](../Design/Multiplayer.md) and [companies](../Design/Companies.md): membership, accepted roles, permissions, and commitments. |

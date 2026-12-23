@@ -1,5 +1,7 @@
 use bevy::prelude::*;
 
+pub const CAREER_BOARD_KEY: &str = "career.board";
+
 /// An interaction offered by a world entity.
 #[derive(Component, Clone, Debug)]
 pub struct Interactable {
@@ -9,6 +11,8 @@ pub struct Interactable {
 
 #[derive(Clone, Debug)]
 pub enum Interaction {
+    CareerBoard,
+    Quest(String),
     Dialogue {
         speaker: Option<String>,
         messages: Vec<String>,

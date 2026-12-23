@@ -27,6 +27,7 @@ pub(super) fn interact(
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
 ) {
     if blocked.contains(InputBlocker::PauseMenu)
+        || blocked.contains(InputBlocker::Career)
         || blocked.contains(InputBlocker::Console)
         || blocked.contains(InputBlocker::Settings)
         || !windows.single().is_ok_and(|w| w.focused)
@@ -45,19 +46,47 @@ pub(super) fn receive_interaction(
     mut session: ResMut<Session>,
     mut pending: ResMut<PendingInteraction>,
     assets: Res<UiAssets>,
+    data: Res<civic_game::GameData>,
 ) {
     let Some(id) = pending.0 else { return };
     let Some(reply) = session.take_reply(id) else {
         return;
     };
     pending.0 = None;
-    match reply.result {
+    let mut visit = None;
+    let result = match reply.result {
+        SessionResult::Visit {
+            key,
+            greeting,
+            offers,
+            career,
+        } => {
+            let speaker = data.name(&key).map(str::to_owned);
+            let open = crate::career::OpenVisit {
+                key,
+                offers,
+                career,
+            };
+            let Some(line) = greeting else {
+                commands.trigger(open);
+                return;
+            };
+            visit = Some(open);
+            SessionResult::Dialogue {
+                speaker,
+                messages: vec![line],
+            }
+        }
+        other => other,
+    };
+    match result {
+        SessionResult::CareerBoard => commands.trigger(crate::career::OpenBoard),
         SessionResult::Dialogue { speaker, messages } => {
             let Some(first) = messages.first() else {
                 return;
             };
             focus.clear();
-            commands.spawn((
+            let mut panel = commands.spawn((
                 InteractionPanel,
                 Node {
                     position_type: PositionType::Absolute,
@@ -73,6 +102,9 @@ pub(super) fn receive_interaction(
                     bevy::ui_widgets::observe(skip_dialogue)
                 )],
             ));
+            if let Some(visit) = visit {
+                panel.insert(visit);
+            }
         }
         _ => {}
     }

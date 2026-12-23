@@ -2,7 +2,7 @@
 
 use crate::{
     flow::Screen,
-    input::{GameplayInputBlocked, InputBlocker},
+    input::{GameplayInputBlocked, InputBlocker, KeyBindings},
     settings::SettingsMenu,
 };
 use bevy::prelude::*;
@@ -15,6 +15,7 @@ fn escape_leaves_pause_open_while_settings_is_open() {
     app.insert_resource(State::new(Screen::Sandbox))
         .insert_resource(SettingsMenu { open: true })
         .insert_resource(PauseMenu { open: true })
+        .init_resource::<KeyBindings>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<GameplayInputBlocked>()
         .add_systems(Update, toggle);
@@ -34,6 +35,7 @@ fn escape_leaves_pause_open_while_settings_is_open() {
 fn escape_toggles_only_during_gameplay_and_blocks_input() {
     let mut app = App::new();
     app.insert_resource(State::new(Screen::Title))
+        .init_resource::<KeyBindings>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<PauseMenu>()
         .init_resource::<SettingsMenu>()
@@ -86,6 +88,7 @@ fn open_menu_does_not_stop_the_simulation() {
     let mut app = App::new();
     app.insert_resource(State::new(Screen::Sandbox))
         .insert_resource(Time::<Fixed>::from_seconds(0.1))
+        .init_resource::<KeyBindings>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<PauseMenu>()
         .init_resource::<SettingsMenu>()

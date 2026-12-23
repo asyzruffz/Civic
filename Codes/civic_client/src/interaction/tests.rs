@@ -1,6 +1,6 @@
 use crate::{
     flow::Screen,
-    input::{GameplayInputBlocked, InputBlocker},
+    input::{GameplayInputBlocked, InputBlocker, KeyBindings},
 };
 use bevy::prelude::*;
 use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
@@ -108,7 +108,8 @@ fn continue_advances_and_skip_closes() {
 #[test]
 fn space_advances_dialogue_and_respects_other_overlays() {
     let mut app = App::new();
-    app.init_resource::<ButtonInput<KeyCode>>()
+    app.init_resource::<KeyBindings>()
+        .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<GameplayInputBlocked>()
         .init_resource::<bevy::input_focus::InputFocus>()
         .add_systems(Update, keyboard_continue);
@@ -145,4 +146,42 @@ fn space_advances_dialogue_and_respects_other_overlays() {
             .message,
         "second"
     );
+}
+
+#[test]
+fn quest_offers_open_only_after_finishing_the_conversation() {
+    use crate::career::OpenVisit;
+    #[derive(Resource, Default)]
+    struct Opened(Vec<String>);
+
+    let mut app = App::new();
+    app.init_resource::<Opened>().add_observer(
+        |visit: On<OpenVisit>, mut opened: ResMut<Opened>| {
+            opened.0.push(visit.key.clone());
+        },
+    );
+    for skip in [true, false] {
+        let (panel, dialogue) = spawn_test_dialogue(&mut app);
+        app.world_mut().entity_mut(panel).insert(OpenVisit {
+            key: "quest.mara".into(),
+            offers: vec![civic_game::Profession::Student],
+            career: default(),
+        });
+        for _ in 0..2 {
+            app.world_mut()
+                .trigger(DialogueAdvance { entity: dialogue });
+            app.world_mut().flush();
+            assert!(app.world().resource::<Opened>().0.is_empty());
+        }
+        if skip {
+            app.world_mut().trigger(DialogueSkip { entity: dialogue });
+            app.world_mut().flush();
+            assert!(app.world().resource::<Opened>().0.is_empty());
+        } else {
+            app.world_mut()
+                .trigger(DialogueAdvance { entity: dialogue });
+            app.world_mut().flush();
+            assert_eq!(app.world().resource::<Opened>().0, ["quest.mara"]);
+        }
+    }
 }

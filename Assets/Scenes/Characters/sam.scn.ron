@@ -1,0 +1,33 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("sam"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneDialogue": (
+          range: 2.5,
+          speaker: Some("Sam"),
+          messages: [
+            "Hello! I come here for the fresh bread and the music.",
+            "The raised stage is up the ramp. It has a lovely view of the market.",
+            "Enjoy your visit. There is always someone new to meet.",
+          ],
+        ),
+        "civic::scene::VisualKey": ("characters.resident"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "characters.sam",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

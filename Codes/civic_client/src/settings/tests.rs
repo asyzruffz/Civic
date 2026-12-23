@@ -2,7 +2,7 @@
 
 use super::*;
 
-use crate::input::{GameplayInputBlocked, InputBlocker};
+use crate::input::{GameplayInputBlocked, InputBlocker, KeyBindings};
 use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
@@ -113,11 +113,12 @@ fn controls_list_scrolls_separately_from_its_footer() {
 #[test]
 fn escape_closes_settings_and_releases_gameplay_input() {
     let mut app = App::new();
+    app.init_resource::<KeyBindings>();
     app.insert_resource(SettingsMenu { open: true })
         .init_resource::<controls::RebindState>()
         .init_resource::<GameplayInputBlocked>()
         .init_resource::<ButtonInput<KeyCode>>()
-        .add_systems(Update, (close_on_escape, block_input).chain());
+        .add_systems(Update, (close_on_back, block_input).chain());
     app.update();
     assert!(
         app.world()
@@ -148,7 +149,7 @@ fn escape_cancels_rebinding_before_closing_settings() {
         .init_resource::<ButtonInput<KeyCode>>()
         .add_systems(
             Update,
-            (close_on_escape, controls::capture, block_input).chain(),
+            (close_on_back, controls::capture, block_input).chain(),
         );
     app.world_mut()
         .resource_mut::<controls::RebindState>()

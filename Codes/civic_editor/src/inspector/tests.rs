@@ -84,7 +84,9 @@ fn authored_components_round_trip_into_gameplay() {
     }
     let stage = SceneInstance::find(app.world(), ticket, "stage").unwrap();
     let target = app.world().get::<Interactable>(stage).unwrap();
-    let Interaction::Dialogue { speaker, messages } = &target.interaction;
+    let Interaction::Dialogue { speaker, messages } = &target.interaction else {
+        panic!("expected authored stage dialogue");
+    };
     assert_eq!(speaker.as_deref(), Some("Host"));
     assert_eq!(messages, &["Welcome!", "Enjoy the show."]);
     assert_eq!(target.range, 3.5);

@@ -27,7 +27,7 @@ flowchart LR
 
 | Stage | Profession | Work and result |
 | --- | --- | --- |
-| Start | [Student](Student.md) | Try community assignments and publish a Learning Portfolio. |
+| Foundation | [Student](Student.md) | Try community assignments and publish a Learning Portfolio. |
 | First | [Musician](Musician.md) | Perform for an audience and publish an Audience Notice. |
 | First | [Cook](Cook.md) | Prepare food for a service and publish a Meal Service Plan. |
 | First | [Paramedic](Paramedic.md) | Coordinate a fictional response and publish a Response Handoff. |

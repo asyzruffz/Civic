@@ -61,6 +61,8 @@ parent.spawn(civic_ui::character_dialogue(&assets, None, "The gates swing open."
 
 ### Composing game systems
 
+The [career widgets](../../Codes/civic_ui/src/career/mod.rs) provide the HUD, map markers, career cards, skill slots, rewards and panel layouts. Work at a destination uses a docked panel. The [client feature](../../Codes/civic_client/src/career/mod.rs) supplies game state, labels and action components. A resident conversation uses the same character dialogue widget as ordinary world interactions. Continuing to the end opens the offers or hand-in supplied by the server. See [Careers at Alder Market](Runtime.md#careers-at-alder-market) for controls and progression.
+
 `GameplaySurface::image(&server)` returns a Bevy `ImageNode`. Supply the layout separately. `GameplayIcon::image(&server, size)` returns a square icon bundle. Both load on demand. Pair symbols with text for the meaning of states and actions.
 
 | System | Artwork | Use |

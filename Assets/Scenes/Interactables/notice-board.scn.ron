@@ -9,12 +9,9 @@
           rotation_degrees: (0.0, 0.0, 0.0),
           scale: (1.0, 1.0, 1.0),
         ),
-        "civic::scene::SceneDialogue": (
+        "civic::scene::InteractionPoint": (
           range: 2.5,
-          speaker: None,
-          messages: [
-            "A community notice board. Local announcements will appear here.",
-          ],
+          dialogue: "career.board",
         ),
         "civic::scene::VisualKey": ("interactables.notice"),
       },

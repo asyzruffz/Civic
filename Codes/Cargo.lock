@@ -2705,6 +2705,7 @@ name = "civic_protocol"
 version = "0.4.0"
 dependencies = [
  "bevy",
+ "civic_game",
  "lightyear",
  "serde",
 ]
@@ -2716,6 +2717,7 @@ dependencies = [
  "bevy",
  "civic_game",
  "civic_protocol",
+ "fastrand",
  "lightyear",
 ]
 

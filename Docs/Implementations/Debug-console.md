@@ -2,7 +2,7 @@
 
 [Implementation guides](README.md) · [Runtime](Runtime.md)
 
-During gameplay, press the backquote key to open or close the console. Enter a command and press Enter. The console sends each command to the server and displays its response. The output grows to fit the response within the window and scrolls when it exceeds the available height. It blocks movement and camera input while open; the server continues running. Escape does not open the gameplay menu while the console is open. Server tuning lasts for the current game session; it is not saved.
+During gameplay, use Toggle console to open or close the console. Type a command and use Submit command. The default keys are Backquote and Enter. The console sends each command to the server and displays its response. The output grows to fit the response within the window and scrolls when it exceeds the available height. It blocks movement and camera input while open; the server continues running. Pause / Back closes the console. Server tuning lasts for the current game session; it is not saved.
 
 | Command | Effect |
 | --- | --- |

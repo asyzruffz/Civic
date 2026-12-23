@@ -8,7 +8,7 @@ mod storage;
 mod tests;
 
 pub(crate) use input::open;
-pub(crate) use menu_state::{SettingsEscape, SettingsMenu};
+pub(crate) use menu_state::{SettingsBackInput, SettingsMenu};
 
 use crate::{console::ConsoleToggle, input::ControlSystems};
 use bevy::prelude::*;
@@ -31,9 +31,9 @@ impl Plugin for SettingsPlugin {
             .add_systems(Startup, setup)
             .add_systems(
                 PreUpdate,
-                (close_on_escape, controls::capture, block_input)
+                (close_on_back, controls::capture, block_input)
                     .chain()
-                    .in_set(SettingsEscape)
+                    .in_set(SettingsBackInput)
                     .after(bevy::input::InputSystems)
                     .before(ConsoleToggle)
                     .in_set(ControlSystems::UpdateBlocking),

@@ -4,7 +4,7 @@ mod pause_state;
 mod tests;
 mod view;
 
-use crate::{console::ConsoleToggle, input::ControlSystems, settings::SettingsEscape};
+use crate::{console::ConsoleToggle, input::ControlSystems, settings::SettingsBackInput};
 use bevy::prelude::*;
 use control::*;
 use pause_state::*;
@@ -21,7 +21,7 @@ impl Plugin for PauseMenuPlugin {
                 toggle
                     .after(bevy::input::InputSystems)
                     .before(ConsoleToggle)
-                    .before(SettingsEscape)
+                    .before(SettingsBackInput)
                     .in_set(ControlSystems::UpdateBlocking),
             )
             .add_systems(Update, sync);

@@ -26,7 +26,10 @@ pub fn button(assets: &UiAssets, label: impl Into<String>, style: ButtonStyle) -
             align_items: AlignItems::Center,
             ..default()
         },
-        children![text(label, assets.semibold.clone(), 14.0, color)],
+        children![(
+            text(label, assets.semibold.clone(), 14.0, color),
+            TextLayout::new(Justify::Center, LineBreak::WordOrCharacter)
+        )],
     )
 }
 

@@ -202,3 +202,32 @@ fn overlapping_blockers_keep_movement_blocked_until_all_close() {
     app.update();
     assert_eq!(app.world().resource::<PlayerInput>().movement, Vec3::NEG_Z);
 }
+
+#[test]
+fn legacy_controls_keep_custom_keys_and_get_nonconflicting_shortcuts() {
+    let mut value = serde_json::to_value(KeyBindings::default()).unwrap();
+    let rows = value["keys"].as_array_mut().unwrap();
+    rows.truncate(6);
+    rows[0] = serde_json::json!(["KeyC"]);
+    rows[5] = serde_json::json!(["KeyJ"]);
+    let bindings: KeyBindings = serde_json::from_value(value).unwrap();
+    assert!(bindings.valid());
+    assert_eq!(bindings.label(Action::Forward), "C");
+    assert_eq!(bindings.label(Action::Interact), "J");
+    assert_eq!(bindings.label(Action::Skills), "K");
+    assert_ne!(bindings.label(Action::Career), "C");
+    assert_ne!(bindings.label(Action::Journal), "J");
+}
+
+#[test]
+fn every_action_supports_remapping_conflict_checks_and_reset() {
+    let mut bindings = KeyBindings::default();
+    for action in Action::ALL {
+        bindings.bind(action, KeyCode::F8).unwrap();
+        assert!(bindings.valid());
+        assert_eq!(bindings.label(action), "F8");
+        assert!(bindings.bind(action, KeyCode::Tab).is_err());
+        bindings.reset(action).unwrap();
+        assert_eq!(bindings, KeyBindings::default());
+    }
+}

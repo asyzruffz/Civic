@@ -10,16 +10,43 @@ pub(crate) enum Action {
     Right,
     Run,
     Interact,
+    Career,
+    Skills,
+    Journal,
+    Continue,
+    Back,
+    Console,
+    Submit,
 }
 
 impl Action {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 13] = [
         Self::Forward,
         Self::Backward,
         Self::Left,
         Self::Right,
         Self::Run,
         Self::Interact,
+        Self::Career,
+        Self::Skills,
+        Self::Journal,
+        Self::Continue,
+        Self::Back,
+        Self::Console,
+        Self::Submit,
+    ];
+
+    pub const REBINDABLE: [Self; 10] = [
+        Self::Forward,
+        Self::Backward,
+        Self::Left,
+        Self::Right,
+        Self::Run,
+        Self::Interact,
+        Self::Career,
+        Self::Skills,
+        Self::Journal,
+        Self::Continue,
     ];
 
     pub fn label(self) -> &'static str {
@@ -30,24 +57,21 @@ impl Action {
             Self::Right => "Move right",
             Self::Run => "Run",
             Self::Interact => "Interact",
-        }
-    }
-
-    fn index(self) -> usize {
-        match self {
-            Self::Forward => 0,
-            Self::Backward => 1,
-            Self::Left => 2,
-            Self::Right => 3,
-            Self::Run => 4,
-            Self::Interact => 5,
+            Self::Career => "Career",
+            Self::Skills => "Skills",
+            Self::Journal => "Quest journal",
+            Self::Continue => "Continue dialogue",
+            Self::Back => "Pause / Back",
+            Self::Console => "Toggle console",
+            Self::Submit => "Submit command",
         }
     }
 }
 
 #[derive(Resource, Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub(crate) struct KeyBindings {
-    keys: [Vec<KeyCode>; 6],
+    #[serde(deserialize_with = "load_keys")]
+    keys: [Vec<KeyCode>; Action::ALL.len()],
 }
 
 impl Default for KeyBindings {
@@ -60,18 +84,58 @@ impl Default for KeyBindings {
                 vec![KeyCode::KeyD],
                 vec![KeyCode::ShiftLeft, KeyCode::ShiftRight],
                 vec![KeyCode::KeyE],
+                vec![KeyCode::KeyC],
+                vec![KeyCode::KeyK],
+                vec![KeyCode::KeyJ],
+                vec![KeyCode::Space],
+                vec![KeyCode::Escape],
+                vec![KeyCode::Backquote],
+                vec![KeyCode::Enter, KeyCode::NumpadEnter],
             ],
         }
     }
 }
 
+// The original settings stored six actions in order. Keep the player's choices
+// even if a movement or interaction key now overlaps a new shortcut.
+fn load_keys<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<[Vec<KeyCode>; Action::ALL.len()], D::Error> {
+    let mut rows = Vec::<Vec<KeyCode>>::deserialize(deserializer)?;
+    if rows.len() == 6 {
+        let mut used: HashSet<_> = rows.iter().flatten().copied().collect();
+        for mut defaults in KeyBindings::default().keys.into_iter().skip(6) {
+            if defaults.iter().any(|key| used.contains(key)) {
+                let spare = [
+                    KeyCode::F1,
+                    KeyCode::F2,
+                    KeyCode::F3,
+                    KeyCode::F4,
+                    KeyCode::F5,
+                    KeyCode::F6,
+                    KeyCode::F7,
+                    KeyCode::F8,
+                ]
+                .into_iter()
+                .find(|key| !used.contains(key))
+                .ok_or_else(|| serde::de::Error::custom("no free shortcut"))?;
+                defaults = vec![spare];
+            }
+            used.extend(&defaults);
+            rows.push(defaults);
+        }
+    }
+    rows.try_into()
+        .map_err(|_| serde::de::Error::custom("invalid control count"))
+}
+
 impl KeyBindings {
     fn keys(&self, action: Action) -> &Vec<KeyCode> {
-        &self.keys[action.index()]
+        &self.keys[action as usize]
     }
 
     fn keys_mut(&mut self, action: Action) -> &mut Vec<KeyCode> {
-        &mut self.keys[action.index()]
+        &mut self.keys[action as usize]
     }
 
     pub fn just_pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
@@ -92,7 +156,7 @@ impl KeyBindings {
 
     pub fn bind(&mut self, action: Action, key: KeyCode) -> Result<(), String> {
         if reserved(key) {
-            return Err("That key is reserved for menus or the console.".into());
+            return Err("That key is reserved.".into());
         }
         if let Some(other) = Action::ALL
             .into_iter()
@@ -110,9 +174,16 @@ impl KeyBindings {
 
     pub fn valid(&self) -> bool {
         let mut seen = HashSet::new();
-        self.keys.iter().all(|keys| {
-            !keys.is_empty() && keys.iter().all(|key| !reserved(*key) && seen.insert(*key))
-        })
+        let defaults = Self::default();
+        self.keys(Action::Submit).iter().copied().all(command_key)
+            && Action::ALL.into_iter().all(|action| {
+                let keys = self.keys(action);
+                !keys.is_empty()
+                    && keys.iter().all(|key| {
+                        (!reserved(*key) || defaults.keys(action).contains(key))
+                            && seen.insert(*key)
+                    })
+            })
     }
 
     pub fn reset(&mut self, action: Action) -> Result<(), String> {
@@ -134,6 +205,27 @@ impl KeyBindings {
     }
 }
 
+// Submit runs in an editable field. Its shortcut must not insert text or move the caret.
+fn command_key(key: KeyCode) -> bool {
+    matches!(
+        key,
+        KeyCode::Enter
+            | KeyCode::NumpadEnter
+            | KeyCode::F1
+            | KeyCode::F2
+            | KeyCode::F3
+            | KeyCode::F4
+            | KeyCode::F5
+            | KeyCode::F6
+            | KeyCode::F7
+            | KeyCode::F8
+            | KeyCode::F9
+            | KeyCode::F10
+            | KeyCode::F11
+            | KeyCode::F12
+    )
+}
+
 fn reserved(key: KeyCode) -> bool {
     matches!(
         key,
@@ -141,13 +233,12 @@ fn reserved(key: KeyCode) -> bool {
             | KeyCode::Tab
             | KeyCode::Enter
             | KeyCode::NumpadEnter
-            | KeyCode::Space
             | KeyCode::Backquote
             | KeyCode::Unidentified(_)
     )
 }
 
-pub(crate) fn key_name(key: KeyCode) -> String {
+fn key_name(key: KeyCode) -> String {
     let name = format!("{key:?}");
     if let Some(letter) = name.strip_prefix("Key") {
         return letter.to_owned();

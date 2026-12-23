@@ -21,7 +21,7 @@ pub(super) fn sample(
     if blocked.is_blocked()
         || !windows.single().is_ok_and(|window| window.focused)
         || ui.iter().any(|(hovered, pressed)| hovered.get() || pressed)
-        || keys.pressed(KeyCode::Escape)
+        || bindings.pressed(Action::Back, &keys)
     {
         return;
     }

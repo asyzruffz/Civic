@@ -418,7 +418,7 @@ fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
 fn invalid_content_is_rejected_at_the_loading_boundary() {
     let stall = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
     for (from, to, reason) in [
-        ("version: 2", "version: 99", "version"),
+        ("version: 1", "version: 99", "version"),
         ("props.stall", "wrong.key", "declares"),
         ("4294967291", "4294967292", "numeric file key"),
         ("vendor", "counter", "duplicate LocalId"),

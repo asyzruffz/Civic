@@ -121,7 +121,14 @@ fn scene_startup_selects_spawn_and_activates_world() {
     let mut landings = world.query::<&WorldLanding>();
     assert_eq!(landings.iter(world).count(), 1);
     let mut targets = world.query::<&Interactable>();
-    assert_eq!(targets.iter(world).count(), 4);
+    assert_eq!(targets.iter(world).count(), 5);
+    assert_eq!(
+        targets
+            .iter(world)
+            .filter(|t| matches!(t.interaction, civic_game::Interaction::CareerBoard))
+            .count(),
+        1
+    );
 }
 
 #[test]

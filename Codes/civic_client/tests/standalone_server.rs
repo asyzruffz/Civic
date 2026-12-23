@@ -1,9 +1,18 @@
 //! Exercises a separately built production server without Cargo feature unification.
 
 use bevy::{prelude::*, state::app::StatesPlugin};
+use civic_game::{
+    AssetRoot,
+    CareerAction::*,
+    GameData, Kit, Move, Outcome,
+    Profession::{Musician, Student},
+    Skill,
+    Story::Showcase,
+};
 use civic_protocol::{
     CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, PROTOCOL_VERSION,
-    ServerBootstrap, ServerReady,
+    ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation, SessionReply,
+    SessionResult,
 };
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -23,15 +32,138 @@ struct Server(Child);
 
 #[derive(Resource, Default)]
 struct Observed {
+    reply: Option<SessionReply>,
+    route: std::collections::VecDeque<Step>,
+    direction: [f32; 3],
+    waiting: bool,
+    career_ready: bool,
+    request_id: u64,
     states: usize,
     climbed_ramp: bool,
     last_position: Option<[f32; 3]>,
 }
 
+#[derive(Debug, Clone, Copy)]
+enum Step {
+    Walk(f32, f32),
+    Board,
+    Talk(&'static str),
+    Start(civic_game::Profession),
+    RemoteStart,
+    RemoteWork,
+    RemoteClose,
+    Respond,
+    Inspect,
+    Close,
+    EquipSkill,
+}
+
+fn practice_music(world: &mut World, link: Entity) {
+    use Step::*;
+    let mut obs = world.resource_mut::<Observed>();
+    if obs.waiting {
+        let Some(reply) = obs.reply.take() else {
+            return;
+        };
+        assert_eq!(reply.id, obs.request_id);
+        let last = obs.route.pop_front().unwrap();
+        match (last, &reply.result) {
+            (Board, SessionResult::CareerBoard) => {}
+            (RemoteStart | RemoteWork | RemoteClose, SessionResult::Rejected(reason)) => {
+                assert!(reason.contains("Go to"))
+            }
+            (
+                Talk(expected),
+                SessionResult::Visit {
+                    key,
+                    greeting,
+                    offers,
+                    career,
+                },
+            ) => {
+                assert_eq!(key, expected);
+                if career.job.is_none() {
+                    assert!(greeting.is_some());
+                    assert!(offers.contains(if career.xp == 0 { &Student } else { &Musician }));
+                }
+            }
+            (Start(role), SessionResult::Career(c)) => {
+                assert_eq!(c.job.as_ref().unwrap().role, role)
+            }
+            (Respond | Inspect, SessionResult::Career(c)) => assert!(c.job.is_some()),
+            (Close, SessionResult::Career(c)) => {
+                assert_eq!(c.report.as_ref().unwrap().outcome, Outcome::Full);
+                assert!(c.job.is_none());
+            }
+            (EquipSkill, SessionResult::Career(c)) => {
+                assert_eq!(c.active, Musician);
+                assert_eq!(c.xp, 70);
+                assert_eq!(c.quests.handoffs(Showcase), &[Musician]);
+                assert_eq!(c.quests.record(Student).unwrap().delivered, 1);
+                assert_eq!(
+                    c.toolkit.equipped[0].name(&GameData::load(&AssetRoot::default()).unwrap()),
+                    "Read the Room"
+                );
+                obs.career_ready = true;
+                return;
+            }
+            other => panic!("unexpected reply: {other:?}"),
+        }
+        obs.waiting = false;
+        obs.reply = Some(reply);
+    }
+    while let Some(&Walk(x, z)) = obs.route.front() {
+        let [px, _, pz] = obs.last_position.unwrap();
+        let delta = Vec3::new(x - px, 0., z - pz);
+        if delta.length() > 0.42 {
+            obs.direction = delta.normalize().to_array();
+            return;
+        }
+        obs.route.pop_front();
+    }
+    obs.direction = [0.; 3];
+    let operation = match *obs.route.front().unwrap() {
+        Board | Talk(_) => SessionOperation::Interact,
+        Start(role) => SessionOperation::Career(Begin(role, Kit::Loan)),
+        RemoteStart => SessionOperation::Career(Begin(Student, Kit::Loan)),
+        RemoteWork => SessionOperation::Career(Work(Move::Respond(0))),
+        Inspect => SessionOperation::Career(Work(Move::Inspect)),
+        Close | RemoteClose => SessionOperation::Career(Work(Move::Close)),
+        Respond => {
+            let job = match &obs.reply.as_ref().unwrap().result {
+                SessionResult::Visit { career, .. } | SessionResult::Career(career) => {
+                    career.job.as_ref().unwrap()
+                }
+                _ => panic!("expected active job"),
+            };
+            SessionOperation::Career(Work(Move::Respond(job.cue.unwrap())))
+        }
+        EquipSkill => SessionOperation::Career(Equip(Skill::pair(Musician)[0])),
+        Walk(..) => unreachable!(),
+    };
+    obs.reply = None;
+    obs.waiting = true;
+    let request_id = obs.request_id;
+    let mut sender = world
+        .get_mut::<MessageSender<SessionCommand>>(link)
+        .expect("session command channel");
+    sender.send::<SessionChannel>(SessionCommand {
+        id: request_id + 1,
+        operation,
+    });
+    world.resource_mut::<Observed>().request_id += 1;
+}
+
 fn receive_state(
     mut receivers: Query<&mut MessageReceiver<CharacterState>>,
+    mut replies: Query<&mut MessageReceiver<SessionReply>>,
     mut observed: ResMut<Observed>,
 ) {
+    for mut receiver in &mut replies {
+        for reply in receiver.receive() {
+            observed.reply = Some(reply);
+        }
+    }
     for mut receiver in &mut receivers {
         for state in receiver.receive() {
             observed.states += 1;
@@ -123,7 +255,53 @@ fn independently_built_server_exchanges_gameplay_messages() {
         ))
         .id();
     client.world_mut().trigger(Connect { entity: link });
-    let deadline = Instant::now() + Duration::from_secs(10);
+    use Step::*;
+    client.world_mut().resource_mut::<Observed>().route = [
+        RemoteStart,
+        Walk(0., 4.),
+        Board,
+        RemoteStart,
+        Walk(3., 3.),
+        Talk("quest.mara"),
+        Start(Student),
+        RemoteWork,
+        Walk(5., 0.),
+        Talk("quest.display"),
+        Respond,
+        RemoteWork,
+        Walk(6.4, -2.7),
+        Talk("quest.desk"),
+        Inspect,
+        Respond,
+        RemoteClose,
+        Walk(3., 3.),
+        Talk("quest.mara"),
+        Close,
+        Walk(-4., 3.),
+        Talk("quest.alex"),
+        Start(Musician),
+        Walk(0., -2.),
+        Walk(0., -7.),
+        Talk("quest.stage"),
+        Respond,
+        Walk(0., -2.),
+        Walk(5., 0.),
+        Talk("quest.display"),
+        Inspect,
+        Respond,
+        Walk(0., -2.),
+        Walk(0., -7.),
+        Talk("quest.stage"),
+        Inspect,
+        Respond,
+        Walk(0., -2.),
+        Walk(-4., 3.),
+        Talk("quest.alex"),
+        Close,
+        EquipSkill,
+    ]
+    .into();
+    let deadline = Instant::now() + Duration::from_secs(45);
     let mut sequence = 0;
     while Instant::now() < deadline {
         assert!(
@@ -132,6 +310,12 @@ fn independently_built_server_exchanges_gameplay_messages() {
         );
         client.update();
         if client.world().get::<Connected>(link).is_some() {
+            let observed = client.world().resource::<Observed>();
+            if observed.states > 0 && !observed.career_ready {
+                practice_music(client.world_mut(), link);
+            }
+            let observed = client.world().resource::<Observed>();
+            let direction = observed.direction;
             sequence += 1;
             if let Some(mut sender) = client
                 .world_mut()
@@ -139,11 +323,12 @@ fn independently_built_server_exchanges_gameplay_messages() {
             {
                 sender.send::<MovementChannel>(MovementInput {
                     sequence,
-                    direction: [0.0, 0.0, -1.0],
-                    run: false,
+                    direction,
+                    run: true,
                 });
             }
-            if client.world().resource::<Observed>().climbed_ramp {
+            let observed = client.world().resource::<Observed>();
+            if observed.climbed_ramp && observed.career_ready {
                 return;
             }
         }
@@ -151,7 +336,8 @@ fn independently_built_server_exchanges_gameplay_messages() {
     }
     let observed = client.world().resource::<Observed>();
     panic!(
-        "client did not receive movement state from the separately built server: connected={}, sent={sequence}, states={}, last_position={:?}",
+        "standalone session incomplete at request {}: connected={}, sent={sequence}, states={}, last_position={:?}",
+        observed.request_id,
         client.world().get::<Connected>(link).is_some(),
         observed.states,
         observed.last_position

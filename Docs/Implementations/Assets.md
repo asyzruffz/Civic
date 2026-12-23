@@ -2,6 +2,18 @@
 
 [Implementation guides](README.md) · [Runtime](Runtime.md) · [UI library](UI.md) · [Content inventory](../Roadmap/ContentResources.md)
 
+## Gameplay data and quest scenes
+
+The [market root](../../Assets/Scenes/Locations/market.scn.ron) links [locations.market.quests](../../Assets/Scenes/Locations/Market/quests.scn.ron). This layer places the work sites and references individual character scenes for Lina, Ren, Noor and Tao. Mara, Alex and the market display use interaction points on their existing scenes. Edit placements in the scene editor. The interaction key joins each entity to the shared gameplay catalog.
+
+| Asset | Contents |
+| --- | --- |
+| [market.ron](../../Assets/Data/market.ron) | Location, contacts, dialogue, site instructions, time budget, XP thresholds and story bonus |
+| [professions.ron](../../Assets/Data/professions.ron) | Profession IDs, predecessors, requester keys, ordered work sites, placements, job briefs, responses, equipment and skills |
+| [stories.ron](../../Assets/Data/stories.ron) | Personal story IDs, goals, required handoffs, alternate paths and outcomes |
+
+The client and server load these files relative to `AssetRoot` through [GameDataPlugin](../../Codes/civic_game/src/data/mod.rs). The parsed definitions participate in session content agreement. A route contains two stops plus one per profession stage. Adjacent stops must differ. Each contact and site needs a unique key and a matching `InteractionPoint` in the active market. The server validates these references before spawning the character. The scene entity owns its `QuestAnchor` for its lifetime.
+
 ## Asset root
 
 The client, server, editor and UI showcase use [AssetRoot](../../Codes/civic_game/src/assets/mod.rs). Bevy loads paths such as `Images/Title.png` relative to the configured directory. Package the whole asset tree with its original capitalization.

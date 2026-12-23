@@ -56,81 +56,22 @@ pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
                     ..default()
                 })
                 .with_children(|list| {
-                    list.spawn(ui::text("Movement", assets.bold.clone(), 16.0, ui::INK));
-                    for action in Action::ALL {
-                        list.spawn(Node {
-                            width: percent(100),
-                            align_items: AlignItems::Center,
-                            column_gap: px(10),
-                            flex_shrink: 0.0,
-                            ..default()
-                        })
-                        .with_children(|row| {
-                            row.spawn((
-                                ui::text(action.label(), assets.medium.clone(), 14.0, ui::INK),
+                    for action in Action::REBINDABLE {
+                        let section = match action {
+                            Action::Forward => Some("Movement"),
+                            Action::Interact => Some("Interaction"),
+                            _ => None,
+                        };
+                        if let Some(title) = section {
+                            list.spawn((
+                                ui::text(title, assets.bold.clone(), 16.0, ui::INK),
                                 Node {
-                                    flex_grow: 1.0,
+                                    margin: UiRect::vertical(px(6)),
                                     ..default()
                                 },
                             ));
-                            row.spawn(ui::button(assets, "", ui::ButtonStyle::Secondary))
-                    .insert((
-                        Node {
-                            width: px(190),
-                            min_width: px(145),
-                            height: px(40),
-                            align_items: AlignItems::Center,
-                            justify_content: JustifyContent::Center,
-                            ..default()
-                        },
-                        BindingButton(action),
-                        TabIndex(0),
-                        observe(
-                            |event: On<Activate>,
-                             buttons: Query<&BindingButton>,
-                             mut state: ResMut<RebindState>| {
-                                if let Ok(button) = buttons.get(event.entity) {
-                                    state.pending = Some(button.0);
-                                    state.message = "Press a key, or Escape to cancel.".into();
-                                }
-                            },
-                        ),
-                    ));
-                            row.spawn(ui::button(assets, "Reset", ui::ButtonStyle::Secondary))
-                    .insert((
-                        Node {
-                            width: px(90),
-                            min_width: px(90),
-                            height: px(40),
-                            align_items: AlignItems::Center,
-                            justify_content: JustifyContent::Center,
-                            ..default()
-                        },
-                        ResetButton(action),
-                        TabIndex(0),
-                        observe(
-                            |event: On<Activate>,
-                             buttons: Query<&ResetButton>,
-                             mut bindings: ResMut<KeyBindings>,
-                             mut settings: ResMut<GameSettings>,
-                             storage: Res<SettingsStorage>,
-                             mut state: ResMut<RebindState>| {
-                                if let Ok(button) = buttons.get(event.entity) {
-                                    state.pending = None;
-                                    state.message = match bindings.reset(button.0) {
-                                        Ok(()) => save_message(
-                                            &storage,
-                                            &mut settings,
-                                            &bindings,
-                                            "Control reset.",
-                                        ),
-                                        Err(message) => message,
-                                    };
-                                }
-                            },
-                        ),
-                    ));
-                        });
+                        }
+                        binding_row(list, assets, action);
                     }
                 });
         });
@@ -195,6 +136,86 @@ pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
     });
 }
 
+fn binding_row(list: &mut ChildSpawnerCommands, assets: &UiAssets, action: Action) {
+    list.spawn(Node {
+        width: percent(100),
+        align_items: AlignItems::Center,
+        column_gap: px(10),
+        flex_shrink: 0.0,
+        ..default()
+    })
+    .with_children(|row| {
+        row.spawn((
+            ui::text(action.label(), assets.medium.clone(), 14.0, ui::INK),
+            Node {
+                flex_grow: 1.0,
+                ..default()
+            },
+        ));
+        row.spawn(ui::button(assets, "", ui::ButtonStyle::Secondary))
+            .insert((
+                Node {
+                    width: px(190),
+                    min_width: px(145),
+                    height: px(40),
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                BindingButton(action),
+                TabIndex(0),
+                observe(
+                    |event: On<Activate>,
+                     buttons: Query<&BindingButton>,
+                     bindings: Res<KeyBindings>,
+                     mut state: ResMut<RebindState>| {
+                        if let Ok(button) = buttons.get(event.entity) {
+                            state.pending = Some(button.0);
+                            state.message = format!(
+                                "Press a key, or {} to cancel.",
+                                bindings.label(Action::Back)
+                            );
+                        }
+                    },
+                ),
+            ));
+        row.spawn(ui::button(assets, "Reset", ui::ButtonStyle::Secondary))
+            .insert((
+                Node {
+                    width: px(90),
+                    min_width: px(90),
+                    height: px(40),
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                ResetButton(action),
+                TabIndex(0),
+                observe(
+                    |event: On<Activate>,
+                     buttons: Query<&ResetButton>,
+                     mut bindings: ResMut<KeyBindings>,
+                     mut settings: ResMut<GameSettings>,
+                     storage: Res<SettingsStorage>,
+                     mut state: ResMut<RebindState>| {
+                        if let Ok(button) = buttons.get(event.entity) {
+                            state.pending = None;
+                            state.message = match bindings.reset(button.0) {
+                                Ok(()) => save_message(
+                                    &storage,
+                                    &mut settings,
+                                    &bindings,
+                                    "Control reset.",
+                                ),
+                                Err(message) => message,
+                            };
+                        }
+                    },
+                ),
+            ));
+    });
+}
+
 fn save_message(
     storage: &SettingsStorage,
     settings: &mut GameSettings,
@@ -224,7 +245,7 @@ pub(super) fn capture(
         return;
     }
     let Some(action) = state.pending else { return };
-    if keys.just_pressed(KeyCode::Escape) {
+    if bindings.just_pressed(Action::Back, &keys) {
         state.pending = None;
         state.message = "Key change canceled.".into();
         return;
@@ -237,7 +258,12 @@ pub(super) fn capture(
             state.pending = None;
             state.message = save_message(&storage, &mut settings, &bindings, "Control saved.");
         }
-        Err(message) => state.message = format!("{message} Choose another key or press Escape."),
+        Err(message) => {
+            state.message = format!(
+                "{message} Choose another key or press {}.",
+                bindings.label(Action::Back)
+            )
+        }
     }
 }
 

@@ -2,6 +2,7 @@
 use bevy::prelude::*;
 use bevy::ui::UiSystems;
 
+pub mod career;
 mod foundation;
 mod gameplay;
 mod interaction;

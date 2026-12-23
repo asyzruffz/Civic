@@ -4,7 +4,7 @@ use bevy::prelude::*;
 pub(super) struct InteractionPanel;
 
 #[derive(Resource, Default)]
-pub(super) struct PendingInteraction(pub(super) Option<u64>);
+pub(crate) struct PendingInteraction(pub(crate) Option<u64>);
 
 #[derive(Component)]
 pub(super) struct DialoguePages {

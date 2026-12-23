@@ -2,7 +2,7 @@
 
 use crate::{
     flow::Screen,
-    input::{GameplayInputBlocked, InputBlocker},
+    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
     settings::SettingsMenu,
 };
 use bevy::prelude::*;
@@ -12,6 +12,7 @@ use super::*;
 
 pub(super) fn toggle(
     keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<KeyBindings>,
     screen: Res<State<Screen>>,
     settings: Res<SettingsMenu>,
     mut menu: ResMut<PauseMenu>,
@@ -20,8 +21,9 @@ pub(super) fn toggle(
     if !screen.get().is_gameplay() {
         menu.open = false;
     } else if !settings.open
+        && !blocked.contains(InputBlocker::Career)
         && !blocked.contains(InputBlocker::Console)
-        && keys.just_pressed(KeyCode::Escape)
+        && bindings.just_pressed(Action::Back, &keys)
     {
         menu.open = !menu.open;
     }

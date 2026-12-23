@@ -1,6 +1,6 @@
 use crate::{
     flow::Screen,
-    input::{GameplayInputBlocked, InputBlocker},
+    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
 };
 use bevy::prelude::*;
 use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
@@ -29,6 +29,7 @@ pub(super) fn advance_dialogue(
     mut commands: Commands,
     parents: Query<&ChildOf>,
     panels: Query<(), With<InteractionPanel>>,
+    visits: Query<&crate::career::OpenVisit>,
     mut dialogues: Query<(&mut CharacterDialogue, &mut DialoguePages)>,
 ) {
     let Ok((mut dialogue, mut pages)) = dialogues.get_mut(event.entity) else {
@@ -39,6 +40,9 @@ pub(super) fn advance_dialogue(
         dialogue.message.clone_from(message);
     } else if let Ok(parent) = parents.get(event.entity) {
         if panels.contains(parent.parent()) {
+            if let Ok(visit) = visits.get(parent.parent()) {
+                commands.trigger(visit.clone());
+            }
             commands.entity(parent.parent()).despawn();
         }
     }
@@ -62,6 +66,7 @@ pub(super) fn skip_dialogue(
 
 pub(super) fn keyboard_continue(
     keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<KeyBindings>,
     blocked: Res<GameplayInputBlocked>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     focus: Res<bevy::input_focus::InputFocus>,
@@ -73,8 +78,9 @@ pub(super) fn keyboard_continue(
         || blocked.contains(InputBlocker::Console)
         || blocked.contains(InputBlocker::Settings)
         || !windows.single().is_ok_and(|window| window.focused)
-        || !keys.just_pressed(KeyCode::Space)
-        || focus.get().is_some_and(|entity| buttons.contains(entity))
+        || !bindings.just_pressed(Action::Continue, &keys)
+        || (keys.any_just_pressed([KeyCode::Space, KeyCode::Enter])
+            && focus.get().is_some_and(|entity| buttons.contains(entity)))
     {
         return;
     }

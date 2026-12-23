@@ -4,6 +4,8 @@ use civic_game::{
     SceneInstance, ScenePose, SceneRequest, select_scene_spawn,
 };
 
+use crate::career::check_locations;
+
 #[derive(Resource, Default)]
 pub enum SessionSceneStatus {
     #[default]
@@ -52,6 +54,12 @@ pub(crate) fn activate_venue(world: &mut World) {
         return;
     }
     if world.get::<SceneInstance>(root).is_none() {
+        return;
+    }
+    if let Err(message) = check_locations(world) {
+        eprintln!("Session scene failed: {message}");
+        *world.resource_mut::<SessionSceneStatus>() = SessionSceneStatus::Failed(message);
+        world.write_message(AppExit::error());
         return;
     }
     let radius = world.resource::<CharacterCollision>().clearance_radius;

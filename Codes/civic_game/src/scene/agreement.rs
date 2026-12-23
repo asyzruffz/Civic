@@ -6,6 +6,8 @@ use super::{
 use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
 use std::collections::{BTreeMap, HashMap};
 
+use crate::{GameData, data::DataError};
+
 #[derive(Resource, Default, Debug)]
 pub enum SceneContent {
     #[default]
@@ -51,6 +53,9 @@ pub(super) fn fingerprint(world: &mut World) {
     }
     let mut handles = std::mem::take(&mut world.resource_mut::<CatalogHandles>().handles);
     let result = (|| -> Result<Option<CompiledContent>, String> {
+        if let Some(error) = world.get_resource::<DataError>() {
+            return Err(error.0.clone());
+        }
         let server = world.resource::<AssetServer>();
         let assets = world.resource::<Assets<DynamicWorld>>();
         let schema = world.resource::<SceneSchema>();
@@ -78,6 +83,9 @@ pub(super) fn fingerprint(world: &mut World) {
         let compiled = super::compile_scene_generators(&documents)?;
         let mut hasher = blake3::Hasher::new();
         hasher.update(b"civic-shared-scene-catalog-v1\0");
+        if let Some(data) = world.get_resource::<GameData>() {
+            hasher.update(ron::to_string(data).map_err(|e| e.to_string())?.as_bytes());
+        }
         for (key, mut doc) in docs {
             if let Some(mut generator) = doc.world.get_mut::<SceneGenerator>(doc.metadata) {
                 generator.candidates.sort_by(|a, b| a.key.cmp(&b.key));

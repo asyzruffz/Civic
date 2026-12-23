@@ -8,5 +8,7 @@ bevy = { workspace = true, features = ["std"] }
 lightyear = { workspace = true, features = ["std"] }
 serde.workspace = true
 
+civic_game = { path = "../civic_game" }
+
 [lints]
 workspace = true
