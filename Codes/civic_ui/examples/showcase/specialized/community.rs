@@ -1,109 +1,96 @@
-use super::layout::{label, panel, row};
+use super::layout::{
+    action, actions_row, heading, muted, primary_action, row, screen_row, section, text,
+};
 use bevy::prelude::*;
 use civic_ui::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
 
 pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
-    parent.spawn(panel(server)).with_children(|roster| {
-        label(
-            roster,
-            assets,
-            server,
-            Icon::Company,
-            "Alder Sound Cooperative",
-        );
-        roster.spawn(row()).with_children(|crew| {
-            for (name, ready) in [("Mara", true), ("Jun", true), ("Leo", false)] {
-                crew.spawn((
-                    Surface::Member.image(server),
-                    Node {
-                        width: px(76),
-                        height: px(80),
-                        ..row()
-                    },
-                ))
-                .with_children(|member| {
-                    member.spawn(ui::text(name, assets.bold.clone(), 15., ui::INK));
-                    if ready {
-                        member.spawn((
-                            Surface::Ready.image(server),
-                            Node {
-                                position_type: PositionType::Absolute,
-                                width: px(30),
-                                height: px(30),
-                                right: px(0),
-                                bottom: px(0),
-                                ..default()
-                            },
+    parent.spawn(screen_row()).with_children(|screen| {
+        screen.spawn(section(server, 510.)).with_children(|roster| {
+            heading(
+                roster,
+                assets,
+                server,
+                Icon::Company,
+                "Alder Sound Cooperative",
+            );
+            muted(roster, assets, "CONTRACT PLANNING  /  PLAY THE MARKET");
+            text(
+                roster,
+                assets,
+                "Provisional claim: assemble the crew before confirmation.",
+            );
+            roster.spawn(row()).with_children(|crew| {
+                for (name, role, ready) in [
+                    ("Mara", "Musician", true),
+                    ("Jun", "Support", true),
+                    ("Leo", "Sound", false),
+                ] {
+                    crew.spawn(Node {
+                        width: px(120),
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::Center,
+                        row_gap: px(4),
+                        ..default()
+                    })
+                    .with_children(|member| {
+                        member
+                            .spawn((
+                                Surface::Member.image(server),
+                                Node {
+                                    width: px(76),
+                                    height: px(80),
+                                    align_items: AlignItems::Center,
+                                    justify_content: JustifyContent::Center,
+                                    ..default()
+                                },
+                            ))
+                            .with_children(|disc| {
+                                disc.spawn(ui::text(name, assets.bold.clone(), 15., ui::INK));
+                                if ready {
+                                    disc.spawn((
+                                        Surface::Ready.image(server),
+                                        Node {
+                                            position_type: PositionType::Absolute,
+                                            width: px(30),
+                                            height: px(30),
+                                            right: px(0),
+                                            bottom: px(0),
+                                            ..default()
+                                        },
+                                    ));
+                                }
+                            });
+                        member.spawn(ui::text(role, assets.medium.clone(), 14., ui::INK));
+                        member.spawn(ui::text(
+                            if ready { "Accepted" } else { "Invited" },
+                            assets.regular.clone(),
+                            12.,
+                            ui::MUTED,
                         ));
-                    }
-                });
-            }
-        });
-        label(
-            roster,
-            assets,
-            server,
-            Icon::Party,
-            "Market crew · 2 of 3 ready",
-        );
-        roster
-            .spawn((
-                Surface::Message.image(server),
-                Node {
-                    max_width: percent(100),
-                    padding: UiRect {
-                        left: px(30),
-                        right: px(30),
-                        top: px(24),
-                        bottom: px(34),
-                    },
-                    ..default()
-                },
-            ))
-            .with_children(|message| {
-                label(
-                    message,
-                    assets,
-                    server,
-                    Icon::Chat,
-                    "Jun   Can we swap kits for the sound check?",
-                );
+                    });
+                }
             });
+            muted(roster, assets, "Each player accepts their own role.");
+        });
+        screen.spawn(section(server, 340.)).with_children(|detail| {
+            heading(detail, assets, server, Icon::Party, "Crew status");
+            text(detail, assets, "2 of 3 roles accepted.");
+            text(
+                detail,
+                assets,
+                "The claim and provisional holds expire if the crew is not assembled in time.",
+            );
+            heading(detail, assets, server, Icon::Chat, "Latest message");
+            text(
+                detail,
+                assets,
+                "Jun: Can we swap kits before the sound check?",
+            );
+            detail.spawn(actions_row()).with_children(|actions| {
+                action(actions, assets, "View roster");
+                primary_action(actions, assets, "Open chat");
+            });
+        });
     });
-    parent.spawn(row()).with_children(|trade| {
-        trade.spawn(ui::text("Utility kit", assets.medium.clone(), 15., ui::INK));
-        trade
-            .spawn((
-                Surface::Slot.image(server),
-                Node {
-                    width: px(78),
-                    height: px(79.5),
-                    ..row()
-                },
-            ))
-            .with_child(Icon::Tools.image(server, 32.));
-        trade.spawn(Icon::Trade.image(server, 28.));
-        trade
-            .spawn((
-                Surface::Slot.image(server),
-                Node {
-                    width: px(78),
-                    height: px(79.5),
-                    ..row()
-                },
-            ))
-            .with_child(Icon::Microphone.image(server, 32.));
-        trade.spawn(ui::text(
-            "Recording kit",
-            assets.medium.clone(),
-            15.,
-            ui::INK,
-        ));
-    });
-    parent.spawn(ui::text(
-        "Trade with Jun · Awaiting confirmation",
-        assets.semibold.clone(),
-        15.,
-        ui::INK,
-    ));
 }

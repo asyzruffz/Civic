@@ -10,7 +10,6 @@ use bevy::{input_focus::tab_navigation::TabGroup, prelude::*, ui_widgets::Scroll
 use civic_ui::{self as ui, UiAssets};
 
 pub use pagination::sync_showcase_page;
-pub use specialized::sync_gallery;
 
 #[derive(Component)]
 pub struct DemoModal;
@@ -71,6 +70,7 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
         .with_children(|root| {
             root.spawn((
                 ScrollArea,
+                pagination::ShowcaseViewport,
                 Node {
                     width: percent(100),
                     flex_grow: 1.0,
@@ -146,21 +146,23 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
                             });
                         });
                     });
-                stage
-                    .spawn((
-                        pagination::ShowcasePage(1),
-                        Node {
-                            display: Display::None,
-                            width: percent(100),
-                            max_width: px(1000),
-                            flex_shrink: 0.0,
-                            flex_direction: FlexDirection::Column,
-                            align_items: AlignItems::Center,
-                            row_gap: px(18),
-                            ..default()
-                        },
-                    ))
-                    .with_children(|page| specialized::spawn(page, &assets, &server));
+                for index in 1..pagination::PAGE_COUNT {
+                    stage
+                        .spawn((
+                            pagination::ShowcasePage(index),
+                            Node {
+                                display: Display::None,
+                                width: percent(100),
+                                max_width: px(1100),
+                                flex_shrink: 0.0,
+                                flex_direction: FlexDirection::Column,
+                                align_items: AlignItems::Center,
+                                row_gap: px(18),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|page| specialized::spawn(page, &assets, &server, index));
+                }
             });
             pagination::spawn_footer(root, &assets);
             root.spawn((

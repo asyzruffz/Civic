@@ -1,84 +1,94 @@
-use super::layout::{label, panel, row};
+use super::layout::{heading, muted, screen_row, section, text};
 use bevy::prelude::*;
 use civic_ui::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
 
 pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
-    parent.spawn(row()).with_children(|hud| {
-        for (icon, value) in [(Icon::Map, "Alder Market"), (Icon::Clock, "Friday  14:30")] {
-            hud.spawn((
-                Surface::Hud.image(server),
+    parent.spawn(screen_row()).with_children(|screen| {
+        screen.spawn(section(server, 565.)).with_children(|map| {
+            heading(map, assets, server, Icon::Map, "Alder Market");
+            muted(map, assets, "DISTRICT MAP   /   FRIDAY 14:30");
+            map.spawn((
+                ui::surface(assets.inset.clone(), 20.),
                 Node {
-                    width: px(208),
-                    height: px(66),
-                    padding: UiRect::bottom(px(6)),
-                    ..row()
+                    width: percent(100),
+                    height: px(250),
+                    position_type: PositionType::Relative,
+                    ..default()
                 },
             ))
-            .with_children(|rail| label(rail, assets, server, icon, value));
-        }
-    });
-    parent.spawn(panel(server)).with_children(|job| {
-        job.spawn((
-            Surface::Marker.image(server),
-            Node {
-                width: px(64),
-                height: px(80),
-                padding: UiRect::bottom(px(20)),
-                ..row()
-            },
-        ))
-        .with_child(Icon::Market.image(server, 24.));
-        label(job, assets, server, Icon::Offer, "Ready the arcade");
-        label(
-            job,
-            assets,
-            server,
-            Icon::Objective,
-            "Inspect the courtyard and confirm vendor access.",
-        );
-        job.spawn(row()).with_children(|meta| {
-            label(meta, assets, server, Icon::Deadline, "Today by 17:00");
-            meta.spawn((
-                Surface::Reward.image(server),
-                Node {
-                    width: px(54),
-                    height: px(66),
-                    padding: UiRect::bottom(px(15)),
-                    ..row()
-                },
-            ))
-            .with_child(Icon::Reward.image(server, 22.));
-            meta.spawn(ui::text(
-                "Firefighter XP",
-                assets.semibold.clone(),
-                16.,
-                ui::INK,
-            ));
-        });
-    });
-    parent
-        .spawn((
-            Surface::Journal.image(server),
-            Node {
-                width: percent(100),
-                max_width: px(536),
-                min_height: px(76),
-                padding: UiRect {
-                    left: px(60),
-                    right: px(44),
-                    top: px(22),
-                    bottom: px(26),
-                },
-                ..row()
-            },
-        ))
-        .with_children(|entry| {
-            label(
-                entry,
+            .with_children(|area| {
+                // The light streets give the location markers a spatial context.
+                for (left, top, width, height) in [
+                    (5., 42., 90., 12.),
+                    (32., 8., 12., 84.),
+                    (70., 8., 10., 40.),
+                ] {
+                    area.spawn((
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: percent(left),
+                            top: percent(top),
+                            width: percent(width),
+                            height: percent(height),
+                            border_radius: BorderRadius::all(px(8)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(0.83, 0.79, 0.72, 0.65)),
+                    ));
+                }
+                for (icon, name, left, top) in [
+                    (Icon::Market, "Arcade", 22., 12.),
+                    (Icon::Offer, "Job board", 65., 38.),
+                    (Icon::Journal, "Library", 25., 62.),
+                ] {
+                    area.spawn(Node {
+                        position_type: PositionType::Absolute,
+                        left: percent(left),
+                        top: percent(top),
+                        align_items: AlignItems::Center,
+                        flex_direction: FlexDirection::Column,
+                        ..default()
+                    })
+                    .with_children(|point| {
+                        point
+                            .spawn((
+                                Surface::Marker.image(server),
+                                Node {
+                                    width: px(52),
+                                    height: px(65),
+                                    padding: UiRect::bottom(px(16)),
+                                    align_items: AlignItems::Center,
+                                    justify_content: JustifyContent::Center,
+                                    ..default()
+                                },
+                            ))
+                            .with_child(icon.image(server, 20.));
+                        point.spawn(ui::text(name, assets.semibold.clone(), 13., ui::INK));
+                    });
+                }
+            });
+            muted(
+                map,
                 assets,
-                server,
-                Icon::Journal,
-                "The route plan is ready for review.",
-            )
+                "MAP KEY: MARKET   /   OFFERS   /   PUBLIC SERVICES",
+            );
         });
+        screen.spawn(section(server, 310.)).with_children(|detail| {
+            heading(detail, assets, server, Icon::Market, "Market arcade");
+            muted(detail, assets, "SELECTED LOCATION");
+            text(detail, assets, "Arcade access under review.");
+            text(
+                detail,
+                assets,
+                "The vendor lane is open. The courtyard can host a smaller programme.",
+            );
+            heading(detail, assets, server, Icon::Deadline, "Next review");
+            text(detail, assets, "Friday 17:00");
+            muted(
+                detail,
+                assets,
+                "World time continues while the map is open.",
+            );
+        });
+    });
 }

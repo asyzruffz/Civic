@@ -38,7 +38,7 @@ Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset
 
 ## Gameplay artwork
 
-On showcase page two, choose Dialogue, Loadout & careers, District & jobs, or Community. The [example modules](../../Codes/civic_ui/examples/showcase/specialized/) compose the artwork with live Inter text and sample data from the [Alder Market scenario](../Design/Scenarios/MarketDay.md). Game code owns decisions, inventories, deadlines and transactions.
+The showcase pagination opens dedicated pages for dialogue, inventory and loadout, careers and skills, district and map, jobs and journal, company and party, and trade. The screen mockups use sample data. Their buttons show enabled states without applying game actions, while dialogue controls advance through named lines and narration. The district map is illustrative. Job times and rewards are example offer terms. The showcase wraps panels and scrolls when the window is too small to show a full page. The [example modules](../../Codes/civic_ui/examples/showcase/specialized/) compose the artwork with live Inter text and sample data from the [Alder Market scenario](../Design/Scenarios/MarketDay.md). Game code owns decisions, inventories, deadlines and transactions.
 
 ### Conversation and narration
 

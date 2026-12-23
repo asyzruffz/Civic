@@ -26,11 +26,7 @@ fn main() {
         .add_systems(Startup, showcase::setup)
         .add_systems(
             Update,
-            (
-                showcase::sync_showcase,
-                showcase::sync_showcase_page,
-                showcase::sync_gallery,
-            ),
+            (showcase::sync_showcase, showcase::sync_showcase_page),
         )
         .run();
 }
