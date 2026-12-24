@@ -1,26 +1,60 @@
 # Gameplay console
 
-[Implementation guides](README.md) · [Runtime](Runtime.md)
+[Implementation guides](README.md) · [Game controls](Runtime.md#sandbox-and-controls) · [Shared scene assets](Assets.md#shared-scene-assets)
 
-During gameplay, use Toggle console to open or close the console. Type a command and use Submit command. The default keys are Backquote and Enter. The console sends each command to the server and displays its response. The output grows to fit the response within the window and scrolls when it exceeds the available height. It blocks movement and camera input while open; the server continues running. Pause / Back closes the console. Server tuning lasts for the current game session; it is not saved.
+Use the console during play to inspect server settings, tune locomotion and try scene placements. Changes last until the session ends. Save permanent changes to a location in the [scene editor](Assets.md#scene-editor).
+
+## Open the console
+
+1. Press **Backquote** in the sandbox. The console takes keyboard focus and blocks local movement and camera input. The server clock continues to run.
+2. Type `status` and press **Enter** or **Numpad Enter**. The response shows the debug switch and each setting's current value. Long responses scroll within the available window height.
+3. If the response says `Debug: off`, enter `debug civic` before changing settings or editing scenes. Debug builds start with the switch on and release builds start with it off.
+4. Press **Backquote** or **Escape** to close the console and return to play.
+
+| Command | Purpose |
+| --- | --- |
+| `help` | List the commands and settings registered by this server. |
+| `status` | Inspect debug mode and the four tuning values. |
+| `debug civic` | Toggle debug mode for the session. Check the current state before toggling. |
+| `reset` | Restore movement and animation defaults. Requires debug mode. |
+
+## Movement and animation
+
+With debug mode on, enter `set <name> <value>`. Each value must be a finite number from 0.1 through 30. All four settings use world units per second.
+
+| Setting | Default | What it controls |
+| --- | ---: | --- |
+| `walk.speed` | 3.5 | How fast the character walks on clear ground. |
+| `run.speed` | 6.0 | How fast the character runs on clear ground. |
+| `walk.reference` | 2.0 | The speed at which the walk clip plays at its recorded rate. |
+| `run.reference` | 6.0 | The speed at which the run clip plays at its recorded rate. |
+
+The client divides actual speed after collision handling by the clip's reference speed. A character walking at 3.5 units per second with a reference of 2.0 plays the walk cycle at 1.75×. When the character comes to a stop, the client selects idle.
+
+To check foot contact, enter `set walk.reference 3.5`, close the console and walk on level ground. At full walking speed the clip now plays at 1×. Raise the reference to slow the cycle or lower it to speed up the cycle. Playback adjusts in place. Use `reset` to return all four settings to their defaults.
+
+## Live scene edits
+
+A **slot** names a placement in the running world. A **key** identifies a scene in the project's catalog. A **ticket** identifies one request to change that world. Every `scene` command requires debug mode.
 
 | Command | Effect |
 | --- | --- |
-| `help` | List commands. |
-| `status` | Display debug mode and current tuning values. |
-| `debug civic` | Toggle debug mode. Debug builds start with it on; release builds start with it off. |
-| `set walk.speed 3.5` | Set walking speed in world units per second. Requires debug mode. |
-| `set run.speed 6` | Set running speed in world units per second. Requires debug mode. |
-| `set walk.reference 2.0` | Set the world speed at which the walk clip plays at its original rate. Requires debug mode. |
-| `set run.reference 6` | Set the world speed at which the run clip plays at its original rate. Requires debug mode. |
-| `reset` | Restore movement and animation values to defaults. Requires debug mode. |
-| `scene add <slot> <key> <x> <y> <z> [seed]` | Queue a scene placement. Requires debug mode. |
-| `scene replace <slot> <key> <x> <y> <z> [seed]` | Queue a replacement for a scene slot. Requires debug mode. |
-| `scene remove <slot>` | Queue removal of a scene slot. Requires debug mode. |
-| `scene cancel <ticket>` / `scene status <ticket>` | Cancel a pending scene edit or inspect its status. Requires debug mode. |
+| `scene add <slot> <key> <x> <y> <z> [seed]` | Queue a placement in an empty slot. |
+| `scene replace <slot> <key> <x> <y> <z> [seed]` | Queue a replacement for an occupied slot. The current placement stays active until the replacement succeeds. |
+| `scene remove <slot>` | Queue removal of the active placement. |
+| `scene status <ticket>` | Inspect a request. Its state can be `Pending`, `Applied`, `Cancelled` or `Failed` with a reason. |
+| `scene cancel <ticket>` | Ask the server to cancel a pending placement. The cancellation receives its own ticket. |
 
-Replace the example values to tune. Each setting accepts a finite value from 0.1 to 30. Playback rate is actual resolved speed divided by the selected clip's reference speed; adjust reference speeds by watching foot contact, because the defaults are starting values and the source clips have not been calibrated for a particular ground scale. At a wall, zero velocity selects idle. Changing values does not restart an already playing clip.
+Use letters, digits, dots, hyphens or underscores for the slot. Supply finite XYZ coordinates. The optional unsigned integer seed overrides the root scene's generation seed for this instance.
 
-Debug mode is a server-side session switch for development and player experimentation, not an authorization or anti-cheat mechanism. The server validates tuning values and returns animation reference values to the client for presentation.
+### Try a stall in Alder Market
 
-The server console registry dispatches registered commands. Feature modules register their commands, settings, defaults, and resource accessors; the shared `set`, `status`, and `reset` commands use those accessors to operate on authoritative values. The scene module registers and handles `scene` commands with its plugin. The console provides dispatch and console-wide commands.
+Enter `scene add event-stall props.stall 0 0 28 123`. If the server replies `Scene edit 1 queued.`, enter `scene status 1`. Use the number in your own reply if it differs.
+
+When the ticket reads `Applied`, look for the stall. Enter `scene remove event-stall` and check the new ticket to confirm removal. If a placement fails, check the scene key, the slot's current state and the space available around the coordinates. The server checks for overlap with existing solids and characters before activation.
+
+## Command ownership
+
+The [client console](../../Codes/civic_client/src/console/) sends commands as session requests and displays server replies. The [server registry](../../Codes/civic_server/src/console/) dispatches them. Movement and animation register settings, defaults and accessors. The [scene feature](../../Codes/civic_server/src/scene/console_command.rs) owns the syntax and behavior of `scene`.
+
+Debug mode is a session switch for experimentation. The server validates values and returns both animation reference speeds to the client with the command result.

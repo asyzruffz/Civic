@@ -1,103 +1,160 @@
 # Game runtime
 
-[Implementation guides](README.md) · [Architecture](../Design/GameArchitecture.md) · [Assets](Assets.md)
+[Implementation guides](README.md) · [Project configuration](Assets.md#asset-root) · [Gameplay console](Debug-console.md) · [Rust architecture](RustRationale.md)
 
-From the repository root, run:
+A session begins when you choose **Play** and ends when you return to the title or quit. Each session creates a character, starts a local server and loads the selected project's starting scene. Career progress, quest history and live changes to the world belong to that session. Your control settings persist across sessions.
+
+## Launch and packaging
+
+From the repository root, build the server first and then run the client.
 
 ```sh
 cargo build --manifest-path Codes/Cargo.toml -p civic_headless
 cargo run --manifest-path Codes/Cargo.toml -p civic
 ```
 
-The Rust 2024 workspace uses Bevy and Lightyear. `civic` composes the client and UI plugins and starts the `civic_headless` executable from the same directory for each session. Build both executables for the selected profile and keep them together when distributing the game. The client uses the [configured asset root](Assets.md#asset-root) and a 1440 × 900 window with a 960 × 640 minimum. The package version is passed to the client plugin.
+Choose **Play** to enter the selected project. For a first visit to Alder Market, follow the [Student placement walkthrough](#complete-the-first-placement).
 
-To check interoperability with independently selected Cargo features, build the server separately and run the standalone client test (PowerShell):
+For distribution, build both executables with the same Cargo profile.
 
-```powershell
-cargo build --manifest-path Codes/Cargo.toml -p civic_headless
-cargo test --manifest-path Codes/Cargo.toml -p civic_client --test standalone_server -- --ignored
+```sh
+cargo build --manifest-path Codes/Cargo.toml --release -p civic_headless
+cargo build --manifest-path Codes/Cargo.toml --release -p civic
 ```
+
+Place `civic` and `civic_headless` in the same directory. Supply the project through [`civic.ron` or the adjacent `Assets` folder](Assets.md#asset-root). The client launches its own server. The window opens at 1440 × 900 and supports sizes down to 960 × 640.
 
 ## Application flow
 
-The title screen displays the configured title image, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings opens a shared modal with General, Control, Graphics, Visual, and Audio tabs. Back or the Pause / Back key closes it and restores focus to the opening menu. Quit exits. Game metadata is in `civic_client/src/app_info.rs`.
+| Screen | What happens |
+| --- | --- |
+| **Title** | The title image comes from the project. The executable supplies the package version. **About** shows the [application details](../../Codes/civic_client/src/app_info.rs) and opens website, support, privacy and terms links in the default browser. **Quit** exits. |
+| **Loading** | The client waits for the presentation assets, a ready server and a matching scene. If loading fails, read the message and choose **Retry** or **Back**. |
+| **Sandbox** | You can move, talk, take assignments and follow quest markers. The server checks interactions against your character's position. |
+| **Pause** | **Resume** returns to play. **Settings** opens over the menu. **Return to Menu** ends the session and stops the server. **Quit** exits the application. |
 
-The Control tab lists movement, interaction, careers and dialogue actions. Select a binding and press its replacement. The current Pause / Back key cancels capture. Tab navigates controls. Enter and Space activate focused buttons. The console uses Enter or Numpad Enter to submit commands. Each action has a Reset button. Reset all restores every default, including both Shift keys for running. Conflicting keys are rejected. Changes apply immediately and save to `settings.json` beside the executable. If saving fails, the change remains active for the session. Existing movement bindings take precedence when initializing new shortcuts.
-
-The executable calls `ClientAssets::install` after configuring Bevy. The client asset plugin initializes these handles for other hosts and tracks `AssetStatus` for the UI, title, character and animations, including recursive dependencies. The loading screen waits for assets and server state, shows a failure message, and offers Retry and Back. The client starts the server with a per-session key and connects over loopback. Returning to the title closes the session and stops the server. The project manifest and character definition supply paths, indices, skeleton root and scale. The client catalog owns handles to the character scene, animation clips and graph. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
+**The server clock keeps running while a menu or the console is open.** If a job reaches its deadline, the server settles it using the work already completed.
 
 ## Sandbox and controls
 
-Each Play session starts a fresh character in a lit 76 × 76 market area. Paving, shopfronts, vendor stalls, trees, benches, and lamps frame a central walkway leading to a raised landing and ramp. An inner sidewalk connects the courtyard to building entrances; paths between buildings join the outer sidewalk and the perimeter road's crossings. Parked cars line the road. The ground layout combines roads, paving, and tiles into non-overlapping surfaces with a cutout for the ramp. Building and vehicle footprints, solid props, and landing rails constrain movement. Buildings obstructing the controlled camera become translucent until the view clears. On leaving, scene roots and descendants are despawned, terrain and obstacles are cleared, the area resets, and focus is cleared.
+The default controls apply to every project. The starting location, people, routes and scenery depend on the selected project.
 
 | Default input | Action |
 | --- | --- |
-| WASD | Walk relative to the camera's horizontal view; configurable in Control settings. |
-| Shift + WASD | Run; configurable in Control settings. |
-| Middle-mouse drag | Rotate the elevated camera horizontally around the character. |
-| E | Interact with a nearby person, display or job board. Configurable in Control settings. |
-| Space | Continue dialogue. |
-| C | View your current profession, browse career paths and switch between unlocked professions. |
-| K | Review skills, train them and manage the three toolkit slots between assignments. |
-| J | Review your next stop, results, history and personal quests. |
-| Escape | Pause or return from the current screen. |
-| Backquote | Open or close the [gameplay console](Debug-console.md). |
-| Enter or Numpad Enter | Submit a console command. |
+| **W A S D** | Walk relative to the camera's horizontal view. |
+| **Left Shift** or **Right Shift** while moving | Run. |
+| Middle-mouse drag | Orbit the camera horizontally around your character. |
+| **E** | Interact with the nearest person, object or board in range. You can also click an in-range marker. |
+| **Space** | Continue a conversation. |
+| **C** | Open **Career** to inspect paths or switch professions between jobs. |
+| **K** | Open **Skills** to review, equip or train skills. |
+| **J** | Open **Journal** to see your objective, reports, history and personal quests. |
+| **Escape** | Go back, close the active panel or open the pause menu. |
+| **Backquote** | Toggle the [gameplay console](Debug-console.md). |
+| **Enter** or **Numpad Enter** | Submit a console command. |
 
-The gameplay menu contains Resume, Settings, Return to Menu, and Quit. Settings opens the shared modal over the menu; closing it returns to the menu. The menu blocks local gameplay input while the server continues running. The settings modal and console also block movement and camera input while open. Losing window focus or interacting with UI also suppresses gameplay input.
+The pause menu, settings and console block movement and camera controls. The client also suppresses gameplay input when the window loses focus or the pointer is interacting with the UI.
+
+### Personal controls
+
+Open **Settings** from the title or pause menu. The dialog has General, Control, Graphics, Visual and Audio tabs. Choose **Control**, select an action and press a replacement key. **Pause / Back** cancels capture. The client rejects reserved keys and conflicts.
+
+Use **Reset** for one action or **Reset all** for the complete default set, including both Shift keys. Changes take effect immediately. If writing `settings.json` fails, you can keep using the new bindings for the session.
+
+Use **Tab** to move between controls and **Enter** or **Space** to activate a focused button. Closing Settings returns focus to the menu that opened it.
 
 ## Careers at Alder Market
 
-Choose **Play** and follow the marker to **Mara**. Use Interact or click the marker in range. Continue the conversation, select the Student placement, review your kit and accept **Welcome day**. You can review skills before accepting and return to the same offer. Skipping the conversation returns you to the street.
+Alder Market is the bundled project. Its 76 × 76 courtyard connects the central walkway, stalls and raised stage to the surrounding shops, sidewalks and road crossings. Follow the marker for your next destination and distance. If a building blocks the camera, it becomes translucent until the view clears.
 
-1. Walk to the market display and interact. Choose a response that fits the request.
-2. Follow the marker to the welcome desk by the east stalls. Inspect or anticipate the next cue and respond.
-3. Return to Mara and hand in the result. You can also turn in unfinished work early.
+### Complete the first placement
 
-**Career**, **Skills** and **Journal** open separate views. The journal shows your objective and results. On-site actions open beside the world. The marker shows the next destination and distance. The notice board between the benches lists work and marks the resident to speak with. Each resident offers placements and repeat work directly. Progress belongs to the Play session.
+1. Follow the marker to **Mara**. Press **E** and continue to the end of the conversation. **Skip** returns you to the street.
+2. Choose the Student placement **Welcome day at the learning hub**. Review the kit and accept. **Review skills** lets you inspect your toolkit and return to the offer.
+3. At the **market display**, interact and match the request to a response. If visitors cannot hear the welcome time, choose **Announce time**.
+4. At the **welcome desk** by the east stalls, inspect the next cue or predict the change. Match the request.
+5. Return to Mara and hand in your work. Matching both requests earns a **Full** result, a Learning Portfolio and 30 career XP.
 
-Student occupies the **Foundation** tier of the career path. A Full result on Welcome day delivers a Learning Portfolio and earns the 30 shared XP needed to try any of the six Stage 1 professions. A placement requires a Full result to unlock the profession. The Career panel shows Student alone on Foundation. Higher tiers show anonymous locked cards. Placements describe the request, and completing one reveals its profession, connections and skills. Stage 2 needs 110 XP and Stage 3 needs 230 XP. One unlocked predecessor qualifies the route. Use **Switch** between jobs or accept work in another unlocked profession.
+The notice board between the benches lists available assignments. Select one to mark the requester. Speak to that resident to accept the job. Work actions appear beside the world when you reach a stop. You can return to the requester early to hand in an unfinished job.
 
-Each of the [24 professions](../Design/Professions/Index.md) has a supervised placement and a repeatable solo offer. A job allows five minutes and a limited number of work turns. Inspection and responses each cost two turns. Predicting a change takes three turns and combines both steps on a match. A miss reveals the cue for a second attempt. The loan kit allows one spare turn on the inspection route. The compact kit trades that turn for higher pay. Polish adds a bonus to a Full result. Return to the requester after the last objective or when turns run out. The deadline automatically settles the earned result. At least half the objectives earns Partial. Deferred can give five learning XP for the first inspection in a profession.
+### Manage time and turns
 
-Full results award credits, reputation, shared XP and profession practice. At 10 and 30 practice, Skilled and Expert each unlock a skill. Master unlocks a longer work budget at 60 practice. **Skills** shows the collection, compatible targets and three shared slots. Each equipped skill can be used once per compatible assignment. Train a learned skill to rank II for 60 credits after earning 10 more practice beyond its unlock. Rank II costs zero turns.
+Each Alder Market assignment has a five-minute deadline and a turn budget. The opening cue is visible. A correct response moves you to the next stop.
 
-For a transfer example, complete the Musician placement and play the market once. Speak to Alex, choose **Rehearse a duet after a cast change**, equip **Read the Room** in Review skills, and start the placement. Match the opening cue, then use the skill to reveal the partner's next cue in one turn. The spare turn makes room for Polish. Clerk's **Organize Requests** reveals the second cue after a match at the first stop.
+| Action | Turns | Result |
+| --- | ---: | --- |
+| Inspect | 2 | Reveal the current hidden cue. |
+| Respond | 2 | Match the cue or spend the turns and try again. |
+| Anticipate | 3 | Predict the next cue. A match saves one turn compared with inspecting and responding. A miss reveals the cue. |
+| Polish | 2 | Prepare a quality bonus for a Full result. |
+| Hand in | 0 | Settle the assignment with its requester. |
+
+The **Loan** kit gives one spare turn on a route of inspections and correct responses. **Compact** trades that turn for 15 extra credits on a Full result. **Master** gives two spare turns. Return to the requester after the last match or when the turn budget runs out.
+
+### Read the report
+
+Hand-in and expiry use the same [reward rules](../../Codes/civic_game/src/career/rewards.rs). The current job panel previews the result you would earn by handing in now.
+
+| Result | Requirement | Alder Market reward |
+| --- | --- | --- |
+| **Full** | Match every objective. | Base XP and pay, 10 practice and 2 reputation. A placement unlocks its profession. The delivery counts toward eligible stories. |
+| **Partial** | Match at least half, rounding up, with work still outstanding. | Half the base XP and pay, 1 reputation and 5 practice if the profession is unlocked. |
+| **Deferred** | Match fewer than half. | The first inspection in a profession can earn 5 learning XP. |
+
+Base XP and credits start at 30 and increase by 10 per stage. A polished Full result adds 10 XP, 20 credits, 5 practice and 1 reputation. The report includes any completed story bonuses in the credit total.
+
+### Choose a path and build a toolkit
+
+**Career XP** opens stages across all professions. **Practice** belongs to the profession that earned it. The [Alder Market catalog](../../Assets/Data/professions.ron) has 24 professions, each with a supervised placement and a repeatable solo job.
+
+| Career stage | Shared XP | Path requirement |
+| --- | ---: | --- |
+| Foundation | 0 | Start as Student. |
+| Stage 1 | 30 | Deliver the Learning Portfolio to qualify for six placements. |
+| Stage 2 | 110 | Unlock one of the profession's Stage 1 predecessors. |
+| Stage 3 | 230 | Unlock one of the profession's Stage 2 predecessors. |
+
+Locked cards hide the profession's identity. Completing the placement with a Full result reveals the profession, its connections and skills. Between assignments you can choose **Switch** or accept work in another unlocked profession.
+
+At **10 practice** you reach Skilled and learn the first skill. At **30** you reach Expert and learn the second. At **60** you reach Master and gain the Master kit. Equip up to three skills between jobs. Each works once per assignment with a compatible target. Training a skill to rank II costs 60 credits and requires 10 practice beyond its unlock threshold. Rank II makes that skill free to use.
+
+For example, complete the Musician placement and **Play Alder Market** once. With the initial Student delivery, those jobs earn enough XP for Stage 2. Ask Alex for **Rehearse a duet after a cast change**. Equip **Read the Room** under **Review skills**. After the opening match, use it to reveal the next cue for one turn. With the Loan kit, that saving leaves enough turns to polish. For paired requests, the Clerk's **Organize Requests** can reveal the second cue after the first match.
 
 ## Personal quests
 
-The [quest journal](../../Codes/civic_client/src/career/quests.rs) follows requests from six Alder Market residents. Each character has a [quest log](../../Codes/civic_game/src/quests/progress.rs) for the Play session. It records the latest result and total deliveries for each profession. A Full result publishes a handoff. Partial and Deferred leave a follow-up with the requester. The deadline settles the earned result even while a menu is open.
+The [journal](../../Codes/civic_client/src/career/quests.rs) tracks [six stories](../../Assets/Data/stories.ron) in Alder Market. Choose **Track quest** to mark the next eligible requester and preselect the matching offer. If a later step requires more XP, you can work on another story in the meantime.
 
-Each first profession begins one of [six personal stories](../../Assets/Data/stories.ron). A story accepts each step in sequence, through a placement or repeatable assignment. Work on another story between steps to earn more XP. **Track quest** marks the next eligible requester in the world and selects the corresponding offer when you speak with them.
+A **handoff** is the output of a Full delivery. Both placements and repeat jobs count. The server accepts handoffs in story order. A shared handoff can advance several stories, and each completed story pays its bonus once. Partial and Deferred results leave a follow-up with the requester.
 
-For **An encore at Alder**, deliver an Audience Notice, then rehearse a scene or arrange a house act through the Event Plan. Host the showcase to publish the Show Programme. The final Full payout includes a one-time 60-credit story bonus. A shared handoff can advance multiple open requests. The server applies the same settlement rules to hand-ins and expiry.
+For **An encore at Alder**, deliver the Musician's **Audience Notice**. The second step accepts either the Actor's **Rehearsed Performance** or the Event Planner's **Event Plan**. Finish by hosting the community showcase as an Entertainer. The **Show Programme** completes the story and adds 60 credits to that payout.
 
 ## Simulation and presentation
 
-`civic_game` owns `Character`, `Position`, `MoveIntent`, `RunIntent`, `Velocity`, `MovementSettings`, `CharacterCollision`, `AreaObstacles`, and `Terrain`. The server runs `MovementPlugin` in `FixedUpdate`. Character positions are 3D coordinates at the feet. WASD sets the walking direction. Terrain, gravity and contact with solids determine elevation. Default walking and running speeds are 3.5 and 6.0 world units per second.
+The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v11 carries movement samples, character state, scene snapshots, interactions and career requests. The server owns character position, progression, rewards and the session clock.
 
-Movement sweeps an upright 1.81-unit character box along its 3D displacement and slides on contact. The same collision test checks spawn clearance against rotated and scaled solids. Characters can pass below a high obstacle, land on top of it and walk off. Interaction range uses 3D distance.
+1. **Startup.** The client passes a session key and the selected project to the local server and connects over Lightyear loopback. The server expands the starting scene, checks its interactions and selects a clear spawn. The client checks the shared content fingerprint, generated choices and initial scene snapshot before entering play.
+2. **Input.** In `PreUpdate`, `ControlSystems` orders device sampling, camera rotation and conversion to camera-relative movement. The server validates direction samples, retains them for fixed updates and expires stale input.
+3. **Movement.** At 64 Hz, `MovementPlugin` sweeps an upright 1.81-unit character box through its 3D displacement and slides on contact. `Position` is at the feet. Gravity, terrain, ramps and solid surfaces determine elevation. The same clearance test works with rotated and scaled solids at spawn. Interaction range uses 3D distance.
+4. **Presentation.** The server publishes position and resolved velocity. The client faces the character along its travel direction. Ordered `Update` systems select locomotion, bind the rig and apply playback. Camera and character transforms update before transform propagation.
+5. **Exit.** Returning to the title releases the scene hierarchy, clears terrain, obstacles and focus, and closes the server. The client retains shared UI, character and animation handles across sessions.
 
-Protocol v11 sends XYZ direction samples, positions, resolved velocities, revisioned scene snapshots and career requests and results. The server selects the nearest reachable interaction from the character position. Acceptance and hand-in require the assigned resident. Each work action requires the current destination on the authored route. It owns each character's progression, validates actions and settles closeout. The client displays the returned state. Build the client and server together when changing this schema.
-
-The server loads `locations.market` from the scene catalog. Its scene entities provide collision boxes, the landing and dialogue. Enabled generation recipes expand during scene loading, including in linked and dynamically loaded scenes. The server selects a clear authored spawn and announces readiness after activation. The client loads the same root in client mode and checks the catalog fingerprint and server's generated choices. For live additions, collision-footprint proxies remain visible while presentation assets load. Loading reports errors and supports retry. Returning to the title releases the scene hierarchy.
-
-Reusable `civic_client` modules separate device input, camera, character presentation, animation, and asset handling from the sandbox scene:
-
-| Module | Responsibility |
-| --- | --- |
-| `input` | `PlayerInputPlugin` samples devices into `PlayerInput`, suppressing gameplay input when unfocused, blocked by the pause menu or console, or interacting with UI. |
-| `camera` | `OrbitCamera` follows an explicit `Position` target in 3D and stores framing and rotation settings. `ControlledCamera` receives local orbit input; tagged scenery blocking its view uses translucent materials. |
-| `character` | `spawn_character` combines game components with a model using `CharacterAssets`; `LocallyControlled` associates a character with its camera. Presentation follows the authoritative XYZ position and faces in the direction of travel. |
-| `animation` | `AnimationRig` binds named skeleton descendants to a graph and player from the configured root. `AnimationRequest` selects a clip, repeat mode, fade, and speed. Each model owns its playback state while graph and clip assets are shared. |
-| `assets` | `ClientAssets` owns typed handles and `CharacterAssets`; the loading status and retry flow are described above. |
-
-`ControlSystems` orders input sampling, camera rotation, and camera-relative movement mapping in `PreUpdate`. Simulation runs at a fixed rate; animation selection, rig binding, and playback requests run in ordered `Update` sets. Character and camera transforms update before transform propagation. Install Bevy asset, rendering, and animation plugins before the client plugins; the client executable does this through `DefaultPlugins`.
-
-The server input module validates and retains movement samples until the fixed movement tick, expiring stale input. Discrete interaction requests are handled by the session adapter, which validates them against the authoritative world.
-
-The character adapter selects idle, walk, or run from actual velocity and run intent. At a boundary, zero velocity selects idle. Playback rate is actual speed divided by the clip's reference speed; the defaults are 2.0 for walking and 6.0 for running. Adjust movement and reference speeds through the [console](Debug-console.md). The active rate changes without restarting the clip. The character uses the adventurer skin and compatible idle, walk, and run clips; the asset importer checks skeleton paths.
+`OrbitCamera` follows a selected `Position`. Only the controlled camera receives local orbit input. `AnimationRig` binds the configured skeleton to its graph. At rest the character uses idle. During movement the client divides resolved speed by the selected clip's reference speed, so hitting a wall also changes the animation. See [console tuning](Debug-console.md#movement-and-animation) for the defaults and a calibration example.
 
 ## Verification
 
-Use `cargo fmt --manifest-path Codes/Cargo.toml --all -- --check`, `cargo check --manifest-path Codes/Cargo.toml --workspace --all-targets`, and `cargo test --manifest-path Codes/Cargo.toml --workspace --all-targets`. Tests cover movement, obstacles and terrain height, pause, input suppression, camera targets, animation binding/playback, console commands, and UI behavior.
+Run these checks from the repository root. The workspace suite uses [dedicated projects](RustRationale.md#verification-strategy) for predictable results. Run the editor validator against the project you plan to ship.
+
+```sh
+cargo fmt --manifest-path Codes/Cargo.toml --all -- --check
+cargo check --manifest-path Codes/Cargo.toml --workspace --all-targets --locked
+cargo clippy --manifest-path Codes/Cargo.toml --workspace --all-targets --locked -- -D warnings
+cargo test --manifest-path Codes/Cargo.toml --workspace --all-targets --locked
+cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- --validate
+```
+
+The standalone test exercises a client and server built with their own Cargo feature selections. Build the server separately immediately before running this test.
+
+```sh
+cargo build --manifest-path Codes/Cargo.toml -p civic_headless --locked
+cargo test --manifest-path Codes/Cargo.toml -p civic_client --test standalone_server --locked -- --ignored
+```

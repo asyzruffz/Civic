@@ -1,0 +1,107 @@
+# Artwork and models
+
+[Implementation guides](README.md) · [Manifest roles](Assets.md#manifest-roles) · [Civic UI](UI.md) · [Content inventory](../Roadmap/ContentResources.md)
+
+The project manifest points to the files the client presents. Scene entities select visuals by key. UI code selects images by role. The character definition selects a model and animation clips by file and index. This guide uses the bundled Alder Market project for paths, dimensions and import commands.
+
+## Visual definitions
+
+The client and editor read the same [visual catalog](../../Assets/Scenes/visuals.json). To change how an object looks everywhere it appears, edit the definition for its `VisualKey`. To change one placement, give that entity a different key in the [scene editor](SceneEditor.md#place-and-edit-an-object).
+
+| Behavior | What to supply |
+| --- | --- |
+| `model` | A root-relative `.glb` or `.gltf` path and a positive scale. The optional scene index defaults to zero. Use offsets for alignment, `ground` for vertical placement and `occluder` for camera fading. |
+| `cuboids` | Primitives with position, size and color, or includes pointing to other cuboid definitions. A nonzero `size_from_solid` adds per-axis multiples of the entity's `SolidBox.half_size`. |
+| `composite` | A model plus primitives or includes. Use `ground_offset` to lower the group by the solid's half-height. |
+| `landing` | A color for the platform and ramp described by the entity's `SceneLanding`. |
+| `character` | An optional model for the editor preview. The client uses the rig and animations selected by the project's `character` role. |
+
+For example, `props.market-stall` combines a parasol model with `props.counter`. Adjusting the counter definition affects all its consumers. To change the stall's collision footprint, edit its `SolidBox` in the source scene and compare **Solids** with the preview.
+
+## Runtime resources
+
+Paths below are relative to the sample project's `Assets` directory. Use the [project manifest](../../Assets/project.civic.ron) for the exact role assigned to each file.
+
+| Resource | Location and source |
+| --- | --- |
+| Title image | `Images/Title.png`. Verify the source rights, editable original and packaging terms before distribution. |
+| Fonts | `Fonts/Inter/` contains Regular, Medium, SemiBold and Bold. The [font notice](../../Assets/Fonts/README.md) identifies the source and [SIL Open Font License](../../Assets/Fonts/Inter/OFL.txt). Check glyph coverage for each target language. |
+| Widget surfaces | `UI/surfaces/` contains eleven 64 × 64 RGBA textures for base, raised, inset, pressed, primary and secondary states, including pill shapes. |
+| Widget icons | `UI/icons/` and `UI/icons-light/` each contain fifteen 64 × 64 PNGs. The UI uses calendar, info, search, check and chevron images. |
+| Gameplay art | `UI/gameplay/` contains eight dialogue images, twelve interface pieces and twenty pictograms. |
+| Player | `3D/characters/player-character.glb` comes from `character-medium.glb` in Animated Characters Protagonists. Its skin is `3D/characters/textures/adventurer.png`. |
+| Locomotion | `3D/characters/animations/` contains `idle.glb`, `walk.glb` and `run.glb`. Clip 1 follows the targeting pose in each file. |
+| Market | `3D/market/` contains shops, a workshop, a townhouse, a parasol, a lamp, a sedan, a van, a bench, a tree and a sign. The [3D notice](../../Assets/3D/NOTICE.md) records the source kits and CC0 terms. |
+
+## Gameplay artwork
+
+Keep labels, quantities and behavior in [UI nodes](UI.md#gameplay-artwork). The transparent artwork supplies the frame, highlights, shadows and symbols. The vector sources are [dialogue](../../Assets/UI/art/dialogue.mjs), [system pieces](../../Assets/UI/art/systems.mjs) and [pictograms](../../Assets/UI/art/icons.mjs). They share a [palette](../../Assets/UI/art/render.mjs) and [drawing helpers](../../Assets/UI/art/shapes.mjs).
+
+Run the commands from the repository root. Choose the one for the resource you are producing.
+
+| Output | Command |
+| --- | --- |
+| Widget surfaces | `python Assets/UI/generate-neumorphic.py` |
+| Widget icons on Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1` |
+| Gameplay PNGs at twice the logical size | `node Assets/UI/art/render.mjs` |
+| Editable SVGs alongside the PNGs | `node Assets/UI/art/render.mjs --svg` |
+
+The PNG renderer uses Inkscape. It accepts a custom executable through `INKSCAPE` and otherwise checks the standard Windows installation and the system path.
+
+### Preserve the stretch regions
+
+Use straight edges in the portions that will stretch. Include the contact shadow in the outer transparent margin. The dialogue frame and nameplate have separate nine-slice settings in logical pixels.
+
+| Piece | Width × height | Left | Right | Top | Bottom |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Dialogue frame | 384 × 216 | 168 | 168 | 106 | 106 |
+| Nameplate | 182 × 72 | 54 | 104 | 32 | 39 |
+
+The [slicing helper](../../Codes/civic_ui/src/gameplay.rs) doubles those insets for texture coordinates and caps corner scale at 0.5. Check long speaker names and narrow layouts in the [UI showcase](UI.md#run-the-showcase).
+
+## Character import
+
+The [player definition](../../Assets/Data/player.ron) selects scene 0 at scale 0.48, the skeleton root `Root` and three animation clips. For a different character, specify the appropriate indices and root name. Ensure the animation channels address nodes in that skeleton. The model supplies its own material and texture references.
+
+To reproduce the bundled character, point the [character importer](../../Assets/3D/import-protagonist.py) at the Animated Characters Protagonists source directory. The path below is an example local library location.
+
+```sh
+python Assets/3D/import-protagonist.py "E:/Data/Kenney/Animated Characters Protagonists"
+```
+
+The importer checks the source license for CC0 and verifies the skeleton path of each animation channel. It assigns the adventurer skin, names the runtime mesh and model, strips the unsupported secondary color attribute and keeps animation files focused on the skeleton and clips by stripping duplicate meshes, materials and skins. The external collection retains the originals.
+
+After import, check the idle pose and foot contact in motion. [Console tuning](Debug-console.md#movement-and-animation) lets you try reference speeds while watching the character.
+
+### Market models
+
+Run the [market importer](../../Assets/3D/import-market.py) against the top level of the same source library.
+
+```sh
+python Assets/3D/import-market.py "E:/Data/Kenney"
+```
+
+The importer checks the kit licenses, selects models, copies their textures and rewrites the references. Use the 1.81-unit player as a scale reference. The commercial, industrial and suburban buildings share a scale of 8.4, making a 0.27-unit source doorway about 2.27 units high. The Car Kit scale of 1.45 gives the sedan a length of about 3.7 units.
+
+For another import, select the model and its dependencies, verify the source license and record provenance in the shared notice. Organize files by feature and purpose under `3D/`. Use descriptive lowercase names with hyphens and meaningful variants. Update paths in the appropriate definitions, validate the library and compare model proportions with the character in play.
+
+## External Kenney library
+
+The import scripts read from a separate source collection. Each kit contains `License.txt` and previews. Most also include `Overview.html` and individual previews. The counts below describe GLB files in that collection. The [runtime inventory](#runtime-resources) identifies which resources the game uses.
+
+| Source folder | GLB files | Candidate use |
+| --- | ---: | --- |
+| Animated Characters Protagonists | 4 | Character variants, separate idle/walk/run animations and PNG skins. |
+| Building Kit | 79 | Modular building pieces, borders, doors, windows, and barricades. |
+| Car Kit | 50 | Vehicles, including an ambulance, and debris. |
+| City Kit - Commercial | 41 | Commercial buildings. |
+| City Kit - Industrial | 37 | Industrial buildings. |
+| City Kit - Roads | 95 | Roads, bridges, barriers, utility poles, and street props. |
+| City Kit - Suburban | 40 | Residential surroundings. |
+| Furniture Kit | 140 | Indoor furniture and fixtures. |
+| Mini Characters | 43 | Character models and accessories, including mobility and medical aids. |
+| Modular Buildings | 108 | Composable building blocks, corners, doors, and windows. |
+| Nature Kit | 329 | Outdoor scenery and nature props. |
+| Road Block Kit | 317 | Modular roads, paths, and bridges. |
+
+Look under `Models/GLB format/` in each kit. Furniture Kit and Nature Kit use `Models/GLTF format/`. Animated Characters Protagonists also supplies clips in `Animations/GLB format/` and textures in `Skins/`.

@@ -1,116 +1,186 @@
 # Civic UI
 
-[Implementation guides](README.md) · [Runtime](Runtime.md) · [Assets](Assets.md)
+[Implementation guides](README.md) · [Game runtime](Runtime.md) · [Artwork production](Art.md#gameplay-artwork) · [UI architecture](RustRationale.md#ui-library)
 
-Run the interactive component showcase from the repository root:
+Use `civic_ui` to build Bevy screens from bundles, state components and events. The library draws the controls, tracks interaction and publishes events. The host supplies labels, decides which actions are available and applies the result. For example, a dialogue panel signals that a player pressed Continue. The client decides whether to show the next line or open the resident's job offers.
+
+## Run the showcase
+
+From the repository root, launch the [interactive example](../../Codes/civic_ui/examples/ui_showcase.rs).
 
 ```sh
 cargo run --manifest-path Codes/Cargo.toml -p civic_ui --example ui_showcase
 ```
 
-The showcase opens a 1440 × 900 window and uses the [same project configuration](Assets.md#asset-root) as the game. Cargo uses the workspace target directory.
+The showcase uses the [configured project](Assets.md#asset-root) and opens at 1440 × 900. Try the editable fields, selection controls and confirmation dialog. Use the page controls to explore conversations, inventory, careers, maps, job offers, journals, groups and trade.
 
-`civic_ui` exposes reusable Bevy bundles, state components, and `CivicUiPlugin`. Shared foundations, gameplay interaction UI and focused widget modules each own their presentation code. Register the plugin, call `UiAssets::load(&server, manifest.entries())?`, and insert the resource before spawning components. Interactive controls need application-owned actions and semantic labels. Add `TabIndex` and an ancestor `TabGroup`, and install Bevy's tab-navigation support where keyboard navigation is needed.
-
-## Appearance and resources
-
-The style uses warm neutrals, green accents, rounded corners, and soft depth. `PAPER`, `INK`, `MUTED`, `TEAL`, and `WHITE` are defined in `foundation.rs`. Inter Regular, Medium, SemiBold, and Bold are included under `Assets/Fonts/Inter/`; see the [font notice](../../Assets/Fonts/README.md) for source and license. Suggested starting sizes are 16 px body, 24 px semibold subheading, and 32 px bold heading; provide font fallback where needed.
-
-Eleven 64 × 64 textures under `Assets/UI/surfaces/` provide base, raised, inset, pressed, primary, and secondary states. `surface()` uses nine-slicing with `VisualBox::BorderBox`; the common border is 20 px. `pill_surface()` uses 31 px slices and retains a nonzero center when scaled. `raised_shadow` and `Elevation` supply depth. `UiAssets` loads calendar, info, search, and light check and chevron icons; the repository also contains other 64 × 64 icon variants. [Assets](Assets.md) lists generation commands and paths. The reference-sheet photographs, portraits, and illustrations are not included.
+The [gameplay examples](../../Codes/civic_ui/examples/showcase/specialized/) use sample data from the [Alder Market scenario](../Design/Scenarios/MarketDay.md). Dialogue advances through speech and narration. The other mockups illustrate layout and action states with sample quantities, timers and rewards. Resize the window to check wrapping and scrolling.
 
 ## Components and integration
 
-| Component | Integration and behavior |
-| --- | --- |
-| Buttons | `button` supports primary/secondary styles and emits Bevy `Activate`; attach an observer. `disabled_button` is non-interactive. |
-| Text links | `text_link` emits `Activate`; use `InteractionDisabled` to disable. `browser_link` opens a URL or local path and logs failures. |
-| Checkbox, switch, radio | Checkbox and switch expose `Checked`; `radio_group` owns direct `radio_option` children, and the selected option carries Bevy's checked marker. |
-| Fields | `text_input` uses `EditableText` and a cursor; the host supplies its label and validation. `field_display` is non-editable; `field_display_surface` provides the same frame for custom content. |
-| Slider and progress | `slider` uses Bevy's `SliderValue` and `SliderRange`, with pointer/keyboard behavior. `progress` clamps a value to 0–1. |
-| Scrolling | `scroll_area` creates a vertical viewport and a scrollbar that appears when content overflows. Wheel, track clicks, dragging, and focused arrow, Page Up/Down, Home, and End keys scroll it. `vertical_scrollbar(&assets, target)` styles an automatically hidden scrollbar for an existing Bevy `ScrollArea`. |
-| Navigation | `tabs_group`, `navigation_group`, `navigation_item`, `pagination_item`, and `pagination_step` use `GroupSelection`. Breadcrumbs and stepper provide presentation; the host supplies navigation actions. |
-| Character dialogue | `character_dialogue(&assets, speaker, message)` emits `DialogueAdvance`. `skippable_character_dialogue` also emits `DialogueSkip`. Update `CharacterDialogue` to change the current message or switch between `Some(name)` and `None`. |
-| Display | Cards, list items, avatars, badges, and `table` are composable. `table` rebuilds when `TableData` changes. |
-| Tooltip | `Tooltip::new` attaches a bubble on hover or keyboard focus. Escape dismisses it until hover and focus leave; changing its message updates it. The bubble ignores pointer input, can extend beyond ancestor clips, and is positioned within the camera viewport where possible. Supply an accessible label or description for essential information. |
-| Confirmation | `confirmation_modal` exposes `ModalState`: set `open`, clear the previous `result` before reopening, and read the result after confirmation, cancellation, or Escape. Focus moves to Cancel and returns on close. The host applies the action and supplies any additional focus trapping required. |
-| General dialog | `dialog()` provides a backdrop and `DialogState`. Add a `dialog_panel(&assets)` child and caller-owned controls; mark the initial control with `DialogInitialFocus` and add `TabIndex` values. Its modal tab group cycles keyboard focus inside and restores previous focus on close. The caller owns actions and Escape behavior; keep the dialog alive until closed. |
-| Feedback | Toast, alert, progress, spinner, skeleton, and empty-state bundles provide presentation; the host supplies any actions. |
-
-## Gameplay artwork
-
-The showcase pagination opens dedicated pages for dialogue, inventory and loadout, careers and skills, district and map, jobs and journal, company and party, and trade. The screen mockups use sample data. Their buttons show enabled states without applying game actions, while dialogue controls advance through named lines and narration. The district map is illustrative. Job times and rewards are example offer terms. The showcase wraps panels and scrolls when the window is too small to show a full page. The [example modules](../../Codes/civic_ui/examples/showcase/specialized/) compose the artwork with live Inter text and sample data from the [Alder Market scenario](../Design/Scenarios/MarketDay.md). Game code owns decisions, inventories, deadlines and transactions.
-
-### Conversation and narration
-
-The nameplate and frame use independent nine-sliced textures. The label measures the plate and wraps inside the available row beside Skip. The frame fills its parent up to 980 logical pixels, with a minimum height of 216. Allow at least 300 logical pixels of width for a skippable dialogue. For longer scripts, advance one passage at a time or provide a scrolling parent.
-
-`UiAssets::dialogue` holds the frame, nameplate and two sets of idle, hover and pressed images. Standalone `continue_button(&assets)` and `skip_button(&assets)` bundles include accessible labels, tooltips and tab indices. Observe Bevy's `Activate` on standalone buttons. In a dialogue, observe the corresponding event on the panel.
+1. Install Bevy's asset and UI plugins, then `TabNavigationPlugin` and [`CivicUiPlugin`](../../Codes/civic_ui/src/lib.rs).
+2. Load the project's font and image handles once. The game does this through `ClientAssets::install`. For a separate host, use the helper below after registering the project root and asset server.
+3. Place keyboard-accessible controls under a `TabGroup`. Give each a `TabIndex`, a meaningful label and an action handler.
+4. Read state or observe events on the control that owns the interaction. Keep gameplay decisions in the host.
 
 ```rust
-parent.spawn((
-    civic_ui::skippable_character_dialogue(&assets, Some("Mara"), "The market is ready."),
-    observe(|event: On<civic_ui::DialogueAdvance>| {
-        info!("Advance dialogue {:?}", event.entity);
-    }),
-    observe(|event: On<civic_ui::DialogueSkip>| {
-        info!("Skip dialogue {:?}", event.entity);
-    }),
-));
-parent.spawn(civic_ui::character_dialogue(&assets, None, "The gates swing open."));
+use bevy::prelude::*;
+use civic_game::AssetRoot;
+use civic_ui::UiAssets;
+
+fn install_ui_assets(app: &mut App) -> Result<(), String> {
+    let manifest = app.world().resource::<AssetRoot>().manifest()?;
+    let server = app.world().resource::<AssetServer>();
+    let assets = UiAssets::load(server, manifest.entries())?;
+    app.insert_resource(assets);
+    Ok(())
+}
 ```
 
-### Composing game systems
+### Choose a control
 
-The [career widgets](../../Codes/civic_ui/src/career/mod.rs) provide the HUD, map markers, career cards, skill slots, rewards and panel layouts. Work at a destination uses a docked panel. The [client feature](../../Codes/civic_client/src/career/mod.rs) supplies game state, labels and action components. A resident conversation uses the same character dialogue widget as ordinary world interactions. Continuing to the end opens the offers or hand-in supplied by the server. See [Careers at Alder Market](Runtime.md#careers-at-alder-market) for controls and progression.
-
-`GameplaySurface::image(&assets)` returns a Bevy `ImageNode`. Supply the layout separately. `GameplayIcon::image(&assets, size)` returns a square icon bundle. Both read cached handles from `UiAssets`. Use `GameplayIcon::Named` for content-specific artwork. The name selects an `art.icons.*` manifest entry and falls back to the offer icon. Pair symbols with text for the meaning of states and actions.
-
-| System | Artwork | Use |
+| Need | Bundle or component | Host responsibility |
 | --- | --- | --- |
-| Inventory and equipment | `Slot`, `Equipped`, `Counter` | Overlay an item icon, the active check and a live stack count. Use `Effect` with its name and expiry. |
-| Careers and skills | `Career` | Place a profession icon in the hexagon and render its label below. |
-| District HUD and map | `Hud`, `Marker` | Use a resizable rail for the clock or location. Center the map icon above the marker tip. |
-| Job offers and outcomes | `Panel`, `Reward` | Combine the offer, objective, deadline and reward icons with the current job data. |
-| Journal and chat | `Journal`, `Message` | Allow space for the bookmark, page corner and bubble tail. |
-| Company, party and trade | `Member`, `Ready`, `Slot` | Layer readiness over a member disc and place the trade icon between the two item slots. |
+| Trigger an action | `button` with `ButtonStyle::Primary` or `Secondary` | Observe `Activate`. Use `disabled_button` for an unavailable action. |
+| Follow a link | `text_link` or `browser_link` | Observe `Activate` for an in-app action. `browser_link` opens a URL or local path and logs failures. Apply `InteractionDisabled` to disable a link. |
+| Select options | Checkbox, switch or `radio_group` | Read `Checked`. Place `radio_option` entities directly under the radio group. |
+| Edit a value | `text_input` | Read `EditableText`, provide a label and validate the input. Bevy's default clipboard is in memory unless the host enables system clipboard support. |
+| Display a value | `field_display` or `field_display_surface` | Supply the text or place custom children inside the field surface. |
+| Adjust or show progress | `slider` or `progress` | Read `SliderValue` and `SliderRange` for interactive input. Supply a normalized value for progress, which clamps to 0–1. |
+| Navigate | `tabs_group`, `navigation_group`, `navigation_item`, `pagination_item` and `pagination_step` | Read `GroupSelection` and display the chosen page. Supply actions for breadcrumbs and steppers. |
+| Present records | Cards, list items, avatars, badges and `table` | Update `TableData` to rebuild a table. |
+| Report status | Toast, alert, spinner, skeleton and empty-state bundles | Set the message, lifetime and available actions. |
 
-```rust
-parent.spawn((
-    civic_ui::GameplaySurface::Equipped.image(&assets),
-    Node {
-        width: px(104), height: px(106),
-        align_items: AlignItems::Center,
-        justify_content: JustifyContent::Center,
-        ..default()
-    },
-)).with_child(civic_ui::GameplayIcon::Microphone.image(&assets, 40.));
-```
+### Manage dialogs and focus
 
-The panel, HUD, quantity counter, journal entry and chat bubble are resizable. Preserve the aspect ratios of the fixed pieces. The logical sizes are 104 × 106 for item slots, 88 × 90 for career nodes, 64 × 80 for markers, 72 × 88 for rewards, 76 × 80 for members and 32 × 32 for readiness. The [asset guide](Assets.md#gameplay-artwork) covers regeneration.
+For a binary choice, spawn `confirmation_modal`. Clear `ModalState.result` before reopening and set `open` to true. Focus starts on Cancel. Read the result after confirmation, cancellation or Escape and apply the decision in the host. Focus returns to the previous control. The host can add stricter focus trapping when needed.
+
+For a form or settings panel, spawn `dialog()` with a `dialog_panel` child. Mark the initial control with `DialogInitialFocus`, assign tab indices and set `DialogState.open`. The modal tab group cycles focus inside the panel. Handle Escape and all application actions in the host. Keep the dialog alive until it closes so focus can return to the opening control.
 
 ## Generic widget examples
 
-For example, create a scrollable list inside a `TabGroup`:
+The examples below take a Bevy child spawner and the shared `UiAssets` resource. Mount them inside a screen's tab group.
+
+### A scrollable list
+
+`scroll_area` returns the outer entity. It provides a vertical viewport and shows the scrollbar when the content exceeds the available height. Make the rows tall enough to exercise overflow.
 
 ```rust
-civic_ui::scroll_area(parent, &assets, 160.0, |content| {
-    for item in ["Market", "Library", "Garden"] {
-        content.spawn((
-            civic_ui::text(item, assets.regular.clone(), 14.0, civic_ui::INK),
-            Node { flex_shrink: 0.0, ..default() },
-        ));
-    }
-});
+use bevy::prelude::*;
+use civic_ui::{INK, UiAssets, scroll_area, text};
+
+fn places(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
+    scroll_area(parent, assets, 96.0, |content| {
+        for item in ["Market", "Library", "Garden", "Workshop"] {
+            content.spawn((
+                text(item, assets.regular.clone(), 14.0, INK),
+                Node {
+                    height: px(32),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+            ));
+        }
+    });
+}
 ```
 
-Attach a tooltip to a button:
+Scroll with the wheel, drag the thumb or click the track. With keyboard focus, use the arrow keys, Page Up, Page Down, Home or End. For a Bevy `ScrollArea` you already own, attach `vertical_scrollbar(assets, target)` to style its scrollbar.
+
+### A button with a tooltip
 
 ```rust
-parent.spawn((
-    civic_ui::button(&assets, "More info", civic_ui::ButtonStyle::Secondary),
-    civic_ui::Tooltip::new("Community events are open to everyone."),
-    TabIndex(0),
-));
+use bevy::{
+    input_focus::tab_navigation::TabIndex,
+    prelude::*,
+    ui_widgets::{Activate, observe},
+};
+use civic_ui::{ButtonStyle, Tooltip as UiTooltip, UiAssets, button};
+
+fn event_button(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
+    parent.spawn((
+        button(assets, "View events", ButtonStyle::Secondary),
+        UiTooltip::new("Community events are open to everyone."),
+        TabIndex(0),
+        observe(|_: On<Activate>| info!("Open the event list")),
+    ));
+}
 ```
 
-Tooltip bubbles wrap and shift inside the viewport, but content can clip if it cannot fit. Interactive controls support keyboard focus without drawing a focus border. The showcase demonstrates live controls, including editable fields and confirmation dialogs, but is designed around its initial window size; production screens need responsive layout or scrolling and accessibility validation. Bevy's default clipboard is in-memory unless system clipboard support is enabled.
+Hover or focus the button to show the bubble. Escape dismisses it until both hover and focus leave. Updating `Tooltip.message` refreshes the text. The bubble ignores pointer input, can extend beyond ancestor clips and shifts to fit the camera viewport. Long text can still clip in a small viewport. Put essential information in the accessible label or description.
+
+## Gameplay artwork
+
+[`GameplaySurface` and `GameplayIcon`](../../Codes/civic_ui/src/gameplay.rs) read cached images from `UiAssets`. Supply a `Node` to size the surface and live text to explain icons, quantities and available actions. For a profession icon, `GameplayIcon::Named` takes the suffix of an `art.icons.*` manifest role and falls back to the offer icon.
+
+### Conversation and narration
+
+Use `character_dialogue` for a passage and `skippable_character_dialogue` when the player can leave early. Observe `DialogueAdvance` and `DialogueSkip` on the panel. To continue in place, update `CharacterDialogue.message` and set `speaker` to `Some(name)` for speech or `None` for narration.
+
+```rust
+use bevy::{prelude::*, ui_widgets::observe};
+use civic_ui::{
+    CharacterDialogue, DialogueAdvance, DialogueSkip, UiAssets,
+    skippable_character_dialogue,
+};
+
+fn greeting(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
+    parent.spawn((
+        skippable_character_dialogue(assets, Some("Mara"), "The market is ready."),
+        observe(|event: On<DialogueAdvance>, mut lines: Query<&mut CharacterDialogue>| {
+            if let Ok(mut line) = lines.get_mut(event.entity) {
+                line.speaker = None;
+                line.message = "The gates swing open.".into();
+            }
+        }),
+        observe(|event: On<DialogueSkip>, mut commands: Commands| {
+            commands.entity(event.entity).despawn();
+        }),
+    ));
+}
+```
+
+The nameplate measures the speaker label and wraps beside Skip. The frame fills its parent up to 980 logical pixels wide and has a minimum height of 216. Allow at least 300 logical pixels of width for a skippable conversation. For longer scripts, advance one passage at a time or use a scrolling parent.
+
+`UiAssets::dialogue` holds the frame, nameplate and idle, hover and pressed images for both controls. The standalone `continue_button` and `skip_button` bundles include labels, tooltips and tab indices. Observe `Activate` directly when using them outside a dialogue panel.
+
+### Composing game systems
+
+The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The [client career feature](../../Codes/civic_client/src/career/) supplies the visible page, text and actions. Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
+
+| Composition | Pieces | Layout |
+| --- | --- | --- |
+| Equipment | `Slot`, `Equipped`, `Counter` | Layer the item icon, equipped mark and count. Use a 104 × 106 slot. |
+| Career path | `Career` | Center a profession icon in the 88 × 90 node. Place its label below. |
+| District and map | `Hud`, `Marker` | Stretch the rail to fit the location or clock. Center the icon above the tip of the 64 × 80 marker. |
+| Offers and outcomes | `Panel`, `Reward` | Pair objectives and deadlines with live terms. Use a 72 × 88 reward piece. |
+| Journal and chat | `Journal`, `Message` | Leave room for the bookmark, page corner and speech bubble tail. |
+| Company, party and trade | `Member`, `Ready`, `Slot` | Overlay the 32 × 32 readiness mark on the 76 × 80 member disc. Put trade icons between item slots. |
+
+A slot combines a fixed-size surface with a centered child. All sizes here are in logical pixels.
+
+```rust
+use bevy::prelude::*;
+use civic_ui::{GameplayIcon, GameplaySurface, UiAssets};
+
+fn equipped_slot(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
+    parent.spawn((
+        GameplaySurface::Equipped.image(assets),
+        Node {
+            width: px(104),
+            height: px(106),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+    )).with_child(GameplayIcon::Microphone.image(assets, 40.0));
+}
+```
+
+## Appearance and resources
+
+The [foundation](../../Codes/civic_ui/src/foundation.rs) defines `PAPER`, `INK`, `MUTED`, `TEAL` and `WHITE`. Use warm neutral surfaces and teal accents. The sample project supplies Inter Regular, Medium, SemiBold and Bold. Start with 16 px body text, 24 px semibold subheadings and 32 px bold headings.
+
+`surface` uses nine-slicing with `VisualBox::BorderBox` and a typical 20 px border. `pill_surface` uses 31 px slices to preserve a stretchable center in a 64 px texture. Use `raised_shadow` and `Elevation` for depth. Panels, HUD rails, counters, journal entries and message bubbles can stretch. Preserve the aspect ratios of fixed pieces.
+
+Before shipping a screen, check keyboard focus visibility, semantic labels, long text, font coverage and scrolling at the smallest supported window size. See [artwork production](Art.md#gameplay-artwork) for texture generation and slicing dimensions.

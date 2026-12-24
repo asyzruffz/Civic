@@ -1,6 +1,16 @@
 # Changelog
 
-[Implementation overview](README.md)
+[Implementation guides](README.md)
+
+## 0.4.0
+
+**Content projects and careers**
+
+- A project manifest connects the starting scene, gameplay catalogs, character, fonts and interface artwork. The game, editor and showcase use the same [project configuration](Assets.md#asset-root).
+- [Alder Market](Runtime.md#careers-at-alder-market) offers supervised placements, repeat jobs, transferable skills and personal quests. The server checks work locations, applies deadlines and settles rewards.
+- The [scene editor](SceneEditor.md) supports linked documents, hierarchy editing, component inspection, extraction, preview, validation and saving.
+- The editor and game share 3D scene composition, collision footprints and seeded generation. [Live scene edits](Scenes.md#change-an-active-scene) let the server place or replace scenery during a session.
+- The [UI showcase](UI.md#run-the-showcase) demonstrates how gameplay panels combine reusable artwork with live text and controls.
 
 ## 0.3.0
 

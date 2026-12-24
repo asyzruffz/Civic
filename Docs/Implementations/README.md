@@ -1,14 +1,46 @@
 # Implementation guides
 
-These guides describe the code and assets currently in the repository. For proposed features and future server boundaries, see the [design](../Design/Overview.md) and [roadmap](../Roadmap/GeneralRoadmap.md).
-
-| Guide | Contents |
-| --- | --- |
-| [Runtime](Runtime.md) | Run the game; title screen, sandbox, controls, movement, camera, animation, and client systems. |
-| [Careers](Runtime.md#careers-at-alder-market) | Start a placement, follow career paths, train skills and close jobs. |
-| [Personal quests](Runtime.md#personal-quests) | Track requests, deliver handoffs and finish linked assignments. |
-| [UI library](UI.md) | Run the showcase; integrate and compose Civic UI components. |
-| [Assets](Assets.md) | Asset roots, sources, licenses, import process, and development resources. |
-| [Scene editor](Assets.md#scene-editor) | Open, edit, validate and save linked Bevy scenes. |
-| [Gameplay console](Debug-console.md) | Commands, debug mode, and movement/animation tuning. |
-| [Changelog](Changelog.md) | Features grouped by release version. |
+- [Game runtime](Runtime.md)
+  - [Launch and packaging](Runtime.md#launch-and-packaging)
+  - [Sandbox and controls](Runtime.md#sandbox-and-controls)
+  - [Careers at Alder Market](Runtime.md#careers-at-alder-market)
+  - [Personal quests](Runtime.md#personal-quests)
+  - [Simulation and presentation](Runtime.md#simulation-and-presentation)
+  - [Verification](Runtime.md#verification)
+- [Gameplay console](Debug-console.md)
+  - [Movement and animation](Debug-console.md#movement-and-animation)
+  - [Live scene edits](Debug-console.md#live-scene-edits)
+- [Content projects and assets](Assets.md)
+  - [Asset root and manifest](Assets.md#asset-root)
+  - [Gameplay data and quest scenes](Assets.md#gameplay-data-and-quest-scenes)
+  - [Scene format](Assets.md#shared-scene-assets)
+- [Scene editor](SceneEditor.md)
+  - [Place and edit an object](SceneEditor.md#place-and-edit-an-object)
+  - [Viewport and shortcuts](SceneEditor.md#viewport-and-shortcuts)
+  - [Generate and bake a layout](SceneEditor.md#generate-and-bake-a-layout)
+  - [Validate and save](SceneEditor.md#validate-and-save)
+- [Artwork and models](Art.md)
+  - [Visual definitions](Art.md#visual-definitions)
+  - [Runtime resources](Art.md#runtime-resources)
+  - [Gameplay artwork](Art.md#gameplay-artwork)
+  - [Character import](Art.md#character-import)
+  - [External Kenney library](Art.md#external-kenney-library)
+- [Civic UI](UI.md)
+  - [Run the showcase](UI.md#run-the-showcase)
+  - [Components and integration](UI.md#components-and-integration)
+  - [Generic widget examples](UI.md#generic-widget-examples)
+  - [Conversation and narration](UI.md#conversation-and-narration)
+  - [Composing game systems](UI.md#composing-game-systems)
+- [Rust architecture and rationale](RustRationale.md)
+  - [Workspace](RustRationale.md#workspace)
+  - [Where changes belong](RustRationale.md#where-changes-belong)
+  - [Protocol and authority](RustRationale.md#protocol-and-authority)
+  - [Career rules](RustRationale.md#career-rules)
+  - [Shared conventions](RustRationale.md#shared-conventions)
+  - [Verification strategy](RustRationale.md#verification-strategy)
+- [Scene loading and live edits](Scenes.md)
+  - [Load a scene](Scenes.md#load-a-scene)
+  - [Resolve generated scenes](Scenes.md#resolve-generated-scenes)
+  - [Synchronize a session](Scenes.md#synchronize-a-session)
+  - [Change an active scene](Scenes.md#change-an-active-scene)
+- [Changelog](Changelog.md)
