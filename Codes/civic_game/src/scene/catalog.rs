@@ -3,6 +3,7 @@
 use super::{SceneError, SceneInfo, valid_key};
 use crate::{AssetRoot, valid_asset_path};
 use bevy::{prelude::Resource, reflect::TypePath};
+use ron::{from_str as parse_ron, value::RawValue};
 use serde::Deserialize;
 use std::{
     collections::HashMap,
@@ -19,14 +20,17 @@ pub struct SceneCatalog {
 
 impl SceneCatalog {
     pub fn load(root: &Path) -> Result<Self, String> {
-        let location = AssetRoot::new(root).default_location_path();
+        let assets = AssetRoot::new(root);
+        let root = assets.path();
+        let manifest = assets.manifest()?;
+        let location = manifest.path("startup")?;
         let key =
             fs::read_to_string(&location).map_err(|e| format!("{}: {e}", location.display()))?;
         let mut catalog = Self::default();
-        for file in scene_files(&root.join("Scenes"))? {
+        for file in scene_files(&manifest.path("scenes")?)? {
             let relative = file
                 .strip_prefix(root)
-                .unwrap()
+                .map_err(|_| format!("Scene outside asset root: {}", file.display()))?
                 .to_str()
                 .ok_or_else(|| format!("Invalid scene path {}", file.display()))?
                 .replace('\\', "/");
@@ -103,7 +107,7 @@ fn scene_key(text: &str) -> Result<String, String> {
 
     #[derive(Deserialize)]
     struct Entity {
-        components: HashMap<String, Box<ron::value::RawValue>>,
+        components: HashMap<String, Box<RawValue>>,
     }
 
     #[derive(Deserialize)]
@@ -111,7 +115,7 @@ fn scene_key(text: &str) -> Result<String, String> {
         key: String,
     }
 
-    let doc = ron::from_str::<Document>(text).map_err(|e| e.to_string())?;
+    let doc = parse_ron::<Document>(text).map_err(|e| e.to_string())?;
     let mut metadata = doc
         .entities
         .values()

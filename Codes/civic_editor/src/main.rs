@@ -14,13 +14,20 @@ use bevy::{
     prelude::*,
     window::{WindowPlugin, WindowResizeConstraints, WindowResolution},
 };
-use civic_client::VisualCatalog;
-use civic_game::{AssetRoot, SceneSchemaPlugin};
-use std::path::{Path, PathBuf};
+use civic_client::{SceneVisualsPlugin, VisualCatalog};
+use civic_game::{AssetManifest, AssetRoot, SceneSchemaPlugin};
+use std::{
+    env,
+    path::{Path, PathBuf},
+};
 
 fn validate(root: &AssetRoot, path: &Path) -> Result<(), String> {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, root.asset_plugin(), SceneSchemaPlugin));
+    app.insert_resource(root.clone()).add_plugins((
+        MinimalPlugins,
+        root.asset_plugin(),
+        SceneSchemaPlugin,
+    ));
     app.finish();
     app.cleanup();
     let mut library = document::Library::default();
@@ -48,28 +55,25 @@ fn validate(root: &AssetRoot, path: &Path) -> Result<(), String> {
 }
 
 fn main() -> Result<(), String> {
-    let mut args = std::env::args_os().skip(1).peekable();
+    let mut args = env::args_os().skip(1).peekable();
     let check = args.next_if(|arg| arg == "--validate").is_some();
-    let mut root = AssetRoot::default();
+    let mut root = AssetRoot::configured()?;
     let path = match args.next().map(PathBuf::from) {
-        None => root.path().join("Scenes"),
+        None => root.manifest()?.path("scenes")?,
         Some(path) if path.is_absolute() || path.exists() => path,
         Some(path) => root.path().join(path),
     };
     if args.next().is_some() {
         return Err("Usage: civic_editor [--validate] [scene file or folder]".into());
     }
-    let path = if path.join("Scenes").is_dir() {
-        path.join("Scenes")
-    } else {
-        path
-    };
-    // Opening a file in another project's Scenes folder selects that project's assets.
-    if let Ok(source) = path.canonicalize()
-        && let Some(folder) = source.ancestors().find(|p| p.ends_with("Scenes"))
-        && let Some(parent) = folder.parent()
-    {
-        root = AssetRoot::new(parent);
+    let mut path = path
+        .canonicalize()
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    if let Some(manifest) = AssetManifest::containing(&path)? {
+        root = AssetRoot::new(manifest.root());
+        if path == manifest.root() {
+            path = manifest.path("scenes")?;
+        }
     }
     if check {
         return validate(&root, &path);
@@ -92,11 +96,7 @@ fn main() -> Result<(), String> {
             close_when_requested: false,
             ..default()
         }))
-        .add_plugins((
-            FeathersPlugins,
-            SceneSchemaPlugin,
-            civic_client::SceneVisualsPlugin,
-        ))
+        .add_plugins((FeathersPlugins, SceneSchemaPlugin, SceneVisualsPlugin))
         .insert_resource(UiTheme(create_dark_theme()))
         .init_resource::<document::Library>()
         .init_resource::<viewport::View>()

@@ -11,11 +11,16 @@ pub use character::{CharacterState, MovementInput};
 pub use entity::NetworkEntityId;
 pub use scene::{GeneratedChoice, SceneFootprint, ScenePlacement, SceneSnapshot};
 pub use session::{
-    ServerBootstrap, ServerReady, SessionCommand, SessionOperation, SessionReply, SessionResult,
+    AnimationSpeedSettings, ServerBootstrap, ServerReady, SessionCommand, SessionOperation,
+    SessionReply, SessionResult,
 };
 
 use bevy::prelude::*;
 use lightyear::prelude::*;
+use std::time::Duration;
+
+/// Shared simulation and transport cadence (64 Hz).
+pub const TICK_DURATION: Duration = Duration::from_nanos(1_000_000_000 / 64);
 
 /// Increment when the interpretation of the protocol changes incompatibly
 /// compared to the previous minor version.

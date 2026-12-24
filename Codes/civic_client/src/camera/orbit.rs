@@ -24,6 +24,16 @@ impl OrbitCamera {
         }
     }
 
+    pub(super) fn sightline(&self, position: Vec3) -> (Vec3, Vec3) {
+        let target = position + Vec3::Y * self.target_height;
+        let offset = Vec3::new(
+            self.yaw.sin() * self.distance,
+            self.height,
+            self.yaw.cos() * self.distance,
+        );
+        (target + offset, target)
+    }
+
     pub fn world_direction(&self, axis: Vec3) -> Vec3 {
         Quat::from_rotation_y(self.yaw) * axis
     }

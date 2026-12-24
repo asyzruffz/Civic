@@ -1,7 +1,6 @@
 //! Shared settings dialog for application and gameplay menus.
 
 use super::*;
-
 use bevy::prelude::*;
 use civic_ui::GroupSelection;
 

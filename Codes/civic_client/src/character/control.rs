@@ -1,10 +1,9 @@
 //! Reusable local character control and visual locomotion.
 
+use super::*;
 use crate::{camera::OrbitCamera, input::PlayerInput};
 use bevy::prelude::*;
 use civic_game::{MoveIntent, RunIntent};
-
-use super::*;
 
 pub(super) fn control(
     input: Res<PlayerInput>,

@@ -1,16 +1,16 @@
 //! Validated, immutable gameplay definitions shared by both endpoints.
 mod anchors;
 mod catalog;
+mod loading;
 mod validation;
 
 pub use anchors::QuestAnchor;
-pub use catalog::{Contact, GameData, Market, Site};
+pub use catalog::{CareerBalance, CareerRules, Contact, GameData, QualityBonus, Site};
 
 use crate::{AssetRoot, SceneLoadingSet};
 use bevy::prelude::*;
 
-#[derive(Resource)]
-pub(crate) struct DataError(pub String);
+pub(crate) use loading::DataError;
 
 pub struct GameDataPlugin;
 
@@ -22,14 +22,6 @@ impl Plugin for GameDataPlugin {
                 .after(SceneLoadingSet)
                 .run_if(resource_exists::<GameData>),
         );
-        match GameData::load(app.world().resource::<AssetRoot>()) {
-            Ok(data) => {
-                app.insert_resource(data);
-            }
-            Err(error) => {
-                eprintln!("Invalid gameplay data: {error}");
-                app.insert_resource(DataError(error));
-            }
-        }
+        loading::install(app);
     }
 }

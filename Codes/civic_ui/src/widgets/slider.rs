@@ -1,4 +1,5 @@
-use crate::{UiAssets, WHITE, pill_surface, raised_shadow};
+use super::progress::{normalize, track};
+use crate::{UiAssets, WHITE, raised_shadow};
 use bevy::{
     prelude::*,
     ui_widgets::{
@@ -15,11 +16,7 @@ pub(crate) struct SliderKnob;
 /// Slider with a normalized value in the inclusive range 0–1.
 /// Read or write Bevy's `SliderValue`; pointer and keyboard interaction update it automatically.
 pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
-    let value = if value.is_finite() {
-        value.clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
+    let value = normalize(value);
     (
         Slider {
             track_click: TrackClick::Snap,
@@ -35,27 +32,7 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
             ..default()
         },
         children![
-            (
-                Node {
-                    width: percent(100),
-                    height: px(12),
-                    padding: UiRect::all(px(2)),
-                    border_radius: BorderRadius::MAX,
-                    overflow: Overflow::clip(),
-                    ..default()
-                },
-                pill_surface(assets.inset_pill.clone()),
-                children![(
-                    SliderFill,
-                    Node {
-                        width: percent(value * 100.0),
-                        height: percent(100),
-                        border_radius: BorderRadius::MAX,
-                        ..default()
-                    },
-                    pill_surface(assets.primary_pill.clone())
-                )]
-            ),
+            track(assets, value, SliderFill),
             (
                 Node {
                     position_type: PositionType::Absolute,
@@ -88,10 +65,7 @@ pub fn slider(assets: &UiAssets, value: f32) -> impl Bundle {
 pub(crate) fn sync_sliders(
     sliders: Query<(Entity, &SliderValue, &SliderRange), Changed<SliderValue>>,
     children: Query<&Children>,
-    mut parts: Query<
-        (&mut Node, Has<SliderFill>, Has<SliderKnob>),
-        Or<(With<SliderFill>, With<SliderKnob>)>,
-    >,
+    mut parts: Query<(&mut Node, Has<SliderFill>, Has<SliderKnob>)>,
 ) {
     for (slider, value, range) in &sliders {
         let position = range.thumb_position(value.0) * 100.0;

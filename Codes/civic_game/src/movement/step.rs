@@ -1,12 +1,13 @@
 use super::*;
+use crate::{
+    AreaObstacle, AreaObstacles, Character, CharacterCollision, Position, Terrain, WorldLanding,
+};
+use bevy::{ecs::system::SystemParam, prelude::*};
 
-use crate::{AreaObstacle, AreaObstacles, Character, CharacterCollision, Position};
-use bevy::prelude::*;
-
-#[derive(bevy::ecs::system::SystemParam)]
+#[derive(SystemParam)]
 pub(super) struct Ground<'w, 's> {
-    terrain: Res<'w, crate::Terrain>,
-    scene_terrain: Query<'w, 's, &'static crate::WorldLanding>,
+    terrain: Res<'w, Terrain>,
+    scene_terrain: Query<'w, 's, &'static WorldLanding>,
 }
 
 pub(super) fn move_characters(

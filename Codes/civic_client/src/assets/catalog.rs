@@ -1,7 +1,9 @@
+use super::character::CharacterDefinition;
 use bevy::{
     animation::graph::AnimationNodeIndex, asset::UntypedAssetId, prelude::*,
     world_serialization::WorldAsset,
 };
+use civic_game::AssetRoot;
 use civic_ui::UiAssets;
 
 #[derive(Clone)]
@@ -22,7 +24,6 @@ pub struct ClientAssets {
     idle: Handle<AnimationClip>,
     walk: Handle<AnimationClip>,
     run: Handle<AnimationClip>,
-    skin: Handle<Image>,
     ui: UiAssets,
 }
 
@@ -34,38 +35,14 @@ impl ClientAssets {
             ("idle animation", self.idle.id().untyped()),
             ("walk animation", self.walk.id().untyped()),
             ("run animation", self.run.id().untyped()),
-            ("adventurer skin", self.skin.id().untyped()),
         ];
         dependencies.extend(
-            [
-                self.ui.regular.id().untyped(),
-                self.ui.medium.id().untyped(),
-                self.ui.semibold.id().untyped(),
-                self.ui.bold.id().untyped(),
-            ]
-            .map(|id| ("UI font", id)),
+            self.ui
+                .fonts()
+                .into_iter()
+                .map(|h| ("UI font", h.id().untyped())),
         );
-        dependencies.extend(
-            [
-                &self.ui.raised,
-                &self.ui.base,
-                &self.ui.inset,
-                &self.ui.pressed,
-                &self.ui.field,
-                &self.ui.primary,
-                &self.ui.primary_hover,
-                &self.ui.primary_pressed,
-                &self.ui.outline,
-                &self.ui.secondary_hover,
-                &self.ui.check,
-                &self.ui.search,
-                &self.ui.calendar,
-                &self.ui.info,
-            ]
-            .into_iter()
-            .chain(self.ui.dialogue.images())
-            .map(|handle| ("UI image", handle.id().untyped())),
-        );
+        dependencies.extend(self.ui.images().map(|h| ("UI image", h.id().untyped())));
         dependencies
     }
 
@@ -80,42 +57,52 @@ impl ClientAssets {
         request(server, &self.idle);
         request(server, &self.walk);
         request(server, &self.run);
-        request(server, &self.skin);
-        let _ = UiAssets::load(server);
+        for handle in self.ui.fonts() {
+            request(server, handle);
+        }
+        for handle in self.ui.images() {
+            request(server, handle);
+        }
     }
-}
 
-impl FromWorld for ClientAssets {
-    fn from_world(world: &mut World) -> Self {
-        let server = world.resource::<AssetServer>().clone();
-        let idle = server
-            .load(GltfAssetLabel::Animation(1).from_asset("3D/characters/animations/idle.glb"));
-        let walk = server
-            .load(GltfAssetLabel::Animation(1).from_asset("3D/characters/animations/walk.glb"));
-        let run = server
-            .load(GltfAssetLabel::Animation(1).from_asset("3D/characters/animations/run.glb"));
+    pub fn install(app: &mut App) -> Result<(), String> {
+        let root = app.world().resource::<AssetRoot>();
+        let manifest = root.manifest()?;
+        let definition: CharacterDefinition = manifest.read("character")?;
+        definition.validate()?;
+        let server = app.world().resource::<AssetServer>().clone();
+        let ui = UiAssets::load(&server, manifest.entries())?;
+        let title = server.load(root.asset_path(manifest.relative("title")?));
+        let scene = server.load(
+            GltfAssetLabel::Scene(definition.model.index)
+                .from_asset(root.asset_path(&definition.model.path)),
+        );
+        let [idle, walk, run] = [definition.idle, definition.walk, definition.run].map(|clip| {
+            server
+                .load(GltfAssetLabel::Animation(clip.index).from_asset(root.asset_path(clip.path)))
+        });
         let (graph, nodes) = AnimationGraph::from_clips([idle.clone(), walk.clone(), run.clone()]);
-        let ui = UiAssets::load(&server);
-        world.insert_resource(ui.clone());
-        let graph = world.resource_mut::<Assets<AnimationGraph>>().add(graph);
-        Self {
-            title: server.load("Images/Title.png"),
+        app.insert_resource(ui.clone());
+        let graph = app
+            .world_mut()
+            .resource_mut::<Assets<AnimationGraph>>()
+            .add(graph);
+        app.insert_resource(Self {
+            title,
             character: CharacterAssets {
-                scene: server.load(
-                    GltfAssetLabel::Scene(0).from_asset("3D/characters/player-character.glb"),
-                ),
+                scene,
                 graph,
                 idle: nodes[0],
                 walk: nodes[1],
                 run: nodes[2],
-                scale: 0.48,
-                skeleton_root: "Root".into(),
+                scale: definition.scale,
+                skeleton_root: definition.skeleton_root,
             },
             idle,
             walk,
             run,
-            skin: server.load("3D/characters/textures/adventurer.png"),
             ui,
-        }
+        });
+        Ok(())
     }
 }

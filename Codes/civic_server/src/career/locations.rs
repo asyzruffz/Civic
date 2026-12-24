@@ -1,26 +1,32 @@
 use bevy::prelude::*;
-use civic_game::{GameData, QuestAnchor, SceneCatalog};
+use civic_game::{GameData, InteractionPoint, SceneCatalog};
+use std::collections::HashMap;
 
-/// A playable market must resolve every route against the actual instantiated scene.
+/// A playable location must resolve every route against the actual instantiated scene.
 pub(crate) fn check_locations(world: &mut World) -> Result<(), String> {
-    let mut anchors = world.query::<&QuestAnchor>();
+    let mut points = world.query::<&InteractionPoint>();
     let Some(data) = world.get_resource::<GameData>() else {
         return Ok(());
     };
-    if world.resource::<SceneCatalog>().default_location() != data.market.location {
+    if world.resource::<SceneCatalog>().default_location() != data.rules.location {
         return Ok(());
     }
+    let mut counts = HashMap::new();
+    for point in points.iter(world) {
+        *counts.entry(point.dialogue.as_str()).or_insert(0) += 1;
+    }
     for key in data
-        .market
+        .rules
         .contacts
         .iter()
         .map(|c| &c.key)
-        .chain(data.market.sites.iter().map(|s| &s.key))
+        .chain(data.rules.sites.iter().map(|s| &s.key))
+        .chain([&data.rules.board])
     {
-        if anchors.iter(world).filter(|a| a.0 == *key).count() != 1 {
+        if counts.get(key.as_str()) != Some(&1) {
             return Err(format!(
-                "market.ron: expected a single InteractionPoint for {key} in {}",
-                data.market.location
+                "rules: expected a single InteractionPoint for {key} in {}",
+                data.rules.location
             ));
         }
     }

@@ -12,6 +12,15 @@ pub(super) fn bind(
     points: Query<(Entity, &InteractionPoint, Has<ClientSceneEntity>), Added<InteractionPoint>>,
 ) {
     for (entity, point, client) in &points {
+        if point.dialogue == data.rules.board {
+            if !client {
+                commands.entity(entity).insert(Interactable {
+                    range: point.range,
+                    interaction: Interaction::CareerBoard,
+                });
+            }
+            continue;
+        }
         if data.name(&point.dialogue).is_none() {
             continue;
         }

@@ -1,12 +1,11 @@
 //! Client connection and server process lifecycle.
 
+use super::state::Session;
 use crate::character::LocallyControlled;
 use bevy::prelude::*;
 use civic_game::{MoveIntent, Position, RunIntent, Velocity};
 use civic_protocol::{CharacterState, MovementChannel, MovementInput};
 use lightyear::prelude::{Connected, MessageReceiver, MessageSender};
-
-use super::state::Session;
 
 pub(super) fn receive_state(
     mut session: ResMut<Session>,

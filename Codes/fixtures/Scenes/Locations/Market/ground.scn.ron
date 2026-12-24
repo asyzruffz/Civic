@@ -1,0 +1,92 @@
+(
+  resources: {},
+  entities: {
+    4294967289: (
+      components: {
+        "civic::scene::LocalId": ("perimeter"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "locations.market.perimeter",
+        ),
+      },
+    ),
+    4294967290: (
+      components: {
+        "civic::scene::LocalId": ("market-markings"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "terrain.market-markings",
+        ),
+      },
+    ),
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("market-paving"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "terrain.market-paving",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("market-sidewalks"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "terrain.market-sidewalks",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("market-roads"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "terrain.market-roads",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("market-grass"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "terrain.market-grass",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market.ground",
+          version: 1,
+        ),
+      },
+    ),
+
+  },
+)

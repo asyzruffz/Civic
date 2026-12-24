@@ -6,7 +6,8 @@ mod schedule;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use bindings::{Action, KeyBindings};
+use bevy::input::InputSystems;
+pub(crate) use bindings::{Action, BoundKeys, KeyBindings};
 pub use blocking::{GameplayInputBlocked, InputBlocker};
 pub use player_input::PlayerInput;
 pub use schedule::ControlSystems;
@@ -30,7 +31,7 @@ impl Plugin for PlayerInputPlugin {
                     ControlSystems::Character,
                 )
                     .chain()
-                    .after(bevy::input::InputSystems),
+                    .after(InputSystems),
             )
             .add_systems(PreUpdate, sample.in_set(ControlSystems::Sample));
     }

@@ -1,6 +1,6 @@
 //! Folder-based scene asset browsing and filtering.
 use super::*;
-use crate::inspector::Edit;
+use crate::{document::File, inspector::Edit};
 use bevy::text::EditableText;
 use std::{
     collections::BTreeMap,
@@ -74,7 +74,7 @@ impl Fonts {
     }
 
     pub(super) fn assets(&self, p: &mut ChildSpawnerCommands, lib: &Library) {
-        let root = crate::document::scene_directory(&lib.folder);
+        let root = lib.folder.as_path();
         let tree = AssetTree::from_library(lib, root);
         tree.draw(self, p, lib, &[], 0);
     }
@@ -83,7 +83,7 @@ impl Fonts {
 #[derive(Default)]
 struct AssetTree<'a> {
     folders: BTreeMap<String, (PathBuf, AssetTree<'a>)>,
-    files: BTreeMap<String, (&'a str, &'a crate::document::File)>,
+    files: BTreeMap<String, (&'a str, &'a File)>,
 }
 
 impl<'a> AssetTree<'a> {

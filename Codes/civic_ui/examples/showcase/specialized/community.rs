@@ -4,16 +4,10 @@ use super::layout::{
 use bevy::prelude::*;
 use civic_ui::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
 
-pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
+pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
     parent.spawn(screen_row()).with_children(|screen| {
-        screen.spawn(section(server, 510.)).with_children(|roster| {
-            heading(
-                roster,
-                assets,
-                server,
-                Icon::Company,
-                "Alder Sound Cooperative",
-            );
+        screen.spawn(section(assets, 510.)).with_children(|roster| {
+            heading(roster, assets, Icon::Company, "Alder Sound Cooperative");
             muted(roster, assets, "CONTRACT PLANNING  /  PLAY THE MARKET");
             text(
                 roster,
@@ -36,7 +30,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                     .with_children(|member| {
                         member
                             .spawn((
-                                Surface::Member.image(server),
+                                Surface::Member.image(assets),
                                 Node {
                                     width: px(76),
                                     height: px(80),
@@ -49,7 +43,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                                 disc.spawn(ui::text(name, assets.bold.clone(), 15., ui::INK));
                                 if ready {
                                     disc.spawn((
-                                        Surface::Ready.image(server),
+                                        Surface::Ready.image(assets),
                                         Node {
                                             position_type: PositionType::Absolute,
                                             width: px(30),
@@ -73,15 +67,15 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
             });
             muted(roster, assets, "Each player accepts their own role.");
         });
-        screen.spawn(section(server, 340.)).with_children(|detail| {
-            heading(detail, assets, server, Icon::Party, "Crew status");
+        screen.spawn(section(assets, 340.)).with_children(|detail| {
+            heading(detail, assets, Icon::Party, "Crew status");
             text(detail, assets, "2 of 3 roles accepted.");
             text(
                 detail,
                 assets,
                 "The claim and provisional holds expire if the crew is not assembled in time.",
             );
-            heading(detail, assets, server, Icon::Chat, "Latest message");
+            heading(detail, assets, Icon::Chat, "Latest message");
             text(
                 detail,
                 assets,

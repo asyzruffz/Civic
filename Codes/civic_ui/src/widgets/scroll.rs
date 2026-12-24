@@ -1,4 +1,5 @@
 //! Scrollable areas and vertical scrollbar styling.
+use crate::{UiAssets, WHITE, pill_surface, raised_shadow};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     input_focus::{FocusedInput, tab_navigation::TabIndex},
@@ -6,8 +7,6 @@ use bevy::{
     ui::{OverflowAxis, ScrollPosition},
     ui_widgets::{ControlOrientation, ScrollArea, Scrollbar, ScrollbarThumb, observe},
 };
-
-use crate::{UiAssets, WHITE, pill_surface, raised_shadow};
 
 #[derive(Component)]
 pub(crate) struct AutoHideScrollbar;

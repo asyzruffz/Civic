@@ -1,18 +1,18 @@
 //! Asset location shared by Bevy's file reader and the scene authoring tools.
 
+mod config;
+mod manifest;
 mod project;
+
+pub use manifest::AssetManifest;
+use std::path::absolute;
 
 use bevy::{
     asset::{AssetPath, AssetPlugin},
     prelude::*,
 };
 use project::ProjectSource;
-use std::{
-    env,
-    path::{Path, PathBuf},
-};
-
-pub const ASSET_ROOT_ENV: &str = "CIVIC_ASSET_ROOT";
+use std::path::{Path, PathBuf};
 
 #[derive(Resource, Clone)]
 pub struct AssetRoot {
@@ -20,45 +20,17 @@ pub struct AssetRoot {
     project: Option<ProjectSource>,
 }
 
-impl Default for AssetRoot {
-    fn default() -> Self {
-        if let Some(path) = env::var_os(ASSET_ROOT_ENV).filter(|p| !p.is_empty()) {
-            return Self::new(path);
-        }
-        let configured = if cfg!(debug_assertions) {
-            option_env!("CIVIC_DEV_ASSET_ROOT")
-        } else {
-            Some(option_env!("CIVIC_RELEASE_ASSET_ROOT").unwrap_or("Assets"))
-        };
-        if let Some(path) = configured {
-            let executable = env::current_exe().expect("asset root requires the executable path");
-            return Self::new(executable.with_file_name(path));
-        }
-        Self::new(
-            Path::new(env!("CARGO_MANIFEST_DIR"))
-                .ancestors()
-                .nth(2)
-                .unwrap()
-                .join("Assets"),
-        )
-    }
-}
-
 impl AssetRoot {
     pub fn new(path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         Self {
-            path: std::path::absolute(&path).unwrap_or(path),
+            path: absolute(&path).unwrap_or(path),
             project: None,
         }
     }
 
     pub fn path(&self) -> &Path {
         &self.path
-    }
-
-    pub fn default_location_path(&self) -> PathBuf {
-        self.path.join("Scenes/default-location.txt")
     }
 
     pub fn asset_plugin(&self) -> AssetPlugin {

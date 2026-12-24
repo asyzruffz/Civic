@@ -1,6 +1,7 @@
 use super::*;
 use crate::animation::AnimationRequest;
-use civic_game::{MoveIntent, Position, RunIntent, Terrain, Velocity};
+use bevy::animation::graph::AnimationNodeIndex;
+use civic_game::{MoveIntent, Position, RaisedLanding, RunIntent, Terrain, Velocity};
 
 #[test]
 fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
@@ -11,9 +12,9 @@ fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
         .world_mut()
         .spawn((Velocity(Vec3::X), MoveIntent(Vec3::X), RunIntent::default()))
         .id();
-    let idle = bevy::animation::graph::AnimationNodeIndex::new(1);
-    let walk = bevy::animation::graph::AnimationNodeIndex::new(2);
-    let run = bevy::animation::graph::AnimationNodeIndex::new(3);
+    let idle = AnimationNodeIndex::new(1);
+    let walk = AnimationNodeIndex::new(2);
+    let run = AnimationNodeIndex::new(3);
     let model = app
         .world_mut()
         .spawn((
@@ -54,7 +55,7 @@ fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
 #[test]
 fn character_presentation_tracks_ramp_and_landing_height() {
     let mut app = App::new();
-    app.insert_resource(Terrain(vec![civic_game::RaisedLanding {
+    app.insert_resource(Terrain(vec![RaisedLanding {
         half_width: 2.6,
         back_z: -9.0,
         platform_front_z: -6.0,

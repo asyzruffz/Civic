@@ -1,6 +1,8 @@
 use super::{Career, Profession};
-use crate::GameData;
-use crate::work::{Assignment, Kit, Outcome};
+use crate::{
+    GameData,
+    work::{Assignment, Kit, Outcome},
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,24 +29,29 @@ impl Career {
         let placement = self.delivered(role) == 0;
         let quality = job.quality && outcome == Outcome::Full;
         let bonus = u32::from(quality);
-        let base = 30 + u32::from(role.profile(data).stage) * 10;
-        let pay = base + u32::from(job.kit == Kit::Compact) * 15;
+        let balance = &data.rules.balance;
+        let base = balance.base + u32::from(role.profile(data).stage) * balance.stage_increment;
+        let pay = base + u32::from(job.kit == Kit::Compact) * balance.compact_bonus;
         let (xp, credits, practice, reputation) = match outcome {
             Outcome::Full => (
-                base + 10 * bonus,
-                pay + 20 * bonus,
-                10 + 5 * bonus,
-                2 + bonus,
+                base + balance.quality.xp * bonus,
+                pay + balance.quality.credits * bonus,
+                balance.practice + balance.quality.practice * bonus,
+                balance.reputation + balance.quality.reputation * bonus,
             ),
             Outcome::Partial => (
                 base / 2,
                 pay / 2,
-                if self.unlocked(role) { 5 } else { 0 },
-                1,
+                if self.unlocked(role) {
+                    balance.practice / 2
+                } else {
+                    0
+                },
+                balance.reputation / 2,
             ),
             Outcome::Deferred => (
                 if job.inspected && self.learning_available(role) {
-                    5
+                    balance.learning_xp
                 } else {
                     0
                 },

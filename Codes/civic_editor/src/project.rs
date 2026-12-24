@@ -6,10 +6,12 @@ use crate::{
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
 use civic_client::VisualCatalog;
-use civic_game::{AssetRoot, PlayerSpawn, SceneSchema};
+use civic_game::{AssetManifest, AssetRoot, PlayerSpawn, SceneSchema, compile_scene_graph};
 use std::{
     fs,
+    io::ErrorKind,
     path::{Path, PathBuf},
+    process,
 };
 
 #[derive(Resource)]
@@ -58,13 +60,16 @@ pub fn load_documents(
         .canonicalize()
         .map_err(|e| format!("{}: {e}", path.display()))?;
     library.load(&path, codec)?;
-    let scenes = root.path().join("Scenes");
+    let Some(manifest) = AssetManifest::discover(root.path())? else {
+        return Ok(());
+    };
+    let scenes = manifest.path("scenes")?;
     if !path.starts_with(scenes.canonicalize().unwrap_or(scenes)) {
         return Ok(());
     }
-    library.startup = match fs::read_to_string(root.default_location_path()) {
+    library.startup = match fs::read_to_string(manifest.path("startup")?) {
         Ok(key) => key.trim().to_owned(),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) if e.kind() == ErrorKind::NotFound => String::new(),
         Err(e) => return Err(format!("Cannot read startup scene: {e}")),
     };
     if path.is_dir() && !library.files.is_empty() {
@@ -102,7 +107,12 @@ impl Project<'_> {
             .map_err(|e| format!("Cannot open asset folder: {e}"))?;
         let candidate = AssetRoot::new(&path);
         let mut next = Library::default();
-        load_documents(&mut next, &candidate, &path.join("Scenes"), codec)?;
+        load_documents(
+            &mut next,
+            &candidate,
+            &candidate.manifest()?.path("scenes")?,
+            codec,
+        )?;
         let visuals = VisualCatalog::load(&path)?;
         for file in next.files.values() {
             next.check(&file.doc)?;
@@ -137,7 +147,7 @@ fn inspect_scene(
 ) -> Result<usize> {
     let file = library.files.get(key).ok_or("Open a scene first")?;
     let lookup = |key: &str| library.files.get(key).map(|file| &file.doc);
-    let compiled = civic_game::compile_scene_graph(&file.doc, lookup)?;
+    let compiled = compile_scene_graph(&file.doc, lookup)?;
     let members = file
         .doc
         .compose_generated(lookup, &compiled.results)
@@ -168,22 +178,23 @@ pub fn set_startup(
         return Err("Save all scenes before choosing a startup scene.".into());
     }
     inspect_scene(library, visuals, &library.active, true)?;
-    let path = root.default_location_path();
+    let manifest = root.manifest()?;
+    let path = manifest.path("startup")?;
     if !library.active().unwrap().path.starts_with(
-        path.parent()
-            .unwrap()
+        manifest
+            .path("scenes")?
             .canonicalize()
             .map_err(|e| e.to_string())?,
     ) {
-        return Err("Choose a scene under this project's Scenes folder.".into());
+        return Err("Choose a scene under this project's scene folder.".into());
     }
     let current = fs::read_to_string(&path);
     match current {
         Ok(ref text) if text.trim() == library.startup => {}
-        Err(ref e) if e.kind() == std::io::ErrorKind::NotFound && library.startup.is_empty() => {}
+        Err(ref e) if e.kind() == ErrorKind::NotFound && library.startup.is_empty() => {}
         _ => return Err("Startup scene changed externally. Reload the asset folder first.".into()),
     }
-    let temp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let temp = path.with_extension(format!("{}.tmp", process::id()));
     let mut out = fs::File::create_new(&temp).map_err(|e| e.to_string())?;
     use std::io::Write;
     let result = writeln!(out, "{}", library.active).and_then(|_| out.sync_all());

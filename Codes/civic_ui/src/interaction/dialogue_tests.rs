@@ -1,5 +1,5 @@
-use super::*;
-use bevy::ui_widgets::Button;
+use super::{super::sync_dialogue_buttons, *};
+use bevy::{a11y::AccessibilityNode, ui_widgets::Button};
 
 #[derive(Resource, Default)]
 struct AdvanceCount(usize);
@@ -8,10 +8,7 @@ struct AdvanceCount(usize);
 fn dialogue_updates_speaker_and_message_and_emits_advance() {
     let mut app = App::new();
     app.init_resource::<AdvanceCount>()
-        .add_systems(
-            Update,
-            (sync_character_dialogue, super::super::sync_dialogue_buttons),
-        )
+        .add_systems(Update, (sync_character_dialogue, sync_dialogue_buttons))
         .add_observer(|_: On<DialogueAdvance>, mut count: ResMut<AdvanceCount>| count.0 += 1);
     let dialogue = app
         .world_mut()
@@ -49,10 +46,7 @@ fn dialogue_updates_speaker_and_message_and_emits_advance() {
     assert_eq!(app.world().get::<Text>(name).unwrap().0, "Mara");
     assert_eq!(app.world().get::<Text>(message).unwrap().0, "Hello");
     assert_eq!(
-        app.world()
-            .get::<bevy::a11y::AccessibilityNode>(next)
-            .unwrap()
-            .label(),
+        app.world().get::<AccessibilityNode>(next).unwrap().label(),
         Some("Continue")
     );
 
@@ -90,7 +84,7 @@ fn dialogue_updates_speaker_and_message_and_emits_advance() {
 #[test]
 fn skipping_targets_only_its_own_dialogue() {
     let mut app = App::new();
-    app.add_systems(Update, super::super::sync_dialogue_buttons);
+    app.add_systems(Update, sync_dialogue_buttons);
     let assets = UiAssets::default();
     let panel = app
         .world_mut()
@@ -106,7 +100,7 @@ fn skipping_targets_only_its_own_dialogue() {
     app.update();
     let skip = app
         .world_mut()
-        .query::<(Entity, &bevy::a11y::AccessibilityNode)>()
+        .query::<(Entity, &AccessibilityNode)>()
         .iter(app.world())
         .find(|(_, node)| node.label() == Some("Skip dialogue"))
         .unwrap()
@@ -123,7 +117,7 @@ fn skipping_targets_only_its_own_dialogue() {
 fn action_art_tracks_pointer_and_press_independently() {
     use bevy::{picking::hover::Hovered, ui::Pressed};
     let mut app = App::new();
-    app.add_systems(Update, super::super::sync_dialogue_buttons);
+    app.add_systems(Update, sync_dialogue_buttons);
     let mut images = Assets::<Image>::default();
     let mut assets = UiAssets::default();
     assets.dialogue.advance.hover = images.add(Image::default());

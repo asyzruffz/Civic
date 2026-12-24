@@ -1,0 +1,8 @@
+{
+    "scenes": "Scenes",
+    "startup": "Scenes/default-location.txt",
+    "visuals": "Scenes/visuals.json",
+    "rules": "Data/market.ron",
+    "professions": "Data/professions.ron",
+    "stories": "Data/stories.ron"
+}

@@ -1,10 +1,9 @@
 //! Reusable local character control and visual locomotion.
 
+use super::*;
 use crate::animation::AnimationRequest;
 use bevy::prelude::*;
 use civic_game::{Position, RunIntent, Velocity};
-
-use super::*;
 
 pub(super) fn synchronize(
     mut characters: Query<(&Position, &Velocity, &mut Transform), With<CharacterView>>,

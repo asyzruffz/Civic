@@ -1,12 +1,14 @@
 use super::{
+    GeneratedScene, SceneContent, SceneGenerated,
     catalog::SceneCatalog,
     definition::*,
+    generate_scenes,
     instance::{self, SceneInstance, ScenePose},
     serialization::{Document, SceneSchema},
 };
-use crate::AreaObstacle;
+use crate::{AreaObstacle, AreaObstacles, Character, CharacterCollision, Position};
 use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
-use std::collections::HashMap;
+use std::{collections::HashMap, mem};
 
 pub(super) const MAX_DEPTH: usize = 32;
 pub(super) const MAX_ENTITIES: usize = 16_384;
@@ -69,7 +71,7 @@ pub(super) struct Plan {
     pub pose: GlobalTransform,
     pub path: String,
     pub children: Vec<(Entity, Plan)>,
-    pub generated: Vec<(super::GeneratedScene, Plan)>,
+    pub generated: Vec<(GeneratedScene, Plan)>,
 }
 
 struct Resolver<'a> {
@@ -77,8 +79,8 @@ struct Resolver<'a> {
     server: &'a AssetServer,
     assets: &'a Assets<DynamicWorld>,
     schema: &'a SceneSchema,
-    generated: &'a super::SceneGenerated,
-    content: &'a super::SceneContent,
+    generated: &'a SceneGenerated,
+    content: &'a SceneContent,
     seed: Option<u64>,
     handles: &'a mut HashMap<String, Handle<DynamicWorld>>,
     documents: &'a mut HashMap<String, Document>,
@@ -117,15 +119,15 @@ impl Layout {
             .map(|(_, solid)| *solid)
             .chain(
                 world
-                    .get_resource::<crate::AreaObstacles>()
+                    .get_resource::<AreaObstacles>()
                     .into_iter()
                     .flat_map(|v| v.0.iter().copied()),
             )
             .collect();
-        let mut query = world.query_filtered::<&crate::Position, With<crate::Character>>();
+        let mut query = world.query_filtered::<&Position, With<Character>>();
         let characters: Vec<_> = query.iter(world).map(|p| p.0).collect();
         let radius = world
-            .get_resource::<crate::CharacterCollision>()
+            .get_resource::<CharacterCollision>()
             .map_or(0.85, |a| a.clearance_radius);
         for (path, solid) in &self.solids {
             if solids.iter().any(|other| {
@@ -191,11 +193,11 @@ impl Resolver<'_> {
         let doc = &self.documents[key];
         let generated = if doc.generator {
             match (self.content, self.seed.filter(|_| self.stack.is_empty())) {
-                (super::SceneContent::Loading, _) => return Ok(None),
-                (super::SceneContent::Failed(error), _) => {
+                (SceneContent::Loading, _) => return Ok(None),
+                (SceneContent::Failed(error), _) => {
                     return Err(SceneError::new(path, error.clone()));
                 }
-                (super::SceneContent::Ready(_), Some(seed)) => {
+                (SceneContent::Ready(_), Some(seed)) => {
                     let mut recipe = self
                         .generated
                         .1
@@ -203,9 +205,9 @@ impl Resolver<'_> {
                         .ok_or_else(|| SceneError::new(path, "missing generator recipe"))?
                         .clone();
                     recipe.seed = seed;
-                    super::generate_scenes(&recipe)?.placements
+                    generate_scenes(&recipe)?.placements
                 }
-                (super::SceneContent::Ready(_), None) => self
+                (SceneContent::Ready(_), None) => self
                     .generated
                     .0
                     .get(key)
@@ -317,7 +319,7 @@ pub(super) fn advance(world: &mut World, tickets: &mut QueryState<Entity, With<S
         let Some(mut request) = world.get_mut::<SceneRequest>(ticket) else {
             continue;
         };
-        let mut handles = std::mem::take(&mut request.handles);
+        let mut handles = mem::take(&mut request.handles);
         let request = world.get::<SceneRequest>(ticket).unwrap();
         let mut resolver = Resolver {
             catalog: world.resource(),

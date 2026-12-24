@@ -1,4 +1,4 @@
-use super::*;
+use super::{venue::SessionRoot, *};
 use bevy::asset::{
     AssetPlugin,
     io::{
@@ -7,9 +7,16 @@ use bevy::asset::{
     },
 };
 use civic_game::{
-    Character, CivicScenePlugin, Interactable, MovementPlugin, Position, WorldLanding,
+    AreaObstacle, AssetRoot, Character, CivicScenePlugin, GameData, GameDataPlugin, Interactable,
+    Interaction as GameInteraction, MovementPlugin, Position, SceneError, SceneGenerated,
+    ScenePose, WorldLanding,
 };
-use std::time::{Duration, Instant};
+use std::{
+    fs,
+    path::Path,
+    thread,
+    time::{Duration, Instant},
+};
 
 fn run_scene(text: &str) -> App {
     run_scene_with_overrides(text, None, None)
@@ -33,21 +40,21 @@ fn run_scene_with_stalls(
     files.insert_asset_text("Scenes/Locations/market.scn.ron".as_ref(), text);
     files.insert_asset_text(
         "Scenes/Props/stall.scn.ron".as_ref(),
-        include_str!("../../../../Assets/Scenes/Props/stall.scn.ron"),
+        include_str!("../../../fixtures/Scenes/Props/stall.scn.ron"),
     );
     files.insert_asset_text(
         "Scenes/Locations/Market/row.scn.ron".as_ref(),
-        include_str!("../../../../Assets/Scenes/Locations/Market/row.scn.ron"),
+        include_str!("../../../fixtures/Scenes/Locations/Market/row.scn.ron"),
     );
     fn add(
         files: &Dir,
-        base: &std::path::Path,
-        dir: &std::path::Path,
+        base: &Path,
+        dir: &Path,
         spawn_group: Option<&str>,
         spawn_part: Option<&str>,
         stalls_group: Option<&str>,
     ) {
-        for entry in std::fs::read_dir(dir).unwrap() {
+        for entry in fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 add(files, base, &path, spawn_group, spawn_part, stalls_group);
@@ -56,7 +63,7 @@ fn run_scene_with_stalls(
                 if path.ends_with("Locations/market.scn.ron") {
                     continue;
                 }
-                let original = std::fs::read_to_string(&path).unwrap();
+                let original = fs::read_to_string(&path).unwrap();
                 let content = match name.as_ref() {
                     "spawns.scn.ron" => spawn_group.unwrap_or(&original),
                     "player-spawn.scn.ron" => spawn_part.unwrap_or(&original),
@@ -74,10 +81,14 @@ fn run_scene_with_stalls(
             }
         }
     }
-    let base = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+    let base = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures/Scenes"));
     add(&files, base, base, spawn_group, spawn_part, stalls_group);
     let root = files.clone();
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.register_asset_source(
         AssetSourceId::Default,
         AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: root.clone() })),
@@ -86,6 +97,7 @@ fn run_scene_with_stalls(
         MinimalPlugins,
         AssetPlugin::default(),
         CivicScenePlugin,
+        GameDataPlugin,
         MovementPlugin,
         VenuePlugin,
     ));
@@ -101,7 +113,7 @@ fn run_scene_with_stalls(
             break;
         }
         assert!(Instant::now() < deadline, "scene startup timed out");
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     app
 }
@@ -109,7 +121,7 @@ fn run_scene_with_stalls(
 #[test]
 fn scene_startup_selects_spawn_and_activates_world() {
     let mut app = run_scene(include_str!(
-        "../../../../Assets/Scenes/Locations/market.scn.ron"
+        "../../../fixtures/Scenes/Locations/market.scn.ron"
     ));
     assert!(matches!(
         app.world().resource::<SessionSceneStatus>(),
@@ -121,11 +133,34 @@ fn scene_startup_selects_spawn_and_activates_world() {
     let mut landings = world.query::<&WorldLanding>();
     assert_eq!(landings.iter(world).count(), 1);
     let mut targets = world.query::<&Interactable>();
-    assert_eq!(targets.iter(world).count(), 5);
+    let rules = &world.resource::<GameData>().rules;
+    let quests: Vec<_> = targets
+        .iter(world)
+        .filter_map(|target| match &target.interaction {
+            GameInteraction::Quest(key) => Some(key),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(quests.len(), rules.contacts.len() + rules.sites.len());
+    for key in rules
+        .contacts
+        .iter()
+        .map(|c| &c.key)
+        .chain(rules.sites.iter().map(|s| &s.key))
+    {
+        assert!(quests.contains(&key));
+    }
     assert_eq!(
         targets
             .iter(world)
-            .filter(|t| matches!(t.interaction, civic_game::Interaction::CareerBoard))
+            .filter(|target| matches!(target.interaction, GameInteraction::Dialogue { .. }))
+            .count(),
+        1
+    );
+    assert_eq!(
+        targets
+            .iter(world)
+            .filter(|t| matches!(t.interaction, GameInteraction::CareerBoard))
             .count(),
         1
     );
@@ -134,7 +169,7 @@ fn scene_startup_selects_spawn_and_activates_world() {
 #[test]
 fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     use civic_game::{Placement, SceneInstance, SceneRequest};
-    let root = include_str!("../../../../Assets/Scenes/Locations/market.scn.ron")
+    let root = include_str!("../../../fixtures/Scenes/Locations/market.scn.ron")
         .replace(
             "entities: {",
             r#"entities: {
@@ -162,20 +197,20 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
         SessionSceneStatus::Ready
     ));
     assert_eq!(
-        app.world().resource::<civic_game::SceneGenerated>().0["locations.market"]
+        app.world().resource::<SceneGenerated>().0["locations.market"]
             .placements
             .len(),
         1
     );
     assert!(
         app.world_mut()
-            .query::<&civic_game::AreaObstacle>()
+            .query::<&AreaObstacle>()
             .iter(app.world())
             .any(|solid| solid.center.abs_diff_eq(Vec3::new(0., 0.525, 28.), 1e-4))
     );
     let server_root = app
         .world_mut()
-        .query_filtered::<Entity, With<super::venue::SessionRoot>>()
+        .query_filtered::<Entity, With<SessionRoot>>()
         .single(app.world())
         .unwrap();
     let expected = SceneInstance::generated(app.world(), server_root);
@@ -190,19 +225,19 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     let deadline = Instant::now() + Duration::from_secs(5);
     while app.world().get::<SceneInstance>(client).is_none() {
         app.update();
-        assert!(app.world().get::<civic_game::SceneError>(client).is_none());
+        assert!(app.world().get::<SceneError>(client).is_none());
         assert!(Instant::now() < deadline);
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     assert_eq!(SceneInstance::generated(app.world(), client), expected);
     let child = SceneInstance::find(app.world(), client, "generated-event-pitch/counter").unwrap();
-    assert!(app.world().get::<civic_game::AreaObstacle>(child).is_none());
+    assert!(app.world().get::<AreaObstacle>(child).is_none());
 }
 
 #[test]
 fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     use civic_game::{Placement, SceneInstance, SceneRequest};
-    let group = include_str!("../../../../Assets/Scenes/Locations/Market/stalls.scn.ron")
+    let group = include_str!("../../../fixtures/Scenes/Locations/Market/stalls.scn.ron")
         .replace(
             "entities: {",
             r#"entities: {
@@ -225,7 +260,7 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
                 "civic::scene::SceneInfo": ("#,
         );
     let mut app = run_scene_with_stalls(
-        include_str!("../../../../Assets/Scenes/Locations/market.scn.ron"),
+        include_str!("../../../fixtures/Scenes/Locations/market.scn.ron"),
         None,
         None,
         Some(&group),
@@ -236,7 +271,7 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     ));
     let root = app
         .world_mut()
-        .query_filtered::<Entity, With<super::venue::SessionRoot>>()
+        .query_filtered::<Entity, With<SessionRoot>>()
         .single(app.world())
         .unwrap();
     assert!(
@@ -256,20 +291,16 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     let deadline = Instant::now() + Duration::from_secs(5);
     while app.world().get::<SceneInstance>(dynamic).is_none() {
         app.update();
-        assert!(app.world().get::<civic_game::SceneError>(dynamic).is_none());
+        assert!(app.world().get::<SceneError>(dynamic).is_none());
         assert!(Instant::now() < deadline);
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     let counter =
         SceneInstance::find(app.world(), dynamic, "generated-event-pitch/counter").unwrap();
+    assert!(app.world().get::<AreaObstacle>(counter).is_some());
     assert!(
         app.world()
-            .get::<civic_game::AreaObstacle>(counter)
-            .is_some()
-    );
-    assert!(
-        app.world()
-            .get::<civic_game::ScenePose>(counter)
+            .get::<ScenePose>(counter)
             .unwrap()
             .0
             .translation()
@@ -279,12 +310,12 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
 
 #[test]
 fn startup_uses_the_position_authored_in_the_scene() {
-    let group = include_str!("../../../../Assets/Scenes/Locations/Market/spawns.scn.ron").replace(
+    let group = include_str!("../../../fixtures/Scenes/Locations/Market/spawns.scn.ron").replace(
         "translation: (0.0, 0.0, 1.0)",
         "translation: (0.0, 0.0, -1.0)",
     );
     let mut app = run_scene_with_overrides(
-        include_str!("../../../../Assets/Scenes/Locations/market.scn.ron"),
+        include_str!("../../../fixtures/Scenes/Locations/market.scn.ron"),
         Some(&group),
         None,
     );
@@ -299,10 +330,10 @@ fn startup_uses_the_position_authored_in_the_scene() {
 
 #[test]
 fn startup_fails_when_scene_has_no_spawn() {
-    let source = include_str!("../../../../Assets/Scenes/Spawns/player-spawn.scn.ron")
+    let source = include_str!("../../../fixtures/Scenes/Spawns/player-spawn.scn.ron")
         .replace("\"civic::scene::PlayerSpawn\": (),", "");
     let mut app = run_scene_with_overrides(
-        include_str!("../../../../Assets/Scenes/Locations/market.scn.ron"),
+        include_str!("../../../fixtures/Scenes/Locations/market.scn.ron"),
         None,
         Some(&source),
     );
@@ -330,7 +361,7 @@ fn malformed_root_fails_before_a_player_is_created() {
 fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     use civic_game::{AreaObstacle, Placement};
     let mut app = run_scene(include_str!(
-        "../../../../Assets/Scenes/Locations/market.scn.ron"
+        "../../../fixtures/Scenes/Locations/market.scn.ron"
     ));
     let pose = Placement {
         translation: Vec3::new(0., 0., 28.),
@@ -354,7 +385,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
                 return status;
             }
             assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(1));
+            thread::sleep(Duration::from_millis(1));
         }
     };
     assert_eq!(wait(&mut app, id), SceneEditStatus::Applied);
@@ -409,7 +440,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
 fn live_scene_rejects_obstructed_placements_and_cancels_pending_loads() {
     use civic_game::Placement;
     let mut app = run_scene(include_str!(
-        "../../../../Assets/Scenes/Locations/market.scn.ron"
+        "../../../fixtures/Scenes/Locations/market.scn.ron"
     ));
     let blocked = app.world_mut().resource_mut::<SceneEdits>().place(
         "blocked",
@@ -429,7 +460,7 @@ fn live_scene_rejects_obstructed_placements_and_cancels_pending_loads() {
             break;
         }
         assert!(Instant::now() < deadline);
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     assert!(
         matches!(app.world().resource::<SceneEdits>().status(blocked), Some(SceneEditStatus::Failed(error)) if error.contains("obstructed"))

@@ -1,7 +1,8 @@
 use super::ConsoleRegistry;
 use bevy::prelude::World;
 
-pub(crate) fn value(world: &World, name: &str) -> Option<f32> {
+#[cfg(test)]
+pub(super) fn value(world: &World, name: &str) -> Option<f32> {
     let get = world.resource::<ConsoleRegistry>().settings.get(name)?.get;
     Some(get(world))
 }

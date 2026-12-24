@@ -1,7 +1,6 @@
 //! Validation, retention, and expiry of movement input.
 
 use super::*;
-
 use bevy::prelude::*;
 use civic_game::{Character, MoveIntent, RunIntent};
 use lightyear::prelude::{Connected, server::ClientOf};

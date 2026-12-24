@@ -1,0 +1,39 @@
+(
+  resources: {},
+  entities: {
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("east-bench"),
+        "civic::scene::Placement": (
+          translation: (2.6, 0.5, 7.8999996),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.bench",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("west-bench"),
+        "civic::scene::Placement": (
+          translation: (-2.8000002, 0.5, 7.8999996),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.bench",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market.benches",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

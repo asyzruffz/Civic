@@ -1,15 +1,13 @@
 //! The application's opening scene and its local menu state.
 
+use super::*;
+use crate::assets::ClientAssets;
 use bevy::{
     input_focus::{InputFocus, tab_navigation::TabGroup},
     picking::Pickable,
     prelude::*,
 };
 use civic_ui::{self as ui, UiAssets};
-
-use crate::assets::ClientAssets;
-
-use super::*;
 
 pub(super) fn setup(
     mut commands: Commands,

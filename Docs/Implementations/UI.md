@@ -8,9 +8,9 @@ Run the interactive component showcase from the repository root:
 cargo run --manifest-path Codes/Cargo.toml -p civic_ui --example ui_showcase
 ```
 
-The showcase opens a 1440 × 900 window and configures `Assets/` relative to the UI crate's manifest. The game configures its own asset root. Packaged applications must supply an appropriate asset root. Cargo uses the workspace target directory.
+The showcase opens a 1440 × 900 window and uses the [same project configuration](Assets.md#asset-root) as the game. Cargo uses the workspace target directory.
 
-`civic_ui` exposes reusable Bevy bundles, state components, and `CivicUiPlugin`; its code is organized into shared foundations, gameplay interaction UI, and focused widget modules. Register the plugin, load `UiAssets` with `AssetServer`, and insert the resource before spawning components. Interactive controls need application-owned actions and semantic labels. Add `TabIndex` and an ancestor `TabGroup`, and install Bevy's tab-navigation support where keyboard navigation is needed.
+`civic_ui` exposes reusable Bevy bundles, state components, and `CivicUiPlugin`. Shared foundations, gameplay interaction UI and focused widget modules each own their presentation code. Register the plugin, call `UiAssets::load(&server, manifest.entries())?`, and insert the resource before spawning components. Interactive controls need application-owned actions and semantic labels. Add `TabIndex` and an ancestor `TabGroup`, and install Bevy's tab-navigation support where keyboard navigation is needed.
 
 ## Appearance and resources
 
@@ -63,7 +63,7 @@ parent.spawn(civic_ui::character_dialogue(&assets, None, "The gates swing open."
 
 The [career widgets](../../Codes/civic_ui/src/career/mod.rs) provide the HUD, map markers, career cards, skill slots, rewards and panel layouts. Work at a destination uses a docked panel. The [client feature](../../Codes/civic_client/src/career/mod.rs) supplies game state, labels and action components. A resident conversation uses the same character dialogue widget as ordinary world interactions. Continuing to the end opens the offers or hand-in supplied by the server. See [Careers at Alder Market](Runtime.md#careers-at-alder-market) for controls and progression.
 
-`GameplaySurface::image(&server)` returns a Bevy `ImageNode`. Supply the layout separately. `GameplayIcon::image(&server, size)` returns a square icon bundle. Both load on demand. Pair symbols with text for the meaning of states and actions.
+`GameplaySurface::image(&assets)` returns a Bevy `ImageNode`. Supply the layout separately. `GameplayIcon::image(&assets, size)` returns a square icon bundle. Both read cached handles from `UiAssets`. Use `GameplayIcon::Named` for content-specific artwork. The name selects an `art.icons.*` manifest entry and falls back to the offer icon. Pair symbols with text for the meaning of states and actions.
 
 | System | Artwork | Use |
 | --- | --- | --- |
@@ -76,14 +76,14 @@ The [career widgets](../../Codes/civic_ui/src/career/mod.rs) provide the HUD, ma
 
 ```rust
 parent.spawn((
-    civic_ui::GameplaySurface::Equipped.image(&server),
+    civic_ui::GameplaySurface::Equipped.image(&assets),
     Node {
         width: px(104), height: px(106),
         align_items: AlignItems::Center,
         justify_content: JustifyContent::Center,
         ..default()
     },
-)).with_child(civic_ui::GameplayIcon::Microphone.image(&server, 40.));
+)).with_child(civic_ui::GameplayIcon::Microphone.image(&assets, 40.));
 ```
 
 The panel, HUD, quantity counter, journal entry and chat bubble are resizable. Preserve the aspect ratios of the fixed pieces. The logical sizes are 104 × 106 for item slots, 88 × 90 for career nodes, 64 × 80 for markers, 72 × 88 for rewards, 76 × 80 for members and 32 × 32 for readiness. The [asset guide](Assets.md#gameplay-artwork) covers regeneration.

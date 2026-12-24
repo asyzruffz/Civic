@@ -1,7 +1,6 @@
 //! Shared settings dialog for application and gameplay menus.
 
 use super::*;
-
 use bevy::{
     input_focus::tab_navigation::TabIndex,
     prelude::*,

@@ -1,6 +1,5 @@
 //! Attach a tooltip to any Bevy UI node by inserting [`Tooltip`].
-use std::collections::HashSet;
-
+use crate::{UiAssets, WHITE, raised_shadow, text};
 use bevy::{
     input_focus::InputFocus,
     picking::{Pickable, hover::Hovered},
@@ -9,8 +8,7 @@ use bevy::{
     ui::OverrideClip,
     ui_widgets::popover::{Popover, PopoverAlign, PopoverPlacement, PopoverSide},
 };
-
-use crate::{UiAssets, WHITE, raised_shadow, text};
+use std::collections::HashSet;
 
 /// Displays a short message near this UI node on hover or keyboard focus.
 /// The bubble flips and shifts to fit the target camera's viewport.

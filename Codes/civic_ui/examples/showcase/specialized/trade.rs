@@ -4,16 +4,15 @@ use super::layout::{
 use bevy::prelude::*;
 use civic_ui::{GameplayIcon as Icon, UiAssets};
 
-pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
+pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
     parent.spawn(screen_row()).with_children(|screen| {
-        screen.spawn(section(server, 370.)).with_children(|you| {
-            heading(you, assets, server, Icon::Inventory, "Your offer");
+        screen.spawn(section(assets, 370.)).with_children(|you| {
+            heading(you, assets, Icon::Inventory, "Your offer");
             muted(you, assets, "AWAITING YOUR CONFIRMATION");
             you.spawn(row()).with_children(|items| {
                 slot(
                     items,
                     assets,
-                    server,
                     Icon::Tools,
                     "Utility kit",
                     "Quantity: 1",
@@ -26,14 +25,13 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                 "The item is reserved while this trade is being confirmed.",
             );
         });
-        screen.spawn(section(server, 370.)).with_children(|other| {
-            heading(other, assets, server, Icon::Trade, "Jun's offer");
+        screen.spawn(section(assets, 370.)).with_children(|other| {
+            heading(other, assets, Icon::Trade, "Jun's offer");
             muted(other, assets, "AWAITING JUN'S CONFIRMATION");
             other.spawn(row()).with_children(|items| {
                 slot(
                     items,
                     assets,
-                    server,
                     Icon::Microphone,
                     "Recording kit",
                     "Quantity: 1",
@@ -49,7 +47,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
     });
     parent.spawn(row()).with_children(|footer| {
         footer
-            .spawn(section(server, 720.))
+            .spawn(section(assets, 720.))
             .with_children(|summary| {
                 text(
                     summary,

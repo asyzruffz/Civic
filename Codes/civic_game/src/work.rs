@@ -1,15 +1,15 @@
 //! One solo assignment. Only the current observation is exposed to the player.
 use crate::{
+    GameData,
     career::{CareerError, Profession},
     skills::{Effect, Skill, Target, Toolkit},
 };
 use serde::{Deserialize, Serialize};
-
-use crate::GameData;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn now_seconds() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs()
 }
@@ -68,16 +68,24 @@ pub struct Assignment {
 }
 
 impl Assignment {
+    const ENCORE_TURNS: u8 = 3;
+    // Leave room in the turn counter for at least one stop and all equipped Encores.
+    pub(crate) const MAX_SLOTS: usize = (u8::MAX as usize - 4) / Self::ENCORE_TURNS as usize;
+
+    pub(crate) fn max_stops(slots: usize) -> usize {
+        (usize::from(u8::MAX) - slots * usize::from(Self::ENCORE_TURNS)) / 4
+    }
+
     pub fn new(data: &GameData, role: Profession, kit: Kit, now: u64, draw: u8) -> Self {
         Self {
             role,
             kit,
-            deadline: now.saturating_add(data.market.window_seconds),
+            deadline: now.saturating_add(data.rules.window_seconds),
             required: Self::required(data, role),
             target: role.profile(data).target,
             turns: Self::budget(data, role, kit),
             done: 0,
-            cue: Some(draw % 3),
+            cue: Some(draw % role.profile(data).decisions.len() as u8),
             previous: None,
             quality: false,
             grouped: false,
@@ -123,8 +131,8 @@ impl Assignment {
         }
     }
 
-    pub fn paired(&self) -> bool {
-        self.target == Target::Requests && self.done == 0
+    pub fn paired(&self, data: &GameData) -> bool {
+        self.required > 1 && self.target.definition(data).paired && self.done == 0
     }
 
     pub fn cost(
@@ -134,11 +142,14 @@ impl Assignment {
         toolkit: &Toolkit,
     ) -> Result<u8, CareerError> {
         use CareerError::*;
+        let choices = self.role.profile(data).decisions.len();
         match action {
             Move::Close => return Ok(0),
-            Move::Respond(choice) if choice >= 3 || self.cue.is_none() => return Err(NeedCue),
+            Move::Respond(choice) if usize::from(choice) >= choices || self.cue.is_none() => {
+                return Err(NeedCue);
+            }
             Move::Anticipate(choice)
-                if choice >= 3
+                if usize::from(choice) >= choices
                     || self.previous == Some(choice)
                     || self.cue.is_some()
                     || self.outcome() == Outcome::Full =>
@@ -160,7 +171,7 @@ impl Assignment {
                     Effect::Insight if self.cue.is_some() || self.outcome() == Outcome::Full => {
                         return Err(NoHiddenCue);
                     }
-                    Effect::Group if !self.paired() || self.grouped => return Err(NoPair),
+                    Effect::Group if !self.paired(data) || self.grouped => return Err(NoPair),
                     Effect::Finish if self.quality => return Err(AlreadyPolished),
                     _ => {}
                 }
@@ -193,27 +204,27 @@ impl Assignment {
             Move::Close => return Ok(true),
             Move::Respond(choice) | Move::Anticipate(choice) => {
                 if self.cue.is_none() {
-                    self.cue = Some(self.next_cue(draw));
+                    self.cue = Some(self.next_cue(data, draw));
                 }
                 if self.cue == Some(choice) {
                     self.done += 1;
                     self.previous = self.cue.take();
                     if self.grouped {
                         self.grouped = false;
-                        self.reveal(draw);
+                        self.reveal(data, draw);
                     }
                 } else {
                     self.missed = true;
                 }
             }
-            Move::Inspect => self.reveal(draw),
+            Move::Inspect => self.reveal(data, draw),
             Move::Polish => self.quality = true,
             Move::Use(skill) => {
                 self.used.push(skill);
                 match skill.effect(data) {
-                    Effect::Insight => self.reveal(draw),
+                    Effect::Insight => self.reveal(data, draw),
                     Effect::Group => self.grouped = true,
-                    Effect::Encore => self.turns += 3,
+                    Effect::Encore => self.turns += Self::ENCORE_TURNS,
                     Effect::Finish => self.quality = true,
                 }
             }
@@ -221,13 +232,15 @@ impl Assignment {
         Ok(false)
     }
 
-    fn reveal(&mut self, draw: u8) {
+    fn reveal(&mut self, data: &GameData, draw: u8) {
         self.inspected = true;
-        self.cue = Some(self.next_cue(draw));
+        self.cue = Some(self.next_cue(data, draw));
     }
 
-    fn next_cue(&self, draw: u8) -> u8 {
+    fn next_cue(&self, data: &GameData, draw: u8) -> u8 {
         // The next customer or scene beat always changes the decision.
-        (self.previous.unwrap_or_default() + 1 + draw % 2) % 3
+        let choices = self.role.profile(data).decisions.len();
+        ((usize::from(self.previous.unwrap_or_default()) + 1 + usize::from(draw) % (choices - 1))
+            % choices) as u8
     }
 }

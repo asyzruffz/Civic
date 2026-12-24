@@ -4,6 +4,7 @@ use std::{
     io::Write,
     process::Child,
     sync::{Mutex, mpsc},
+    thread,
     time::{Duration, Instant},
 };
 
@@ -45,7 +46,7 @@ impl Session {
             loop {
                 match child.try_wait() {
                     Ok(Some(_)) => break,
-                    _ if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
+                    _ if Instant::now() < deadline => thread::sleep(Duration::from_millis(10)),
                     _ => {
                         let _ = child.kill();
                         let _ = child.wait();

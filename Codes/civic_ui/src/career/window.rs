@@ -109,7 +109,7 @@ impl CareerUi<'_> {
     pub fn rewards(&self, p: &mut ChildSpawnerCommands, label: impl Into<String>) {
         p.spawn(row()).with_children(|r| {
             r.spawn((
-                Surface::Reward.image(self.server),
+                Surface::Reward.image(self.assets),
                 Node {
                     width: px(72),
                     height: px(88),
@@ -118,7 +118,7 @@ impl CareerUi<'_> {
                     ..default()
                 },
             ))
-            .with_child(Icon::Reward.image(self.server, 28.));
+            .with_child(Icon::Reward.image(self.assets, 28.));
             self.accent(r, label);
         });
     }
@@ -140,7 +140,7 @@ impl CareerUi<'_> {
                 Surface::Slot
             };
             r.spawn((
-                surface.image(self.server),
+                surface.image(self.assets),
                 Node {
                     flex_shrink: 0.,
                     width: px(62.4),
@@ -152,8 +152,9 @@ impl CareerUi<'_> {
             ))
             .with_child(
                 equipped
-                    .map_or(Icon::Effect, |(icon, _)| icon)
-                    .image(self.server, 32.),
+                    .as_ref()
+                    .map_or(Icon::Effect, |(icon, _)| icon.clone())
+                    .image(self.assets, 32.),
             );
             if let Some((_, label)) = equipped {
                 r.spawn(Node {

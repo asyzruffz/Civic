@@ -1,3 +1,5 @@
+use bevy::prelude::{Entity, World};
+use civic_game::SceneInstance;
 use serde::{Deserialize, Serialize};
 
 /// A server-owned dynamic scene, expressed relative to the session root.
@@ -38,4 +40,19 @@ pub struct SceneSnapshot {
     pub content: [u8; 32],
     pub generated: Vec<GeneratedChoice>,
     pub placements: Vec<ScenePlacement>,
+}
+
+impl GeneratedChoice {
+    pub fn capture(world: &World, root: Entity) -> Vec<Self> {
+        SceneInstance::generated(world, root)
+            .into_iter()
+            .map(|(path, key, pose)| GeneratedChoice {
+                path,
+                key,
+                translation: pose.translation.to_array(),
+                rotation_degrees: pose.rotation_degrees.to_array(),
+                scale: pose.scale.to_array(),
+            })
+            .collect()
+    }
 }

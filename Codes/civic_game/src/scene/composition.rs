@@ -1,6 +1,6 @@
 //! Resolve an authoring snapshot without spawning gameplay entities.
 use super::{
-    SceneDocument,
+    GenerationResult, SceneDocument,
     definition::*,
     loading::{MAX_DEPTH, MAX_ENTITIES},
 };
@@ -43,12 +43,12 @@ impl SceneDocument {
     pub fn compose_generated<'a>(
         &self,
         lookup: impl Fn(&str) -> Option<&'a SceneDocument>,
-        generated: &BTreeMap<String, super::GenerationResult>,
+        generated: &BTreeMap<String, GenerationResult>,
     ) -> Result<Vec<GeneratedPreviewNode>, SceneError> {
         fn visit<'a>(
             doc: &SceneDocument,
             lookup: &impl Fn(&str) -> Option<&'a SceneDocument>,
-            generated: &BTreeMap<String, super::GenerationResult>,
+            generated: &BTreeMap<String, GenerationResult>,
             prefix: &str,
             pose: GlobalTransform,
             stack: &mut Vec<String>,

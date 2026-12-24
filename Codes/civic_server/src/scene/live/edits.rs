@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use civic_game::Placement;
+use civic_game::{GenerationResult, Placement};
 use civic_protocol::{GeneratedChoice, ScenePlacement, SceneSnapshot};
 use std::collections::{BTreeMap, VecDeque};
 
@@ -58,7 +58,7 @@ pub struct SceneEdits {
 
 impl SceneEdits {
     /// Queue resolved generator output through the same checked placement path.
-    pub fn place_generated(&mut self, result: &civic_game::GenerationResult) -> Vec<u64> {
+    pub fn place_generated(&mut self, result: &GenerationResult) -> Vec<u64> {
         result
             .placements
             .iter()

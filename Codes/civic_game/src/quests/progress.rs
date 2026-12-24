@@ -1,9 +1,7 @@
 use super::Story;
-use crate::{career::Profession, work::Outcome};
+use crate::{GameData, career::Profession, work::Outcome};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-
-use crate::GameData;
 
 /// Keep one record per work line so repeating a contract does not grow the snapshot.
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
@@ -31,12 +29,7 @@ impl QuestLog {
     pub fn next(&self, data: &GameData, story: Story) -> impl Iterator<Item = Profession> {
         let brief = story.brief(data);
         let index = self.handoffs(story).len();
-        brief
-            .steps
-            .get(index)
-            .copied()
-            .into_iter()
-            .chain(brief.alternate_middle.filter(|_| index == 1))
+        brief.choices(index)
     }
 
     pub fn advances<'a>(
@@ -44,8 +37,7 @@ impl QuestLog {
         data: &'a GameData,
         role: Profession,
     ) -> impl Iterator<Item = Story> + 'a {
-        Story::ALL
-            .into_iter()
+        data.stories()
             .filter(move |&story| self.next(data, story).any(|r| r == role))
     }
 
@@ -53,7 +45,7 @@ impl QuestLog {
         self.advances(data, role)
             .filter(|&story| self.handoffs(story).len() + 1 == story.brief(data).steps.len())
             .count() as u32
-            * data.market.story_bonus
+            * data.rules.story_bonus
     }
 
     pub(crate) fn settle(
@@ -71,7 +63,7 @@ impl QuestLog {
         record.outcome = outcome;
         record.expired = expired;
         if outcome == Outcome::Full {
-            record.delivered += 1;
+            record.delivered = record.delivered.saturating_add(1);
             for story in self.advances(data, role).collect::<Vec<_>>() {
                 self.handoffs.entry(story).or_default().push(role);
             }

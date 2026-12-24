@@ -1,7 +1,7 @@
-use crate::{AssetRoot, Brief, Profession, Profile, Story};
+use crate::{AssetRoot, Brief, Profession, Profile, Story, Target, TargetDefinition};
 use bevy::prelude::*;
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use std::{collections::BTreeMap, path::Path};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -23,9 +23,40 @@ pub struct Site {
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Market {
+pub struct QualityBonus {
+    pub xp: u32,
+    pub credits: u32,
+    pub practice: u32,
+    pub reputation: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CareerBalance {
+    pub skilled: u32,
+    pub expert: u32,
+    pub master: u32,
+    pub training_cost: u32,
+    pub extra_practice: u32,
+    pub slots: usize,
+    pub base: u32,
+    pub stage_increment: u32,
+    pub compact_bonus: u32,
+    pub learning_xp: u32,
+    pub practice: u32,
+    pub reputation: u32,
+    pub quality: QualityBonus,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CareerRules {
+    pub balance: CareerBalance,
     pub location: String,
-    pub thresholds: [u32; 4],
+    pub thresholds: Vec<u32>,
+    pub starter: Profession,
+    pub board: String,
+    pub targets: BTreeMap<Target, TargetDefinition>,
     pub window_seconds: u64,
     pub story_bonus: u32,
     pub contacts: Vec<Contact>,
@@ -34,43 +65,55 @@ pub struct Market {
 
 #[derive(Resource, Debug, Serialize)]
 pub struct GameData {
-    pub market: Market,
+    pub rules: CareerRules,
     pub(crate) professions: BTreeMap<Profession, Profile>,
     pub(crate) stories: BTreeMap<Story, Brief>,
 }
 
 impl GameData {
     pub fn load(root: &AssetRoot) -> Result<Self, String> {
-        let dir = root.path().join("Data");
-        let profiles: Vec<Profile> = read(&dir.join("professions.ron"))?;
-        let briefs: Vec<Brief> = read(&dir.join("stories.ron"))?;
+        let manifest = root.manifest()?;
+        let profiles: Vec<Profile> = manifest.read("professions")?;
+        let briefs: Vec<Brief> = manifest.read("stories")?;
         let mut data = Self {
-            market: read(&dir.join("market.ron"))?,
+            rules: manifest.read("rules")?,
             professions: BTreeMap::new(),
             stories: BTreeMap::new(),
         };
         for p in profiles {
             let id = p.id;
             if data.professions.insert(id, p).is_some() {
-                return Err(format!("professions.ron: duplicate {id:?}"));
+                return Err(format!("professions: duplicate {id:?}"));
             }
         }
         for b in briefs {
             let id = b.id;
             if data.stories.insert(id, b).is_some() {
-                return Err(format!("stories.ron: duplicate {id:?}"));
+                return Err(format!("stories: duplicate {id:?}"));
             }
         }
         data.validate()?;
         Ok(data)
     }
 
+    pub fn professions(&self) -> impl ExactSizeIterator<Item = Profession> + '_ {
+        self.professions.keys().copied()
+    }
+
+    pub fn stories(&self) -> impl ExactSizeIterator<Item = Story> + '_ {
+        self.stories.keys().copied()
+    }
+
+    pub fn profile(&self, id: Profession) -> Option<&Profile> {
+        self.professions.get(&id)
+    }
+
     pub fn contact(&self, key: &str) -> Option<&Contact> {
-        self.market.contacts.iter().find(|c| c.key == key)
+        self.rules.contacts.iter().find(|c| c.key == key)
     }
 
     pub fn site(&self, key: &str) -> Option<&Site> {
-        self.market.sites.iter().find(|s| s.key == key)
+        self.rules.sites.iter().find(|s| s.key == key)
     }
 
     pub fn name(&self, key: &str) -> Option<&str> {
@@ -78,9 +121,4 @@ impl GameData {
             .map(|c| c.name.as_str())
             .or_else(|| self.site(key).map(|s| s.name.as_str()))
     }
-}
-
-fn read<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    ron::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
 }

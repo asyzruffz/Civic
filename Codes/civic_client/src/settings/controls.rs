@@ -281,10 +281,10 @@ pub(super) fn sync(
             bindings.label(button.0)
         };
         for child in children.iter() {
-            if let Ok(mut text) = texts.get_mut(child) {
-                if text.0 != label {
-                    text.0 = label.clone();
-                }
+            if let Ok(mut text) = texts.get_mut(child)
+                && text.0 != label
+            {
+                text.0 = label.clone();
             }
         }
     }
@@ -300,15 +300,17 @@ pub(super) fn sync(
     }
 }
 
+type BindingControl = Or<(With<BindingButton>, With<ResetButton>)>;
+
 pub(super) fn reveal_focused_binding(
     focus: Res<InputFocus>,
-    buttons: Query<(), Or<(With<BindingButton>, With<ResetButton>)>>,
+    buttons: Query<(), BindingControl>,
     mut commands: Commands,
 ) {
-    if focus.is_changed() {
-        if let Some(entity) = focus.get().filter(|entity| buttons.contains(*entity)) {
-            commands.trigger(ScrollIntoView { entity });
-        }
+    if focus.is_changed()
+        && let Some(entity) = focus.get().filter(|entity| buttons.contains(*entity))
+    {
+        commands.trigger(ScrollIntoView { entity });
     }
 }
 

@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 use civic_protocol::ServerReady;
 use civic_server::{ServerListenerAddress, SessionSceneStatus};
+use serde_json::to_writer as json_to_writer;
 use std::io::{self, Write};
 
 pub(super) fn announce(
@@ -16,7 +17,7 @@ pub(super) fn announce(
     }
     let Some(address) = address.0 else { return };
     let mut output = io::stdout().lock();
-    if serde_json::to_writer(
+    if json_to_writer(
         &mut output,
         &ServerReady {
             port: address.port(),

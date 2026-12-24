@@ -1,18 +1,17 @@
 //! Entity-targeted orbit cameras; independent of scene and screen state.
 
+use super::{ControlledCamera, OrbitCamera};
 use crate::input::PlayerInput;
 use bevy::prelude::*;
 use civic_game::Position;
-
-use super::*;
+use std::f32::consts::TAU;
 
 pub(super) fn rotate(
     input: Res<PlayerInput>,
     mut cameras: Query<&mut OrbitCamera, With<ControlledCamera>>,
 ) {
     for mut camera in &mut cameras {
-        camera.yaw =
-            (camera.yaw + input.orbit_delta * camera.sensitivity).rem_euclid(std::f32::consts::TAU);
+        camera.yaw = (camera.yaw + input.orbit_delta * camera.sensitivity).rem_euclid(TAU);
     }
 }
 
@@ -24,12 +23,7 @@ pub(super) fn follow(
         let Ok(position) = targets.get(camera.target) else {
             continue;
         };
-        let target = position.0 + Vec3::Y * camera.target_height;
-        let offset = Vec3::new(
-            camera.yaw.sin() * camera.distance,
-            camera.height,
-            camera.yaw.cos() * camera.distance,
-        );
-        *transform = Transform::from_translation(target + offset).looking_at(target, Vec3::Y);
+        let (origin, target) = camera.sightline(position.0);
+        *transform = Transform::from_translation(origin).looking_at(target, Vec3::Y);
     }
 }

@@ -3,6 +3,7 @@ use bevy::{
     input::mouse::AccumulatedMouseMotion, picking::hover::Hovered, ui::Pressed,
     window::PrimaryWindow,
 };
+use serde_json::{from_value as json_from_value, json, to_value as json_to_value};
 
 #[test]
 fn focus_loss_and_ui_press_clear_held_controls() {
@@ -205,12 +206,12 @@ fn overlapping_blockers_keep_movement_blocked_until_all_close() {
 
 #[test]
 fn legacy_controls_keep_custom_keys_and_get_nonconflicting_shortcuts() {
-    let mut value = serde_json::to_value(KeyBindings::default()).unwrap();
+    let mut value = json_to_value(KeyBindings::default()).unwrap();
     let rows = value["keys"].as_array_mut().unwrap();
     rows.truncate(6);
-    rows[0] = serde_json::json!(["KeyC"]);
-    rows[5] = serde_json::json!(["KeyJ"]);
-    let bindings: KeyBindings = serde_json::from_value(value).unwrap();
+    rows[0] = json!(["KeyC"]);
+    rows[5] = json!(["KeyJ"]);
+    let bindings: KeyBindings = json_from_value(value).unwrap();
     assert!(bindings.valid());
     assert_eq!(bindings.label(Action::Forward), "C");
     assert_eq!(bindings.label(Action::Interact), "J");

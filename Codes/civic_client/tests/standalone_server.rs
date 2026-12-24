@@ -2,17 +2,12 @@
 
 use bevy::{prelude::*, state::app::StatesPlugin};
 use civic_game::{
-    AssetRoot,
-    CareerAction::*,
-    GameData, Kit, Move, Outcome,
-    Profession::{Musician, Student},
-    Skill,
-    Story::Showcase,
+    AssetRoot, CareerAction::*, GameData, Kit, Move, Outcome, Profession, Skill, Story,
 };
 use civic_protocol::{
     CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, PROTOCOL_VERSION,
     ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation, SessionReply,
-    SessionResult,
+    SessionResult, TICK_DURATION,
 };
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -21,19 +16,27 @@ use lightyear::{
         MessageSender, PeerAddr, UdpIo, client::ClientPlugins,
     },
 };
+use serde_json::{from_str as json_from_str, to_writer as json_to_writer};
 use std::{
+    collections::VecDeque,
+    env,
     io::{BufRead, BufReader, Write},
     net::{Ipv4Addr, SocketAddr},
     process::{Child, Command, Stdio},
+    sync::mpsc::channel,
+    thread,
     time::{Duration, Instant},
 };
+
+const STUDENT: Profession = Profession(0);
+const MUSICIAN: Profession = Profession(1);
 
 struct Server(Child);
 
 #[derive(Resource, Default)]
 struct Observed {
     reply: Option<SessionReply>,
-    route: std::collections::VecDeque<Step>,
+    route: VecDeque<Step>,
     direction: [f32; 3],
     waiting: bool,
     career_ready: bool,
@@ -48,7 +51,7 @@ enum Step {
     Walk(f32, f32),
     Board,
     Talk(&'static str),
-    Start(civic_game::Profession),
+    Start(Profession),
     RemoteStart,
     RemoteWork,
     RemoteClose,
@@ -84,7 +87,7 @@ fn practice_music(world: &mut World, link: Entity) {
                 assert_eq!(key, expected);
                 if career.job.is_none() {
                     assert!(greeting.is_some());
-                    assert!(offers.contains(if career.xp == 0 { &Student } else { &Musician }));
+                    assert!(offers.contains(if career.xp == 0 { &STUDENT } else { &MUSICIAN }));
                 }
             }
             (Start(role), SessionResult::Career(c)) => {
@@ -96,12 +99,18 @@ fn practice_music(world: &mut World, link: Entity) {
                 assert!(c.job.is_none());
             }
             (EquipSkill, SessionResult::Career(c)) => {
-                assert_eq!(c.active, Musician);
+                assert_eq!(c.active, MUSICIAN);
                 assert_eq!(c.xp, 70);
-                assert_eq!(c.quests.handoffs(Showcase), &[Musician]);
-                assert_eq!(c.quests.record(Student).unwrap().delivered, 1);
+                assert_eq!(c.quests.handoffs(Story(0)), &[MUSICIAN]);
+                assert_eq!(c.quests.record(STUDENT).unwrap().delivered, 1);
                 assert_eq!(
-                    c.toolkit.equipped[0].name(&GameData::load(&AssetRoot::default()).unwrap()),
+                    c.toolkit.equipped[0].name(
+                        &GameData::load(&AssetRoot::new(concat!(
+                            env!("CARGO_MANIFEST_DIR"),
+                            "/../fixtures"
+                        )))
+                        .unwrap()
+                    ),
                     "Read the Room"
                 );
                 obs.career_ready = true;
@@ -125,7 +134,7 @@ fn practice_music(world: &mut World, link: Entity) {
     let operation = match *obs.route.front().unwrap() {
         Board | Talk(_) => SessionOperation::Interact,
         Start(role) => SessionOperation::Career(Begin(role, Kit::Loan)),
-        RemoteStart => SessionOperation::Career(Begin(Student, Kit::Loan)),
+        RemoteStart => SessionOperation::Career(Begin(STUDENT, Kit::Loan)),
         RemoteWork => SessionOperation::Career(Work(Move::Respond(0))),
         Inspect => SessionOperation::Career(Work(Move::Inspect)),
         Close | RemoteClose => SessionOperation::Career(Work(Move::Close)),
@@ -138,7 +147,7 @@ fn practice_music(world: &mut World, link: Entity) {
             };
             SessionOperation::Career(Work(Move::Respond(job.cue.unwrap())))
         }
-        EquipSkill => SessionOperation::Career(Equip(Skill::pair(Musician)[0])),
+        EquipSkill => SessionOperation::Career(Equip(Skill::pair(MUSICIAN)[0])),
         Walk(..) => unreachable!(),
     };
     obs.reply = None;
@@ -184,12 +193,19 @@ impl Drop for Server {
 }
 
 #[test]
-#[ignore = "requires a separately built server in CIVIC_HEADLESS_TEST_BINARY"]
+#[ignore = "requires cargo build -p civic_headless in the same profile"]
 fn independently_built_server_exchanges_gameplay_messages() {
-    let binary = std::env::var_os("CIVIC_HEADLESS_TEST_BINARY")
-        .expect("set CIVIC_HEADLESS_TEST_BINARY to a separately built server");
+    let test = env::current_exe().unwrap();
+    let binary = test
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join(format!("civic_headless{}", env::consts::EXE_SUFFIX));
     let mut server = Server(
         Command::new(binary)
+            .arg("--asset-root")
+            .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures"))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -198,7 +214,7 @@ fn independently_built_server_exchanges_gameplay_messages() {
     );
     let key = [83; 32];
     let input = server.0.stdin.as_mut().unwrap();
-    serde_json::to_writer(
+    json_to_writer(
         &mut *input,
         &ServerBootstrap {
             port: 0,
@@ -210,12 +226,12 @@ fn independently_built_server_exchanges_gameplay_messages() {
     input.write_all(b"\n").unwrap();
 
     let stdout = server.0.stdout.take().unwrap();
-    let (sender, receiver) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
+    let (sender, receiver) = channel();
+    thread::spawn(move || {
         let mut line = String::new();
         let result = BufReader::new(stdout)
             .read_line(&mut line)
-            .map(|_| serde_json::from_str::<ServerReady>(&line));
+            .map(|_| json_from_str::<ServerReady>(&line));
         let _ = sender.send(result);
     });
     let ready = receiver
@@ -230,7 +246,7 @@ fn independently_built_server_exchanges_gameplay_messages() {
     client
         .add_plugins((MinimalPlugins, StatesPlugin))
         .add_plugins(ClientPlugins {
-            tick_duration: Duration::from_secs_f64(1.0 / 64.0),
+            tick_duration: TICK_DURATION,
         })
         .add_plugins(CivicProtocolPlugin)
         .init_resource::<Observed>()
@@ -263,7 +279,7 @@ fn independently_built_server_exchanges_gameplay_messages() {
         RemoteStart,
         Walk(3., 3.),
         Talk("quest.mara"),
-        Start(Student),
+        Start(STUDENT),
         RemoteWork,
         Walk(5., 0.),
         Talk("quest.display"),
@@ -279,7 +295,7 @@ fn independently_built_server_exchanges_gameplay_messages() {
         Close,
         Walk(-4., 3.),
         Talk("quest.alex"),
-        Start(Musician),
+        Start(MUSICIAN),
         Walk(0., -2.),
         Walk(0., -7.),
         Talk("quest.stage"),
@@ -332,7 +348,7 @@ fn independently_built_server_exchanges_gameplay_messages() {
                 return;
             }
         }
-        std::thread::sleep(Duration::from_millis(5));
+        thread::sleep(Duration::from_millis(5));
     }
     let observed = client.world().resource::<Observed>();
     panic!(

@@ -51,7 +51,7 @@ impl Plugin for CivicScenePlugin {
             app.add_plugins(SceneSchemaPlugin);
         }
         if !app.world().contains_resource::<SceneCatalog>() {
-            match SceneCatalog::load(app.world().resource::<crate::AssetRoot>().path()) {
+            match SceneCatalog::load(app.world().resource::<AssetRoot>().path()) {
                 Ok(catalog) => {
                     app.insert_resource(catalog);
                 }

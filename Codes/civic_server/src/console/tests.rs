@@ -1,5 +1,9 @@
 use super::*;
+use crate::{
+    animation::AnimationSettings, animation::ServerAnimationPlugin, movement::ServerMovementPlugin,
+};
 use bevy::prelude::{App, Resource, World};
+use civic_game::MovementPlugin;
 
 #[derive(Resource, Default)]
 struct FeatureCounter(u32);
@@ -24,10 +28,10 @@ fn feature_command_accesses_its_own_resource() {
 fn registered_tuning_is_validated_and_reset() {
     let mut app = App::new();
     app.add_plugins((
-        civic_game::MovementPlugin,
+        MovementPlugin,
         ServerConsolePlugin,
-        crate::animation::ServerAnimationPlugin,
-        crate::movement::ServerMovementPlugin,
+        ServerAnimationPlugin,
+        ServerMovementPlugin,
     ));
     let world = app.world_mut();
     world.resource_mut::<ConsoleState>().debug = false;
@@ -41,17 +45,10 @@ fn registered_tuning_is_validated_and_reset() {
     execute("set run.reference 4", world);
     assert_eq!(value(world, "run.speed"), Some(8.0));
     assert_eq!(value(world, "run.reference"), Some(4.0));
-    world
-        .resource_mut::<crate::animation::AnimationSettings>()
-        .walk_reference = 5.0;
+    world.resource_mut::<AnimationSettings>().walk_reference = 5.0;
     assert!(execute("status", world).contains("walk.reference 5.00"));
     execute("reset", world);
     assert_eq!(value(world, "run.speed"), Some(6.0));
     assert_eq!(value(world, "run.reference"), Some(6.0));
-    assert_eq!(
-        world
-            .resource::<crate::animation::AnimationSettings>()
-            .walk_reference,
-        2.0
-    );
+    assert_eq!(world.resource::<AnimationSettings>().walk_reference, 2.0);
 }

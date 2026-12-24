@@ -1,5 +1,5 @@
 //! Layout primitives for gameplay screen examples.
-use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
+use bevy::{input_focus::tab_navigation::TabIndex, prelude::*, text::LineBreak};
 use civic_ui::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
 
 pub(super) fn row() -> Node {
@@ -35,9 +35,9 @@ pub(super) fn actions_row() -> Node {
     }
 }
 
-pub(super) fn section(server: &AssetServer, width: f32) -> impl Bundle {
+pub(super) fn section(assets: &UiAssets, width: f32) -> impl Bundle {
     (
-        Surface::Panel.image(server),
+        Surface::Panel.image(assets),
         Node {
             width: px(width),
             max_width: percent(100),
@@ -60,7 +60,6 @@ pub(super) fn section(server: &AssetServer, width: f32) -> impl Bundle {
 pub(super) fn heading(
     parent: &mut ChildSpawnerCommands,
     assets: &UiAssets,
-    server: &AssetServer,
     icon: Icon,
     title: &str,
 ) {
@@ -71,7 +70,7 @@ pub(super) fn heading(
             ..default()
         })
         .with_children(|header| {
-            header.spawn(icon.image(server, 24.));
+            header.spawn(icon.image(assets, 24.));
             header.spawn(ui::text(title, assets.bold.clone(), 19., ui::INK));
         });
 }
@@ -79,7 +78,7 @@ pub(super) fn heading(
 pub(super) fn text(parent: &mut ChildSpawnerCommands, assets: &UiAssets, value: &str) {
     parent.spawn((
         ui::text(value, assets.regular.clone(), 15., ui::INK),
-        TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter),
+        TextLayout::linebreak(LineBreak::WordOrCharacter),
         Node {
             width: percent(100),
             ..default()
@@ -90,7 +89,7 @@ pub(super) fn text(parent: &mut ChildSpawnerCommands, assets: &UiAssets, value: 
 pub(super) fn muted(parent: &mut ChildSpawnerCommands, assets: &UiAssets, value: &str) {
     parent.spawn((
         ui::text(value, assets.medium.clone(), 13., ui::MUTED),
-        TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter),
+        TextLayout::linebreak(LineBreak::WordOrCharacter),
         Node {
             width: percent(100),
             ..default()
@@ -115,7 +114,6 @@ pub(super) fn primary_action(parent: &mut ChildSpawnerCommands, assets: &UiAsset
 pub(super) fn slot(
     parent: &mut ChildSpawnerCommands,
     assets: &UiAssets,
-    server: &AssetServer,
     icon: Icon,
     name: &str,
     detail: &str,
@@ -136,7 +134,7 @@ pub(super) fn slot(
                 } else {
                     Surface::Slot
                 }
-                .image(server),
+                .image(assets),
                 Node {
                     width: px(104),
                     height: px(106),
@@ -145,7 +143,7 @@ pub(super) fn slot(
                     ..default()
                 },
             ))
-            .with_child(icon.image(server, 38.));
+            .with_child(icon.image(assets, 38.));
             slot.spawn(ui::text(name, assets.semibold.clone(), 14., ui::INK));
             slot.spawn(ui::text(detail, assets.regular.clone(), 12., ui::MUTED));
         });

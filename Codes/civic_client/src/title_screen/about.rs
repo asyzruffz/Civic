@@ -1,15 +1,13 @@
 //! The application's opening scene and its local menu state.
 
+use super::*;
+use crate::app_info;
 use bevy::{
     input_focus::tab_navigation::TabIndex,
     prelude::*,
     ui_widgets::{Activate, observe},
 };
 use civic_ui::{self as ui, ButtonStyle, UiAssets};
-
-use crate::app_info;
-
-use super::*;
 
 pub(super) fn spawn_about(panel: &mut ChildSpawnerCommands, assets: &UiAssets, version: &str) {
     panel.spawn(ui::text(

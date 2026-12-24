@@ -1,5 +1,5 @@
-use bevy::prelude::*;
-use serde::{Deserialize, Serialize};
+use bevy::{ecs::system::SystemParam, prelude::*};
+use serde::{Deserialize, Deserializer, Serialize, de::Error as DeserializeError};
 use std::collections::HashSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,7 +98,7 @@ impl Default for KeyBindings {
 
 // The original settings stored six actions in order. Keep the player's choices
 // even if a movement or interaction key now overlaps a new shortcut.
-fn load_keys<'de, D: serde::Deserializer<'de>>(
+fn load_keys<'de, D: Deserializer<'de>>(
     deserializer: D,
 ) -> Result<[Vec<KeyCode>; Action::ALL.len()], D::Error> {
     let mut rows = Vec::<Vec<KeyCode>>::deserialize(deserializer)?;
@@ -118,7 +118,7 @@ fn load_keys<'de, D: serde::Deserializer<'de>>(
                 ]
                 .into_iter()
                 .find(|key| !used.contains(key))
-                .ok_or_else(|| serde::de::Error::custom("no free shortcut"))?;
+                .ok_or_else(|| DeserializeError::custom("no free shortcut"))?;
                 defaults = vec![spare];
             }
             used.extend(&defaults);
@@ -126,7 +126,7 @@ fn load_keys<'de, D: serde::Deserializer<'de>>(
         }
     }
     rows.try_into()
-        .map_err(|_| serde::de::Error::custom("invalid control count"))
+        .map_err(|_| DeserializeError::custom("invalid control count"))
 }
 
 impl KeyBindings {
@@ -258,5 +258,26 @@ fn key_name(key: KeyCode) -> String {
         KeyCode::ArrowLeft => "Left Arrow".into(),
         KeyCode::ArrowRight => "Right Arrow".into(),
         _ => name,
+    }
+}
+
+/// Resolve a player's configured shortcuts against this frame's keyboard state.
+#[derive(SystemParam)]
+pub(crate) struct BoundKeys<'w> {
+    keys: Res<'w, ButtonInput<KeyCode>>,
+    bindings: Res<'w, KeyBindings>,
+}
+
+impl BoundKeys<'_> {
+    pub fn pressed(&self, action: Action) -> bool {
+        self.bindings.pressed(action, &self.keys)
+    }
+
+    pub fn just_pressed(&self, action: Action) -> bool {
+        self.bindings.just_pressed(action, &self.keys)
+    }
+
+    pub fn activates_button(&self) -> bool {
+        self.keys.any_just_pressed([KeyCode::Space, KeyCode::Enter])
     }
 }

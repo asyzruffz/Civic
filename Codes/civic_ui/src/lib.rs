@@ -1,6 +1,5 @@
 //! Composable Civic UI components for Bevy.
-use bevy::prelude::*;
-use bevy::ui::UiSystems;
+use bevy::{prelude::*, ui::UiSystems};
 
 pub mod career;
 mod foundation;

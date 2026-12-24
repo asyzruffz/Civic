@@ -1,4 +1,5 @@
 //! Text-free artwork for composable game interfaces. Load only what a screen needs.
+use crate::{UiAssets, icon};
 use bevy::{
     prelude::*,
     ui::{VisualBox, widget::NodeImageMode},
@@ -36,7 +37,7 @@ pub enum GameplaySurface {
 
 impl GameplaySurface {
     /// Attach to a Node. Give fixed-size art its native aspect ratio.
-    pub fn image(self, server: &AssetServer) -> ImageNode {
+    pub fn image(self, assets: &UiAssets) -> ImageNode {
         let (name, border) = match self {
             Self::Panel => ("panel", Some(BorderRect::axes(76., 60.))),
             Self::Hud => ("hud", Some(BorderRect::axes(52., 32.))),
@@ -51,7 +52,7 @@ impl GameplaySurface {
             Self::Ready => ("ready", None),
             Self::Reward => ("reward", None),
         };
-        let image = server.load(format!("UI/gameplay/{name}.png"));
+        let image = assets.artwork(name);
         match border {
             Some(border) => sliced(image, border),
             None => ImageNode::new(image),
@@ -59,8 +60,9 @@ impl GameplaySurface {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum GameplayIcon {
+    Named(String),
     Inventory,
     Microphone,
     Tools,
@@ -72,11 +74,7 @@ pub enum GameplayIcon {
     Reward,
     Clock,
     Map,
-    Market,
     Journal,
-    Student,
-    Musician,
-    Actor,
     Party,
     Company,
     Chat,
@@ -84,8 +82,9 @@ pub enum GameplayIcon {
 }
 
 impl GameplayIcon {
-    pub fn image(self, server: &AssetServer, size: f32) -> impl Bundle {
-        let name = match self {
+    pub fn image(self, assets: &UiAssets, size: f32) -> impl Bundle {
+        let name = match &self {
+            Self::Named(name) => name.as_str(),
             Self::Inventory => "inventory",
             Self::Microphone => "microphone",
             Self::Tools => "tools",
@@ -97,16 +96,17 @@ impl GameplayIcon {
             Self::Reward => "reward",
             Self::Clock => "clock",
             Self::Map => "map",
-            Self::Market => "market",
             Self::Journal => "journal",
-            Self::Student => "student",
-            Self::Musician => "musician",
-            Self::Actor => "actor",
             Self::Party => "party",
             Self::Company => "company",
             Self::Chat => "chat",
             Self::Trade => "trade",
         };
-        crate::icon(server.load(format!("UI/gameplay/icons/{name}.png")), size)
+        let image = assets
+            .art
+            .get(&format!("icons.{name}"))
+            .cloned()
+            .unwrap_or_else(|| assets.artwork("icons.offer"));
+        icon(image, size)
     }
 }

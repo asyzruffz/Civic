@@ -1,13 +1,15 @@
+use super::*;
 use crate::{
+    career::OpenBoard,
+    career::OpenVisit,
     flow::Screen,
-    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
+    input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
     session::Session,
 };
-use bevy::prelude::*;
+use bevy::{input_focus::InputFocus, prelude::*, ui_widgets::observe, window::PrimaryWindow};
+use civic_game::GameData;
 use civic_protocol::{SessionOperation, SessionResult};
 use civic_ui::{UiAssets, skippable_character_dialogue};
-
-use super::*;
 
 pub(super) fn is_gameplay(screen: Res<State<Screen>>) -> bool {
     screen.get().is_gameplay()
@@ -18,20 +20,19 @@ pub(super) fn clear_pending(mut pending: ResMut<PendingInteraction>) {
 }
 
 pub(super) fn interact(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     blocked: Res<GameplayInputBlocked>,
     panels: Query<Entity, With<InteractionPanel>>,
     mut session: ResMut<Session>,
     mut pending: ResMut<PendingInteraction>,
-    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
+    windows: Query<&Window, With<PrimaryWindow>>,
 ) {
     if blocked.contains(InputBlocker::PauseMenu)
         || blocked.contains(InputBlocker::Career)
         || blocked.contains(InputBlocker::Console)
         || blocked.contains(InputBlocker::Settings)
         || !windows.single().is_ok_and(|w| w.focused)
-        || !bindings.just_pressed(Action::Interact, &keys)
+        || !keys.just_pressed(Action::Interact)
         || !panels.is_empty()
         || pending.0.is_some()
     {
@@ -42,11 +43,11 @@ pub(super) fn interact(
 
 pub(super) fn receive_interaction(
     mut commands: Commands,
-    mut focus: ResMut<bevy::input_focus::InputFocus>,
+    mut focus: ResMut<InputFocus>,
     mut session: ResMut<Session>,
     mut pending: ResMut<PendingInteraction>,
     assets: Res<UiAssets>,
-    data: Res<civic_game::GameData>,
+    data: Res<GameData>,
 ) {
     let Some(id) = pending.0 else { return };
     let Some(reply) = session.take_reply(id) else {
@@ -62,7 +63,7 @@ pub(super) fn receive_interaction(
             career,
         } => {
             let speaker = data.name(&key).map(str::to_owned);
-            let open = crate::career::OpenVisit {
+            let open = OpenVisit {
                 key,
                 offers,
                 career,
@@ -80,7 +81,7 @@ pub(super) fn receive_interaction(
         other => other,
     };
     match result {
-        SessionResult::CareerBoard => commands.trigger(crate::career::OpenBoard),
+        SessionResult::CareerBoard => commands.trigger(OpenBoard),
         SessionResult::Dialogue { speaker, messages } => {
             let Some(first) = messages.first() else {
                 return;
@@ -98,8 +99,8 @@ pub(super) fn receive_interaction(
                 children![(
                     skippable_character_dialogue(&assets, speaker.as_deref(), first.clone()),
                     DialoguePages { messages, index: 0 },
-                    bevy::ui_widgets::observe(advance_dialogue),
-                    bevy::ui_widgets::observe(skip_dialogue)
+                    observe(advance_dialogue),
+                    observe(skip_dialogue)
                 )],
             ));
             if let Some(visit) = visit {

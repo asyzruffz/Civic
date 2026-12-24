@@ -8,7 +8,9 @@ mod state;
 mod tests;
 
 use bevy::prelude::{App, Plugin};
-pub(crate) use dispatch::{execute, value};
+pub(crate) use dispatch::execute;
+#[cfg(test)]
+use dispatch::value;
 pub(crate) use registry::ConsoleRegistry;
 pub(crate) use state::ConsoleState;
 

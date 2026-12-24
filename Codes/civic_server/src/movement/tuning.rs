@@ -1,8 +1,7 @@
 //! Server-side movement presentation state and tuning.
 
-use civic_game::MovementSettings;
-
 use crate::console::ConsoleRegistry;
+use civic_game::MovementSettings;
 
 pub(super) fn register_console(registry: &mut ConsoleRegistry) {
     let defaults = MovementSettings::default();

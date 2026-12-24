@@ -7,16 +7,23 @@ use bevy::asset::{
     },
 };
 use civic_game::{
-    CivicScenePlugin, Interactable, Interaction, SCENE_VERSION, SceneCatalog, SceneError,
-    SceneInfo, SceneInstance, SceneRequest, WorldLanding,
+    AssetRoot, CivicScenePlugin, Interactable, Interaction, SCENE_VERSION, SceneCatalog,
+    SceneError, SceneInfo, SceneInstance, SceneRequest, WorldLanding,
 };
-use std::time::{Duration, Instant};
+use std::{
+    thread,
+    time::{Duration, Instant},
+};
 
 #[test]
 fn authored_components_round_trip_into_gameplay() {
     let files = Dir::default();
     let root = files.clone();
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.register_asset_source(
         AssetSourceId::Default,
         AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: root.clone() })),
@@ -80,7 +87,7 @@ fn authored_components_round_trip_into_gameplay() {
             panic!("{error}");
         }
         assert!(Instant::now() < deadline, "scene loading timed out");
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     let stage = SceneInstance::find(app.world(), ticket, "stage").unwrap();
     let target = app.world().get::<Interactable>(stage).unwrap();

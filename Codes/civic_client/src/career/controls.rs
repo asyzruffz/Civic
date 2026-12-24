@@ -1,10 +1,11 @@
+use super::desk::{CareerRoot, Control, Desk, Page, tier_roles};
 use crate::{
-    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
+    input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
     interaction::PendingInteraction,
     session::Session,
 };
 use bevy::{input_focus::InputFocus, prelude::*, ui_widgets::Activate, window::PrimaryWindow};
-use civic_game::{Career, CareerAction, GameData, Kit, Profession, Story, now_seconds};
+use civic_game::{Career, CareerAction, GameData, Kit, Profession, now_seconds};
 use civic_protocol::{SessionOperation, SessionResult};
 
 #[derive(Event)]
@@ -17,123 +18,10 @@ pub(crate) struct OpenVisit {
     pub career: Box<Career>,
 }
 
-#[derive(Component)]
-pub(super) struct CareerRoot;
-
-#[derive(Default, Clone, Copy, PartialEq, Eq, Debug)]
-pub(super) enum Page {
-    #[default]
-    Market,
-    Paths,
-    Skills,
-    Board,
-    Preparation,
-    Journal,
-    Field,
-}
-
-#[derive(Component, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Control {
-    Close,
-    Select(Profession),
-    Tier(u8),
-    Track(Story),
-    Guide(Profession),
-    Page(Page),
-    Kit(Kit),
-    Submit(CareerAction),
-}
-
-#[derive(Resource, Default)]
-pub(super) struct Desk {
-    pub career: Career,
-    pub selected: Profession,
-    pub guide: Option<Profession>,
-    pub location: Option<String>,
-    pub offers: Vec<Profession>,
-    pub page: Page,
-    pub kit: Kit,
-    pub tracked: Option<Story>,
-    pub error: Option<String>,
-    pending: Option<u64>,
-}
-
 impl Desk {
-    pub fn open(&self) -> bool {
-        self.page != Page::Market
-    }
-
-    pub fn tracked_story(&self, data: &GameData) -> Option<Story> {
-        self.tracked
-            .filter(|&s| self.career.quests.next(data, s).next().is_some())
-    }
-
-    pub fn suggested(&self, data: &GameData) -> Option<Profession> {
-        self.guide.or_else(|| {
-            self.tracked_story(data).and_then(|story| {
-                self.career
-                    .quests
-                    .next(data, story)
-                    .find(|&r| self.career.eligible(data, r).is_ok())
-            })
-        })
-    }
-
-    fn close(&mut self) {
-        self.location = None;
-        self.offers.clear();
-        self.page = Page::Market;
-        self.error = None;
-    }
-
-    fn navigate(&mut self, page: Page) {
-        self.error = None;
-        match page {
-            Page::Paths => self.selected = self.career.active,
-            Page::Skills => {
-                self.selected = self
-                    .career
-                    .job
-                    .as_ref()
-                    .map_or(self.career.active, |job| job.role);
-            }
-            _ => {}
-        }
-        self.page = page;
-    }
-
-    fn show_offers(&mut self, data: &GameData, offers: Vec<Profession>) {
-        self.selected = self
-            .suggested(data)
-            .filter(|r| offers.contains(r))
-            .unwrap_or(offers[0]);
-        self.offers = offers;
-        self.kit = Kit::Loan;
-        self.navigate(Page::Board);
-    }
-
     fn submit(&mut self, session: &mut Session, action: CareerAction) {
         self.pending = Some(session.request(SessionOperation::Career(action)));
     }
-}
-
-pub(super) fn tier_roles(data: &GameData, tier: u8) -> impl Iterator<Item = Profession> + '_ {
-    Profession::ALL
-        .iter()
-        .copied()
-        .filter(move |role| role.profile(data).stage == tier)
-}
-
-/// New placements first, followed by repeatable assignments in unlocked professions.
-pub(super) fn offers<'a>(
-    career: &'a Career,
-    data: &'a GameData,
-) -> impl Iterator<Item = Profession> + 'a {
-    [true, false].into_iter().flat_map(move |placement| {
-        Profession::ALL.iter().copied().filter(move |&role| {
-            (career.delivered(role) == 0) == placement && career.eligible(data, role).is_ok()
-        })
-    })
 }
 
 pub(super) const SHORTCUTS: [(Action, Page); 3] = [
@@ -153,7 +41,7 @@ pub(super) fn open_board(
         if desk.career.job.is_some() {
             desk.navigate(Page::Journal);
         } else {
-            let choices = offers(&desk.career, &data).collect();
+            let choices = desk.career.offers(&data).collect();
             desk.show_offers(&data, choices);
         }
     }
@@ -217,8 +105,7 @@ pub(super) fn activate(
 }
 
 pub(super) fn keyboard(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     windows: Query<&Window, With<PrimaryWindow>>,
     interaction: Res<PendingInteraction>,
     mut desk: ResMut<Desk>,
@@ -227,7 +114,7 @@ pub(super) fn keyboard(
     if windows.single().is_ok_and(|w| w.focused)
         && (desk.open() || (!blocked.is_blocked() && interaction.0.is_none()))
     {
-        if desk.open() && bindings.just_pressed(Action::Back, &keys) {
+        if desk.open() && keys.just_pressed(Action::Back) {
             if desk.page == Page::Preparation {
                 desk.navigate(Page::Board);
             } else {
@@ -236,7 +123,7 @@ pub(super) fn keyboard(
         } else if desk.pending.is_none()
             && let Some((_, page)) = SHORTCUTS
                 .into_iter()
-                .find(|(action, _)| bindings.just_pressed(*action, &keys))
+                .find(|(action, _)| keys.just_pressed(*action))
         {
             if desk.page == page {
                 desk.close();
@@ -295,6 +182,7 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
 }
 
 pub(super) fn cleanup(
+    data: Res<GameData>,
     mut commands: Commands,
     roots: Query<Entity, With<CareerRoot>>,
     mut desk: ResMut<Desk>,
@@ -304,7 +192,7 @@ pub(super) fn cleanup(
     for entity in &roots {
         commands.entity(entity).despawn();
     }
-    *desk = Desk::default();
+    *desk = Desk::new(&data);
     focus.clear();
     blocked.set(InputBlocker::Career, false);
 }

@@ -1,8 +1,9 @@
 use super::{ServerListenerAddress, ServerTransportConfig};
-
 use bevy::prelude::*;
-use lightyear::netcode::NetcodeServer;
-use lightyear::prelude::{Linked, LocalAddr, server::*};
+use lightyear::{
+    netcode::NetcodeServer,
+    prelude::{Linked, LocalAddr, server::*},
+};
 
 pub(super) fn record_listener_address(
     listeners: Query<&LocalAddr, (With<ServerUdpIo>, With<Linked>)>,

@@ -1,5 +1,5 @@
 use super::*;
-use bevy::{picking::hover::Hovered, ui_widgets::Button};
+use bevy::{picking::hover::Hovered, text::LineBreak, ui_widgets::Button};
 
 pub struct CareerCard<'a, C> {
     pub label: &'a str,
@@ -40,7 +40,7 @@ pub fn card<C: Component>(
     }
     card.with_children(|card| {
         card.spawn((
-            Surface::Career.image(v.server),
+            Surface::Career.image(v.assets),
             Node {
                 width: px(66),
                 height: px(67.5),
@@ -51,7 +51,7 @@ pub fn card<C: Component>(
         ))
         .with_children(|badge| {
             if known {
-                badge.spawn(symbol.image(v.server, 28.));
+                badge.spawn(symbol.image(v.assets, 28.));
             } else {
                 badge.spawn(ui::text("?", v.assets.bold.clone(), 26., ui::MUTED));
             }
@@ -67,7 +67,7 @@ pub fn card<C: Component>(
                 14.,
                 if active { ui::WHITE } else { ui::INK },
             ),
-            TextLayout::new(Justify::Center, bevy::text::LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Center, LineBreak::WordOrCharacter),
         ));
         card.spawn(ui::text(
             if current { "Current" } else { "Unlocked" },

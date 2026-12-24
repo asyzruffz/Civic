@@ -7,6 +7,7 @@ mod storage;
 #[cfg(test)]
 mod tests;
 
+use bevy::{input::InputSystems, ui::UiSystems};
 pub(crate) use input::open;
 pub(crate) use menu_state::{SettingsBackInput, SettingsMenu};
 
@@ -34,14 +35,14 @@ impl Plugin for SettingsPlugin {
                 (close_on_back, controls::capture, block_input)
                     .chain()
                     .in_set(SettingsBackInput)
-                    .after(bevy::input::InputSystems)
+                    .after(InputSystems)
                     .before(ConsoleToggle)
                     .in_set(ControlSystems::UpdateBlocking),
             )
             .add_systems(Update, (sync_dialog, sync_pages, controls::sync))
             .add_systems(
                 PostUpdate,
-                controls::reveal_focused_binding.after(bevy::ui::UiSystems::Layout),
+                controls::reveal_focused_binding.after(UiSystems::Layout),
             );
     }
 }

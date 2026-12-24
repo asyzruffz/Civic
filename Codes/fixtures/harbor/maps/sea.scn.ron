@@ -1,0 +1,57 @@
+(
+  resources: {},
+  entities: {
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("notice"),
+        "civic::scene::Placement": (
+          translation: (11.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (dialogue: "notice", range: 2.0),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("dock"),
+        "civic::scene::Placement": (
+          translation: (6.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (dialogue: "dock", range: 2.0),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("captain"),
+        "civic::scene::Placement": (
+          translation: (1.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (dialogue: "captain", range: 2.0),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("player-spawn"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::PlayerSpawn": (),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "port",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

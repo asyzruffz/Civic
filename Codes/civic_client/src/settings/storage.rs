@@ -1,10 +1,11 @@
 //! Portable storage for client settings.
 use crate::input::KeyBindings;
-use bevy::prelude::Resource;
+use bevy::{log::warn, prelude::Resource};
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, from_slice as json_from_slice, to_vec_pretty as json_to_vec_pretty};
 use std::{
     collections::BTreeMap,
-    fs, io,
+    env, fs, io,
     path::{Path, PathBuf},
 };
 
@@ -13,7 +14,7 @@ use std::{
 pub(super) struct GameSettings {
     pub controls: KeyBindings,
     #[serde(flatten)]
-    other: BTreeMap<String, serde_json::Value>,
+    other: BTreeMap<String, Value>,
 }
 
 #[derive(Resource)]
@@ -24,7 +25,7 @@ pub(super) struct SettingsStorage {
 impl Default for SettingsStorage {
     fn default() -> Self {
         Self {
-            path: std::env::current_exe()
+            path: env::current_exe()
                 .ok()
                 .and_then(|exe| exe.parent().map(|dir| dir.join("settings.json"))),
         }
@@ -45,7 +46,7 @@ impl SettingsStorage {
             Ok(settings) => settings,
             Err(error) if error.kind() == io::ErrorKind::NotFound => GameSettings::default(),
             Err(error) => {
-                bevy::log::warn!("Could not load settings from {}: {error}", path.display());
+                warn!("Could not load settings from {}: {error}", path.display());
                 GameSettings::default()
             }
         }
@@ -56,14 +57,14 @@ impl SettingsStorage {
             .path
             .as_ref()
             .ok_or("Could not locate the executable directory")?;
-        let data = serde_json::to_vec_pretty(settings).map_err(|error| error.to_string())?;
+        let data = json_to_vec_pretty(settings).map_err(|error| error.to_string())?;
         fs::write(path, data).map_err(|error| error.to_string())
     }
 }
 
 fn read(path: &Path) -> io::Result<GameSettings> {
     let data = fs::read(path)?;
-    let settings: GameSettings = serde_json::from_slice(&data).map_err(io::Error::other)?;
+    let settings: GameSettings = json_from_slice(&data).map_err(io::Error::other)?;
     if !settings.controls.valid() {
         return Err(io::Error::other("invalid or conflicting bindings"));
     }
@@ -75,10 +76,11 @@ mod tests {
     use super::*;
     use crate::input::Action;
     use bevy::prelude::KeyCode;
+    use std::{env, process};
 
     #[test]
     fn default_file_is_next_to_the_executable() {
-        let expected = std::env::current_exe()
+        let expected = env::current_exe()
             .unwrap()
             .parent()
             .unwrap()
@@ -91,7 +93,7 @@ mod tests {
 
     #[test]
     fn round_trip_preserves_other_settings_and_rejects_invalid_controls() {
-        let dir = std::env::temp_dir().join(format!("civic-settings-test-{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("civic-settings-test-{}", process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("settings.json");
         fs::write(&path, r#"{"graphics":{"quality":"high"}}"#).unwrap();

@@ -1,10 +1,9 @@
 //! Client connection and server process lifecycle.
 
+use super::state::Session;
 use bevy::prelude::*;
 use civic_protocol::{SessionChannel, SessionCommand, SessionReply};
 use lightyear::prelude::{Connected, MessageReceiver, MessageSender};
-
-use super::state::Session;
 
 pub(super) fn receive_replies(
     mut session: ResMut<Session>,

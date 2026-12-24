@@ -1,4 +1,4 @@
-//! Shared progression rules and the authored market career graph.
+//! Shared progression rules and the authored career graph.
 mod catalog;
 mod progress;
 mod rewards;

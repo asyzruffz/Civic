@@ -1,9 +1,9 @@
+use crate::DialogueAssets;
 use bevy::{
     prelude::*,
     ui::{ShadowStyle, VisualBox, widget::NodeImageMode},
 };
-
-use crate::DialogueAssets;
+use std::collections::BTreeMap;
 
 pub const INK: Color = Color::srgb(0.125, 0.208, 0.184);
 pub const MUTED: Color = Color::srgb(0.43, 0.42, 0.38);
@@ -14,6 +14,7 @@ pub const WHITE: Color = Color::srgb(1.0, 0.988, 0.969);
 /// Shared font and nine-slice handles. Paths are relative to Bevy's asset root.
 #[derive(Resource, Clone, Default)]
 pub struct UiAssets {
+    pub(crate) art: BTreeMap<String, Handle<Image>>,
     pub dialogue: DialogueAssets,
     pub regular: Handle<Font>,
     pub medium: Handle<Font>,
@@ -39,31 +40,79 @@ pub struct UiAssets {
 }
 
 impl UiAssets {
-    pub fn load(server: &AssetServer) -> Self {
-        Self {
-            dialogue: DialogueAssets::load(server),
-            regular: server.load("Fonts/Inter/Inter-Regular.ttf"),
-            medium: server.load("Fonts/Inter/Inter-Medium.ttf"),
-            semibold: server.load("Fonts/Inter/Inter-SemiBold.ttf"),
-            bold: server.load("Fonts/Inter/Inter-Bold.ttf"),
-            base: server.load("UI/surfaces/base.png"),
-            raised: server.load("UI/surfaces/raised.png"),
-            inset: server.load("UI/surfaces/inset.png"),
-            inset_pill: server.load("UI/surfaces/inset-pill.png"),
-            pressed: server.load("UI/surfaces/pressed.png"),
-            field: server.load("UI/surfaces/inset.png"),
-            primary: server.load("UI/surfaces/primary.png"),
-            primary_pill: server.load("UI/surfaces/primary-pill.png"),
-            primary_hover: server.load("UI/surfaces/primary-hover.png"),
-            primary_pressed: server.load("UI/surfaces/primary-pressed.png"),
-            outline: server.load("UI/surfaces/secondary.png"),
-            secondary_hover: server.load("UI/surfaces/secondary-hover.png"),
-            check: server.load("UI/icons-light/check.png"),
-            chevron_right_light: server.load("UI/icons-light/chevron-right.png"),
-            search: server.load("UI/icons/search.png"),
-            calendar: server.load("UI/icons/calendar.png"),
-            info: server.load("UI/icons/info.png"),
-        }
+    pub fn load(server: &AssetServer, paths: &BTreeMap<String, String>) -> Result<Self, String> {
+        let path = |key: &str| {
+            paths
+                .get(key)
+                .cloned()
+                .ok_or_else(|| format!("Missing UI asset '{key}'"))
+        };
+        let art = paths
+            .iter()
+            .filter_map(|(key, path)| {
+                Some((
+                    key.strip_prefix("art.")?.to_owned(),
+                    server.load(path.clone()),
+                ))
+            })
+            .collect();
+        Ok(Self {
+            dialogue: DialogueAssets::from_art(&art)?,
+            art,
+            regular: server.load(path("font.regular")?),
+            medium: server.load(path("font.medium")?),
+            semibold: server.load(path("font.semibold")?),
+            bold: server.load(path("font.bold")?),
+            base: server.load(path("ui.base")?),
+            raised: server.load(path("ui.raised")?),
+            inset: server.load(path("ui.inset")?),
+            inset_pill: server.load(path("ui.inset_pill")?),
+            pressed: server.load(path("ui.pressed")?),
+            field: server.load(path("ui.field")?),
+            primary: server.load(path("ui.primary")?),
+            primary_pill: server.load(path("ui.primary_pill")?),
+            primary_hover: server.load(path("ui.primary_hover")?),
+            primary_pressed: server.load(path("ui.primary_pressed")?),
+            outline: server.load(path("ui.outline")?),
+            secondary_hover: server.load(path("ui.secondary_hover")?),
+            check: server.load(path("ui.check")?),
+            chevron_right_light: server.load(path("ui.chevron_right_light")?),
+            search: server.load(path("ui.search")?),
+            calendar: server.load(path("ui.calendar")?),
+            info: server.load(path("ui.info")?),
+        })
+    }
+
+    pub fn fonts(&self) -> [&Handle<Font>; 4] {
+        [&self.regular, &self.medium, &self.semibold, &self.bold]
+    }
+
+    pub fn images(&self) -> impl Iterator<Item = &Handle<Image>> {
+        [
+            &self.base,
+            &self.raised,
+            &self.inset,
+            &self.inset_pill,
+            &self.pressed,
+            &self.field,
+            &self.primary,
+            &self.primary_pill,
+            &self.primary_hover,
+            &self.primary_pressed,
+            &self.outline,
+            &self.secondary_hover,
+            &self.check,
+            &self.chevron_right_light,
+            &self.search,
+            &self.calendar,
+            &self.info,
+        ]
+        .into_iter()
+        .chain(self.art.values())
+    }
+
+    pub(crate) fn artwork(&self, key: &str) -> Handle<Image> {
+        self.art.get(key).cloned().unwrap_or_default()
     }
 }
 

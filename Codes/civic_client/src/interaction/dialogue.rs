@@ -1,11 +1,13 @@
-use crate::{
-    flow::Screen,
-    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
-};
-use bevy::prelude::*;
-use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
-
 use super::*;
+use crate::{
+    career::OpenVisit,
+    flow::Screen,
+    input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
+};
+use bevy::{
+    input_focus::InputFocus, prelude::*, ui_widgets::Button as WidgetButton, window::PrimaryWindow,
+};
+use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
 
 pub(super) fn block_input(
     mut commands: Commands,
@@ -29,7 +31,7 @@ pub(super) fn advance_dialogue(
     mut commands: Commands,
     parents: Query<&ChildOf>,
     panels: Query<(), With<InteractionPanel>>,
-    visits: Query<&crate::career::OpenVisit>,
+    visits: Query<&OpenVisit>,
     mut dialogues: Query<(&mut CharacterDialogue, &mut DialoguePages)>,
 ) {
     let Ok((mut dialogue, mut pages)) = dialogues.get_mut(event.entity) else {
@@ -38,13 +40,13 @@ pub(super) fn advance_dialogue(
     pages.index += 1;
     if let Some(message) = pages.messages.get(pages.index) {
         dialogue.message.clone_from(message);
-    } else if let Ok(parent) = parents.get(event.entity) {
-        if panels.contains(parent.parent()) {
-            if let Ok(visit) = visits.get(parent.parent()) {
-                commands.trigger(visit.clone());
-            }
-            commands.entity(parent.parent()).despawn();
+    } else if let Ok(parent) = parents.get(event.entity)
+        && panels.contains(parent.parent())
+    {
+        if let Ok(visit) = visits.get(parent.parent()) {
+            commands.trigger(visit.clone());
         }
+        commands.entity(parent.parent()).despawn();
     }
 }
 
@@ -55,22 +57,20 @@ pub(super) fn skip_dialogue(
     panels: Query<(), With<InteractionPanel>>,
     dialogues: Query<(), With<DialoguePages>>,
 ) {
-    if dialogues.contains(event.entity) {
-        if let Ok(parent) = parents.get(event.entity) {
-            if panels.contains(parent.parent()) {
-                commands.entity(parent.parent()).despawn();
-            }
-        }
+    if dialogues.contains(event.entity)
+        && let Ok(parent) = parents.get(event.entity)
+        && panels.contains(parent.parent())
+    {
+        commands.entity(parent.parent()).despawn();
     }
 }
 
 pub(super) fn keyboard_continue(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     blocked: Res<GameplayInputBlocked>,
-    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
-    focus: Res<bevy::input_focus::InputFocus>,
-    buttons: Query<(), With<bevy::ui_widgets::Button>>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    focus: Res<InputFocus>,
+    buttons: Query<(), With<WidgetButton>>,
     dialogues: Query<Entity, With<DialoguePages>>,
     mut commands: Commands,
 ) {
@@ -78,9 +78,8 @@ pub(super) fn keyboard_continue(
         || blocked.contains(InputBlocker::Console)
         || blocked.contains(InputBlocker::Settings)
         || !windows.single().is_ok_and(|window| window.focused)
-        || !bindings.just_pressed(Action::Continue, &keys)
-        || (keys.any_just_pressed([KeyCode::Space, KeyCode::Enter])
-            && focus.get().is_some_and(|entity| buttons.contains(entity)))
+        || !keys.just_pressed(Action::Continue)
+        || (keys.activates_button() && focus.get().is_some_and(|entity| buttons.contains(entity)))
     {
         return;
     }

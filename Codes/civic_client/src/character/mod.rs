@@ -1,4 +1,3 @@
-mod animation_settings;
 mod control;
 mod controlled;
 mod locomotion;
@@ -8,7 +7,9 @@ mod spawn;
 mod tests;
 mod view;
 
-pub use animation_settings::AnimationSpeedSettings;
+use crate::animation::AnimationControlSystems;
+use bevy::transform::TransformSystems;
+pub use civic_protocol::AnimationSpeedSettings;
 pub use controlled::LocallyControlled;
 pub use spawn::spawn_character;
 pub use view::CharacterView;
@@ -25,13 +26,7 @@ impl Plugin for CharacterPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<AnimationSpeedSettings>()
             .add_systems(PreUpdate, control.in_set(ControlSystems::Character))
-            .add_systems(
-                Update,
-                locomotion.in_set(crate::animation::AnimationControlSystems::Select),
-            )
-            .add_systems(
-                PostUpdate,
-                synchronize.before(bevy::transform::TransformSystems::Propagate),
-            );
+            .add_systems(Update, locomotion.in_set(AnimationControlSystems::Select))
+            .add_systems(PostUpdate, synchronize.before(TransformSystems::Propagate));
     }
 }

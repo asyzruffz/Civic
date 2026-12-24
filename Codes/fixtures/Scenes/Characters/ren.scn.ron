@@ -1,0 +1,25 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("ren"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (range: 2.3, dialogue: "quest.ren"),
+        "civic::scene::VisualKey": ("characters.resident"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "characters.ren",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

@@ -1,9 +1,9 @@
 //! Gameplay command console.
 
-use crate::console::interface::{Console, ConsoleInput};
 use crate::{
+    console::interface::{Console, ConsoleInput},
     flow::Screen,
-    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
+    input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
     session::Session,
 };
 use bevy::{
@@ -14,8 +14,7 @@ use bevy::{
 use civic_protocol::SessionOperation;
 
 pub(super) fn toggle(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     screen: Res<State<Screen>>,
     mut console: ResMut<Console>,
     mut blocked: ResMut<GameplayInputBlocked>,
@@ -28,11 +27,10 @@ pub(super) fn toggle(
         || blocked.contains(InputBlocker::PauseMenu)
         || blocked.contains(InputBlocker::Settings)
         || blocked.contains(InputBlocker::Career)
+        || (was_open && keys.just_pressed(Action::Back))
     {
         console.open = false;
-    } else if was_open && bindings.just_pressed(Action::Back, &keys) {
-        console.open = false;
-    } else if bindings.just_pressed(Action::Console, &keys) {
+    } else if keys.just_pressed(Action::Console) {
         console.open = !console.open;
     }
     blocked.set(InputBlocker::Console, console.open);
@@ -56,14 +54,13 @@ pub(super) fn toggle(
 }
 
 pub(super) fn submit(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     mut console: ResMut<Console>,
     focus: Res<InputFocus>,
     mut inputs: Query<(Entity, &mut EditableText), With<ConsoleInput>>,
     mut session: ResMut<Session>,
 ) {
-    if !console.open || !bindings.just_pressed(Action::Submit, &keys) {
+    if !console.open || !keys.just_pressed(Action::Submit) {
         return;
     }
     let Ok((entity, mut input)) = inputs.single_mut() else {

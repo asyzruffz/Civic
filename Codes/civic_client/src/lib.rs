@@ -19,6 +19,7 @@ mod title_screen;
 
 pub use app_info::NAME;
 use bevy::prelude::*;
+use civic_game::{CivicScenePlugin, GameDataPlugin, SimulationPlugin};
 pub use scene::{SceneVisualsPlugin, VisualCatalog};
 
 /// Client feature composition; the executable supplies engine and presentation resources.
@@ -30,10 +31,10 @@ impl Plugin for CivicClientPlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<flow::Screen>().add_plugins((
             assets::ClientAssetsPlugin,
-            civic_game::CivicScenePlugin,
+            CivicScenePlugin,
             scene::SceneVisualsPlugin,
             input::PlayerInputPlugin,
-            civic_game::SimulationPlugin,
+            SimulationPlugin,
             interaction::InteractionPlugin,
             console::ConsolePlugin,
             camera::OrbitCameraPlugin,
@@ -41,7 +42,7 @@ impl Plugin for CivicClientPlugin {
             animation::AnimationPlaybackPlugin,
         ));
         app.add_plugins((
-            civic_game::GameDataPlugin,
+            GameDataPlugin,
             career::CareerPlugin,
             loading_screen::LoadingScreenPlugin,
             pause_menu::PauseMenuPlugin,

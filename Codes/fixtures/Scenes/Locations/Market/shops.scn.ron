@@ -1,0 +1,169 @@
+(
+  resources: {},
+  entities: {
+    4294967283: (
+      components: {
+        "civic::scene::LocalId": ("east-south-shop"),
+        "civic::scene::Placement": (
+          translation: (21.0, 5.4305997, 12.0),
+          rotation_degrees: (0.0, 90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-corner",
+        ),
+      },
+    ),
+    4294967284: (
+      components: {
+        "civic::scene::LocalId": ("east-center-shop"),
+        "civic::scene::Placement": (
+          translation: (21.0, 5.9219995, 0.0),
+          rotation_degrees: (0.0, 90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-workshop",
+        ),
+      },
+    ),
+    4294967285: (
+      components: {
+        "civic::scene::LocalId": ("east-north-shop"),
+        "civic::scene::Placement": (
+          translation: (21.0, 4.7879996, -12.0),
+          rotation_degrees: (0.0, 90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-townhouse",
+        ),
+      },
+    ),
+    4294967286: (
+      components: {
+        "civic::scene::LocalId": ("west-south-shop"),
+        "civic::scene::Placement": (
+          translation: (-21.0, 5.9219995, 12.0),
+          rotation_degrees: (0.0, -90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-workshop",
+        ),
+      },
+    ),
+    4294967287: (
+      components: {
+        "civic::scene::LocalId": ("west-center-shop"),
+        "civic::scene::Placement": (
+          translation: (-21.0, 4.7879996, 0.0),
+          rotation_degrees: (0.0, -90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-townhouse",
+        ),
+      },
+    ),
+    4294967288: (
+      components: {
+        "civic::scene::LocalId": ("west-north-shop"),
+        "civic::scene::Placement": (
+          translation: (-21.0, 3.7505999, -12.0),
+          rotation_degrees: (0.0, -90.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-low",
+        ),
+      },
+    ),
+    4294967289: (
+      components: {
+        "civic::scene::LocalId": ("southeast-shop"),
+        "civic::scene::Placement": (
+          translation: (12.0, 4.7879996, 21.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-townhouse",
+        ),
+      },
+    ),
+    4294967290: (
+      components: {
+        "civic::scene::LocalId": ("northeast-shop"),
+        "civic::scene::Placement": (
+          translation: (12.0, 3.7505999, -21.0),
+          rotation_degrees: (0.0, 180.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-low",
+        ),
+      },
+    ),
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("south-center-shop"),
+        "civic::scene::Placement": (
+          translation: (0.0, 3.7505999, 21.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-low",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("north-center-shop"),
+        "civic::scene::Placement": (
+          translation: (0.0, 5.4305997, -21.0),
+          rotation_degrees: (0.0, 180.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-front",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("southwest-shop"),
+        "civic::scene::Placement": (
+          translation: (-12.0, 5.4305997, 21.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-front",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("northwest-shop"),
+        "civic::scene::Placement": (
+          translation: (-12.0, 5.4305997, -21.0),
+          rotation_degrees: (0.0, 180.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "buildings.shop-corner",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market.shops",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

@@ -1,6 +1,6 @@
 mod lifecycle;
 mod requests;
-pub(crate) mod scenes;
+mod scenes;
 mod state;
 mod state_sync;
 
@@ -8,20 +8,19 @@ pub(crate) use state::Session;
 
 use crate::flow::Screen;
 use bevy::prelude::*;
-use civic_protocol::CivicProtocolPlugin;
+use civic_protocol::{CivicProtocolPlugin, TICK_DURATION};
 use lifecycle::*;
 use lightyear::prelude::client::ClientPlugins;
 use requests::*;
 use scenes::{RemoteScenes, receive, reconcile, reset};
 use state_sync::*;
-use std::time::Duration;
 
 pub(crate) struct SessionPlugin;
 
 impl Plugin for SessionPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(ClientPlugins {
-            tick_duration: Duration::from_secs_f64(1.0 / 64.0),
+            tick_duration: TICK_DURATION,
         })
         .add_plugins(CivicProtocolPlugin)
         .init_resource::<Session>()

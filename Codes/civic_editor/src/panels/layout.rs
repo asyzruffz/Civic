@@ -1,3 +1,4 @@
+use super::{FOOTER, Fonts, HEADER, HOVER, LEFT, PANEL, RIGHT, column, scene_assets};
 use crate::document::Library;
 use bevy::{
     input::mouse::{AccumulatedMouseScroll, MouseScrollUnit},
@@ -7,8 +8,6 @@ use bevy::{
     ui_widgets::{ControlOrientation, Scrollbar, ScrollbarThumb},
 };
 use civic_client::VisualCatalog;
-
-use super::{FOOTER, Fonts, HEADER, HOVER, LEFT, PANEL, RIGHT, column, scene_assets};
 
 #[derive(Component)]
 pub(super) struct Chrome;
@@ -122,7 +121,7 @@ pub(super) fn build(
         .spawn((Chrome, TabGroup::default(), Pickable::IGNORE, full_screen()))
         .with_children(|base| {
             if let Some(dialog) = &lib.dialog {
-                fonts.dialog(base, dialog);
+                fonts.dialog(base, dialog, &lib.folder);
                 return;
             }
             let side = Node {

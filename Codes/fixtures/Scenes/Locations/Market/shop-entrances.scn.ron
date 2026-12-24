@@ -1,0 +1,170 @@
+(
+  resources: {},
+  entities: {
+    4294967283: (
+      components: {
+        "civic::scene::LocalId": ("northwest-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (-12.1848, -0.03, -15.614),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.2, 1.0, 5.228),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967284: (
+      components: {
+        "civic::scene::LocalId": ("southwest-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (-13.134, -0.03, 17.21),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.2, 1.0, 8.42),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967285: (
+      components: {
+        "civic::scene::LocalId": ("north-center-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (1.134, -0.03, -17.21),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.2, 1.0, 8.42),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967286: (
+      components: {
+        "civic::scene::LocalId": ("south-center-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (-1.4952, -0.03, 15.845),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.2, 1.0, 5.69),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967287: (
+      components: {
+        "civic::scene::LocalId": ("northeast-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (13.4952, -0.03, -15.845),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.2, 1.0, 5.69),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967288: (
+      components: {
+        "civic::scene::LocalId": ("southeast-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (10.824, -0.03, 15.068),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.2, 1.0, 4.136),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967289: (
+      components: {
+        "civic::scene::LocalId": ("west-north-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (-15.845, -0.03, -13.4952),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (5.69, 1.0, 2.2),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967290: (
+      components: {
+        "civic::scene::LocalId": ("west-center-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (-15.068, -0.03, -1.176),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (4.136, 1.0, 2.2),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("west-south-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (-14.48, -0.03, 9.396),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.96, 1.0, 2.2),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("east-north-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (15.068, -0.03, -10.824),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (4.136, 1.0, 2.2),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("east-center-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (14.48, -0.03, 2.604),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (2.96, 1.0, 2.2),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("east-south-shop-entrance"),
+        "civic::scene::Placement": (
+          translation: (15.614, -0.03, 11.8152),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (5.228, 1.0, 2.2),
+        ),
+        "civic::scene::SceneRef": (
+          key: "props.shop-entrance",
+        ),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market.shop-entrances",
+          version: 1,
+        ),
+      },
+    ),
+
+  },
+)

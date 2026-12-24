@@ -1,0 +1,8 @@
+(
+    model: (path: "3D/characters/player-character.glb", index: 0),
+    scale: 0.48,
+    skeleton_root: "Root",
+    idle: (path: "3D/characters/animations/idle.glb", index: 1),
+    walk: (path: "3D/characters/animations/walk.glb", index: 1),
+    run: (path: "3D/characters/animations/run.glb", index: 1),
+)

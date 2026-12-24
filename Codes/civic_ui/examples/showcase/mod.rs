@@ -7,6 +7,7 @@ mod pagination;
 mod specialized;
 
 use bevy::{input_focus::tab_navigation::TabGroup, prelude::*, ui_widgets::ScrollArea};
+use civic_game::AssetRoot;
 use civic_ui::{self as ui, UiAssets};
 
 pub use pagination::sync_showcase_page;
@@ -25,6 +26,7 @@ pub fn row() -> Node {
         ..default()
     }
 }
+
 pub fn column() -> Node {
     Node {
         flex_direction: FlexDirection::Column,
@@ -34,6 +36,7 @@ pub fn column() -> Node {
         ..default()
     }
 }
+
 pub fn heading(
     parent: &mut ChildSpawnerCommands,
     assets: &UiAssets,
@@ -49,8 +52,8 @@ pub fn heading(
     ));
 }
 
-pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
-    let assets = UiAssets::load(&server);
+pub fn setup(mut commands: Commands, server: Res<AssetServer>, root: Res<AssetRoot>) {
+    let assets = UiAssets::load(&server, root.manifest().unwrap().entries()).unwrap();
     commands.spawn(Camera2d);
     commands.insert_resource(assets.clone());
     commands
@@ -161,7 +164,7 @@ pub fn setup(mut commands: Commands, server: Res<AssetServer>) {
                                 ..default()
                             },
                         ))
-                        .with_children(|page| specialized::spawn(page, &assets, &server, index));
+                        .with_children(|page| specialized::spawn(page, &assets, index));
                 }
             });
             pagination::spawn_footer(root, &assets);

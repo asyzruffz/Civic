@@ -1,13 +1,12 @@
 //! Gameplay-wide local pause overlay.
 
+use super::*;
 use crate::{
     flow::Screen,
     input::{GameplayInputBlocked, InputBlocker, KeyBindings},
     settings::SettingsMenu,
 };
 use bevy::prelude::*;
-
-use super::*;
 
 #[test]
 fn escape_leaves_pause_open_while_settings_is_open() {

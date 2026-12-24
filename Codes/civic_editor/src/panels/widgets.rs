@@ -7,6 +7,8 @@ use bevy::{
     ui::{InteractionDisabled, Pressed},
     ui_widgets::{Activate, Button, TextInput},
 };
+use civic_game::AssetRoot;
+use std::f32::consts::FRAC_PI_4;
 
 #[derive(Component)]
 pub struct Input {
@@ -84,7 +86,7 @@ impl Fonts {
                     },
                     BorderColor::all(MUTED),
                     UiTransform::from_rotation(Rot2::radians(if icon == TreeIcon::Link {
-                        std::f32::consts::FRAC_PI_4
+                        FRAC_PI_4
                     } else {
                         0.
                     })),
@@ -149,27 +151,30 @@ impl Fonts {
                 },
                 BorderColor::all(MUTED),
                 UiTransform::from_rotation(Rot2::radians(if expanded {
-                    std::f32::consts::FRAC_PI_4
+                    FRAC_PI_4
                 } else {
-                    -std::f32::consts::FRAC_PI_4
+                    -FRAC_PI_4
                 })),
                 Pickable::IGNORE,
             ));
         });
     }
 
-    pub fn load(assets: &AssetServer, root: &civic_game::AssetRoot) -> Self {
+    pub fn load(assets: &AssetServer, root: &AssetRoot) -> Self {
         use bevy::feathers::constants::fonts;
-        let font = |relative: &str, fallback: &'static str| {
-            if root.path().join(relative).is_file() {
+        let manifest = root.manifest().ok();
+        let font = |key: &str, fallback: &'static str| {
+            if let Some(relative) = manifest.as_ref().and_then(|m| m.relative(key).ok())
+                && root.path().join(relative).is_file()
+            {
                 assets.load(root.asset_path(relative))
             } else {
                 assets.load(fallback)
             }
         };
         Self(
-            font("Fonts/Inter/Inter-Regular.ttf", fonts::REGULAR),
-            font("Fonts/Inter/Inter-SemiBold.ttf", fonts::BOLD),
+            font("font.regular", fonts::REGULAR),
+            font("font.semibold", fonts::BOLD),
         )
     }
 }

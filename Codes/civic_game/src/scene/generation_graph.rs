@@ -1,8 +1,10 @@
 //! Compile authored generator graphs for runtime and editor previews.
 use super::{
     GenerationResult, Placement, SceneCandidate, SceneDocument, SceneGenerator, ScenePitch,
-    SceneRecipe, SceneRef, SolidBox, generate_scenes,
+    SceneRecipe, SceneRef, SolidBox, definition::valid_pose, generate_scenes, loading::MAX_DEPTH,
+    loading::MAX_ENTITIES,
 };
+use crate::AreaObstacle;
 use bevy::prelude::*;
 use std::collections::{BTreeMap, HashSet};
 
@@ -39,6 +41,7 @@ pub fn compile_scene_generators(
         }
         graph.insert(key.clone(), refs);
     }
+
     fn visit(
         key: &str,
         graph: &BTreeMap<String, Vec<String>>,
@@ -49,7 +52,7 @@ pub fn compile_scene_generators(
         if done.contains(key) {
             return Ok(());
         }
-        if path.len() >= super::loading::MAX_DEPTH {
+        if path.len() >= MAX_DEPTH {
             return Err(format!("{key}: scene reference nesting limit exceeded"));
         }
         if !path.insert(key.to_string()) {
@@ -68,6 +71,7 @@ pub fn compile_scene_generators(
     for key in graph.keys() {
         visit(key, &graph, &mut HashSet::new(), &mut done, &mut order)?;
     }
+
     fn solids(
         key: &str,
         docs: &BTreeMap<String, &SceneDocument>,
@@ -75,9 +79,9 @@ pub fn compile_scene_generators(
         parent: GlobalTransform,
         depth: usize,
         remaining: &mut usize,
-        output: &mut Vec<crate::AreaObstacle>,
+        output: &mut Vec<AreaObstacle>,
     ) -> Result<(), String> {
-        if depth >= super::loading::MAX_DEPTH {
+        if depth >= MAX_DEPTH {
             return Err(format!("{key}: nesting limit exceeded"));
         }
         let doc = &docs[key];
@@ -90,7 +94,7 @@ pub fn compile_scene_generators(
                 .get::<Placement>(entity)
                 .ok_or_else(|| format!("{key}: missing placement"))?;
             let pose = parent.mul_transform(local.transform());
-            if !super::definition::valid_pose(pose) {
+            if !valid_pose(pose) {
                 return Err(format!("{key}: invalid composed generator transform"));
             }
             if let Some(shape) = doc.world.get::<SolidBox>(entity) {
@@ -140,7 +144,7 @@ pub fn compile_scene_generators(
         let mut candidates = Vec::new();
         for candidate in &generator.candidates {
             let mut shapes = Vec::new();
-            let mut remaining = super::loading::MAX_ENTITIES;
+            let mut remaining = MAX_ENTITIES;
             solids(
                 &candidate.key,
                 docs,
@@ -193,7 +197,7 @@ pub fn compile_scene_generators(
             })
             .collect::<Result<Vec<_>, _>>()?;
         let mut reserved = Vec::new();
-        let mut remaining = super::loading::MAX_ENTITIES;
+        let mut remaining = MAX_ENTITIES;
         solids(
             key,
             docs,

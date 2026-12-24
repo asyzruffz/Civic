@@ -1,7 +1,5 @@
 use bevy::prelude::*;
 
-pub const CAREER_BOARD_KEY: &str = "career.board";
-
 /// An interaction offered by a world entity.
 #[derive(Component, Clone, Debug)]
 pub struct Interactable {
@@ -37,6 +35,7 @@ pub fn nearest_interaction<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ptr;
 
     #[test]
     fn selects_nearest_reachable_target() {
@@ -60,7 +59,7 @@ mod tests {
             ],
         )
         .unwrap();
-        assert!(std::ptr::eq(selected, &near.interaction));
+        assert!(ptr::eq(selected, &near.interaction));
         assert!(nearest_interaction(Vec3::ZERO, [(Vec3::new(0.0, 0., 2.0), &out)]).is_none());
     }
 }

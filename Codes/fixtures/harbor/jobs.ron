@@ -1,0 +1,10 @@
+[
+    (
+        id: 700, name: "Pilot", icon: "boat", stage: 0, predecessors: [],
+        contact: "captain", route: ["dock"],
+        placement: "Launch", job: "Dock", output: "Logbook", kit: "Flags",
+        target: 14, inspect: "Look",
+        decisions: [("Left", "Port"), ("Right", "Starboard")],
+        skills: (("Watch", Insight), ("Attention", Finish)),
+    ),
+]

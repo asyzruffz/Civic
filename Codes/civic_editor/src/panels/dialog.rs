@@ -1,13 +1,15 @@
 use super::*;
-use crate::document::DialogKind;
+use crate::{document::DialogKind, document::FileDialog};
+use std::{fs, path::Path};
 
 impl Fonts {
     pub(super) fn dialog(
         &self,
         base: &mut ChildSpawnerCommands,
-        dialog: &crate::document::FileDialog,
+        dialog: &FileDialog,
+        library_root: &Path,
     ) {
-        let mut paths = std::fs::read_dir(&dialog.folder)
+        let mut paths = fs::read_dir(&dialog.folder)
             .into_iter()
             .flatten()
             .flatten()
@@ -43,7 +45,7 @@ impl Fonts {
                 let (title, hint, apply) = match dialog.kind {
                     DialogKind::AssetRoot => (
                         "Asset folder",
-                        "Use this folder or enter a path to a folder containing Scenes",
+                        "Use this folder or enter a path to a folder with a project manifest",
                         "Use folder",
                     ),
                     DialogKind::Extract => (
@@ -69,8 +71,7 @@ impl Fonts {
                 })
                 .with_children(|p| {
                     if let Some(up) = dialog.folder.parent()
-                        && (dialog.kind == DialogKind::AssetRoot
-                            || !dialog.folder.ends_with("Scenes"))
+                        && (dialog.kind == DialogKind::AssetRoot || dialog.folder != library_root)
                     {
                         self.button(p, "Up", Action::Browse(up.to_owned()), false);
                     }

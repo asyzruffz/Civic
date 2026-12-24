@@ -1,20 +1,50 @@
-use super::controls::*;
+use super::{
+    controls::*,
+    desk::{CareerRoot, Control, Desk, Page, tier_roles},
+    layout::render,
+};
 use crate::{
     input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
     interaction::PendingInteraction,
+    session::Session,
 };
-use bevy::{input_focus::InputFocus, prelude::*, window::PrimaryWindow};
-use civic_game::{CareerAction, Kit, Profession};
+use bevy::{
+    input_focus::InputFocus, prelude::*, text::FontCx, ui_widgets::Activate, window::PrimaryWindow,
+};
+use civic_game::{AssetRoot, Career, CareerAction, GameData, Kit, Profession};
+use civic_ui::{Tooltip as UiTooltip, UiAssets};
+use std::sync::OnceLock;
 
-fn data() -> &'static civic_game::GameData {
-    static DATA: std::sync::OnceLock<civic_game::GameData> = std::sync::OnceLock::new();
-    DATA.get_or_init(|| civic_game::GameData::load(&civic_game::AssetRoot::default()).unwrap())
+const STUDENT: Profession = Profession(0);
+const MUSICIAN: Profession = Profession(1);
+const COOK: Profession = Profession(2);
+const ACTOR: Profession = Profession(7);
+
+fn data() -> &'static GameData {
+    static DATA: OnceLock<GameData> = OnceLock::new();
+    DATA.get_or_init(|| {
+        GameData::load(&AssetRoot::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../fixtures"
+        )))
+        .unwrap()
+    })
 }
 
 fn fixture() -> App {
+    fixture_for(
+        GameData::load(&AssetRoot::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../fixtures"
+        )))
+        .unwrap(),
+    )
+}
+
+fn fixture_for(catalog: GameData) -> App {
     let mut app = App::new();
-    app.insert_resource(civic_game::GameData::load(&civic_game::AssetRoot::default()).unwrap())
-        .init_resource::<Desk>()
+    app.insert_resource(Desk::new(&catalog))
+        .insert_resource(catalog)
         .init_resource::<KeyBindings>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<GameplayInputBlocked>()
@@ -47,12 +77,7 @@ fn board_and_shortcut_block_gameplay_until_escape_and_reset_on_exit() {
     app.world_mut()
         .resource_mut::<Desk>()
         .career
-        .apply(
-            data(),
-            CareerAction::Begin(Profession::Student, Kit::Loan),
-            0,
-            0,
-        )
+        .apply(data(), CareerAction::Begin(STUDENT, Kit::Loan), 0, 0)
         .unwrap();
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
@@ -112,11 +137,11 @@ fn shortcuts_open_distinct_pages_and_keep_the_current_profession() {
             .stage,
         0
     );
-    app.world_mut().resource_mut::<Desk>().selected = Profession::Musician;
+    app.world_mut().resource_mut::<Desk>().selected = MUSICIAN;
     assert_eq!(press(&mut app, KeyCode::KeyK), Page::Skills);
-    assert_eq!(app.world().resource::<Desk>().selected, Profession::Student);
+    assert_eq!(app.world().resource::<Desk>().selected, STUDENT);
     assert_eq!(press(&mut app, KeyCode::KeyJ), Page::Journal);
-    assert_eq!(press(&mut app, KeyCode::KeyJ), Page::Market);
+    assert_eq!(press(&mut app, KeyCode::KeyJ), Page::World);
     assert!(!app.world().resource::<GameplayInputBlocked>().is_blocked());
     let mut bindings = app.world_mut().resource_mut::<KeyBindings>();
     assert!(bindings.bind(Action::Forward, KeyCode::KeyK).is_err());
@@ -125,12 +150,12 @@ fn shortcuts_open_distinct_pages_and_keep_the_current_profession() {
     bindings.bind(Action::Career, KeyCode::KeyI).unwrap();
     bindings.bind(Action::Journal, KeyCode::KeyL).unwrap();
     bindings.bind(Action::Back, KeyCode::KeyP).unwrap();
-    assert_eq!(press(&mut app, KeyCode::KeyK), Page::Market);
+    assert_eq!(press(&mut app, KeyCode::KeyK), Page::World);
     assert_eq!(press(&mut app, KeyCode::KeyU), Page::Skills);
     assert_eq!(press(&mut app, KeyCode::KeyI), Page::Paths);
     assert_eq!(press(&mut app, KeyCode::KeyL), Page::Journal);
     assert_eq!(press(&mut app, KeyCode::Escape), Page::Journal);
-    assert_eq!(press(&mut app, KeyCode::KeyP), Page::Market);
+    assert_eq!(press(&mut app, KeyCode::KeyP), Page::World);
 }
 
 #[test]
@@ -138,63 +163,53 @@ fn reviewing_skills_from_board_keeps_offer_and_kit_and_returning_during_work_res
     let mut app = fixture();
     let mut desk = app.world_mut().resource_mut::<Desk>();
     assert_eq!(
-        offers(&desk.career, data()).collect::<Vec<_>>(),
-        vec![Profession::Student]
+        desk.career.offers(data()).collect::<Vec<_>>(),
+        vec![STUDENT]
     );
     use civic_game::Move::*;
     desk.career
-        .apply(
-            data(),
-            CareerAction::Begin(Profession::Student, Kit::Loan),
-            0,
-            0,
-        )
+        .apply(data(), CareerAction::Begin(STUDENT, Kit::Loan), 0, 0)
         .unwrap();
     for action in [Respond(0), Inspect, Respond(1), Close] {
         desk.career
             .apply(data(), CareerAction::Work(action), 0, 0)
             .unwrap();
     }
-    assert_eq!(offers(&desk.career, data()).count(), 7);
+    assert_eq!(desk.career.offers(data()).count(), 7);
     app.world_mut().trigger(OpenBoard);
-    assert_eq!(
-        app.world().resource::<Desk>().selected,
-        Profession::Musician
-    );
+    assert_eq!(app.world().resource::<Desk>().selected, MUSICIAN);
     let mut desk = app.world_mut().resource_mut::<Desk>();
     desk.kit = Kit::Compact;
-    desk.selected = Profession::Cook;
+    desk.selected = COOK;
     assert_eq!(press(&mut app, KeyCode::KeyK), Page::Preparation);
     assert_eq!(press(&mut app, KeyCode::Escape), Page::Board);
     let desk = app.world().resource::<Desk>();
-    assert_eq!((desk.selected, desk.kit), (Profession::Cook, Kit::Compact));
+    assert_eq!((desk.selected, desk.kit), (COOK, Kit::Compact));
     app.world_mut()
         .resource_mut::<Desk>()
         .career
-        .apply(
-            data(),
-            CareerAction::Begin(Profession::Cook, Kit::Compact),
-            0,
-            0,
-        )
+        .apply(data(), CareerAction::Begin(COOK, Kit::Compact), 0, 0)
         .unwrap();
-    assert_eq!(press(&mut app, KeyCode::Escape), Page::Market);
+    assert_eq!(press(&mut app, KeyCode::Escape), Page::World);
     app.world_mut().trigger(OpenBoard);
     assert_eq!(app.world().resource::<Desk>().page, Page::Journal);
     assert_eq!(press(&mut app, KeyCode::KeyK), Page::Skills);
-    assert_eq!(app.world().resource::<Desk>().selected, Profession::Cook);
+    assert_eq!(app.world().resource::<Desk>().selected, COOK);
     assert_eq!(press(&mut app, KeyCode::KeyC), Page::Paths);
-    assert_eq!(app.world().resource::<Desk>().selected, Profession::Student);
+    assert_eq!(app.world().resource::<Desk>().selected, STUDENT);
 }
 
 fn render_fixture() -> App {
-    let mut app = fixture();
+    with_renderer(fixture())
+}
+
+fn with_renderer(mut app: App) -> App {
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Image>()
-        .init_resource::<civic_ui::UiAssets>()
-        .init_resource::<crate::session::Session>()
+        .init_resource::<UiAssets>()
+        .init_resource::<Session>()
         .add_observer(activate)
-        .add_systems(PostUpdate, super::layout::render);
+        .add_systems(PostUpdate, render);
     app
 }
 
@@ -216,7 +231,7 @@ fn click(app: &mut App, control: Control) {
         .unwrap()
         .0;
     world.resource_mut::<ButtonInput<KeyCode>>().reset_all();
-    world.trigger(bevy::ui_widgets::Activate { entity: target });
+    world.trigger(Activate { entity: target });
     app.update();
 }
 
@@ -251,17 +266,16 @@ fn foundation_stands_alone_and_locked_cards_have_no_preview_or_action() {
                 .iter(world)
                 .any(|c| matches!(c, Control::Select(_)))
         );
-        assert_eq!(world.query::<&civic_ui::Tooltip>().iter(world).count(), 0);
+        assert_eq!(world.query::<&UiTooltip>().iter(world).count(), 0);
     }
 }
 
 #[test]
 fn tracked_story_guides_the_board_and_only_earned_professions_are_revealed() {
-    use Profession::*;
     use civic_game::{Move, Outcome, Story};
     let mut app = render_fixture();
     let mut desk = app.world_mut().resource_mut::<Desk>();
-    for role in [Student, Musician, Musician] {
+    for role in [STUDENT, MUSICIAN, MUSICIAN] {
         desk.career
             .apply(data(), CareerAction::Begin(role, Kit::Loan), 0, 0)
             .unwrap();
@@ -287,20 +301,20 @@ fn tracked_story_guides_the_board_and_only_earned_professions_are_revealed() {
     click(&mut app, Control::Tier(0));
     assert!(!labels(&mut app).iter().any(|s| s.contains("Musician")));
     press(&mut app, KeyCode::KeyJ);
-    click(&mut app, Control::Track(Story::Showcase));
+    click(&mut app, Control::Track(Story(0)));
     press(&mut app, KeyCode::Escape);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .reset_all();
     app.world_mut().trigger(OpenBoard);
     app.update();
-    assert_eq!(app.world().resource::<Desk>().selected, Actor);
+    assert_eq!(app.world().resource::<Desk>().selected, ACTOR);
     assert!(!labels(&mut app).iter().any(|s| s.contains("Actor")));
-    click(&mut app, Control::Guide(Actor));
+    click(&mut app, Control::Guide(ACTOR));
     let snapshot = app.world().resource::<Desk>().career.clone();
     app.world_mut().trigger(OpenVisit {
-        key: Actor.profile(data()).contact.clone(),
-        offers: vec![Actor],
+        key: ACTOR.profile(data()).contact.clone(),
+        offers: vec![ACTOR],
         career: Box::new(snapshot),
     });
     app.update();
@@ -319,15 +333,12 @@ fn tier_buttons_align_at_minimum_and_default_window_sizes() {
         let mut app = render_fixture();
         app.init_resource::<UiScale>()
             .init_resource::<UiSurface>()
-            .init_resource::<bevy::text::FontCx>()
+            .init_resource::<FontCx>()
             .init_resource::<RemSize>()
             .add_plugins(HierarchyPropagatePlugin::<ComputedUiRenderTargetInfo>::new(
                 PostUpdate,
             ))
-            .add_systems(
-                PostUpdate,
-                propagate_ui_target_cameras.after(super::layout::render),
-            )
+            .add_systems(PostUpdate, propagate_ui_target_cameras.after(render))
             .configure_sets(
                 PostUpdate,
                 PropagateSet::<ComputedUiRenderTargetInfo>::default()
@@ -389,8 +400,8 @@ fn tier_buttons_align_at_minimum_and_default_window_sizes() {
 fn journal_is_read_only_and_field_actions_require_the_matching_visit() {
     use civic_game::Move;
     let mut app = render_fixture();
-    let mut snapshot = civic_game::Career::default();
-    let role = Profession::Student;
+    let mut snapshot = Career::new(data().rules.starter);
+    let role = STUDENT;
     snapshot
         .apply(data(), CareerAction::Begin(role, Kit::Loan), 0, 0)
         .unwrap();
@@ -427,4 +438,27 @@ fn journal_is_read_only_and_field_actions_require_the_matching_visit() {
     });
     app.update();
     assert_eq!(work(&mut app), vec![Move::Close]);
+}
+
+#[test]
+fn replacement_pack_drives_board_text_and_rewards() {
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures/harbor"));
+    let mut app = with_renderer(fixture_for(GameData::load(&root).unwrap()));
+    app.world_mut().trigger(OpenBoard);
+    app.update();
+    assert_eq!(app.world().resource::<Desk>().offers, [Profession(700)]);
+    let text = labels(&mut app);
+    for expected in [
+        "Pilot",
+        "Speak to Captain",
+        "17 XP",
+        "24 credits",
+        "6 practice",
+        "0:45",
+    ] {
+        assert!(
+            text.iter().any(|label| label.contains(expected)),
+            "{expected} missing from {text:?}"
+        );
+    }
 }

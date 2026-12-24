@@ -1,15 +1,16 @@
 //! Shared settings dialog for application and gameplay menus.
 
 use super::*;
-
-use crate::input::{GameplayInputBlocked, InputBlocker, KeyBindings};
+use crate::{
+    input::Action,
+    input::{GameplayInputBlocked, InputBlocker, KeyBindings},
+};
 use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_ui::{DialogState, UiAssets};
-
-use civic_ui::SelectionItem;
+use civic_ui::{DialogState, SelectionItem, UiAssets};
+use std::{env, fs, process};
 
 #[test]
 fn settings_buttons_switch_pages_and_back_closes_dialog() {
@@ -17,7 +18,7 @@ fn settings_buttons_switch_pages_and_back_closes_dialog() {
     app.insert_resource(UiAssets::default())
         .init_resource::<SettingsMenu>()
         .init_resource::<controls::RebindState>()
-        .init_resource::<crate::input::KeyBindings>()
+        .init_resource::<KeyBindings>()
         .add_systems(Startup, setup)
         .add_systems(Update, (sync_dialog, sync_pages));
     app.update();
@@ -142,7 +143,7 @@ fn escape_cancels_rebinding_before_closing_settings() {
     let mut app = App::new();
     app.insert_resource(SettingsMenu { open: true })
         .init_resource::<controls::RebindState>()
-        .init_resource::<crate::input::KeyBindings>()
+        .init_resource::<KeyBindings>()
         .init_resource::<storage::SettingsStorage>()
         .init_resource::<storage::GameSettings>()
         .init_resource::<GameplayInputBlocked>()
@@ -153,7 +154,7 @@ fn escape_cancels_rebinding_before_closing_settings() {
         );
     app.world_mut()
         .resource_mut::<controls::RebindState>()
-        .pending = Some(crate::input::Action::Forward);
+        .pending = Some(Action::Forward);
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::Escape);
@@ -188,10 +189,10 @@ fn control_button_captures_key_and_persists_it() {
     use crate::input::{Action, KeyBindings};
     use storage::{GameSettings, SettingsStorage};
 
-    let path = std::env::temp_dir()
-        .join(format!("civic-rebind-test-{}", std::process::id()))
+    let path = env::temp_dir()
+        .join(format!("civic-rebind-test-{}", process::id()))
         .join("settings.json");
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
     let mut app = App::new();
     app.insert_resource(UiAssets::default())
         .insert_resource(SettingsMenu { open: true })
@@ -240,6 +241,6 @@ fn control_button_captures_key_and_persists_it() {
             .label(Action::Forward),
         "W"
     );
-    std::fs::remove_file(&path).unwrap();
-    std::fs::remove_dir(path.parent().unwrap()).unwrap();
+    fs::remove_file(&path).unwrap();
+    fs::remove_dir(path.parent().unwrap()).unwrap();
 }

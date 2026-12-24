@@ -1,12 +1,14 @@
 //! Reconcile server-owned scene snapshots with local presentation instances.
 use super::Session;
-use crate::flow::Screen;
-use crate::scene::{ClientScene, visuals_ready};
+use crate::{
+    flow::Screen,
+    scene::{ClientScene, LoadingFootprints, visuals_ready},
+};
 use bevy::prelude::*;
 use civic_game::{Placement, SceneCatalog, SceneContent, SceneError, SceneInstance, SceneRequest};
-use civic_protocol::{GeneratedChoice, SceneFootprint, ScenePlacement, SceneSnapshot};
+use civic_protocol::{GeneratedChoice, ScenePlacement, SceneSnapshot};
 use lightyear::prelude::{Connected, MessageReceiver};
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, mem};
 
 struct LocalScene {
     placement: ScenePlacement,
@@ -14,9 +16,36 @@ struct LocalScene {
     proxy: Option<Entity>,
 }
 
-/// Server collision bounds displayed while presentation assets are loading.
-#[derive(Component)]
-pub(crate) struct LoadingFootprints(pub Vec<SceneFootprint>);
+impl LocalScene {
+    fn clear_proxy(&mut self, world: &mut World) {
+        if let Some(proxy) = self.proxy.take()
+            && let Ok(entity) = world.get_entity_mut(proxy)
+        {
+            entity.despawn();
+        }
+    }
+
+    fn despawn(&mut self, world: &mut World) {
+        self.clear_proxy(world);
+        if let Ok(entity) = world.get_entity_mut(self.entity) {
+            entity.despawn();
+        }
+    }
+
+    fn ready(&self, world: &World) -> Result<bool, String> {
+        if let Some(error) = world.get::<SceneError>(self.entity) {
+            return Err(error.to_string());
+        }
+        if world.get::<SceneInstance>(self.entity).is_none() || !visuals_ready(world, self.entity)?
+        {
+            return Ok(false);
+        }
+        if GeneratedChoice::capture(world, self.entity) != self.placement.generated {
+            return Err("generated scene does not match the server".into());
+        }
+        Ok(true)
+    }
+}
 
 #[derive(Resource, Default)]
 pub(super) struct RemoteScenes {
@@ -26,9 +55,9 @@ pub(super) struct RemoteScenes {
 }
 
 pub(super) fn reset(mut commands: Commands, mut state: ResMut<RemoteScenes>) {
-    for (_, scene) in std::mem::take(&mut state.active)
+    for (_, scene) in mem::take(&mut state.active)
         .into_iter()
-        .chain(std::mem::take(&mut state.pending))
+        .chain(mem::take(&mut state.pending))
     {
         commands.entity(scene.entity).try_despawn();
         if let Some(proxy) = scene.proxy {
@@ -72,7 +101,12 @@ pub(super) fn reconcile(world: &mut World) {
         return;
     }
     world.resource_scope(|world, mut state: Mut<RemoteScenes>| {
-        let Some(snapshot) = state.snapshot.clone() else {
+        let RemoteScenes {
+            snapshot,
+            active,
+            pending,
+        } = &mut *state;
+        let Some(snapshot) = snapshot.as_ref() else {
             return;
         };
         match world.resource::<SceneContent>() {
@@ -93,118 +127,61 @@ pub(super) fn reconcile(world: &mut World) {
             }
             SceneContent::Ready(_) => {}
         }
-        if generated_choices(world, root) != snapshot.generated {
+        if GeneratedChoice::capture(world, root) != snapshot.generated {
             world.resource_mut::<Session>().error =
                 Some("Generated root scene does not match the server.".into());
             return;
         }
         let desired: BTreeMap<_, _> = snapshot
             .placements
-            .into_iter()
-            .map(|p| (p.slot.clone(), p))
-            .collect();
-        let stale: Vec<_> = state
-            .pending
             .iter()
-            .filter(|(slot, local)| desired.get(*slot) != Some(&local.placement))
-            .map(|(slot, _)| slot.clone())
+            .map(|p| (p.slot.as_str(), p))
             .collect();
-        for slot in stale {
-            let local = state.pending.remove(&slot).unwrap();
-            if let Ok(entity) = world.get_entity_mut(local.entity) {
-                entity.despawn();
+        pending.retain(|slot, local| {
+            if desired.get(slot.as_str()).copied() == Some(&local.placement) {
+                return true;
             }
-            if let Some(proxy) = local.proxy
-                && let Ok(entity) = world.get_entity_mut(proxy)
-            {
-                entity.despawn();
+            local.despawn(world);
+            false
+        });
+        active.retain(|slot, local| {
+            if desired.contains_key(slot.as_str()) {
+                return true;
             }
-        }
-        let removed: Vec<_> = state
-            .active
-            .keys()
-            .filter(|slot| !desired.contains_key(*slot))
-            .cloned()
-            .collect();
-        for slot in removed {
-            let local = state.active.remove(&slot).unwrap();
-            if let Ok(entity) = world.get_entity_mut(local.entity) {
-                entity.despawn();
-            }
-            if let Some(proxy) = local.proxy
-                && let Ok(entity) = world.get_entity_mut(proxy)
-            {
-                entity.despawn();
-            }
-        }
-        let done: Vec<_> = state
-            .pending
+            local.despawn(world);
+            false
+        });
+        let done: Vec<_> = pending
             .iter()
-            .filter_map(|(slot, local)| {
-                if let Some(error) = world.get::<SceneError>(local.entity) {
-                    Some((slot.clone(), Err(error.to_string())))
-                } else if world.get::<SceneInstance>(local.entity).is_some() {
-                    match visuals_ready(world, local.entity) {
-                        Ok(true)
-                            if generated_choices(world, local.entity)
-                                == local.placement.generated =>
-                        {
-                            Some((slot.clone(), Ok(())))
-                        }
-                        Ok(true) => Some((
-                            slot.clone(),
-                            Err("generated scene does not match the server".into()),
-                        )),
-                        Ok(false) => None,
-                        Err(error) => Some((slot.clone(), Err(error))),
-                    }
-                } else {
-                    None
-                }
+            .filter_map(|(slot, local)| match local.ready(world) {
+                Ok(false) => None,
+                result => Some((slot.clone(), result)),
             })
             .collect();
         for (slot, result) in done {
-            let local = state.pending.remove(&slot).unwrap();
-            match result {
-                Ok(()) => {
-                    if let Some(proxy) = local.proxy
-                        && let Ok(entity) = world.get_entity_mut(proxy)
-                    {
-                        entity.despawn();
-                    }
-                    if let Some(mut visibility) = world.get_mut::<Visibility>(local.entity) {
-                        *visibility = Visibility::Inherited;
-                    }
-                    if let Some(old) = state.active.insert(slot, local)
-                        && let Ok(entity) = world.get_entity_mut(old.entity)
-                    {
-                        entity.despawn();
-                    }
-                }
-                Err(error) => {
-                    if let Ok(entity) = world.get_entity_mut(local.entity) {
-                        entity.despawn();
-                    }
-                    if let Some(proxy) = local.proxy
-                        && let Ok(entity) = world.get_entity_mut(proxy)
-                    {
-                        entity.despawn();
-                    }
-                    world.resource_mut::<Session>().error =
-                        Some(format!("Scene synchronization failed: {error}"));
-                    return;
-                }
+            let mut local = pending.remove(&slot).unwrap();
+            if let Err(error) = result {
+                local.despawn(world);
+                world.resource_mut::<Session>().error =
+                    Some(format!("Scene synchronization failed: {error}"));
+                return;
+            }
+            local.clear_proxy(world);
+            if let Some(mut visibility) = world.get_mut::<Visibility>(local.entity) {
+                *visibility = Visibility::Inherited;
+            }
+            if let Some(mut old) = active.insert(slot, local) {
+                old.despawn(world);
             }
         }
         if world.resource::<Session>().error.is_some() {
             return;
         }
         for (slot, placement) in desired {
-            if state
-                .active
-                .get(&slot)
-                .is_some_and(|local| local.placement == placement)
-                || state.pending.contains_key(&slot)
+            if active
+                .get(slot)
+                .is_some_and(|local| &local.placement == placement)
+                || pending.contains_key(slot)
             {
                 continue;
             }
@@ -226,53 +203,59 @@ pub(super) fn reconcile(world: &mut World) {
                 Some(
                     world
                         .spawn((
-                            LoadingFootprints(placement.footprints.clone()),
+                            LoadingFootprints(
+                                placement
+                                    .footprints
+                                    .iter()
+                                    .map(|bounds| {
+                                        (
+                                            Vec3::from_array(bounds.center),
+                                            Vec3::from_array(bounds.half_size),
+                                        )
+                                    })
+                                    .collect(),
+                            ),
                             Transform::default(),
                             Visibility::default(),
                         ))
                         .id(),
                 )
             };
-            state.pending.insert(
-                slot,
+            pending.insert(
+                slot.to_owned(),
                 LocalScene {
-                    placement,
+                    placement: placement.clone(),
                     entity,
                     proxy,
                 },
             );
         }
-        world.resource_mut::<Session>().scene_ready = state.pending.is_empty();
+        world.resource_mut::<Session>().scene_ready = pending.is_empty();
     });
-}
-
-fn generated_choices(world: &World, root: Entity) -> Vec<GeneratedChoice> {
-    SceneInstance::generated(world, root)
-        .into_iter()
-        .map(|(path, key, pose)| GeneratedChoice {
-            path,
-            key,
-            translation: pose.translation.to_array(),
-            rotation_degrees: pose.rotation_degrees.to_array(),
-            scale: pose.scale.to_array(),
-        })
-        .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use bevy::asset::AssetPlugin;
-    use civic_game::{AreaObstacle, CivicScenePlugin};
-    use std::time::{Duration, Instant};
+    use civic_game::{AreaObstacle, AssetRoot, CivicScenePlugin};
+    use civic_protocol::SceneFootprint;
+    use std::{
+        thread,
+        time::{Duration, Instant},
+    };
 
     #[test]
     fn snapshot_adds_replaces_and_removes_presentation_instances() {
         let mut app = App::new();
+        app.insert_resource(AssetRoot::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../fixtures"
+        )));
         app.add_plugins((
             MinimalPlugins,
             AssetPlugin {
-                file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets").into(),
+                file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures").into(),
                 ..default()
             },
             CivicScenePlugin,
@@ -298,7 +281,7 @@ mod tests {
                 break digest;
             }
             assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(1));
+            thread::sleep(Duration::from_millis(1));
         };
         let placement = ScenePlacement {
             slot: "event".into(),
@@ -307,7 +290,7 @@ mod tests {
             rotation_degrees: [0.; 3],
             scale: [1.; 3],
             seed: None,
-            footprints: vec![civic_protocol::SceneFootprint {
+            footprints: vec![SceneFootprint {
                 center: [10., 0.5, 0.],
                 half_size: [1., 0.5, 1.],
             }],
@@ -333,7 +316,7 @@ mod tests {
                     break;
                 }
                 assert!(Instant::now() < deadline);
-                std::thread::sleep(Duration::from_millis(1));
+                thread::sleep(Duration::from_millis(1));
             }
         };
         wait(&mut app);

@@ -31,7 +31,7 @@ pub(super) fn file_action(
     };
     if dialog.kind != DialogKind::AssetRoot {
         // A library shares a visual catalog and a cache namespace. Change the root as a unit.
-        let root = crate::document::scene_directory(&lib.folder);
+        let root = lib.folder.as_path();
         let target = if path.exists() {
             Some(path.as_path())
         } else {
@@ -56,7 +56,7 @@ pub(super) fn file_action(
         DialogKind::New => lib.create(codec, &path),
         DialogKind::Extract => lib.extract(codec, &path),
         DialogKind::Open => lib.open_path(codec, &path),
-        DialogKind::AssetRoot => Err("Choose an asset folder containing Scenes.".into()),
+        DialogKind::AssetRoot => Err("Choose an asset folder with a project manifest.".into()),
     };
     Some(result.map(|()| {
         lib.dialog = None;

@@ -1,13 +1,12 @@
 //! Reusable local character control and visual locomotion.
 
+use super::*;
 use crate::{
     animation::{AnimationRequest, AnimationRig},
     assets::CharacterAssets,
 };
 use bevy::prelude::*;
 use civic_game::{Character, MoveIntent, Position, Velocity};
-
-use super::*;
 
 pub fn spawn_character(
     commands: &mut Commands,

@@ -1,6 +1,7 @@
 use super::*;
 use crate::input::PlayerInput;
-use civic_game::{Position, Terrain};
+use civic_game::{Position, RaisedLanding, Terrain};
+use std::f32::consts::FRAC_PI_2;
 
 #[test]
 fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
@@ -41,14 +42,14 @@ fn cameras_follow_explicit_targets_and_only_controlled_camera_rotates() {
             < 0.001
     );
     let mut orbit = OrbitCamera::new(first);
-    orbit.yaw = std::f32::consts::FRAC_PI_2;
+    orbit.yaw = FRAC_PI_2;
     assert!((orbit.world_direction(Vec3::NEG_Z) + Vec3::X).length() < 0.001);
 }
 
 #[test]
 fn camera_follows_elevated_ground() {
     let mut app = App::new();
-    app.insert_resource(Terrain(vec![civic_game::RaisedLanding {
+    app.insert_resource(Terrain(vec![RaisedLanding {
         half_width: 2.6,
         back_z: -9.0,
         platform_front_z: -6.0,

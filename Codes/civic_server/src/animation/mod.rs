@@ -1,12 +1,10 @@
-mod settings;
 mod tuning;
 
-pub(crate) use settings::AnimationSettings;
-
-use bevy::prelude::{App, Plugin};
-use tuning::*;
+pub(crate) use civic_protocol::AnimationSpeedSettings as AnimationSettings;
 
 use crate::console::ConsoleRegistry;
+use bevy::prelude::{App, Plugin};
+use tuning::*;
 
 pub(crate) struct ServerAnimationPlugin;
 

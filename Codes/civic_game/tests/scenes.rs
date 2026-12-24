@@ -8,13 +8,23 @@ use bevy::{
     },
     prelude::*,
 };
-use civic_game::*;
-use std::time::{Duration, Instant};
+use civic_game::{Interaction as GameInteraction, *};
+use std::{
+    f32::consts::FRAC_PI_2,
+    fs,
+    path::Path,
+    thread,
+    time::{Duration, Instant},
+};
 
-const ASSETS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets");
+const ASSETS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures");
 
 fn market() -> App {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin {
@@ -40,7 +50,7 @@ fn wait(app: &mut App, ticket: Entity) -> Result<(), SceneError> {
             return Ok(());
         }
         assert!(Instant::now() < deadline, "scene request timed out");
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
 }
 
@@ -149,13 +159,13 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
     );
     assert_eq!(
         save(&app, root),
-        include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron")
+        include_str!("../../fixtures/Scenes/Locations/Market/row.scn.ron")
             .replace("\r\n", "\n")
             .trim_end()
     );
     assert_eq!(
         save(&app, west),
-        include_str!("../../../Assets/Scenes/Props/stall.scn.ron")
+        include_str!("../../fixtures/Scenes/Props/stall.scn.ron")
             .replace("\r\n", "\n")
             .trim_end()
     );
@@ -278,7 +288,7 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
             SceneContent::Loading => {}
         }
         assert!(Instant::now() < deadline, "catalog fingerprint timed out");
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     let id = app.world().get::<SceneInstance>(root).unwrap().handle.id();
     app.world_mut().entity_mut(root).despawn();
@@ -290,7 +300,7 @@ fn dynamic_attachment_uses_socket_pose_and_releases_the_last_handle() {
             break;
         }
         assert!(Instant::now() < deadline, "scene asset was not released");
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
 }
 
@@ -298,6 +308,10 @@ fn memory_app() -> (App, Dir) {
     let files = Dir::default();
     let root = files.clone();
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.register_asset_source(
         AssetSourceId::Default,
         AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: root.clone() })),
@@ -353,11 +367,11 @@ fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
     files.insert_asset_text("district.scn.ron".as_ref(), &source);
     files.insert_asset_text(
         "Scenes/Locations/Market/row.scn.ron".as_ref(),
-        include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron"),
+        include_str!("../../fixtures/Scenes/Locations/Market/row.scn.ron"),
     );
     files.insert_asset_text(
         "Scenes/Props/stall.scn.ron".as_ref(),
-        include_str!("../../../Assets/Scenes/Props/stall.scn.ron"),
+        include_str!("../../fixtures/Scenes/Props/stall.scn.ron"),
     );
     app.world_mut()
         .resource_mut::<SceneCatalog>()
@@ -391,7 +405,7 @@ fn authored_district_composes_nested_poses_without_serializing_runtime_state() {
 
 #[test]
 fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
-    let row = include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron");
+    let row = include_str!("../../fixtures/Scenes/Locations/Market/row.scn.ron");
     for (key, reason) in [
         ("locations.market.row", "cycle"),
         ("unknown", "unknown scene"),
@@ -416,7 +430,7 @@ fn cycles_and_unresolved_references_fail_without_spawning_siblings() {
 
 #[test]
 fn invalid_content_is_rejected_at_the_loading_boundary() {
-    let stall = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
+    let stall = include_str!("../../fixtures/Scenes/Props/stall.scn.ron");
     for (from, to, reason) in [
         ("version: 1", "version: 99", "version"),
         ("props.stall", "wrong.key", "declares"),
@@ -466,7 +480,7 @@ fn rotated_child_under_nonuniform_scale_keeps_its_full_affine_transform() {
         .id();
     let schema = app.world().resource::<SceneSchema>();
     let source = schema.serialize(&world, [info, link]).unwrap();
-    let stall = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
+    let stall = include_str!("../../fixtures/Scenes/Props/stall.scn.ron");
     files.insert_asset_text("tilted.scn.ron".as_ref(), &source);
     files.insert_asset_text("Scenes/Props/stall.scn.ron".as_ref(), stall);
     app.world_mut()
@@ -653,9 +667,7 @@ fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
         conversations.iter(app.world()).map(|(p, v)| (p.0, v)),
     )
     .unwrap();
-    assert!(
-        matches!(interaction,civic_game::Interaction::Dialogue{speaker:Some(s),..} if s=="Mara")
-    );
+    assert!(matches!(interaction,GameInteraction::Dialogue{speaker:Some(s),..} if s=="Mara"));
     app.world_mut().entity_mut(root).despawn();
     assert_eq!(colliders.iter(app.world()).count(), 0);
     assert_eq!(landings.iter(app.world()).count(), 0);
@@ -724,13 +736,13 @@ fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
 #[test]
 fn editing_a_nested_placement_moves_both_client_and_server_instances() {
     let (mut app, files) = memory_app();
-    fn add(files: &Dir, base: &std::path::Path, dir: &std::path::Path) {
-        for entry in std::fs::read_dir(dir).unwrap() {
+    fn add(files: &Dir, base: &Path, dir: &Path) {
+        for entry in fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 add(files, base, &path);
             } else {
-                let mut text = std::fs::read_to_string(&path).unwrap();
+                let mut text = fs::read_to_string(&path).unwrap();
                 if path.ends_with("Locations/Market/stalls.scn.ron") {
                     let original = "translation: (-6.4, 0.55, -4.6)";
                     assert!(text.contains(original));
@@ -747,7 +759,7 @@ fn editing_a_nested_placement_moves_both_client_and_server_instances() {
             }
         }
     }
-    let base = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+    let base = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures/Scenes"));
     add(&files, base, base);
     let server = spawn(&mut app, "locations.market", Placement::default());
     let client = app
@@ -790,8 +802,7 @@ fn landing_supports_translated_and_rotated_scene_instances() {
             height: 0.9,
         },
         pose: GlobalTransform::from(
-            Transform::from_xyz(7., 2., 4.)
-                .with_rotation(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2)),
+            Transform::from_xyz(7., 2., 4.).with_rotation(Quat::from_rotation_y(FRAC_PI_2)),
         ),
     };
     let world = landing.pose.transform_point(Vec3::new(0., 0., -4.5));
@@ -823,8 +834,8 @@ fn scene_instantiation_applies_the_parent_transform_to_landing() {
 
 #[test]
 fn malformed_scene_gameplay_components_are_rejected() {
-    let landing = include_str!("../../../Assets/Scenes/Interactables/performance-landing.scn.ron");
-    let dialogue = include_str!("../../../Assets/Scenes/Characters/mara.scn.ron");
+    let landing = include_str!("../../fixtures/Scenes/Interactables/performance-landing.scn.ron");
+    let dialogue = include_str!("../../fixtures/Scenes/Characters/mara.scn.ron");
     for (source, from, to, expected) in [
         (landing, "half_width: 2.6", "half_width: -2.6", "landing"),
         (dialogue, "range: 2.5", "range: 0.0", "dialogue"),

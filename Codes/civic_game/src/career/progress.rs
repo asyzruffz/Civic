@@ -1,8 +1,8 @@
 use super::{Profession, Report};
-use crate::GameData;
 use crate::{
+    GameData,
     quests::QuestLog,
-    skills::{SLOTS, Skill, TRAINING_COST, Toolkit},
+    skills::{Skill, Toolkit},
     work::{Assignment, Kit, Move, Outcome},
 };
 use bevy::prelude::Component;
@@ -49,7 +49,7 @@ impl CareerError {
         match self {
             Self::Busy => "Finish your current assignment first.",
             Self::Locked => "Complete this placement first.",
-            Self::Portfolio => "Finish Welcome day with a Full result first.",
+            Self::Portfolio => "Finish your first placement with a Full result first.",
             Self::Path => "Unlock one of the listed professions first.",
             Self::Experience => "Earn more career XP.",
             Self::Mastery => "Reach Master in this profession.",
@@ -80,17 +80,17 @@ pub enum Rank {
 }
 
 impl Rank {
-    pub fn next(self) -> Option<u32> {
+    pub fn next(self, data: &GameData) -> Option<u32> {
         match self {
-            Self::Apprentice => Some(10),
-            Self::Skilled => Some(30),
-            Self::Expert => Some(60),
+            Self::Apprentice => Some(data.rules.balance.skilled),
+            Self::Skilled => Some(data.rules.balance.expert),
+            Self::Expert => Some(data.rules.balance.master),
             Self::Master => None,
         }
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Component, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Component, Serialize, Deserialize)]
 pub struct Career {
     pub active: Profession,
     pub xp: u32,
@@ -105,21 +105,46 @@ pub struct Career {
 }
 
 impl Career {
+    pub fn new(starter: Profession) -> Self {
+        Self {
+            active: starter,
+            xp: 0,
+            credits: 0,
+            reputation: 0,
+            toolkit: Toolkit::default(),
+            job: None,
+            report: None,
+            practice: BTreeMap::new(),
+            quests: QuestLog::default(),
+            learning: BTreeSet::new(),
+        }
+    }
+
+    /// List new placements before repeatable assignments, preserving catalog order.
+    pub fn offers<'a>(&'a self, data: &'a GameData) -> impl Iterator<Item = Profession> + 'a {
+        [true, false].into_iter().flat_map(move |placement| {
+            data.professions().filter(move |&role| {
+                (self.delivered(role) == 0) == placement && self.eligible(data, role).is_ok()
+            })
+        })
+    }
+
     pub fn practice(&self, role: Profession) -> u32 {
         self.practice.get(&role).copied().unwrap_or_default()
     }
 
-    pub fn rank(&self, role: Profession) -> Rank {
+    pub fn rank(&self, data: &GameData, role: Profession) -> Rank {
+        let balance = &data.rules.balance;
         match self.practice(role) {
-            0..10 => Rank::Apprentice,
-            10..30 => Rank::Skilled,
-            30..60 => Rank::Expert,
+            n if n < balance.skilled => Rank::Apprentice,
+            n if n < balance.expert => Rank::Skilled,
+            n if n < balance.master => Rank::Expert,
             _ => Rank::Master,
         }
     }
 
-    pub fn learned(&self, skill: Skill) -> bool {
-        self.unlocked(skill.source) && self.practice(skill.source) >= skill.required()
+    pub fn learned(&self, data: &GameData, skill: Skill) -> bool {
+        self.unlocked(skill.source) && self.practice(skill.source) >= skill.required(data)
     }
 
     pub fn delivered(&self, role: Profession) -> u32 {
@@ -128,36 +153,34 @@ impl Career {
             .map_or(0, |record| record.delivered)
     }
 
-    pub fn can_train(&self, skill: Skill) -> Result<(), CareerError> {
-        if !self.learned(skill) || self.practice(skill.source) < skill.training_requirement() {
+    pub fn can_train(&self, data: &GameData, skill: Skill) -> Result<(), CareerError> {
+        if !self.learned(data, skill)
+            || self.practice(skill.source) < skill.training_requirement(data)
+        {
             return Err(CareerError::Unlearned);
         }
         if self.toolkit.upgraded.contains(&skill) {
             return Err(CareerError::Trained);
         }
-        if self.credits < TRAINING_COST {
+        if self.credits < data.rules.balance.training_cost {
             return Err(CareerError::Funds);
         }
         Ok(())
     }
 
     pub fn unlocked(&self, role: Profession) -> bool {
-        role == Profession::Student || self.delivered(role) > 0
+        role == self.active || self.delivered(role) > 0
     }
 
     pub fn eligible(&self, data: &GameData, role: Profession) -> Result<(), CareerError> {
+        let profile = data.profile(role).ok_or(CareerError::Locked)?;
         if self.unlocked(role) {
             return Ok(());
         }
-        if self.delivered(Profession::Student) == 0 {
+        if self.delivered(data.rules.starter) == 0 {
             return Err(CareerError::Portfolio);
         }
-        if !role
-            .profile(data)
-            .predecessors
-            .iter()
-            .any(|p| self.unlocked(*p))
-        {
+        if !profile.predecessors.iter().any(|p| self.unlocked(*p)) {
             return Err(CareerError::Path);
         }
         if self.xp < role.threshold(data) {
@@ -192,24 +215,24 @@ impl Career {
         match action {
             View => {}
             Switch(role) => {
-                if !self.unlocked(role) {
+                if data.profile(role).is_none() || !self.unlocked(role) {
                     return Err(Locked);
                 }
                 self.active = role;
             }
             Train(skill) => {
-                self.can_train(skill)?;
-                self.credits -= TRAINING_COST;
+                self.can_train(data, skill)?;
+                self.credits -= data.rules.balance.training_cost;
                 self.toolkit.upgraded.push(skill);
             }
             Equip(skill) => {
-                if !self.learned(skill) {
+                if !self.learned(data, skill) {
                     return Err(Unlearned);
                 }
                 if self.toolkit.equipped.contains(&skill) {
                     return Err(Equipped);
                 }
-                if self.toolkit.equipped.len() >= SLOTS {
+                if self.toolkit.equipped.len() >= data.rules.balance.slots {
                     return Err(Slots);
                 }
                 self.toolkit.equipped.push(skill);
@@ -225,7 +248,7 @@ impl Career {
             }
             Begin(role, kit) => {
                 self.eligible(data, role)?;
-                if kit == Kit::Master && self.rank(role) != Rank::Master {
+                if kit == Kit::Master && self.rank(data, role) != Rank::Master {
                     return Err(Mastery);
                 }
                 if self.unlocked(role) {
@@ -260,10 +283,11 @@ impl Career {
         if job.inspected {
             self.learning.insert(role);
         }
-        self.xp += report.xp;
-        self.credits += report.credits;
-        self.reputation += report.reputation;
-        *self.practice.entry(role).or_default() += report.practice;
+        self.xp = self.xp.saturating_add(report.xp);
+        self.credits = self.credits.saturating_add(report.credits);
+        self.reputation = self.reputation.saturating_add(report.reputation);
+        let practice = self.practice.entry(role).or_default();
+        *practice = practice.saturating_add(report.practice);
         self.report = Some(report);
     }
 }

@@ -1,4 +1,5 @@
-use civic_game::{Career, CareerAction};
+use bevy::prelude::Resource;
+use civic_game::{Career, CareerAction, Profession};
 use serde::{Deserialize, Serialize};
 
 /// Startup configuration sent to the server over its inherited standard input.
@@ -42,7 +43,7 @@ pub enum SessionResult {
     Visit {
         key: String,
         greeting: Option<String>,
-        offers: Vec<civic_game::Profession>,
+        offers: Vec<Profession>,
         career: Box<Career>,
     },
     Dialogue {
@@ -55,4 +56,20 @@ pub enum SessionResult {
         run_reference: f32,
     },
     Rejected(String),
+}
+
+/// World speed represented by each locomotion clip at playback rate 1.
+#[derive(Resource)]
+pub struct AnimationSpeedSettings {
+    pub walk_reference: f32,
+    pub run_reference: f32,
+}
+
+impl Default for AnimationSpeedSettings {
+    fn default() -> Self {
+        Self {
+            walk_reference: 2.0,
+            run_reference: 6.0,
+        }
+    }
 }

@@ -26,6 +26,17 @@ type SceneOccluder<'a> = (
     Option<&'a SolidBox>,
 );
 
+type OcclusionFilter = Or<(
+    With<ChildOf>,
+    With<CameraOccluder>,
+    With<OcclusionMaterials>,
+)>;
+type FadingMesh<'a> = (
+    Entity,
+    &'a mut MeshMaterial3d<StandardMaterial>,
+    Option<&'a OcclusionMaterials>,
+);
+
 pub(super) fn fade_obstructions(
     mut commands: Commands,
     cameras: Query<&OrbitCamera, With<ControlledCamera>>,
@@ -33,18 +44,7 @@ pub(super) fn fade_obstructions(
     scenery: Query<SceneOccluder>,
     parents: Query<&ChildOf>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut meshes: Query<
-        (
-            Entity,
-            &mut MeshMaterial3d<StandardMaterial>,
-            Option<&OcclusionMaterials>,
-        ),
-        Or<(
-            With<ChildOf>,
-            With<CameraOccluder>,
-            With<OcclusionMaterials>,
-        )>,
-    >,
+    mut meshes: Query<FadingMesh, OcclusionFilter>,
 ) {
     let mut obstructions = HashMap::new();
     for (entity, transform, bounds, pose, shape) in &scenery {
@@ -61,13 +61,7 @@ pub(super) fn fade_obstructions(
             let Ok(position) = targets.get(camera.target) else {
                 return false;
             };
-            let target = position.0 + Vec3::Y * camera.target_height;
-            let origin = target
-                + Vec3::new(
-                    camera.yaw.sin() * camera.distance,
-                    camera.height,
-                    camera.yaw.cos() * camera.distance,
-                );
+            let (origin, target) = camera.sightline(position.0);
             intersects_segment(origin, target, center, half_size)
         });
         obstructions.insert(entity, blocked);
@@ -100,10 +94,10 @@ pub(super) fn fade_obstructions(
                     .entity(entity)
                     .insert(OcclusionMaterials { original, faded });
             }
-        } else if let Some(saved) = saved {
-            if material.0 != saved.original {
-                material.0 = saved.original.clone();
-            }
+        } else if let Some(saved) = saved
+            && material.0 != saved.original
+        {
+            material.0 = saved.original.clone();
         }
     }
 }
@@ -135,6 +129,8 @@ fn intersects_segment(origin: Vec3, target: Vec3, center: Vec3, half_size: Vec3)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use civic_game::Terrain;
+    use std::f32::consts::PI;
 
     #[test]
     fn only_scenery_between_camera_and_character_obstructs_view() {
@@ -164,7 +160,7 @@ mod tests {
     #[test]
     fn obstruction_is_translucent_and_restores_shared_material_when_camera_rotates() {
         let mut app = App::new();
-        app.init_resource::<civic_game::Terrain>()
+        app.init_resource::<Terrain>()
             .init_resource::<Assets<StandardMaterial>>()
             .add_systems(Update, fade_obstructions);
         let original = app
@@ -228,7 +224,7 @@ mod tests {
                 .0,
             original
         );
-        app.world_mut().get_mut::<OrbitCamera>(camera).unwrap().yaw = std::f32::consts::PI;
+        app.world_mut().get_mut::<OrbitCamera>(camera).unwrap().yaw = PI;
         app.update();
         assert_eq!(
             app.world()

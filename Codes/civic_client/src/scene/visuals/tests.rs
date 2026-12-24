@@ -1,13 +1,15 @@
-use bevy::prelude::*;
-use civic_game::{SolidBox, VisualKey};
-
 use super::*;
-use bevy::asset::AssetPlugin;
-use civic_game::CivicScenePlugin;
+use bevy::{asset::AssetPlugin, prelude::*};
+use civic_game::{AssetRoot, CivicScenePlugin, SolidBox, VisualKey};
+use std::f32::consts::PI;
 
 #[test]
 fn stall_visual_is_owned_by_its_scene_entity_and_follows_its_transform() {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin::default(),
@@ -59,6 +61,10 @@ fn stall_visual_is_owned_by_its_scene_entity_and_follows_its_transform() {
 #[test]
 fn named_market_sign_resolves_a_model_and_rotation() {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin::default(),
@@ -73,7 +79,7 @@ fn named_market_sign_resolves_a_model_and_rotation() {
         .world_mut()
         .spawn((
             VisualKey("props.sign".into()),
-            Transform::from_rotation(Quat::from_rotation_y(std::f32::consts::PI)),
+            Transform::from_rotation(Quat::from_rotation_y(PI)),
             Visibility::default(),
         ))
         .id();
@@ -92,6 +98,10 @@ fn named_market_sign_resolves_a_model_and_rotation() {
 #[test]
 fn separate_ground_scenes_render_the_same_parts_as_the_combined_prefab() {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin::default(),
@@ -135,6 +145,10 @@ fn separate_ground_scenes_render_the_same_parts_as_the_combined_prefab() {
 #[test]
 fn curb_visuals_follow_collider_dimensions() {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin::default(),
@@ -172,6 +186,10 @@ fn curb_visuals_follow_collider_dimensions() {
 #[test]
 fn rail_visuals_use_configuration_for_the_same_collision_shape() {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin::default(),
@@ -206,6 +224,10 @@ fn rail_visuals_use_configuration_for_the_same_collision_shape() {
 #[test]
 fn loading_proxy_renders_server_collision_bounds() {
     let mut app = App::new();
+    app.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     app.add_plugins((
         MinimalPlugins,
         AssetPlugin::default(),
@@ -219,10 +241,7 @@ fn loading_proxy_renders_server_collision_bounds() {
     let proxy = app
         .world_mut()
         .spawn((
-            crate::session::scenes::LoadingFootprints(vec![civic_protocol::SceneFootprint {
-                center: [3., 2., 1.],
-                half_size: [2., 1., 0.5],
-            }]),
+            LoadingFootprints(vec![(Vec3::new(3., 2., 1.), Vec3::new(2., 1., 0.5))]),
             Transform::default(),
             Visibility::default(),
         ))

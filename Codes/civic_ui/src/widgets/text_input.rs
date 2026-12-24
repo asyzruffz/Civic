@@ -1,4 +1,4 @@
-use crate::{INK, UiAssets, surface};
+use crate::{INK, UiAssets, field_display_surface};
 use bevy::{
     prelude::*,
     text::{EditableText, TextCursorStyle},
@@ -19,14 +19,6 @@ pub fn text_input(assets: &UiAssets, initial: &str) -> impl Bundle {
         },
         TextColor(INK),
         TextCursorStyle::default(),
-        Node {
-            width: percent(100),
-            height: px(40),
-            padding: UiRect::axes(px(14), px(10)),
-            align_items: AlignItems::Center,
-            border_radius: BorderRadius::all(px(8)),
-            ..default()
-        },
-        surface(assets.field.clone(), 16.0),
+        field_display_surface(assets),
     )
 }

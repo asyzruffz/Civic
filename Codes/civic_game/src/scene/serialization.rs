@@ -1,13 +1,14 @@
 //! The same type list controls registration, extraction and loading.
-use super::definition::*;
-use super::generation::SceneGenerator;
+use super::{definition::*, generation::SceneGenerator, instance::GeneratedSceneInstance};
 use bevy::{
     ecs::entity::EntityHashMap,
     prelude::*,
+    world_serialization::serde::WorldDeserializer,
     world_serialization::{DynamicWorld, DynamicWorldBuilder, WorldFilter},
 };
+use ron::de::Deserializer as RonDeserializer;
 use serde::de::DeserializeSeed;
-use std::collections::HashSet;
+use std::{collections::HashSet, iter};
 
 /// Editable authored entities, isolated from the running world and its descendants.
 pub struct SceneDocument {
@@ -26,7 +27,7 @@ impl SceneDocument {
     pub fn serialize(&self, schema: &SceneSchema) -> Result<String, SceneError> {
         schema.serialize(
             &self.world,
-            std::iter::once(self.metadata).chain(self.entities.iter().copied()),
+            iter::once(self.metadata).chain(self.entities.iter().copied()),
         )
     }
 }
@@ -63,9 +64,9 @@ impl SceneSchema {
         text: &str,
         path: &str,
     ) -> Result<SceneDocument, SceneError> {
-        let mut reader = ron::de::Deserializer::from_str(text)
-            .map_err(|e| SceneError::new(path, e.to_string()))?;
-        let scene = bevy::world_serialization::serde::WorldDeserializer {
+        let mut reader =
+            RonDeserializer::from_str(text).map_err(|e| SceneError::new(path, e.to_string()))?;
+        let scene = WorldDeserializer {
             type_registry: &self.registry.read(),
             load_from_path: &mut server,
         }
@@ -118,11 +119,7 @@ impl SceneSchema {
     ) -> Result<String, SceneError> {
         let ids: Vec<_> = entities
             .into_iter()
-            .filter(|id| {
-                world
-                    .get::<super::instance::GeneratedSceneInstance>(*id)
-                    .is_none()
-            })
+            .filter(|id| world.get::<GeneratedSceneInstance>(*id).is_none())
             .collect();
         if let Some(id) = ids.iter().find(|id| world.get_entity(**id).is_err()) {
             return Err(SceneError::new("document", format!("missing entity {id}")));

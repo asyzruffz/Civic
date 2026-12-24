@@ -11,9 +11,8 @@ mod transport;
 
 use bevy::prelude::*;
 use civic_game::{CivicScenePlugin, GameDataPlugin, MovementPlugin};
-use civic_protocol::CivicProtocolPlugin;
+use civic_protocol::{CivicProtocolPlugin, TICK_DURATION};
 use lightyear::prelude::server::ServerPlugins;
-use std::time::Duration;
 
 pub use scene::{SceneEditStatus, SceneEdits, SessionSceneStatus};
 pub use transport::{ServerListenerAddress, ServerTransportConfig};
@@ -24,7 +23,7 @@ pub struct CivicServerPlugin;
 impl Plugin for CivicServerPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(ServerPlugins {
-            tick_duration: Duration::from_secs_f64(1.0 / 64.0),
+            tick_duration: TICK_DURATION,
         })
         .add_plugins((
             CivicProtocolPlugin,

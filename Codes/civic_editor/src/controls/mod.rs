@@ -13,7 +13,7 @@ use bevy::{
     ecs::system::SystemParam, input_focus::InputFocus, prelude::*, text::EditableText,
     ui_widgets::TextInput, window::WindowCloseRequested,
 };
-use civic_game::{Placement, SceneSchema};
+use civic_game::{Placement, SceneRef, SceneSchema};
 use std::path::PathBuf;
 
 #[derive(Message, Clone, Debug)]
@@ -252,7 +252,7 @@ fn execute(
                 text: String::new(),
                 page: 0,
             });
-            return Ok("Choose the folder containing Scenes.".into());
+            return Ok("Choose the folder with a project manifest.".into());
         }
         Action::SetStartup => return project::set_startup(lib, &project.root, &project.visuals),
         Action::NewFile | Action::OpenFile | Action::Extract => {
@@ -346,7 +346,7 @@ fn execute(
             let member = lib.member().ok_or("Select a linked scene")?;
             let key = if member.source == lib.active {
                 lib.entity(member)
-                    .get::<civic_game::SceneRef>()
+                    .get::<SceneRef>()
                     .ok_or("No source")?
                     .key
                     .clone()

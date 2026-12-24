@@ -1,10 +1,9 @@
 //! Viewport bounds correction after Bevy has selected a popover side.
+use super::tooltip::TooltipBubble;
 use bevy::{
     prelude::*,
     ui::{ComputedUiRenderTargetInfo, Val2},
 };
-
-use super::tooltip::TooltipBubble;
 
 const MARGIN: f32 = 8.0;
 const MAX_WIDTH: f32 = 220.0;
@@ -27,26 +26,22 @@ fn viewport_shift(rect: Rect, bounds: Rect) -> Vec2 {
     )
 }
 
+type BubbleLayout<'a> = (
+    Entity,
+    &'a mut Node,
+    &'a ComputedNode,
+    &'a ComputedUiRenderTargetInfo,
+    &'a mut UiTransform,
+    &'a mut UiGlobalTransform,
+    &'a ChildOf,
+    &'a mut Visibility,
+);
+
 /// Runs after Bevy's popover placement and before clipping/extraction.
 /// It constrains the bubble to its actual camera viewport, including DPI/UI scale.
 pub(crate) fn constrain_tooltips(
-    mut tooltips: Query<
-        (
-            Entity,
-            &mut Node,
-            &ComputedNode,
-            &ComputedUiRenderTargetInfo,
-            &mut UiTransform,
-            &mut UiGlobalTransform,
-            &ChildOf,
-            &mut Visibility,
-        ),
-        With<TooltipBubble>,
-    >,
-    mut transforms: ParamSet<(
-        Query<&UiGlobalTransform, Without<TooltipBubble>>,
-        Query<&mut UiGlobalTransform, Without<TooltipBubble>>,
-    )>,
+    mut tooltips: Query<BubbleLayout, With<TooltipBubble>>,
+    mut transforms: Query<&mut UiGlobalTransform, Without<TooltipBubble>>,
     children: Query<&Children>,
 ) {
     for (entity, mut node, computed, target, mut local, mut global, parent, mut visible) in
@@ -86,7 +81,7 @@ pub(crate) fn constrain_tooltips(
         if shift.length_squared() < 0.0001 {
             continue;
         }
-        let parent_matrix = match transforms.p0().get(parent.parent()) {
+        let parent_matrix = match transforms.get(parent.parent()) {
             Ok(parent) => parent.affine().matrix2,
             Err(_) => continue,
         };
@@ -107,7 +102,7 @@ pub(crate) fn constrain_tooltips(
         affine.translation += physical_shift;
         *global = affine.into();
         for child in children.iter_descendants(entity) {
-            if let Ok(mut transform) = transforms.p1().get_mut(child) {
+            if let Ok(mut transform) = transforms.get_mut(child) {
                 let mut affine = transform.affine();
                 affine.translation += physical_shift;
                 *transform = affine.into();

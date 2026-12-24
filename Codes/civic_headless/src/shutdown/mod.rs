@@ -5,6 +5,7 @@ use signal::*;
 use std::{
     io::{self, BufRead},
     sync::{Mutex, mpsc},
+    thread,
 };
 
 pub(crate) struct ShutdownPlugin;
@@ -12,7 +13,7 @@ pub(crate) struct ShutdownPlugin;
 impl Plugin for ShutdownPlugin {
     fn build(&self, app: &mut App) {
         let (sender, receiver) = mpsc::channel();
-        std::thread::spawn(move || {
+        thread::spawn(move || {
             let mut line = String::new();
             let _ = io::stdin().lock().read_line(&mut line);
             let _ = sender.send(());

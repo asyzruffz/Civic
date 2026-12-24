@@ -6,8 +6,9 @@ use crate::{
     animation::{AnimationRequest, AnimationRig},
     assets::ClientAssets,
     camera::CameraOccluder,
+    scene::prefabs::landing as spawn_landing,
 };
-use bevy::prelude::*;
+use bevy::{ecs::system::SystemParam, prelude::*};
 use civic_game::{AssetRoot, SceneLanding, SolidBox, VisualKey};
 use std::collections::HashMap;
 
@@ -19,7 +20,7 @@ type VisualData<'a> = (
     Option<&'a SceneLanding>,
 );
 
-#[derive(bevy::ecs::system::SystemParam)]
+#[derive(SystemParam)]
 pub(super) struct VisualAssets<'w> {
     server: Res<'w, AssetServer>,
     root: Res<'w, AssetRoot>,
@@ -68,7 +69,7 @@ pub(super) fn build_visuals(
             .with_children(|parent| match definition {
                 VisualDefinition::Landing { color: [r, g, b] } => {
                     if let Some(landing) = landing {
-                        super::super::prefabs::landing(
+                        spawn_landing(
                             parent,
                             &mut assets.meshes,
                             &mut assets.materials,
@@ -113,7 +114,8 @@ impl VisualAssets<'_> {
         if model.ground {
             offset.y -= half_height;
         }
-        let asset = GltfAssetLabel::Scene(0).from_asset(self.root.asset_path(&model.path));
+        let asset =
+            GltfAssetLabel::Scene(model.scene).from_asset(self.root.asset_path(&model.path));
         parent.spawn((
             WorldAssetRoot(self.server.load(asset)),
             Transform::from_translation(offset).with_scale(Vec3::splat(model.scale)),

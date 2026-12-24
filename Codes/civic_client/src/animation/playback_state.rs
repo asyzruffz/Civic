@@ -1,8 +1,7 @@
 //! Reusable named-hierarchy rig binding and transition playback.
 
-use bevy::prelude::*;
-
 use super::*;
+use bevy::prelude::*;
 
 #[derive(Component)]
 pub(super) struct Playing(pub(super) AnimationRequest);

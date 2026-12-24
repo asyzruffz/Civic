@@ -15,17 +15,16 @@ To check interoperability with independently selected Cargo features, build the 
 
 ```powershell
 cargo build --manifest-path Codes/Cargo.toml -p civic_headless
-$env:CIVIC_HEADLESS_TEST_BINARY = (Resolve-Path Codes/target/debug/civic_headless.exe).Path
 cargo test --manifest-path Codes/Cargo.toml -p civic_client --test standalone_server -- --ignored
 ```
 
 ## Application flow
 
-The title screen displays `Assets/Images/Title.png`, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings opens a shared modal with General, Control, Graphics, Visual, and Audio tabs. Back or the Pause / Back key closes it and restores focus to the opening menu. Quit exits. Game metadata is in `civic_client/src/app_info.rs`.
+The title screen displays the configured title image, the package version, and menu actions using [Civic UI](UI.md). Play enters a loading state and then the sandbox. About shows a description, version, copyright, and website, support, privacy, and terms links; Back returns to the main menu. Those links use the configured destinations and open through the default browser. Settings opens a shared modal with General, Control, Graphics, Visual, and Audio tabs. Back or the Pause / Back key closes it and restores focus to the opening menu. Quit exits. Game metadata is in `civic_client/src/app_info.rs`.
 
 The Control tab lists movement, interaction, careers and dialogue actions. Select a binding and press its replacement. The current Pause / Back key cancels capture. Tab navigates controls. Enter and Space activate focused buttons. The console uses Enter or Numpad Enter to submit commands. Each action has a Reset button. Reset all restores every default, including both Shift keys for running. Conflicting keys are rejected. Changes apply immediately and save to `settings.json` beside the executable. If saving fails, the change remains active for the session. Existing movement bindings take precedence when initializing new shortcuts.
 
-`ClientAssetsPlugin` creates strong handles before the initial screen transition and tracks `AssetStatus` for required UI, title, character, animation, and market assets, including recursive dependencies. The loading screen waits for assets and server state, shows a failure message, and offers Retry and Back. The client starts the server with a per-session key and connects over loopback. Returning to the title closes the session and stops the server. The catalog in `civic_client/src/assets/catalog.rs` owns the asset paths and character scene, graph nodes, skeleton root, and scale. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
+The executable calls `ClientAssets::install` after configuring Bevy. The client asset plugin initializes these handles for other hosts and tracks `AssetStatus` for the UI, title, character and animations, including recursive dependencies. The loading screen waits for assets and server state, shows a failure message, and offers Retry and Back. The client starts the server with a per-session key and connects over loopback. Returning to the title closes the session and stops the server. The project manifest and character definition supply paths, indices, skeleton root and scale. The client catalog owns handles to the character scene, animation clips and graph. Assets persist across scene transitions. See [Assets](Assets.md) for the runtime files and source.
 
 ## Sandbox and controls
 

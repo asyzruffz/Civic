@@ -1,11 +1,10 @@
 //! The application's opening scene and its local menu state.
 
+use super::*;
 use bevy::{
     input_focus::{FocusCause, InputFocus},
     prelude::*,
 };
-
-use super::*;
 
 pub(super) fn sync_menu_view(
     view: Res<MenuView>,

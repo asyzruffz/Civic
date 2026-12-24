@@ -1,0 +1,133 @@
+(
+  resources: {},
+  entities: {
+    4294967281: (
+      components: {
+        "civic::scene::LocalId": ("sam"),
+        "civic::scene::Placement": (
+          translation: (-3.0, 0.0, -1.0),
+          rotation_degrees: (0.0, 45.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "characters.sam",
+        ),
+      },
+    ),
+    4294967282: (
+      components: {
+        "civic::scene::LocalId": ("lina"),
+        "civic::scene::Placement": (
+          translation: (5.1, 0.0, 8.2),
+          rotation_degrees: (0.0, -55.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "characters.lina",
+        ),
+      },
+    ),
+    4294967283: (
+      components: {
+        "civic::scene::LocalId": ("ren"),
+        "civic::scene::Placement": (
+          translation: (-4.1, 0.0, -6.6),
+          rotation_degrees: (0.0, 55.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "characters.ren",
+        ),
+      },
+    ),
+    4294967284: (
+      components: {
+        "civic::scene::LocalId": ("noor"),
+        "civic::scene::Placement": (
+          translation: (4.1, 0.0, -6.6),
+          rotation_degrees: (0.0, -55.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "characters.noor",
+        ),
+      },
+    ),
+    4294967285: (
+      components: {
+        "civic::scene::LocalId": ("tao"),
+        "civic::scene::Placement": (
+          translation: (-5.1, 0.0, 8.2),
+          rotation_degrees: (0.0, 55.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SceneRef": (
+          key: "characters.tao",
+        ),
+      },
+    ),
+    4294967286: (
+      components: {
+        "civic::scene::LocalId": ("stage"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.9, -7.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (range: 1.9, dialogue: "quest.stage"),
+      },
+    ),
+    4294967287: (
+      components: {
+        "civic::scene::LocalId": ("desk"),
+        "civic::scene::Placement": (
+          translation: (6.4, 0.0, -2.7),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (range: 1.9, dialogue: "quest.desk"),
+      },
+    ),
+    4294967288: (
+      components: {
+        "civic::scene::LocalId": ("aid"),
+        "civic::scene::Placement": (
+          translation: (-6.4, 0.0, -2.7),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (range: 1.9, dialogue: "quest.aid"),
+      },
+    ),
+    4294967289: (
+      components: {
+        "civic::scene::LocalId": ("kitchen"),
+        "civic::scene::Placement": (
+          translation: (6.4, 0.0, 5.7),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (range: 1.9, dialogue: "quest.kitchen"),
+      },
+    ),
+    4294967290: (
+      components: {
+        "civic::scene::LocalId": ("depot"),
+        "civic::scene::Placement": (
+          translation: (-6.4, 0.0, 5.7),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (range: 1.9, dialogue: "quest.depot"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market.quests",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

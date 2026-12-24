@@ -1,17 +1,21 @@
-use super::{controls::*, layout::*};
+use super::{
+    desk::{CareerRoot, Control, Desk, Page},
+    view::{CareerPanel, View},
+};
 use crate::{
     camera::ControlledCamera, input::GameplayInputBlocked, interaction::PendingInteraction,
     session::Session,
 };
 use bevy::{
+    math::FloatOrd,
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_game::{CAREER_BOARD_KEY, GameData, InteractionPoint, Position, Profession, QuestAnchor};
+use civic_game::{GameData, InteractionPoint, Position, Profession, QuestAnchor};
 use civic_protocol::SessionOperation;
 use civic_ui::{
-    self as ui, GameplayIcon as Icon,
-    career::{CareerHud, MarkerLabel, position_marker},
+    GameplayIcon as Icon,
+    career::{CareerHud, MarkerLabel, position_marker, world_marker},
 };
 
 #[derive(Component)]
@@ -37,18 +41,19 @@ pub(super) fn spawn(commands: &mut Commands, v: &View) {
         )
     } else if let Some(story) = v.desk.tracked_story(v.data) {
         format!(
-            "{}   •   {}/3",
+            "{}   •   {}/{}",
             story.brief(v.data).title,
-            c.quests.handoffs(story).len()
+            c.quests.handoffs(story).len(),
+            story.brief(v.data).steps.len()
         )
     } else {
-        format!("{:?}   •   {} credits", c.rank(c.active), c.credits)
+        format!("{:?}   •   {} credits", c.rank(v.data, c.active), c.credits)
     };
     v.spawn_hud(
         commands,
         CareerRoot,
         CareerHud {
-            icon: icon(c.active),
+            icon: v.icon(c.active),
             title: format!("{}   /   {} XP", c.active.profile(v.data).name, c.xp),
             objective,
             deadline: c.job.as_ref().map(|j| j.deadline),
@@ -62,9 +67,8 @@ pub(super) fn spawn(commands: &mut Commands, v: &View) {
 }
 
 fn guide(desk: &Desk, data: &GameData) -> Option<Profession> {
-    desk.suggested(data).or_else(|| {
-        (desk.career.delivered(Profession::Student) == 0).then_some(Profession::Student)
-    })
+    desk.suggested(data)
+        .or_else(|| (desk.career.delivered(data.rules.starter) == 0).then_some(data.rules.starter))
 }
 
 fn interact(
@@ -84,15 +88,17 @@ fn interact(
 
 pub(super) fn spawn_markers(
     mut commands: Commands,
-    desk: Res<Desk>,
-    data: Res<GameData>,
-    assets: Res<ui::UiAssets>,
-    server: Res<AssetServer>,
+    panel: CareerPanel,
     points: Query<(Entity, &InteractionPoint, Option<&QuestAnchor>)>,
     markers: Query<&Marker>,
-    blocked: Res<GameplayInputBlocked>,
-    pending: Res<PendingInteraction>,
 ) {
+    let CareerPanel {
+        desk,
+        data,
+        assets,
+        blocked,
+        interaction: pending,
+    } = panel;
     if desk.open() || blocked.is_blocked() || pending.0.is_some() {
         return;
     }
@@ -106,7 +112,7 @@ pub(super) fn spawn_markers(
     for (entity, point, anchor) in &points {
         let key = point.dialogue.as_str();
         let priority = next == Some(key);
-        let board = key == CAREER_BOARD_KEY;
+        let board = key == data.rules.board;
         if !priority
             && (next.is_some() || !(board || (anchor.is_some() && data.contact(key).is_some())))
         {
@@ -129,7 +135,7 @@ pub(super) fn spawn_markers(
                 priority,
                 reachable: false,
             },
-            ui::career::world_marker(&assets, &server, symbol, priority),
+            world_marker(&assets, symbol, priority),
             observe(interact),
         ));
     }
@@ -155,9 +161,9 @@ pub(super) fn track(
         .iter()
         .filter(|(p, point)| {
             p.0.distance(origin) <= point.range
-                && (point.dialogue == CAREER_BOARD_KEY || data.name(&point.dialogue).is_some())
+                && (point.dialogue == data.rules.board || data.name(&point.dialogue).is_some())
         })
-        .min_by_key(|(p, _)| bevy::math::FloatOrd(p.0.distance_squared(origin)))
+        .min_by_key(|(p, _)| FloatOrd(p.0.distance_squared(origin)))
         .map(|(_, point)| point.dialogue.as_str());
     for (id, mut node, mut marker, children) in &mut markers {
         let Ok((pos, point)) = points.get(marker.target) else {

@@ -11,7 +11,11 @@ pub(crate) struct CareerPlugin;
 
 impl Plugin for CareerPlugin {
     fn build(&self, app: &mut App) {
-        app.register_required_components::<Character, Career>()
+        let Some(data) = app.world().get_resource::<GameData>() else {
+            return;
+        };
+        let starter = data.rules.starter;
+        app.register_required_components_with::<Character, Career>(move || Career::new(starter))
             .add_systems(PreUpdate, expire.run_if(resource_exists::<GameData>));
     }
 }

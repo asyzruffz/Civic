@@ -1,6 +1,23 @@
 (
     location: "locations.market",
-    thresholds: (0, 30, 110, 230),
+    board: "career.board",
+    starter: 0,
+    thresholds: [0, 30, 110, 230],
+    targets: {
+        0: (label: "audience or partner cues", shortcut: "Improvise the next beat", paired: false),
+        1: (label: "service requests", shortcut: "Prepare the next order", paired: true),
+        2: (label: "access routes", shortcut: "Commit to an early route", paired: false),
+        3: (label: "records", shortcut: "Draft the next decision", paired: false),
+        4: (label: "systems", shortcut: "Apply a quick fix", paired: false),
+        5: (label: "resident needs", shortcut: "Anticipate the next need", paired: false),
+    },
+    balance: (
+        skilled: 10, expert: 30, master: 60,
+        training_cost: 60, extra_practice: 10, slots: 3,
+        base: 30, stage_increment: 10, compact_bonus: 15, learning_xp: 5,
+        practice: 10, reputation: 2,
+        quality: (xp: 10, credits: 20, practice: 5, reputation: 1),
+    ),
     story_bonus: 60,
     window_seconds: 300,
     contacts: [

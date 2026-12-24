@@ -1,18 +1,16 @@
 //! Typed asset ownership, dependency readiness, and recoverable loading failures.
 
-use super::*;
-
-use bevy::{asset::LoadState, prelude::*};
+use super::{AssetStatus, ClientAssets};
+use bevy::{asset::LoadState, asset::RecursiveDependencyLoadState, prelude::*};
 
 pub(super) fn check_loading(
     server: Res<AssetServer>,
-    assets: Option<Res<ClientAssets>>,
+    assets: Res<ClientAssets>,
     mut status: ResMut<AssetStatus>,
 ) {
     if *status != AssetStatus::Loading {
         return;
     }
-    let Some(assets) = assets else { return };
     let mut ready = true;
     for (label, id) in assets.dependencies() {
         match server.load_state(id) {
@@ -24,7 +22,7 @@ pub(super) fn check_loading(
                 return;
             }
             _ if !server.is_loaded_with_dependencies(id) => {
-                if let bevy::asset::RecursiveDependencyLoadState::Failed(error) =
+                if let RecursiveDependencyLoadState::Failed(error) =
                     server.recursive_dependency_load_state(id)
                 {
                     error!("Could not load a dependency of {label}: {error}");

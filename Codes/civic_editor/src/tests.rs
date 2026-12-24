@@ -1,21 +1,39 @@
 use crate::{
     document::{Codec, Library},
+    generation::bake,
+    generation::candidate,
+    generation::capture,
+    generation::persist,
+    generation::pin,
+    generation::preview,
     inspector::{Edit, Field},
+    project::load_documents,
+    project::set_startup,
+    viewport::GeneratedPreview,
+    viewport::View,
+    viewport::sync,
 };
-use bevy::{asset::AssetPlugin, prelude::*};
+use bevy::{asset::AssetPlugin, input_focus::InputFocus, prelude::*, window::WindowCloseRequested};
+use civic_client::VisualCatalog;
 use civic_game::{
-    AssetRoot, CivicScenePlugin, Placement, SceneError, SceneInstance, ScenePose, SceneRequest,
-    SolidBox,
+    AreaObstacle, AssetRoot, CivicScenePlugin, LocalId, Placement, PlayerSpawn, SceneDialogue,
+    SceneError, SceneInstance, SceneLanding, ScenePose, SceneRef, SceneRequest, SceneSchemaPlugin,
+    SolidBox, VisualKey,
 };
 use std::{
+    env,
+    f32::consts::FRAC_PI_2,
     fs,
+    path::Path,
     path::PathBuf,
+    process,
     sync::atomic::{AtomicU32, Ordering},
+    thread,
     time::{Duration, Instant},
 };
 
-const ROW: &str = include_str!("../../../Assets/Scenes/Locations/Market/row.scn.ron");
-const STALL: &str = include_str!("../../../Assets/Scenes/Props/stall.scn.ron");
+const ROW: &str = include_str!("../../fixtures/Scenes/Locations/Market/row.scn.ron");
+const STALL: &str = include_str!("../../fixtures/Scenes/Props/stall.scn.ron");
 
 #[test]
 fn nested_generator_preview_matches_runtime_and_baked_scene() {
@@ -87,10 +105,10 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
         "east-pitch".into(),
         "blocked-pitch".into(),
     ]);
-    crate::generation::capture(&mut lib).unwrap();
-    crate::generation::candidate(&mut lib, "generator.cluster").unwrap();
-    crate::generation::candidate(&mut lib, "props.stall").unwrap();
-    crate::generation::preview(&mut lib, &f.codec(), false).unwrap();
+    capture(&mut lib).unwrap();
+    candidate(&mut lib, "generator.cluster").unwrap();
+    candidate(&mut lib, "props.stall").unwrap();
+    preview(&mut lib, &f.codec(), false).unwrap();
     for _ in 0..32 {
         if lib
             .generator
@@ -100,7 +118,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
         {
             break;
         }
-        crate::generation::preview(&mut lib, &f.codec(), true).unwrap();
+        preview(&mut lib, &f.codec(), true).unwrap();
     }
     let pinned = lib
         .generator
@@ -111,8 +129,8 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
         .pitch
         .clone();
     lib.selected = pinned.clone();
-    crate::generation::pin(&mut lib).unwrap();
-    crate::generation::preview(&mut lib, &f.codec(), true).unwrap();
+    pin(&mut lib).unwrap();
+    preview(&mut lib, &f.codec(), true).unwrap();
     assert!(
         lib.generator
             .preview
@@ -129,11 +147,11 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             .len(),
         1
     );
-    crate::generation::persist(&mut lib, &f.codec()).unwrap();
+    persist(&mut lib, &f.codec()).unwrap();
     lib.save(&f.codec()).unwrap();
 
     // Supply the default game catalog alongside the two authoring fixtures.
-    fn copy_scenes(source: &std::path::Path, target: &std::path::Path) {
+    fn copy_scenes(source: &Path, target: &Path) {
         fs::create_dir_all(target).unwrap();
         for entry in fs::read_dir(source).unwrap() {
             let entry = entry.unwrap();
@@ -144,7 +162,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             }
         }
     }
-    let source = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets/Scenes"));
+    let source = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures/Scenes"));
     copy_scenes(source, &f.root.join("Scenes"));
     let mut runtime = App::new();
     runtime.insert_resource(AssetRoot::new(&f.root));
@@ -172,7 +190,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             break;
         }
         assert!(Instant::now() < deadline);
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     for item in &expected {
         let path = if item.key == "generator.cluster" {
@@ -181,12 +199,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             format!("generated-{}/counter", item.pitch)
         };
         let entity = SceneInstance::find(runtime.world(), ticket, &path).unwrap();
-        assert!(
-            runtime
-                .world()
-                .get::<civic_game::AreaObstacle>(entity)
-                .is_some()
-        );
+        assert!(runtime.world().get::<AreaObstacle>(entity).is_some());
         assert!(
             runtime
                 .world()
@@ -197,7 +210,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
                 .abs_diff_eq(item.placement.translation, 1e-5)
         );
     }
-    crate::generation::preview(&mut lib, &f.codec(), true).unwrap();
+    preview(&mut lib, &f.codec(), true).unwrap();
     let rerolled = lib.generator.preview.clone();
     assert!(
         rerolled
@@ -220,7 +233,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             break;
         }
         assert!(Instant::now() < deadline);
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     let actual = SceneInstance::generated(runtime.world(), seeded);
     for item in &rerolled {
@@ -232,20 +245,20 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
     let mut preview = App::new();
     preview
         .add_plugins(MinimalPlugins)
-        .init_resource::<crate::viewport::View>()
+        .init_resource::<View>()
         .insert_resource(lib)
-        .add_systems(Update, crate::viewport::sync);
+        .add_systems(Update, sync);
     preview.update();
     assert_eq!(
         preview
             .world_mut()
-            .query::<&civic_game::VisualKey>()
+            .query::<&VisualKey>()
             .iter(preview.world())
             .count(),
         4
     );
     let mut lib = preview.world_mut().remove_resource::<Library>().unwrap();
-    crate::generation::bake(&mut lib, &f.codec()).unwrap();
+    bake(&mut lib, &f.codec()).unwrap();
     lib.save(&f.codec()).unwrap();
     let mut reopened = Library::default();
     reopened.open_path(&f.codec(), &root_path).unwrap();
@@ -257,27 +270,24 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             .copied()
             .find(|entity| {
                 doc.world
-                    .get::<civic_game::LocalId>(*entity)
+                    .get::<LocalId>(*entity)
                     .is_some_and(|id| id.0 == format!("generated-{}", item.pitch))
             })
             .unwrap();
         assert_eq!(doc.world.get::<Placement>(entity), Some(&item.placement));
-        assert_eq!(
-            doc.world.get::<civic_game::SceneRef>(entity).unwrap().key,
-            item.key
-        );
+        assert_eq!(doc.world.get::<SceneRef>(entity).unwrap().key, item.key);
     }
     let mut baked = App::new();
     baked
         .add_plugins(MinimalPlugins)
-        .init_resource::<crate::viewport::View>()
+        .init_resource::<View>()
         .insert_resource(reopened)
-        .add_systems(Update, crate::viewport::sync);
+        .add_systems(Update, sync);
     baked.update();
     assert_eq!(
         baked
             .world_mut()
-            .query::<&civic_game::VisualKey>()
+            .query::<&VisualKey>()
             .iter(baked.world())
             .count(),
         4
@@ -336,11 +346,11 @@ fn failed_generator_candidate_restores_the_saved_recipe() {
     })
     .unwrap();
     lib.extraction_selection.insert("pitch".into());
-    crate::generation::capture(&mut lib).unwrap();
-    crate::generation::persist(&mut lib, &f.codec()).unwrap();
-    crate::generation::candidate(&mut lib, "empty").unwrap();
+    capture(&mut lib).unwrap();
+    persist(&mut lib, &f.codec()).unwrap();
+    candidate(&mut lib, "empty").unwrap();
     assert!(
-        crate::generation::persist(&mut lib, &f.codec())
+        persist(&mut lib, &f.codec())
             .unwrap_err()
             .contains("no solid footprint")
     );
@@ -359,7 +369,6 @@ fn failed_generator_candidate_restores_the_saved_recipe() {
 
 #[test]
 fn generated_preview_pin_and_bake_survive_save_and_reopen() {
-    use civic_game::LocalId;
     let f = Fixture::new();
     let mut lib = f.load();
     let path = f.row().with_file_name("generated.scene.scn.ron");
@@ -383,14 +392,14 @@ fn generated_preview_pin_and_bake_survive_save_and_reopen() {
     .unwrap();
     lib.extraction_selection
         .extend(["pitch-a".into(), "pitch-b".into()]);
-    crate::generation::capture(&mut lib).unwrap();
-    crate::generation::candidate(&mut lib, "props.stall").unwrap();
-    crate::generation::preview(&mut lib, &f.codec(), false).unwrap();
+    capture(&mut lib).unwrap();
+    candidate(&mut lib, "props.stall").unwrap();
+    preview(&mut lib, &f.codec(), false).unwrap();
     assert_eq!(lib.generator.preview.len(), 2);
     lib.selected = "pitch-a".into();
-    crate::generation::pin(&mut lib).unwrap();
-    crate::generation::preview(&mut lib, &f.codec(), true).unwrap();
-    crate::generation::persist(&mut lib, &f.codec()).unwrap();
+    pin(&mut lib).unwrap();
+    preview(&mut lib, &f.codec(), true).unwrap();
+    persist(&mut lib, &f.codec()).unwrap();
     lib.save(&f.codec()).unwrap();
     let mut loaded_recipe = Library::default();
     loaded_recipe.open_path(&f.codec(), &path).unwrap();
@@ -399,7 +408,7 @@ fn generated_preview_pin_and_bake_survive_save_and_reopen() {
         loaded_recipe.generator.pitches[0].pinned.as_deref(),
         Some("props.stall")
     );
-    crate::generation::preview(&mut loaded_recipe, &f.codec(), false).unwrap();
+    preview(&mut loaded_recipe, &f.codec(), false).unwrap();
     assert_eq!(loaded_recipe.generator.preview, lib.generator.preview);
     assert_eq!(
         lib.generator.pitches[0].pinned.as_deref(),
@@ -409,14 +418,14 @@ fn generated_preview_pin_and_bake_survive_save_and_reopen() {
     let mut preview = App::new();
     preview
         .add_plugins(MinimalPlugins)
-        .init_resource::<crate::viewport::View>()
+        .init_resource::<View>()
         .insert_resource(lib)
-        .add_systems(Update, crate::viewport::sync);
+        .add_systems(Update, sync);
     preview.update();
     assert_eq!(
         preview
             .world_mut()
-            .query::<&crate::viewport::GeneratedPreview>()
+            .query::<&GeneratedPreview>()
             .iter(preview.world())
             .count(),
         2
@@ -424,13 +433,13 @@ fn generated_preview_pin_and_bake_survive_save_and_reopen() {
     assert!(
         preview
             .world_mut()
-            .query::<&civic_game::VisualKey>()
+            .query::<&VisualKey>()
             .iter(preview.world())
             .count()
             >= 2
     );
     let mut lib = preview.world_mut().remove_resource::<Library>().unwrap();
-    crate::generation::bake(&mut lib, &f.codec()).unwrap();
+    bake(&mut lib, &f.codec()).unwrap();
     for generated in &expected {
         let path = format!("generated-{}/counter", generated.pitch);
         let member = lib.members.iter().find(|m| m.path == path).unwrap();
@@ -457,12 +466,12 @@ fn duplicating_scene_gameplay_entities_preserves_their_components() {
     for (name, source, is_dialogue) in [
         (
             "mara",
-            include_str!("../../../Assets/Scenes/Characters/mara.scn.ron"),
+            include_str!("../../fixtures/Scenes/Characters/mara.scn.ron"),
             true,
         ),
         (
             "performance-landing",
-            include_str!("../../../Assets/Scenes/Interactables/performance-landing.scn.ron"),
+            include_str!("../../fixtures/Scenes/Interactables/performance-landing.scn.ron"),
             false,
         ),
     ] {
@@ -473,9 +482,9 @@ fn duplicating_scene_gameplay_entities_preserves_their_components() {
         f.edit(&mut lib, Edit::Duplicate).unwrap();
         let entity = lib.entity(lib.member().unwrap());
         if is_dialogue {
-            assert!(entity.contains::<civic_game::SceneDialogue>());
+            assert!(entity.contains::<SceneDialogue>());
         } else {
-            assert!(entity.contains::<civic_game::SceneLanding>());
+            assert!(entity.contains::<SceneLanding>());
         }
     }
 }
@@ -530,8 +539,8 @@ fn quick_undo_survives_key_release_in_the_same_frame() {
     keys.release(KeyCode::KeyZ);
     keys.release(KeyCode::ControlLeft);
     app.insert_resource(keys)
-        .init_resource::<bevy::input_focus::InputFocus>()
-        .add_message::<bevy::window::WindowCloseRequested>()
+        .init_resource::<InputFocus>()
+        .add_message::<WindowCloseRequested>()
         .add_message::<Action>()
         .add_systems(Update, shortcuts);
     app.update();
@@ -553,20 +562,16 @@ fn leaving_inspector_commits_fields_and_save_writes_them() {
     let mut app = App::new();
     let mut root = AssetRoot::new(&fixture.root);
     root.register_source(&mut app);
-    app.add_plugins((
-        MinimalPlugins,
-        root.asset_plugin(),
-        civic_game::SceneSchemaPlugin,
-    ))
-    .insert_resource(root)
-    .insert_resource(library)
-    .init_asset::<Font>()
-    .init_resource::<Fonts>()
-    .init_resource::<civic_client::VisualCatalog>()
-    .init_resource::<InputFocus>()
-    .init_resource::<View>()
-    .add_message::<Action>()
-    .add_systems(Update, process);
+    app.add_plugins((MinimalPlugins, root.asset_plugin(), SceneSchemaPlugin))
+        .insert_resource(root)
+        .insert_resource(library)
+        .init_asset::<Font>()
+        .init_resource::<Fonts>()
+        .init_resource::<VisualCatalog>()
+        .init_resource::<InputFocus>()
+        .init_resource::<View>()
+        .add_message::<Action>()
+        .add_systems(Update, process);
     app.finish();
     app.cleanup();
     let field = app
@@ -622,9 +627,9 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         static SEQ: AtomicU32 = AtomicU32::new(0);
-        let root = std::env::temp_dir().join(format!(
+        let root = env::temp_dir().join(format!(
             "civic-editor-{}-{}",
-            std::process::id(),
+            process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
         let folder = root.join("Scenes/Locations/Market");
@@ -635,7 +640,13 @@ impl Fixture {
         fs::write(root.join("Scenes/Props/stall.scn.ron"), STALL).unwrap();
         let mut app = App::new();
         let assets = AssetRoot::new(&root);
-        fs::write(assets.default_location_path(), "locations.market.row").unwrap();
+        fs::write(root.join("fixture.civic.ron"), r#"{"scenes":"Scenes","startup":"Scenes/default-location.txt","visuals":"Scenes/visuals.json"}"#).unwrap();
+        fs::write(root.join("Scenes/visuals.json"), "{}").unwrap();
+        fs::write(
+            assets.manifest().unwrap().path("startup").unwrap(),
+            "locations.market.row",
+        )
+        .unwrap();
         app.insert_resource(assets);
         app.add_plugins((
             MinimalPlugins,
@@ -730,7 +741,7 @@ fn move_undo_save_and_spawn_the_same_linked_footprint() {
             break;
         }
         assert!(start.elapsed() < Duration::from_secs(5));
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     let world = f.app.world_mut();
     let mut counters = world.query::<(&ScenePose, &SolidBox)>();
@@ -759,7 +770,7 @@ fn source_edits_refresh_both_copies_and_preserve_parent_history() {
             .unwrap()
             .pose
             .rotation()
-            .abs_diff_eq(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2), 1e-5)
+            .abs_diff_eq(Quat::from_rotation_y(FRAC_PI_2), 1e-5)
     );
     assert_eq!(
         lib.members
@@ -896,7 +907,7 @@ fn scene_accepts_multiple_spawn_components() {
         opened
             .members
             .iter()
-            .filter(|m| opened.entity(m).contains::<civic_game::PlayerSpawn>())
+            .filter(|m| opened.entity(m).contains::<PlayerSpawn>())
             .count(),
         2
     );
@@ -1000,7 +1011,7 @@ fn switching_projects_reloads_identical_paths_and_preserves_unsaved_work() {
             Instant::now() < deadline,
             "multiple project sources failed to resolve"
         );
-        std::thread::sleep(Duration::from_millis(1));
+        thread::sleep(Duration::from_millis(1));
     }
     action(&mut app, Action::Change(Edit::New(None)));
     action(&mut app, Action::AssetFolder);
@@ -1016,22 +1027,22 @@ fn saved_scene_can_be_selected_as_startup_using_its_key() {
     let fixture = Fixture::new();
     let root = AssetRoot::new(&fixture.root);
     let mut lib = Library::default();
-    crate::project::load_documents(
+    load_documents(
         &mut lib,
         &root,
         &root.path().join("Scenes"),
         &fixture.codec(),
     )
     .unwrap();
-    let visuals = civic_client::VisualCatalog::default();
+    let visuals = VisualCatalog::default();
     let path = fixture.row().with_file_name("lobby.scn.ron");
     lib.create(&fixture.codec(), &path).unwrap();
     fixture.edit(&mut lib, Edit::New(None)).unwrap();
     lib.save_all(&fixture.codec()).unwrap();
-    assert!(crate::project::set_startup(&mut lib, &root, &visuals).is_err());
+    assert!(set_startup(&mut lib, &root, &visuals).is_err());
     fixture.edit(&mut lib, Edit::ToggleSpawn).unwrap();
     lib.save_all(&fixture.codec()).unwrap();
-    crate::project::set_startup(&mut lib, &root, &visuals).unwrap();
+    set_startup(&mut lib, &root, &visuals).unwrap();
     fs::rename(path, fixture.row().with_file_name("renamed.scn.ron")).unwrap();
     let catalog = SceneCatalog::load(root.path()).unwrap();
     assert_eq!(catalog.default_location(), "lobby");

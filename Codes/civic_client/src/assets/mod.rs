@@ -1,4 +1,5 @@
 mod catalog;
+mod character;
 mod loading;
 mod status;
 
@@ -7,14 +8,18 @@ pub use loading::retry_loading;
 pub use status::AssetStatus;
 
 use bevy::prelude::*;
+use civic_game::AssetRoot;
 use loading::*;
 
 pub struct ClientAssetsPlugin;
 
 impl Plugin for ClientAssetsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ClientAssets>()
-            .init_resource::<AssetStatus>()
+        if !app.world().contains_resource::<ClientAssets>() {
+            app.init_resource::<AssetRoot>();
+            ClientAssets::install(app).expect("Invalid client asset configuration");
+        }
+        app.init_resource::<AssetStatus>()
             .add_systems(Update, check_loading);
     }
 }

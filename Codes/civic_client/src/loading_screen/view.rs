@@ -1,11 +1,12 @@
 use crate::{
     assets::{AssetStatus, ClientAssets, retry_loading},
     flow::Screen,
-    input::{Action, KeyBindings},
+    input::{Action, BoundKeys},
     scene::{ClientScene, retry},
     session::Session,
 };
 use bevy::{
+    input_focus::InputFocus,
     input_focus::tab_navigation::{TabGroup, TabIndex},
     prelude::*,
     ui_widgets::{Activate, observe},
@@ -90,10 +91,9 @@ pub(super) fn update(
     scene: Res<ClientScene>,
     mut messages: Query<&mut Text, With<LoadingMessage>>,
     mut next: ResMut<NextState<Screen>>,
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
 ) {
-    if bindings.just_pressed(Action::Back, &keys) {
+    if keys.just_pressed(Action::Back) {
         next.set(Screen::Title);
         return;
     }
@@ -139,7 +139,7 @@ pub(super) fn update(
 pub(super) fn cleanup(
     mut commands: Commands,
     roots: Query<Entity, With<LoadingEntity>>,
-    mut focus: ResMut<bevy::input_focus::InputFocus>,
+    mut focus: ResMut<InputFocus>,
 ) {
     focus.clear();
     for entity in &roots {

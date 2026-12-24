@@ -1,10 +1,11 @@
 //! Gameplay command console.
 
-use crate::character::AnimationSpeedSettings;
-use crate::console::interface::Console;
-use crate::{flow::Screen, session::Session};
+use crate::{
+    character::AnimationSpeedSettings, console::interface::Console, flow::Screen, session::Session,
+};
 use bevy::prelude::*;
 use civic_protocol::{SessionOperation, SessionResult};
+use std::mem;
 
 pub(super) fn initialize(mut console: ResMut<Console>, mut session: ResMut<Session>) {
     console.pending.clear();
@@ -22,7 +23,7 @@ pub(super) fn receive_replies(
         console.pending.clear();
         return;
     }
-    let pending = std::mem::take(&mut console.pending);
+    let pending = mem::take(&mut console.pending);
     for (id, command) in pending {
         let Some(reply) = session.take_reply(id) else {
             console.pending.push((id, command));

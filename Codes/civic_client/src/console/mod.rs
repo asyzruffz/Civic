@@ -3,11 +3,14 @@ mod interface;
 mod requests;
 mod view;
 
+use bevy::{input::InputSystems, text::EditableTextSystems, ui::UiSystems};
 pub(crate) use interface::ConsoleToggle;
 
-use crate::console::interface::{Console, ConsoleInput, ConsoleOutput, ConsoleRoot};
-use crate::{flow::Screen, input::ControlSystems};
-
+use crate::{
+    console::interface::{Console, ConsoleInput, ConsoleOutput, ConsoleRoot},
+    flow::Screen,
+    input::ControlSystems,
+};
 use bevy::prelude::*;
 use input::*;
 use requests::*;
@@ -23,14 +26,17 @@ impl Plugin for ConsolePlugin {
                 PreUpdate,
                 toggle
                     .in_set(ConsoleToggle)
-                    .after(bevy::input::InputSystems)
+                    .after(InputSystems)
                     .in_set(ControlSystems::UpdateBlocking),
             )
-            .add_systems(Update, (view::sync, receive_replies))
-            .add_systems(PostUpdate, submit.after(bevy::text::EditableTextSystems))
             .add_systems(
-                PostUpdate,
-                view::fit_output.after(bevy::ui::UiSystems::Layout),
-            );
+                Update,
+                (
+                    view::sync_visibility,
+                    (receive_replies, view::sync_output).chain(),
+                ),
+            )
+            .add_systems(PostUpdate, submit.after(EditableTextSystems))
+            .add_systems(PostUpdate, view::fit_output.after(UiSystems::Layout));
     }
 }

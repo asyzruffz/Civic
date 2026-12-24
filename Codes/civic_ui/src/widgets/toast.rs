@@ -1,4 +1,4 @@
-use crate::UiAssets;
+use crate::{UiAssets, alert};
 use bevy::prelude::*;
 
 /// Toast uses the same status presentation as an alert and can be stacked by the caller.
@@ -7,5 +7,5 @@ pub fn toast(
     title: impl Into<String>,
     detail: impl Into<String>,
 ) -> impl Bundle {
-    crate::alert(assets, title, detail, false)
+    alert(assets, title, detail, false)
 }

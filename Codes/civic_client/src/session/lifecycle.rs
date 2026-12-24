@@ -1,22 +1,25 @@
 //! Client connection and server process lifecycle.
 
+use super::state::{PendingServer, Session};
 use crate::flow::Screen;
 use bevy::prelude::*;
-use civic_game::{ASSET_ROOT_ENV, AssetRoot};
+use civic_game::AssetRoot;
 use civic_protocol::{PROTOCOL_VERSION, ServerBootstrap, ServerReady};
+use getrandom::fill as fill_random;
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
     prelude::{Authentication, Client, Connect, Connected, Link, LocalAddr, PeerAddr, UdpIo},
 };
+use serde_json::{from_str as json_from_str, to_writer as json_to_writer};
 use std::{
+    env,
     io::{BufRead, BufReader, Read, Write},
     net::{Ipv4Addr, SocketAddr},
     process::{Child, Command, Stdio},
     sync::{Mutex, mpsc},
+    thread,
     time::{Duration, Instant},
 };
-
-use super::state::{PendingServer, Session};
 
 pub(super) fn start(mut commands: Commands, mut session: ResMut<Session>, root: Res<AssetRoot>) {
     if session.error.is_some() && !session.retry {
@@ -43,7 +46,7 @@ pub(super) fn retry_requested(session: Res<Session>) -> bool {
 }
 
 fn start_process(root: &AssetRoot) -> Result<(Child, PendingServer), String> {
-    let executable = std::env::current_exe()
+    let executable = env::current_exe()
         .map_err(|error| error.to_string())?
         .with_file_name(if cfg!(windows) {
             "civic_headless.exe"
@@ -51,7 +54,7 @@ fn start_process(root: &AssetRoot) -> Result<(Child, PendingServer), String> {
             "civic_headless"
         });
     let mut key = [0; 32];
-    getrandom::fill(&mut key).map_err(|error| error.to_string())?;
+    fill_random(&mut key).map_err(|error| error.to_string())?;
     let bootstrap = ServerBootstrap {
         port: 0,
         protocol_id: u64::from(PROTOCOL_VERSION),
@@ -59,7 +62,8 @@ fn start_process(root: &AssetRoot) -> Result<(Child, PendingServer), String> {
     };
     let mut command = Command::new(executable);
     command
-        .env(ASSET_ROOT_ENV, root.path())
+        .arg("--asset-root")
+        .arg(root.path())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
@@ -73,7 +77,7 @@ fn start_process(root: &AssetRoot) -> Result<(Child, PendingServer), String> {
         .map_err(|error| format!("Could not start server: {error}"))?;
     let result = (|| -> Result<(), String> {
         let stdin = child.stdin.as_mut().ok_or("Could not open server input")?;
-        serde_json::to_writer(&mut *stdin, &bootstrap).map_err(|error| error.to_string())?;
+        json_to_writer(&mut *stdin, &bootstrap).map_err(|error| error.to_string())?;
         stdin.write_all(b"\n").map_err(|error| error.to_string())
     })();
     if let Err(error) = result {
@@ -83,15 +87,13 @@ fn start_process(root: &AssetRoot) -> Result<(Child, PendingServer), String> {
     }
     let stdout = child.stdout.take().expect("piped server output");
     let (sender, receiver) = mpsc::channel();
-    std::thread::spawn(move || {
+    thread::spawn(move || {
         let mut line = String::new();
         let result = BufReader::new(stdout)
             .take(1024)
             .read_line(&mut line)
             .map_err(|error| error.to_string())
-            .and_then(|_| {
-                serde_json::from_str::<ServerReady>(&line).map_err(|error| error.to_string())
-            })
+            .and_then(|_| json_from_str::<ServerReady>(&line).map_err(|error| error.to_string()))
             .and_then(|ready| {
                 if ready.port == 0 {
                     Err("server reported an invalid port".into())

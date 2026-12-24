@@ -1,0 +1,28 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("sedan"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 0.0, 0.0),
+          half_size: (1.1, 0.85, 1.9),
+        ),
+        "civic::scene::VisualKey": ("vehicles.sedan"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "vehicles.sedan",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

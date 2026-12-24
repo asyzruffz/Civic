@@ -1,3 +1,4 @@
+use crate::{INK, MUTED, TEAL, UiAssets};
 use bevy::{
     picking::hover::Hovered,
     prelude::*,
@@ -5,8 +6,7 @@ use bevy::{
     ui::{InteractionDisabled, Pressed},
     ui_widgets::{Activate, Button, observe},
 };
-
-use crate::{INK, MUTED, TEAL, UiAssets};
+use webbrowser::open as open_browser;
 
 #[derive(Component)]
 pub(crate) struct TextLink;
@@ -49,23 +49,20 @@ pub fn browser_link(
 
 fn open_browser_link(event: On<Activate>, links: Query<&BrowserDestination>) {
     if let Ok(destination) = links.get(event.entity)
-        && let Err(error) = webbrowser::open(&destination.0)
+        && let Err(error) = open_browser(&destination.0)
     {
         warn!("Could not open browser link: {error}");
     }
 }
 
-pub(crate) fn sync_text_links(
-    mut links: Query<
-        (
-            &Hovered,
-            Has<Pressed>,
-            Has<InteractionDisabled>,
-            &mut TextColor,
-        ),
-        With<TextLink>,
-    >,
-) {
+type LinkStyle<'a> = (
+    &'a Hovered,
+    Has<Pressed>,
+    Has<InteractionDisabled>,
+    &'a mut TextColor,
+);
+
+pub(crate) fn sync_text_links(mut links: Query<LinkStyle, With<TextLink>>) {
     for (hovered, pressed, disabled, mut color) in &mut links {
         color.0 = if disabled {
             MUTED

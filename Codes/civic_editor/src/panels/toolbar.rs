@@ -1,7 +1,6 @@
-use bevy::input_focus::tab_navigation::TabGroup;
-
 use super::*;
 use crate::{gizmo::Tool, inspector::Edit, viewport::View};
+use bevy::input_focus::tab_navigation::TabGroup;
 
 #[derive(Component)]
 pub(super) struct Toolbar;

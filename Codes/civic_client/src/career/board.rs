@@ -1,7 +1,12 @@
-use super::{controls::*, layout::*};
+use super::{
+    briefing::brief,
+    desk::{Control, Page},
+    view::View,
+};
 use bevy::prelude::*;
 use civic_game::{Assignment, CareerAction, Kit, Outcome, Rank};
 use civic_ui::GameplayIcon as Icon;
+use civic_ui::career::grid;
 
 pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     v.panel(parent, 43., |p| {
@@ -52,7 +57,7 @@ fn offer(v: &View, p: &mut ChildSpawnerCommands) {
     let kit = v.desk.kit;
     let placement = c.delivered(role) == 0;
     if c.unlocked(role) {
-        v.heading(p, icon(role), profile.name.as_str());
+        v.heading(p, v.icon(role), profile.name.as_str());
     } else {
         v.heading(p, Icon::Offer, "New placement");
     }
@@ -63,7 +68,7 @@ fn offer(v: &View, p: &mut ChildSpawnerCommands) {
             v.note(p, "Finish with a Full result to reveal the profession.");
         }
     } else {
-        v.accent(p, "MARKET JOB   /   Repeatable");
+        v.accent(p, "JOB   /   Repeatable");
         v.body(p, profile.job.as_str());
     }
     let npc = v.data.contact(&profile.contact).unwrap();
@@ -80,18 +85,22 @@ fn offer(v: &View, p: &mut ChildSpawnerCommands) {
             .collect::<Vec<_>>()
             .join("  →  "),
     );
-    super::quests::brief(v, p, role);
+    brief(v, p, role);
     let job = Assignment::new(v.data, role, kit, 0, 0);
     let full = c.preview(v.data, &job, Outcome::Full);
     let partial = c.preview(v.data, &job, Outcome::Partial);
     v.body(
         p,
         format!(
-            "Match {} {} in {} turns. {} min to finish.",
+            "Match {} {} in {} turns. {} to finish.",
             Assignment::required(v.data, role),
-            profile.target.label(),
+            profile.target.definition(v.data).label.as_str(),
             job.turns,
-            v.data.market.window_seconds / 60
+            format_args!(
+                "{}:{:02}",
+                v.data.rules.window_seconds / 60,
+                v.data.rules.window_seconds % 60
+            )
         ),
     );
     v.note(p, format!("Full   +{} XP   /   {} credits   /   {} practice\nPartial   +{} XP   /   {} credits   /   {} practice",
@@ -116,18 +125,22 @@ fn offer(v: &View, p: &mut ChildSpawnerCommands) {
     v.note(
         p,
         format!(
-            "{} supplied free. Compact trades 1 turn for 15 more credits on Full.",
-            profile.kit
+            "{} supplied free. Compact trades 1 turn for {} more credits on Full.",
+            profile.kit, v.data.rules.balance.compact_bonus
         ),
     );
-    p.spawn(grid(if c.rank(role) == Rank::Master { 3 } else { 2 }))
-        .with_children(|r| {
-            for option in [Kit::Loan, Kit::Compact, Kit::Master] {
-                if option != Kit::Master || c.rank(role) == Rank::Master {
-                    v.button(r, option.label(), Control::Kit(option), kit == option);
-                }
+    p.spawn(grid(if c.rank(v.data, role) == Rank::Master {
+        3
+    } else {
+        2
+    }))
+    .with_children(|r| {
+        for option in [Kit::Loan, Kit::Compact, Kit::Master] {
+            if option != Kit::Master || c.rank(v.data, role) == Rank::Master {
+                v.button(r, option.label(), Control::Kit(option), kit == option);
             }
-        });
+        }
+    });
     let ready = c
         .toolkit
         .equipped

@@ -1,18 +1,23 @@
 use super::{ServerListenerAddress, ServerTransportConfig};
-
-use bevy::prelude::*;
-use lightyear::prelude::{LocalAddr, server::*};
-
 use crate::CivicServerPlugin;
-use bevy::state::app::StatesPlugin;
-use civic_protocol::{CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput};
-use lightyear::netcode::{NetcodeClient, client_plugin::NetcodeConfig as ClientConfig};
-use lightyear::prelude::{
-    Authentication, Client, Connect, Connected, Link, MessageReceiver, MessageSender, PeerAddr,
-    UdpIo, client::ClientPlugins,
+use bevy::{prelude::*, state::app::StatesPlugin};
+use civic_game::{AssetRoot, MoveIntent, Position};
+use civic_protocol::{
+    CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, TICK_DURATION,
 };
-use std::net::{Ipv4Addr, SocketAddr};
-use std::time::{Duration, Instant};
+use lightyear::{
+    netcode::{NetcodeClient, client_plugin::NetcodeConfig as ClientConfig},
+    prelude::{
+        Authentication, Client, Connect, Connected, Link, MessageReceiver, MessageSender, PeerAddr,
+        UdpIo, client::ClientPlugins,
+    },
+    prelude::{LocalAddr, server::*},
+};
+use std::{
+    net::{Ipv4Addr, SocketAddr},
+    thread,
+    time::{Duration, Instant},
+};
 
 #[derive(Resource, Default)]
 struct ReceivedMovement(bool);
@@ -31,11 +36,15 @@ fn loopback_client_can_move_server_character() {
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
     let key = [17; 32];
     let mut server = App::new();
+    server.insert_resource(AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures"
+    )));
     server.add_plugins((
         MinimalPlugins,
         StatesPlugin,
         AssetPlugin {
-            file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets").into(),
+            file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures").into(),
             ..default()
         },
     ));
@@ -57,7 +66,7 @@ fn loopback_client_can_move_server_character() {
     let mut client = App::new();
     client.add_plugins((MinimalPlugins, StatesPlugin));
     client.add_plugins(ClientPlugins {
-        tick_duration: Duration::from_secs_f64(1.0 / 64.0),
+        tick_duration: TICK_DURATION,
     });
     client.add_plugins(CivicProtocolPlugin);
     client
@@ -106,11 +115,9 @@ fn loopback_client_can_move_server_character() {
         if moved {
             break;
         }
-        std::thread::sleep(Duration::from_millis(5));
+        thread::sleep(Duration::from_millis(5));
     }
-    let mut query = server
-        .world_mut()
-        .query::<(&civic_game::Position, &civic_game::MoveIntent)>();
+    let mut query = server.world_mut().query::<(&Position, &MoveIntent)>();
     let positions = query
         .iter(server.world())
         .map(|(p, i)| (p.0, i.0))

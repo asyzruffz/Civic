@@ -1,12 +1,11 @@
 //! A dialogue panel for conversations and narration.
+use super::{continue_button, skip_button};
+use crate::{INK, UiAssets, WHITE, gameplay::sliced, text};
 use bevy::{
     prelude::*,
     text::LineBreak,
     ui_widgets::{Activate, observe},
 };
-
-use super::{continue_button, skip_button};
-use crate::{INK, UiAssets, WHITE, gameplay::sliced, text};
 
 /// Change either field to refresh the panel. Use None for narration.
 #[derive(Component, Clone, Debug)]
@@ -211,10 +210,7 @@ pub(crate) fn sync_character_dialogue(
     dialogues: Query<(Entity, &CharacterDialogue), Changed<CharacterDialogue>>,
     children: Query<&Children>,
     mut plates: Query<&mut Node, With<SpeakerPlate>>,
-    mut texts: ParamSet<(
-        Query<&mut Text, With<SpeakerText>>,
-        Query<&mut Text, With<DialogueText>>,
-    )>,
+    mut texts: Query<(&mut Text, Has<SpeakerText>, Has<DialogueText>)>,
 ) {
     for (entity, dialogue) in &dialogues {
         for child in children.iter_descendants(entity) {
@@ -225,11 +221,10 @@ pub(crate) fn sync_character_dialogue(
                     Display::None
                 };
             }
-            if let Ok(mut name) = texts.p0().get_mut(child) {
-                **name = dialogue.speaker.clone().unwrap_or_default();
-            }
-            if let Ok(mut message) = texts.p1().get_mut(child) {
-                message.0.clone_from(&dialogue.message);
+            match texts.get_mut(child) {
+                Ok((mut name, true, _)) => **name = dialogue.speaker.clone().unwrap_or_default(),
+                Ok((mut message, _, true)) => message.0.clone_from(&dialogue.message),
+                _ => {}
             }
         }
     }

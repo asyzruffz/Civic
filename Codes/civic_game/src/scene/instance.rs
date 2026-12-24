@@ -4,10 +4,13 @@ use super::{
     serialization::FileEntity,
 };
 use crate::{
-    AreaObstacle, AreaObstacles, CAREER_BOARD_KEY, Character, Interactable, Interaction, Position,
-    RaisedLanding, WorldLanding, movement,
+    AreaObstacle, AreaObstacles, Character, Interactable, Interaction, Position, RaisedLanding,
+    WorldLanding, movement,
 };
-use bevy::{ecs::entity::EntityHashMap, prelude::*, world_serialization::DynamicWorld};
+use bevy::{
+    ecs::entity::EntityHashMap, prelude::*, reflect::TypeRegistry,
+    world_serialization::DynamicWorld,
+};
 
 /// The ticket becomes the root. A linked placement is itself the root of its child scene.
 #[derive(Component)]
@@ -122,7 +125,7 @@ pub(super) fn activate(world: &mut World, ticket: Entity, plan: Plan) {
 fn instantiate(
     world: &mut World,
     assets: &Assets<DynamicWorld>,
-    registry: &bevy::reflect::TypeRegistry,
+    registry: &TypeRegistry,
     root: Entity,
     plan: &Plan,
     mode: SceneInstanceMode,
@@ -155,16 +158,6 @@ fn instantiate(
                         speaker: d.speaker,
                         messages: d.messages,
                     },
-                });
-            }
-            if mode == SceneInstanceMode::Server
-                && let Some(point) = entity.get::<InteractionPoint>()
-                && point.dialogue == CAREER_BOARD_KEY
-            {
-                let range = point.range;
-                entity.insert(Interactable {
-                    range,
-                    interaction: Interaction::CareerBoard,
                 });
             }
             if mode == SceneInstanceMode::Server

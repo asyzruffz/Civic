@@ -6,7 +6,6 @@ mod venue;
 
 use crate::console::ConsoleRegistry;
 use bevy::prelude::*;
-
 use console_command::register;
 pub use live::{SceneEditStatus, SceneEdits};
 pub use venue::SessionSceneStatus;

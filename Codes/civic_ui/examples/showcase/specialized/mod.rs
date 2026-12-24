@@ -11,12 +11,7 @@ mod trade;
 use bevy::prelude::*;
 use civic_ui::{self as ui, UiAssets};
 
-pub fn spawn(
-    parent: &mut ChildSpawnerCommands,
-    assets: &UiAssets,
-    server: &AssetServer,
-    page: usize,
-) {
+pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, page: usize) {
     let title = match page {
         1 => "Dialogue",
         2 => "Inventory & loadout",
@@ -30,12 +25,12 @@ pub fn spawn(
     parent.spawn(ui::text(title, assets.bold.clone(), 30., ui::INK));
     match page {
         1 => conversation::spawn(parent, assets),
-        2 => loadout::spawn(parent, assets, server),
-        3 => careers::spawn(parent, assets, server),
-        4 => district::spawn(parent, assets, server),
-        5 => jobs::spawn(parent, assets, server),
-        6 => community::spawn(parent, assets, server),
-        7 => trade::spawn(parent, assets, server),
+        2 => loadout::spawn(parent, assets),
+        3 => careers::spawn(parent, assets),
+        4 => district::spawn(parent, assets),
+        5 => jobs::spawn(parent, assets),
+        6 => community::spawn(parent, assets),
+        7 => trade::spawn(parent, assets),
         _ => {}
     }
 }

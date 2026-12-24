@@ -1,5 +1,6 @@
 //! Gameplay-wide local pause overlay.
 
+use super::*;
 use crate::{
     flow::Screen,
     settings::{self},
@@ -11,8 +12,6 @@ use bevy::{
     ui_widgets::{Activate, observe},
 };
 use civic_ui::{self as ui, DialogInitialFocus, UiAssets};
-
-use super::*;
 
 pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
     commands

@@ -2,7 +2,7 @@ use bevy::{prelude::*, state::app::StatesPlugin};
 use civic_protocol::{
     CharacterState, CivicProtocolPlugin, MovementChannel, MovementInput, PROTOCOL_VERSION,
     SceneSnapshot, ServerBootstrap, ServerReady, SessionChannel, SessionCommand, SessionOperation,
-    SessionReply, SessionResult,
+    SessionReply, SessionResult, TICK_DURATION,
 };
 use lightyear::{
     netcode::{NetcodeClient, client_plugin::NetcodeConfig},
@@ -11,10 +11,13 @@ use lightyear::{
         MessageSender, PeerAddr, UdpIo, client::ClientPlugins,
     },
 };
+use serde_json::{from_str as json_from_str, to_writer as json_to_writer};
 use std::{
     io::{BufRead, BufReader, Write},
     net::{Ipv4Addr, SocketAddr},
     process::{Child, Command, Stdio},
+    sync::mpsc::channel,
+    thread,
     time::{Duration, Instant},
 };
 
@@ -30,6 +33,8 @@ impl Drop for Server {
 #[test]
 fn invalid_bootstrap_exits_with_failure() {
     let mut child = Command::new(env!("CARGO_BIN_EXE_civic_headless"))
+        .arg("--asset-root")
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures"))
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -41,12 +46,12 @@ fn invalid_bootstrap_exits_with_failure() {
 
 fn read_address(child: &mut Child) -> SocketAddr {
     let stdout = child.stdout.take().unwrap();
-    let (sender, receiver) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
+    let (sender, receiver) = channel();
+    thread::spawn(move || {
         let mut line = String::new();
         let result = BufReader::new(stdout)
             .read_line(&mut line)
-            .map(|_| serde_json::from_str::<ServerReady>(&line));
+            .map(|_| json_from_str::<ServerReady>(&line));
         let _ = sender.send(result);
     });
     let ready = receiver
@@ -61,6 +66,8 @@ fn read_address(child: &mut Child) -> SocketAddr {
 fn spawn_server(protocol_id: u64) -> Server {
     let mut server = Server(
         Command::new(env!("CARGO_BIN_EXE_civic_headless"))
+            .arg("--asset-root")
+            .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures"))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -68,7 +75,7 @@ fn spawn_server(protocol_id: u64) -> Server {
             .unwrap(),
     );
     let stdin = server.0.stdin.as_mut().unwrap();
-    serde_json::to_writer(
+    json_to_writer(
         &mut *stdin,
         &ServerBootstrap {
             port: 0,
@@ -99,7 +106,7 @@ fn server_rejects_incompatible_protocol() {
             Instant::now() < deadline,
             "incompatible server did not exit"
         );
-        std::thread::sleep(Duration::from_millis(5));
+        thread::sleep(Duration::from_millis(5));
     }
 }
 
@@ -191,6 +198,8 @@ fn child_server_handles_gameplay_and_shutdown() {
         key,
     };
     let mut child = Command::new(env!("CARGO_BIN_EXE_civic_headless"))
+        .arg("--asset-root")
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/../fixtures"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -198,7 +207,7 @@ fn child_server_handles_gameplay_and_shutdown() {
         .unwrap();
     {
         let stdin = child.stdin.as_mut().unwrap();
-        serde_json::to_writer(&mut *stdin, &bootstrap).unwrap();
+        json_to_writer(&mut *stdin, &bootstrap).unwrap();
         stdin.write_all(b"\n").unwrap();
     }
     let mut server = Server(child);
@@ -206,7 +215,7 @@ fn child_server_handles_gameplay_and_shutdown() {
     let mut client = App::new();
     client.add_plugins((MinimalPlugins, StatesPlugin));
     client.add_plugins(ClientPlugins {
-        tick_duration: Duration::from_secs_f64(1.0 / 64.0),
+        tick_duration: TICK_DURATION,
     });
     client
         .add_plugins(CivicProtocolPlugin)
@@ -234,14 +243,7 @@ fn child_server_handles_gameplay_and_shutdown() {
     client.world_mut().trigger(Connect { entity: link });
     let deadline = Instant::now() + Duration::from_secs(10);
     let mut sequence = 0;
-    let mut invalid_sent = false;
-    let mut interaction_sent = false;
-    let mut dialogue_sent = false;
-    let mut debug_sent = false;
-    let mut tuning_sent = false;
-    let mut bad_value_sent = false;
-    let mut scene_add_sent = false;
-    let mut scene_remove_sent = false;
+    let mut next_id = 1;
     while Instant::now() < deadline {
         assert!(
             server.0.try_wait().unwrap().is_none(),
@@ -250,125 +252,45 @@ fn child_server_handles_gameplay_and_shutdown() {
         client.update();
         if client.world().get::<Connected>(link).is_some() {
             sequence += 1;
-            let direction = if client.world().resource::<Observed>().near_target {
-                [0.0, 0.0, 0.0]
-            } else {
-                [1.0, 0.0, 0.0]
+            let observed = client.world().resource::<Observed>();
+            // Debug builds can already tune settings after the status reply.
+            if next_id == 3 && observed.status_received && observed.debug_enabled {
+                next_id = 4;
+            }
+            let moving = observed.bad_value_rejected && !observed.near_target;
+            let console = |line: &str| Some(SessionOperation::Console(line.into()));
+            let operation = match next_id {
+                1 => Some(SessionOperation::Interact),
+                2 if observed.out_of_range_rejected => console("status"),
+                3 if observed.status_received => console("debug civic"),
+                4 if observed.debug_enabled => console("set walk.reference 4"),
+                5 if observed.tuning_set => console("set walk.speed -1"),
+                6 if observed.stopped => Some(SessionOperation::Interact),
+                7 if observed.dialogue => console("scene add event-stall props.stall 0 0 28 123"),
+                8 if observed.scene_added => console("scene remove event-stall"),
+                _ => None,
             };
-            if client.world().resource::<Observed>().bad_value_rejected
-                && !client.world().resource::<Observed>().near_target
-            {
-                if let Some(mut sender) = client
+            if moving
+                && let Some(mut sender) = client
                     .world_mut()
                     .get_mut::<MessageSender<MovementInput>>(link)
-                {
-                    sender.send::<MovementChannel>(MovementInput {
-                        sequence,
-                        direction,
-                        run: false,
-                    });
-                }
-            }
-            if !interaction_sent {
-                if let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-                {
-                    sender.send::<SessionChannel>(SessionCommand {
-                        id: 1,
-                        operation: SessionOperation::Interact,
-                    });
-                    interaction_sent = true;
-                }
-            }
-            if client.world().resource::<Observed>().out_of_range_rejected && !invalid_sent {
-                if let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-                {
-                    sender.send::<SessionChannel>(SessionCommand {
-                        id: 2,
-                        operation: SessionOperation::Console("status".into()),
-                    });
-                    invalid_sent = true;
-                }
-            }
-            if client.world().resource::<Observed>().status_received
-                && !client.world().resource::<Observed>().debug_enabled
-                && !debug_sent
             {
-                if let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-                {
-                    sender.send::<SessionChannel>(SessionCommand {
-                        id: 3,
-                        operation: SessionOperation::Console("debug civic".into()),
-                    });
-                    debug_sent = true;
-                }
+                sender.send::<MovementChannel>(MovementInput {
+                    sequence,
+                    direction: [1., 0., 0.],
+                    run: false,
+                });
             }
-            if client.world().resource::<Observed>().debug_enabled && !tuning_sent {
-                if let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-                {
-                    sender.send::<SessionChannel>(SessionCommand {
-                        id: 4,
-                        operation: SessionOperation::Console("set walk.reference 4".into()),
-                    });
-                    tuning_sent = true;
-                }
-            }
-            if client.world().resource::<Observed>().tuning_set && !bad_value_sent {
-                if let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-                {
-                    sender.send::<SessionChannel>(SessionCommand {
-                        id: 5,
-                        operation: SessionOperation::Console("set walk.speed -1".into()),
-                    });
-                    bad_value_sent = true;
-                }
-            }
-            if client.world().resource::<Observed>().stopped && !dialogue_sent {
-                if let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-                {
-                    sender.send::<SessionChannel>(SessionCommand {
-                        id: 6,
-                        operation: SessionOperation::Interact,
-                    });
-                    dialogue_sent = true;
-                }
-            }
-            if client.world().resource::<Observed>().dialogue
-                && !scene_add_sent
+            if let Some(operation) = operation
                 && let Some(mut sender) = client
                     .world_mut()
                     .get_mut::<MessageSender<SessionCommand>>(link)
             {
                 sender.send::<SessionChannel>(SessionCommand {
-                    id: 7,
-                    operation: SessionOperation::Console(
-                        "scene add event-stall props.stall 0 0 28 123".into(),
-                    ),
+                    id: next_id,
+                    operation,
                 });
-                scene_add_sent = true;
-            }
-            if client.world().resource::<Observed>().scene_added
-                && !scene_remove_sent
-                && let Some(mut sender) = client
-                    .world_mut()
-                    .get_mut::<MessageSender<SessionCommand>>(link)
-            {
-                sender.send::<SessionChannel>(SessionCommand {
-                    id: 8,
-                    operation: SessionOperation::Console("scene remove event-stall".into()),
-                });
-                scene_remove_sent = true;
+                next_id += 1;
             }
         }
         if client.world().resource::<Observed>().dialogue
@@ -388,11 +310,11 @@ fn child_server_handles_gameplay_and_shutdown() {
                     assert!(status.success());
                     return;
                 }
-                std::thread::sleep(Duration::from_millis(5));
+                thread::sleep(Duration::from_millis(5));
             }
             panic!("server did not shut down after its control stream closed");
         }
-        std::thread::sleep(Duration::from_millis(5));
+        thread::sleep(Duration::from_millis(5));
     }
-    panic!("server did not complete movement and interaction before the deadline");
+    panic!("session timed out waiting to send request {next_id} or complete scene synchronization");
 }

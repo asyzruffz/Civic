@@ -1,8 +1,7 @@
 //! Shared settings dialog for application and gameplay menus.
 
 use super::*;
-
-use crate::input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings};
+use crate::input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker};
 use bevy::{prelude::*, ui_widgets::Activate};
 
 pub(crate) fn open(_: On<Activate>, mut settings: ResMut<SettingsMenu>) {
@@ -10,12 +9,11 @@ pub(crate) fn open(_: On<Activate>, mut settings: ResMut<SettingsMenu>) {
 }
 
 pub(super) fn close_on_back(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     mut settings: ResMut<SettingsMenu>,
     rebinding: Res<controls::RebindState>,
 ) {
-    if settings.open && rebinding.pending.is_none() && bindings.just_pressed(Action::Back, &keys) {
+    if settings.open && rebinding.pending.is_none() && keys.just_pressed(Action::Back) {
         settings.open = false;
     }
 }

@@ -12,25 +12,36 @@ The [market root](../../Assets/Scenes/Locations/market.scn.ron) links [locations
 | [professions.ron](../../Assets/Data/professions.ron) | Profession IDs, predecessors, requester keys, ordered work sites, placements, job briefs, responses, equipment and skills |
 | [stories.ron](../../Assets/Data/stories.ron) | Personal story IDs, goals, required handoffs, alternate paths and outcomes |
 
-The client and server load these files relative to `AssetRoot` through [GameDataPlugin](../../Codes/civic_game/src/data/mod.rs). The parsed definitions participate in session content agreement. A route contains two stops plus one per profession stage. Adjacent stops must differ. Each contact and site needs a unique key and a matching `InteractionPoint` in the active market. The server validates these references before spawning the character. The scene entity owns its `QuestAnchor` for its lifetime.
+[GameDataPlugin](../../Codes/civic_game/src/data/mod.rs) loads the shared definitions and includes them in session content agreement. Profession, story and target IDs are independent unsigned integers. Keep IDs stable when changing names or reordering records. The career list and job offers use ascending ID order within each group.
+
+- Set `starter` to the single stage-zero profession. The first XP threshold is zero. Each later stage has a higher threshold and links to professions in the preceding stage.
+- Give the board, contacts and sites separate interaction keys. Match the board and each contact and site to one `InteractionPoint` in the configured career location. The server validates the anchors before spawning the character.
+- With three skill slots, give each profession a route of 1 to 61 sites with distinct adjacent stops, 2 to 255 response pairs, and one skill for each of the two practice milestones. A target defines the label, shortcut and support for paired requests.
+- Configure practice milestones, slot count, training, base pay, stage increments, compact kit and quality bonuses in `balance`. The three practice milestones must increase. Full work earns base pay plus the stage increment times the stage. Partial work halves pay and reputation and gives half practice for an unlocked profession. The turn counter supports routes satisfying `4 × stops + 3 × slots ≤ 255`.
+- Give each story a nonempty list of profession IDs. Optional `alternatives` maps a zero-based step index to another profession. Every choice must connect to every choice at the preceding step.
+- Set the profession icon to the suffix of an `art.icons.*` entry. The UI resolves this key independently of the profession name.
 
 ## Asset root
 
-The client, server, editor and UI showcase use [AssetRoot](../../Codes/civic_game/src/assets/mod.rs). Bevy loads paths such as `Images/Title.png` relative to the configured directory. Package the whole asset tree with its original capitalization.
+The client, server, editor and UI showcase read `civic.ron` beside the executable. Debug builds fall back to [the workspace configuration](../../Codes/civic.ron). Packaged release builds default to the adjacent `Assets` directory. The `asset_root` path can be absolute or relative to the configuration file. The client passes its resolved root to the local server with `--asset-root`.
 
-| Configuration | Default | Set relative paths from |
-| --- | --- | --- |
-| `CIVIC_DEV_ASSET_ROOT` at build time, debug assertions enabled | Repository `Assets/` | Executable directory |
-| `CIVIC_RELEASE_ASSET_ROOT` at build time, debug assertions disabled | `Assets/` beside the executable | Executable directory |
-| `CIVIC_ASSET_ROOT` at launch, all profiles | Build setting | Working directory |
+Each project has one `*.civic.ron` manifest directly inside the root. The [sample manifest](../../Assets/project.civic.ron) maps roles to relative paths with forward slashes. Move a file by changing its entry and any references inside other authored assets. Use `(asset_root: "my-project")` in `civic.ron` to select a sibling folder named `my-project`. Restart the game after editing the config. The [harbor fixture](../../Codes/fixtures/harbor/demo.civic.ron) illustrates a minimal headless project.
 
-All three settings accept absolute paths. The launch setting takes precedence. The editor's **Asset folder** dialog selects a root for the current session. Choose a directory containing `Scenes/`. Switching or reloading the same folder rebuilds the scene library, visual definitions and fonts with fresh Bevy asset handles. Save pending changes first.
+| Manifest role | Consumer |
+| --- | --- |
+| `scenes`, `startup` | Scene directory and text file containing the starting scene key |
+| `rules`, `professions`, `stories` | Shared gameplay catalogs |
+| `visuals` | Client and editor visual definitions, including optional glTF scene indices |
+| `title`, `character` | Title image and [character definition](../../Assets/Data/player.ron) with model, scale, skeleton root and indexed animation clips |
+| `font.*`, `ui.*`, `art.*` | UI fonts, widget images, dialogue, gameplay surfaces and icons |
+
+The editor's **Asset folder** dialog selects a project for the current session. Switching or reloading a folder rebuilds the scene library, visual definitions and fonts with fresh Bevy asset handles. Save pending changes first.
 
 ## Shared scene assets
 
 `CivicClientPlugin` and `CivicServerPlugin` install [CivicScenePlugin](../../Codes/civic_game/src/scene/mod.rs) after Bevy's asset plugin. The editor uses `SceneSchemaPlugin` to share component registration, serialization and validation with the game.
 
-[SceneCatalog](../../Codes/civic_game/src/scene/catalog.rs) discovers `.scn.ron` files under `Scenes/` at startup. Each `SceneInfo.key` identifies a scene independently of its file path. Keys must be unique. The [startup key](../../Assets/Scenes/default-location.txt) selects the session root for both client and server. In-memory sources may supply a populated catalog before installing the plugin.
+[SceneCatalog](../../Codes/civic_game/src/scene/catalog.rs) discovers `.scn.ron` files under the configured scene directory at startup. Each `SceneInfo.key` identifies a scene independently of its file path. Keys must be unique. The [startup key](../../Assets/Scenes/default-location.txt) selects the session root for both client and server. In-memory sources may supply a populated catalog before installing the plugin.
 
 [The market](../../Assets/Scenes/Locations/market.scn.ron) links groups under `Locations/Market/`. These place reusable entities from categories including `Props/`, `Characters/`, `Vehicles/` and `Terrain/`. The [perimeter](../../Assets/Scenes/Locations/Market/perimeter.scn.ron) uses four ordinary `SolidBox` colliders. Their inner faces define the walking area. A scene with open edges allows movement through those edges.
 
@@ -87,9 +98,9 @@ cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Loca
 cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- --validate
 ```
 
-Without arguments the editor opens the startup scene. A scene file or directory under another project's `Scenes/` selects its asset root and indexes sibling categories for cross-folder links. **Asset folder** changes projects at runtime. **Use folder** applies the displayed folder or the entered path. The editor checks the new library before switching. The command-line validator also checks referenced visual keys, required components and model files.
+Without arguments the editor opens the startup scene. A scene file or directory under another project's scene directory selects its asset root and indexes sibling categories for cross-folder links. **Asset folder** changes projects at runtime. **Use folder** applies the displayed folder or the entered path. The editor checks the new library before switching. The command-line validator also checks referenced visual keys, required components and model files.
 
-Choose **New** or **Ctrl+N**, select a folder and enter a unique scene key. **Create** starts an empty scene. **Open** or **Ctrl+O** browses the library. **Scene → Set as startup scene** writes the saved scene key to `Scenes/default-location.txt`. Give the scene a player spawn before choosing it as the starting location.
+Choose **New** or **Ctrl+N**, select a folder and enter a unique scene key. **Create** starts an empty scene. **Open** or **Ctrl+O** browses the library. **Scene → Set as startup scene** writes the saved scene key to the configured `startup` file. Give the scene a player spawn before choosing it as the starting location.
 
 Browse **Scene assets** by folder and file name. Filter by path or scene key. Click a file to open its document or **+** to place a linked copy at the origin. Select a mesh or a **Hierarchy** row. Use the chevrons to expand linked entities and choose **Open source** to edit the shared document. Edits appear in every linked copy. Each file has its own undo history and unsaved changes.
 
@@ -111,7 +122,7 @@ For procedural placement, create local marker entities at the desired pitch tran
 
 The [visual resolver](../../Codes/civic_client/src/scene/visuals/mod.rs) attaches presentation to each authored entity. The inspector shows diagnostics for unresolved visuals, which appear as coral cubes in the viewport.
 
-The [document store](../../Codes/civic_editor/src/document.rs) keeps authored entities in isolated Bevy worlds. Saving preserves existing numeric keys and linked references. A clean save leaves the original bytes untouched. An edited file uses Bevy's RON formatting, which can discard comments. The editor verifies a temporary sibling file and checks for external edits before replacing the original.
+The [document store](../../Codes/civic_editor/src/document/mod.rs) keeps authored entities in isolated Bevy worlds. Saving preserves existing numeric keys and linked references. A clean save leaves the original bytes untouched. An edited file uses Bevy's RON formatting, which can discard comments. The editor verifies a temporary sibling file and checks for external edits before replacing the original.
 
 ## Runtime resources
 

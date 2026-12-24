@@ -1,0 +1,28 @@
+(
+  resources: {},
+  entities: {
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("notice-board"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::InteractionPoint": (
+          range: 2.5,
+          dialogue: "career.board",
+        ),
+        "civic::scene::VisualKey": ("interactables.notice"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "interactables.notice-board",
+          version: 1,
+        ),
+      },
+    ),
+  },
+)

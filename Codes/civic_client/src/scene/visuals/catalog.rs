@@ -1,14 +1,13 @@
 //! Presentation data shared by the client and the editor, scoped to one asset root.
 use bevy::prelude::*;
-use civic_game::{SceneLanding, SolidBox, VisualKey, valid_asset_path};
+use civic_game::{AssetManifest, SceneLanding, SolidBox, VisualKey, valid_asset_path, valid_key};
 use serde::Deserialize;
+use serde_json::from_str as json_from_str;
 use std::{
     collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
 };
-
-const CATALOG_PATH: &str = "Scenes/visuals.json";
 
 #[derive(Resource, Default)]
 pub struct VisualCatalog {
@@ -20,14 +19,15 @@ pub struct VisualCatalog {
 impl VisualCatalog {
     /// Resolve includes once, before replacing the current editor catalog.
     pub fn load(root: &Path) -> Result<Self, String> {
-        let path = root.join(CATALOG_PATH);
-        let text = match fs::read_to_string(&path) {
-            Ok(text) => text,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                return Ok(Self::default());
-            }
-            Err(error) => return Err(format!("{}: {error}", path.display())),
+        let Some(manifest) = AssetManifest::discover(root)? else {
+            return Ok(Self::default());
         };
+        if !manifest.entries().contains_key("visuals") {
+            return Ok(Self::default());
+        }
+        let path = manifest.path("visuals")?;
+        let text =
+            fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
         let mut catalog = Self::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         catalog.root = root.to_owned();
         Ok(catalog)
@@ -88,7 +88,7 @@ impl VisualCatalog {
         let definition = self
             .definitions
             .get(&key.0)
-            .ok_or_else(|| format!("Unknown visual '{}' in {CATALOG_PATH}", key.0))?;
+            .ok_or_else(|| format!("Unknown visual '{}' in visual catalog", key.0))?;
         match definition {
             VisualDefinition::Landing { .. } if landing.is_none() => {
                 Err(format!("Visual '{}' requires SceneLanding", key.0))
@@ -105,10 +105,10 @@ impl VisualCatalog {
 
     pub(super) fn parse(text: &str) -> Result<Self, String> {
         let mut definitions: BTreeMap<String, VisualDefinition> =
-            serde_json::from_str(text).map_err(|e| e.to_string())?;
+            json_from_str(text).map_err(|e| e.to_string())?;
         let mut additions = BTreeMap::new();
         for (key, definition) in &definitions {
-            if !civic_game::valid_key(key) {
+            if !valid_key(key) {
                 return Err(format!("Invalid visual key '{key}'"));
             }
             definition.validate().map_err(|e| format!("{key}: {e}"))?;
@@ -261,6 +261,8 @@ impl Primitive {
 #[serde(deny_unknown_fields)]
 pub(super) struct ModelDefinition {
     pub(super) path: String,
+    #[serde(default)]
+    pub(super) scene: usize,
     pub(super) scale: f32,
     #[serde(default)]
     pub(super) offset: [f32; 3],

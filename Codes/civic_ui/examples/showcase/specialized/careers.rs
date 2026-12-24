@@ -4,16 +4,21 @@ use super::layout::{
 use bevy::prelude::*;
 use civic_ui::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
 
-pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
+pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
     parent.spawn(screen_row()).with_children(|screen| {
-        screen.spawn(section(server, 535.)).with_children(|path| {
-            heading(path, assets, server, Icon::Student, "Your career path");
+        screen.spawn(section(assets, 535.)).with_children(|path| {
+            heading(
+                path,
+                assets,
+                Icon::Named("student".into()),
+                "Your career path",
+            );
             muted(path, assets, "SELECT A PROFESSION TO REVIEW ITS PLACEMENT");
             path.spawn(row()).with_children(|steps| {
                 for (icon, name, state) in [
-                    (Icon::Student, "Student", "Completed"),
-                    (Icon::Musician, "Musician", "Current"),
-                    (Icon::Actor, "Actor", "Available"),
+                    (Icon::Named("student".into()), "Student", "Completed"),
+                    (Icon::Named("musician".into()), "Musician", "Current"),
+                    (Icon::Named("actor".into()), "Actor", "Available"),
                 ] {
                     steps
                         .spawn(Node {
@@ -25,7 +30,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                         })
                         .with_children(|step| {
                             step.spawn((
-                                Surface::Career.image(server),
+                                Surface::Career.image(assets),
                                 Node {
                                     width: px(88),
                                     height: px(90),
@@ -34,7 +39,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                                     ..default()
                                 },
                             ))
-                            .with_child(icon.image(server, 34.));
+                            .with_child(icon.image(assets, 34.));
                             step.spawn(ui::text(name, assets.semibold.clone(), 15., ui::INK));
                             step.spawn(ui::text(state, assets.regular.clone(), 12., ui::MUTED));
                         });
@@ -46,8 +51,13 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                 "Unlocked professions remain available when you change careers.",
             );
         });
-        screen.spawn(section(server, 340.)).with_children(|detail| {
-            heading(detail, assets, server, Icon::Actor, "Actor placement");
+        screen.spawn(section(assets, 340.)).with_children(|detail| {
+            heading(
+                detail,
+                assets,
+                Icon::Named("actor".into()),
+                "Actor placement",
+            );
             muted(detail, assets, "AVAILABLE  /  SUPERVISED");
             text(
                 detail,

@@ -1,18 +1,16 @@
 //! Gameplay-wide local pause overlay.
 
+use super::*;
 use crate::{
     flow::Screen,
-    input::{Action, GameplayInputBlocked, InputBlocker, KeyBindings},
+    input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
     settings::SettingsMenu,
 };
 use bevy::prelude::*;
 use civic_ui::DialogState;
 
-use super::*;
-
 pub(super) fn toggle(
-    keys: Res<ButtonInput<KeyCode>>,
-    bindings: Res<KeyBindings>,
+    keys: BoundKeys,
     screen: Res<State<Screen>>,
     settings: Res<SettingsMenu>,
     mut menu: ResMut<PauseMenu>,
@@ -23,7 +21,7 @@ pub(super) fn toggle(
     } else if !settings.open
         && !blocked.contains(InputBlocker::Career)
         && !blocked.contains(InputBlocker::Console)
-        && bindings.just_pressed(Action::Back, &keys)
+        && keys.just_pressed(Action::Back)
     {
         menu.open = !menu.open;
     }

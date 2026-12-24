@@ -3,14 +3,14 @@ use bevy::{
     prelude::*,
     window::{Window, WindowPlugin, WindowResizeConstraints, WindowResolution},
 };
-use civic_client::{CivicClientPlugin, NAME};
+use civic_client::{CivicClientPlugin, NAME, assets::ClientAssets};
 use civic_game::AssetRoot;
 use civic_ui::CivicUiPlugin;
 
-fn main() {
-    let root = AssetRoot::default();
-    App::new()
-        .insert_resource(root.clone())
+fn main() -> Result<(), String> {
+    let root = AssetRoot::configured()?;
+    let mut app = App::new();
+    app.insert_resource(root.clone())
         .add_plugins(DefaultPlugins.set(root.asset_plugin()).set(WindowPlugin {
             primary_window: Some(Window {
                 title: NAME.into(),
@@ -24,13 +24,15 @@ fn main() {
                 ..default()
             }),
             ..default()
-        }))
-        .add_plugins((
-            TabNavigationPlugin,
-            CivicUiPlugin,
-            CivicClientPlugin {
-                version: env!("CARGO_PKG_VERSION"),
-            },
-        ))
-        .run();
+        }));
+    ClientAssets::install(&mut app)?;
+    app.add_plugins((
+        TabNavigationPlugin,
+        CivicUiPlugin,
+        CivicClientPlugin {
+            version: env!("CARGO_PKG_VERSION"),
+        },
+    ))
+    .run();
+    Ok(())
 }

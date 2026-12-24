@@ -4,16 +4,10 @@ use super::layout::{
 use bevy::prelude::*;
 use civic_ui::{GameplayIcon as Icon, UiAssets};
 
-pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &AssetServer) {
+pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
     parent.spawn(screen_row()).with_children(|screen| {
-        screen.spawn(section(server, 530.)).with_children(|left| {
-            heading(
-                left,
-                assets,
-                server,
-                Icon::Inventory,
-                "Prepare your loadout",
-            );
+        screen.spawn(section(assets, 530.)).with_children(|left| {
+            heading(left, assets, Icon::Inventory, "Prepare your loadout");
             muted(
                 left,
                 assets,
@@ -28,25 +22,15 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                 slot(
                     items,
                     assets,
-                    server,
                     Icon::Microphone,
                     "Recording kit",
                     "Primary tool",
                     true,
                 );
+                slot(items, assets, Icon::Tools, "Utility kit", "Utility", false);
                 slot(
                     items,
                     assets,
-                    server,
-                    Icon::Tools,
-                    "Utility kit",
-                    "Utility",
-                    false,
-                );
-                slot(
-                    items,
-                    assets,
-                    server,
                     Icon::Supplies,
                     "Supplies",
                     "3 available",
@@ -55,8 +39,8 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
             });
             muted(left, assets, "Owned equipment remains yours after the job.");
         });
-        screen.spawn(section(server, 340.)).with_children(|detail| {
-            heading(detail, assets, server, Icon::Microphone, "Recording kit");
+        screen.spawn(section(assets, 340.)).with_children(|detail| {
+            heading(detail, assets, Icon::Microphone, "Recording kit");
             muted(detail, assets, "OWNED  /  PRIMARY TOOL");
             text(
                 detail,
@@ -64,7 +48,7 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets, server: &Asse
                 "Reveals an audience cue during a performance.",
             );
             text(detail, assets, "Tradeoff: adds one work turn to setup.");
-            heading(detail, assets, server, Icon::Effect, "Active preparation");
+            heading(detail, assets, Icon::Effect, "Active preparation");
             text(detail, assets, "Rehearsed: reveals the next audience cue.");
             muted(
                 detail,

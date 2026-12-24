@@ -1,0 +1,7 @@
+{
+    "scenes": "maps",
+    "startup": "entry",
+    "rules": "district.ron",
+    "professions": "jobs.ron",
+    "stories": "goals.ron"
+}

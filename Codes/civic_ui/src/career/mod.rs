@@ -13,7 +13,6 @@ use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
 
 pub struct CareerUi<'a> {
     pub assets: &'a UiAssets,
-    pub server: &'a AssetServer,
     pub height: f32,
 }
 
@@ -66,7 +65,7 @@ impl CareerUi<'_> {
 
     pub fn heading(&self, p: &mut ChildSpawnerCommands, symbol: Icon, label: impl Into<String>) {
         p.spawn(row()).with_children(|r| {
-            r.spawn(symbol.image(self.server, 26.));
+            r.spawn(symbol.image(self.assets, 26.));
             r.spawn(ui::text(label, self.assets.bold.clone(), 21., ui::INK));
         });
     }
@@ -115,7 +114,7 @@ impl CareerUi<'_> {
         draw: impl FnOnce(&mut ChildSpawnerCommands),
     ) {
         p.spawn((
-            Surface::Panel.image(self.server),
+            Surface::Panel.image(self.assets),
             Node {
                 flex_grow: weight,
                 flex_basis: px(0),
@@ -138,7 +137,7 @@ impl CareerUi<'_> {
 
     pub fn header(&self) -> impl Bundle {
         (
-            Surface::Hud.image(self.server),
+            Surface::Hud.image(self.assets),
             Node {
                 padding: UiRect::axes(px(36), px(18)),
                 justify_content: JustifyContent::SpaceBetween,
@@ -149,7 +148,7 @@ impl CareerUi<'_> {
 
     pub fn hud(&self) -> impl Bundle {
         (
-            Surface::Hud.image(self.server),
+            Surface::Hud.image(self.assets),
             Node {
                 position_type: PositionType::Absolute,
                 left: px(12),

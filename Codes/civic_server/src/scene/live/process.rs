@@ -1,16 +1,8 @@
 use super::edits::{Edit, LiveScene, Pending, SceneEditStatus, SceneEdits};
-use super::snapshot::generated_choices;
-use crate::scene::{SessionSceneStatus, venue::SessionRoot};
+use crate::scene::{SessionSceneStatus, venue::instantiated_root};
 use bevy::prelude::*;
-use civic_game::{SceneError, SceneInstance, SceneRequest};
-use civic_protocol::{SceneFootprint, ScenePlacement};
-
-fn valid_slot(slot: &str) -> bool {
-    !slot.is_empty()
-        && slot
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-}
+use civic_game::{AreaObstacle, SceneError, SceneInstance, SceneRequest, valid_key};
+use civic_protocol::{GeneratedChoice, SceneFootprint, ScenePlacement};
 
 pub(super) fn process(world: &mut World) {
     if !matches!(
@@ -19,13 +11,9 @@ pub(super) fn process(world: &mut World) {
     ) {
         return;
     }
-    let mut roots = world.query_filtered::<Entity, With<SessionRoot>>();
-    let Ok(root) = roots.single(world) else {
+    let Some(root) = instantiated_root(world) else {
         return;
     };
-    if world.get::<SceneInstance>(root).is_none() {
-        return;
-    }
     world.resource_scope(|world, mut edits: Mut<SceneEdits>| {
         let completed: Vec<_> = edits
             .pending
@@ -52,12 +40,12 @@ pub(super) fn process(world: &mut World) {
                         .insert(pending.id, SceneEditStatus::Failed(error));
                 }
                 Ok(()) => {
-                    pending.placement.generated = generated_choices(world, pending.entity);
+                    pending.placement.generated = GeneratedChoice::capture(world, pending.entity);
                     let mut descendants = vec![pending.entity];
                     let mut i = 0;
                     while i < descendants.len() {
                         let entity = descendants[i];
-                        if let Some(solid) = world.get::<civic_game::AreaObstacle>(entity) {
+                        if let Some(solid) = world.get::<AreaObstacle>(entity) {
                             pending.placement.footprints.push(SceneFootprint {
                                 center: solid.center.to_array(),
                                 half_size: solid.bounds().to_array(),
@@ -99,7 +87,7 @@ pub(super) fn process(world: &mut World) {
                     seed,
                 } => {
                     let previous = edits.active.get(&slot).map(|live| live.entity);
-                    let failure = if !valid_slot(&slot) {
+                    let failure = if !valid_key(&slot) {
                         Some("invalid slot")
                     } else if edits.pending.contains_key(&slot) {
                         Some("slot has a pending edit")

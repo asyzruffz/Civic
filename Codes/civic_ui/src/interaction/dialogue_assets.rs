@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Default)]
 pub struct DialogueAssets {
@@ -16,18 +17,25 @@ pub struct DialogueButtonImages {
 }
 
 impl DialogueAssets {
-    pub fn load(server: &AssetServer) -> Self {
-        let button = |name: &str| DialogueButtonImages {
-            idle: server.load(format!("UI/gameplay/dialogue/{name}-idle.png")),
-            hover: server.load(format!("UI/gameplay/dialogue/{name}-hover.png")),
-            pressed: server.load(format!("UI/gameplay/dialogue/{name}-pressed.png")),
+    pub(crate) fn from_art(art: &BTreeMap<String, Handle<Image>>) -> Result<Self, String> {
+        let image = |key: &str| {
+            art.get(&format!("dialogue.{key}"))
+                .cloned()
+                .ok_or_else(|| format!("Missing dialogue image '{key}'"))
         };
-        Self {
-            frame: server.load("UI/gameplay/dialogue/frame.png"),
-            speaker: server.load("UI/gameplay/dialogue/speaker.png"),
-            advance: button("continue"),
-            skip: button("skip"),
-        }
+        let button = |name: &str| -> Result<_, String> {
+            Ok(DialogueButtonImages {
+                idle: image(&format!("{name}-idle"))?,
+                hover: image(&format!("{name}-hover"))?,
+                pressed: image(&format!("{name}-pressed"))?,
+            })
+        };
+        Ok(Self {
+            frame: image("frame")?,
+            speaker: image("speaker")?,
+            advance: button("continue")?,
+            skip: button("skip")?,
+        })
     }
 
     pub fn images(&self) -> [&Handle<Image>; 8] {

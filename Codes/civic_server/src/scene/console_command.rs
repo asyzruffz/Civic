@@ -1,6 +1,6 @@
 use super::SceneEdits;
 use crate::console::{ConsoleRegistry, ConsoleState};
-use bevy::prelude::World;
+use bevy::{prelude::Vec3, prelude::World};
 
 pub(super) fn register(registry: &mut ConsoleRegistry) {
     registry.command(
@@ -31,7 +31,7 @@ fn execute(args: &[&str], world: &mut World) -> String {
                 },
                 _ => unreachable!(),
             };
-            let pose = Placement { translation: bevy::prelude::Vec3::new(x, y, z), ..Default::default() };
+            let pose = Placement { translation: Vec3::new(x, y, z), ..Default::default() };
             let mut edits = world.resource_mut::<SceneEdits>();
             let id = match (*operation, seed) {
                 ("add", Some(seed)) => edits.place_seeded(*slot, *key, pose, seed),

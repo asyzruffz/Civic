@@ -4,14 +4,13 @@ mod menu_state;
 mod navigation;
 mod scene;
 
+use crate::flow::Screen;
 use about::*;
 use bevy::prelude::*;
 use main_menu::*;
 use menu_state::*;
 use navigation::*;
 use scene::*;
-
-use crate::flow::Screen;
 
 pub struct TitleScreenPlugin {
     pub version: &'static str,

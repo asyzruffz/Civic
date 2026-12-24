@@ -1,7 +1,14 @@
-use super::{controls::*, layout::*};
+use super::{
+    desk::{Control, tier_roles},
+    view::View,
+};
 use bevy::prelude::*;
 use civic_game::{CareerAction, Profession, Rank};
-use civic_ui::{self as ui, GameplayIcon as Icon};
+use civic_ui::career::grid;
+use civic_ui::{
+    self as ui, GameplayIcon as Icon,
+    career::{CareerCard, card as career_card},
+};
 
 pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     let tier = v.desk.selected.profile(v.data).stage;
@@ -30,25 +37,34 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
 }
 
 fn tabs(v: &View, p: &mut ChildSpawnerCommands, tier: u8) {
-    let count = Profession::ALL
-        .iter()
-        .filter(|&&r| v.career.unlocked(r))
+    let count = v
+        .data
+        .professions()
+        .filter(|&r| v.career.unlocked(r))
         .count();
     v.heading(
         p,
-        Icon::Student,
-        format!("Career paths    {count} / {}", Profession::ALL.len()),
+        v.icon(v.data.rules.starter),
+        format!("Career paths    {count} / {}", v.data.professions().len()),
     );
     p.spawn(grid(if v.compact && tier != 0 { 2 } else { 4 }))
         .with_children(|r| {
-            for index in 0..=3 {
+            for (index, _) in v.data.rules.thresholds.iter().enumerate() {
+                let index = index as u8;
+                if tier_roles(v.data, index).next().is_none() {
+                    continue;
+                }
                 v.button(r, tier_name(index), Control::Tier(index), tier == index);
             }
         });
 }
 
-fn tier_name(stage: u8) -> &'static str {
-    ["Foundation", "Stage 1", "Stage 2", "Stage 3"][stage as usize]
+fn tier_name(stage: u8) -> String {
+    if stage == 0 {
+        "Foundation".into()
+    } else {
+        format!("Stage {stage}")
+    }
 }
 
 fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
@@ -68,7 +84,10 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
     } else if stage == 1 {
         v.note(
             p,
-            "Complete Welcome day and earn enough career XP to find placements in the market.",
+            format!(
+                "Complete {} and earn enough career XP to find new placements.",
+                v.data.rules.starter.profile(v.data).placement
+            ),
         );
     } else {
         v.note(
@@ -84,13 +103,13 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
 fn card(v: &View, grid: &mut ChildSpawnerCommands, role: Profession) {
     let known = v.career.unlocked(role);
     let active = known && v.desk.selected == role;
-    ui::career::card(
+    career_card(
         &v.ui,
         grid,
         active,
-        known.then(|| ui::career::CareerCard {
+        known.then(|| CareerCard {
             label: role.profile(v.data).name.as_str(),
-            icon: icon(role),
+            icon: v.icon(role),
             current: role == v.career.active,
             action: Control::Select(role),
         }),
@@ -142,19 +161,19 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
             "Unlocked profession"
         },
     );
-    v.heading(p, icon(role), profile.name.as_str());
+    v.heading(p, v.icon(role), profile.name.as_str());
     v.body(
         p,
         format!("{}   •   {}", profile.job.as_str(), profile.output.as_str()),
     );
     let points = c.practice(role);
-    let rank = c.rank(role);
+    let rank = c.rank(v.data, role);
     p.spawn(ui::panel(v.assets)).with_children(|track| {
         v.accent(
             track,
             format!("{rank:?}    •    {} completed", c.delivered(role)),
         );
-        if let Some(next) = rank.next() {
+        if let Some(next) = rank.next(v.data) {
             track.spawn(ui::progress(v.assets, points as f32 / next as f32));
             let reward = match rank {
                 Rank::Apprentice => "Skilled and your first skill",
@@ -183,16 +202,20 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
         }
     }
 
-    if role == Profession::Student {
+    if role == v.data.rules.starter {
         if c.delivered(role) == 0 {
             v.accent(p, "First placement");
             v.body(p, profile.placement.as_str());
             v.note(
                 p,
-                "Talk to the marked mentor and finish with a Full result to earn your Learning Portfolio.",
+                format!(
+                    "Talk to {} and finish with a Full result to earn {}.",
+                    v.data.name(&profile.contact).unwrap(),
+                    profile.output
+                ),
             );
         } else {
-            v.accent(p, "Learning Portfolio earned");
+            v.accent(p, format!("{} earned", profile.output));
             v.note(p, "Talk to residents to discover new placements.");
         }
     } else {

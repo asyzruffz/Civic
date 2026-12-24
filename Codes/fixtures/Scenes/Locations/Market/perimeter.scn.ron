@@ -1,0 +1,74 @@
+(
+  resources: {},
+  entities: {
+    4294967291: (
+      components: {
+        "civic::scene::LocalId": ("east"),
+        "civic::scene::Placement": (
+          translation: (38.11, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 1.5, 0.0),
+          half_size: (0.11, 1.5, 38.0),
+        ),
+        "civic::scene::VisualKey": ("terrain.curb"),
+      },
+    ),
+    4294967292: (
+      components: {
+        "civic::scene::LocalId": ("west"),
+        "civic::scene::Placement": (
+          translation: (-38.11, 0.0, 0.0),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 1.5, 0.0),
+          half_size: (0.11, 1.5, 38.0),
+        ),
+        "civic::scene::VisualKey": ("terrain.curb"),
+      },
+    ),
+    4294967293: (
+      components: {
+        "civic::scene::LocalId": ("south"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, 38.11),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 1.5, 0.0),
+          half_size: (38.22, 1.5, 0.11),
+        ),
+        "civic::scene::VisualKey": ("terrain.curb"),
+      },
+    ),
+    4294967294: (
+      components: {
+        "civic::scene::LocalId": ("north"),
+        "civic::scene::Placement": (
+          translation: (0.0, 0.0, -38.11),
+          rotation_degrees: (0.0, 0.0, 0.0),
+          scale: (1.0, 1.0, 1.0),
+        ),
+        "civic::scene::SolidBox": (
+          offset: (0.0, 1.5, 0.0),
+          half_size: (38.22, 1.5, 0.11),
+        ),
+        "civic::scene::VisualKey": ("terrain.curb"),
+      },
+    ),
+    4294967295: (
+      components: {
+        "civic::scene::SceneInfo": (
+          key: "locations.market.perimeter",
+          version: 1,
+        ),
+      },
+    ),
+
+  },
+)

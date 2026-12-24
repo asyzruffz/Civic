@@ -2,9 +2,6 @@
 use crate::{GameData, Profession};
 use serde::{Deserialize, Serialize};
 
-pub const SLOTS: usize = 3;
-pub const TRAINING_COST: u32 = 60;
-
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Toolkit {
     pub equipped: Vec<Skill>,
@@ -17,37 +14,21 @@ impl Toolkit {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Target {
-    Audience,
-    Requests,
-    Routes,
-    Records,
-    Systems,
-    Support,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Target(pub u32);
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TargetDefinition {
+    pub label: String,
+    pub shortcut: String,
+    pub paired: bool,
 }
 
 impl Target {
-    pub fn shortcut(self) -> &'static str {
-        match self {
-            Self::Audience => "Improvise the next beat",
-            Self::Requests => "Prepare the next order",
-            Self::Routes => "Commit to an early route",
-            Self::Records => "Draft the next decision",
-            Self::Systems => "Apply a quick fix",
-            Self::Support => "Anticipate the next need",
-        }
-    }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Audience => "audience or partner cues",
-            Self::Requests => "service requests",
-            Self::Routes => "access routes",
-            Self::Records => "records",
-            Self::Systems => "systems",
-            Self::Support => "resident needs",
-        }
+    pub fn definition(self, data: &GameData) -> &TargetDefinition {
+        &data.rules.targets[&self]
     }
 }
 
@@ -87,10 +68,10 @@ impl Skill {
         [Milestone::Skilled, Milestone::Expert].map(|milestone| Self { source, milestone })
     }
 
-    pub fn required(self) -> u32 {
+    pub fn required(self, data: &GameData) -> u32 {
         match self.milestone {
-            Milestone::Skilled => 10,
-            Milestone::Expert => 30,
+            Milestone::Skilled => data.rules.balance.skilled,
+            Milestone::Expert => data.rules.balance.expert,
         }
     }
 
@@ -98,8 +79,8 @@ impl Skill {
         &self.source.profile(data).skills[self.milestone as usize].0
     }
 
-    pub fn training_requirement(self) -> u32 {
-        self.required() + 10
+    pub fn training_requirement(self, data: &GameData) -> u32 {
+        self.required(data) + data.rules.balance.extra_practice
     }
 
     pub fn effect(self, data: &GameData) -> Effect {

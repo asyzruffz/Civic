@@ -1,0 +1,18 @@
+(
+    location: "port",
+    starter: 700,
+    board: "notice",
+    thresholds: [0],
+    balance: (
+        skilled: 4, expert: 9, master: 12,
+        training_cost: 8, extra_practice: 2, slots: 1,
+        base: 17, stage_increment: 2, compact_bonus: 3, learning_xp: 1,
+        practice: 6, reputation: 4,
+        quality: (xp: 2, credits: 4, practice: 1, reputation: 3),
+    ),
+    story_bonus: 7,
+    window_seconds: 45,
+    targets: {14: (label: "ships", shortcut: "Signal", paired: false)},
+    contacts: [(key: "captain", name: "Captain", greeting: "Hello", returning: "Again?", hand_in: "Ready?")],
+    sites: [(key: "dock", name: "Pier", instruction: "Wave the flag.")],
+)

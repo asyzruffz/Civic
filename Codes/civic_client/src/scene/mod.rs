@@ -3,7 +3,7 @@ mod prefabs;
 mod visuals;
 
 pub(crate) use lifecycle::{ClientScene, retry};
-pub(crate) use visuals::visuals_ready;
+pub(crate) use visuals::{LoadingFootprints, visuals_ready};
 pub use visuals::{SceneVisualsPlugin, VisualCatalog};
 
 use crate::flow::Screen;

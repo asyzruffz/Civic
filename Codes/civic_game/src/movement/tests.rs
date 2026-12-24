@@ -1,16 +1,16 @@
 use super::*;
-
-use crate::{AreaObstacle, Character, Position};
+use crate::{AreaObstacle, Character, Position, RaisedLanding, WorldLanding};
 use bevy::prelude::*;
+use std::{f32::consts::FRAC_PI_4, time::Duration};
 
 #[test]
 fn character_can_walk_beneath_an_elevated_scene_landing() {
     let mut app = App::new();
     app.insert_resource(Time::<Fixed>::from_seconds(0.1))
         .add_plugins(MovementPlugin);
-    app.world_mut().spawn(crate::WorldLanding {
+    app.world_mut().spawn(WorldLanding {
         pose: GlobalTransform::from_translation(Vec3::Y * 4.),
-        landing: crate::RaisedLanding {
+        landing: RaisedLanding {
             half_width: 2.6,
             back_z: -9.,
             platform_front_z: -6.,
@@ -28,7 +28,7 @@ fn character_can_walk_beneath_an_elevated_scene_landing() {
         .id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
-        .advance_by(std::time::Duration::from_millis(100));
+        .advance_by(Duration::from_millis(100));
     app.world_mut().run_schedule(FixedUpdate);
     let position = app.world().get::<Position>(player).unwrap().0;
     assert!(position.x > 0.);
@@ -51,7 +51,7 @@ fn travel(direction: Vec3, ticks: usize, step: f64) -> Vec3 {
     for _ in 0..ticks {
         app.world_mut()
             .resource_mut::<Time<Fixed>>()
-            .advance_by(std::time::Duration::from_secs_f64(step));
+            .advance_by(Duration::from_secs_f64(step));
         app.world_mut().run_schedule(FixedUpdate);
     }
     app.world().get::<Position>(entity).unwrap().0
@@ -84,7 +84,7 @@ fn running_uses_tuned_speed_and_stops_at_boundary() {
         .id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
-        .advance_by(std::time::Duration::from_millis(100));
+        .advance_by(Duration::from_millis(100));
     app.world_mut().run_schedule(FixedUpdate);
     assert!((app.world().get::<Velocity>(player).unwrap().0.x - 6.0).abs() < 0.001);
     app.world_mut().resource_mut::<MovementSettings>().run_speed = 8.0;
@@ -138,8 +138,7 @@ fn elevated_box_allows_passing_underneath_and_stops_vertical_sweeps() {
 fn rotated_box_has_clear_corners_inside_its_world_bounds() {
     let wall = AreaObstacle {
         center: Vec3::Y,
-        half_axes: Mat3::from_rotation_y(std::f32::consts::FRAC_PI_4)
-            * Mat3::from_diagonal(Vec3::new(3., 1., 0.1)),
+        half_axes: Mat3::from_rotation_y(FRAC_PI_4) * Mat3::from_diagonal(Vec3::new(3., 1., 0.1)),
     };
     assert!(!wall.blocks(Vec3::new(1.5, 0., 1.5), 0.25));
     assert!(wall.blocks(Vec3::new(1.5, 0., -1.5), 0.25));
@@ -167,7 +166,7 @@ fn falling_character_lands_on_a_platform_then_walks_off() {
         .id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
-        .advance_by(std::time::Duration::from_millis(100));
+        .advance_by(Duration::from_millis(100));
     for _ in 0..15 {
         app.world_mut().run_schedule(FixedUpdate);
     }

@@ -50,10 +50,9 @@ pub(crate) fn selectable_item(
              items: Query<&SelectionItem>,
              mut groups: Query<&mut GroupSelection>| {
                 if let (Ok(parent), Ok(item)) = (parents.get(event.entity), items.get(event.entity))
+                    && let Ok(mut selected) = groups.get_mut(parent.parent())
                 {
-                    if let Ok(mut selected) = groups.get_mut(parent.parent()) {
-                        selected.0 = item.0;
-                    }
+                    selected.0 = item.0;
                 }
             },
         ),

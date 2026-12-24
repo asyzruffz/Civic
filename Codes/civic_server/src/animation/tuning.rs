@@ -1,5 +1,4 @@
 use super::*;
-
 use crate::console::ConsoleRegistry;
 
 pub(super) fn register(registry: &mut ConsoleRegistry) {

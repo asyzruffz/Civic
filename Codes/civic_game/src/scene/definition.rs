@@ -1,5 +1,6 @@
 use crate::AreaObstacle;
 use bevy::prelude::*;
+use std::{error::Error as StdError, fmt};
 
 pub const SCENE_VERSION: u32 = 1;
 
@@ -145,13 +146,13 @@ impl SceneError {
     }
 }
 
-impl std::fmt::Display for SceneError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for SceneError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}: {}", self.path, self.reason)
     }
 }
 
-impl std::error::Error for SceneError {}
+impl StdError for SceneError {}
 
 pub fn valid_key(key: &str) -> bool {
     !key.is_empty()

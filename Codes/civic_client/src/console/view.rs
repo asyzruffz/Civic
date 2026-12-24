@@ -74,12 +74,9 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
         });
 }
 
-pub(super) fn sync(
+pub(super) fn sync_visibility(
     console: Res<Console>,
     mut roots: Query<&mut Visibility, With<ConsoleRoot>>,
-    mut output: Query<&mut Text, With<ConsoleOutput>>,
-    areas: Query<&Children, With<ConsoleScrollArea>>,
-    mut scroll: Query<&mut ScrollPosition, With<ScrollArea>>,
     fields: Query<Entity, With<ConsoleInput>>,
     mut focus: ResMut<InputFocus>,
     mut was_open: Local<bool>,
@@ -98,6 +95,14 @@ pub(super) fn sync(
         focus.set(field, FocusCause::Navigated);
     }
     *was_open = console.open;
+}
+
+pub(super) fn sync_output(
+    console: Res<Console>,
+    mut output: Query<&mut Text, With<ConsoleOutput>>,
+    areas: Query<&Children, With<ConsoleScrollArea>>,
+    mut scroll: Query<&mut ScrollPosition, With<ScrollArea>>,
+) {
     if console.is_changed() {
         let mut changed = false;
         for mut text in &mut output {
@@ -220,7 +225,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<Console>()
             .init_resource::<InputFocus>()
-            .add_systems(Update, sync);
+            .add_systems(Update, sync_output);
         let area = app.world_mut().spawn(ConsoleScrollArea).id();
         let viewport = app
             .world_mut()

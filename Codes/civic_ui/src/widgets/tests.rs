@@ -1,28 +1,26 @@
-use bevy::{prelude::*, ui::Checked as RadioChecked, ui_widgets::SliderValue};
-
-use crate::{Checked, TableData, UiAssets};
-
 use super::{
     radio_option::{RadioDot, sync_radio_options},
     slider::{SliderFill, SliderKnob, sync_sliders},
     switch::{SwitchColor, SwitchTrack, sync_switches},
     table::sync_tables,
 };
+use crate::{
+    Checked, TableData, UiAssets, navigation_group, navigation_item, pagination_item,
+    pagination_step, radio_option, slider, switch, table, tabs_group,
+};
+use bevy::{prelude::*, ui::Checked as RadioChecked, ui_widgets::SliderValue};
 
 #[test]
 fn separated_controls_keep_their_visual_state_in_sync() {
     let mut app = App::new();
     app.add_systems(Update, (sync_switches, sync_radio_options, sync_sliders));
     let assets = UiAssets::default();
-    let toggle = app
-        .world_mut()
-        .spawn(crate::switch(&assets, "Switch", true))
-        .id();
+    let toggle = app.world_mut().spawn(switch(&assets, "Switch", true)).id();
     let radio = app
         .world_mut()
-        .spawn(crate::radio_option(&assets, "Option", true))
+        .spawn(radio_option(&assets, "Option", true))
         .id();
-    let slider = app.world_mut().spawn(crate::slider(&assets, 0.75)).id();
+    let slider = app.world_mut().spawn(slider(&assets, 0.75)).id();
     app.update();
     app.update();
 
@@ -96,10 +94,7 @@ fn table_rebuilds_after_its_data_changes() {
         .add_systems(Update, sync_tables);
     let table = app
         .world_mut()
-        .spawn(crate::table(
-            vec!["Name".into()],
-            vec![vec!["First".into()]],
-        ))
+        .spawn(table(vec!["Name".into()], vec![vec!["First".into()]]))
         .id();
     app.update();
     assert_eq!(table_text(&app, table), vec!["Name", "First"]);
@@ -134,42 +129,27 @@ fn navigation_groups_remain_independent_and_clamp_pagination() {
     let mut app = App::new();
     app.add_systems(Update, sync_navigation);
     let assets = UiAssets::default();
-    let pages = app.world_mut().spawn(crate::navigation_group(0)).id();
+    let pages = app.world_mut().spawn(navigation_group(0)).id();
     let first = app
         .world_mut()
-        .spawn((
-            crate::pagination_item(&assets, "1", 0, true),
-            ChildOf(pages),
-        ))
+        .spawn((pagination_item(&assets, "1", 0, true), ChildOf(pages)))
         .id();
     let second = app
         .world_mut()
-        .spawn((
-            crate::pagination_item(&assets, "2", 1, false),
-            ChildOf(pages),
-        ))
+        .spawn((pagination_item(&assets, "2", 1, false), ChildOf(pages)))
         .id();
     let previous = app
         .world_mut()
-        .spawn((
-            crate::pagination_step(&assets, "PREV", -1, 2),
-            ChildOf(pages),
-        ))
+        .spawn((pagination_step(&assets, "PREV", -1, 2), ChildOf(pages)))
         .id();
     let next = app
         .world_mut()
-        .spawn((
-            crate::pagination_step(&assets, "NEXT", 1, 2),
-            ChildOf(pages),
-        ))
+        .spawn((pagination_step(&assets, "NEXT", 1, 2), ChildOf(pages)))
         .id();
-    let tabs = app.world_mut().spawn(crate::tabs_group(&assets, 0)).id();
+    let tabs = app.world_mut().spawn(tabs_group(&assets, 0)).id();
     let tab = app
         .world_mut()
-        .spawn((
-            crate::navigation_item(&assets, "Second", 1, false),
-            ChildOf(tabs),
-        ))
+        .spawn((navigation_item(&assets, "Second", 1, false), ChildOf(tabs)))
         .id();
     app.update();
 

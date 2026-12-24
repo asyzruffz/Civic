@@ -1,6 +1,5 @@
 use super::{AnimationRequest, BoundRig, Playing};
-use bevy::ecs::query::QueryData;
-use bevy::prelude::*;
+use bevy::{ecs::query::QueryData, prelude::*};
 
 #[derive(QueryData)]
 #[query_data(mutable)]

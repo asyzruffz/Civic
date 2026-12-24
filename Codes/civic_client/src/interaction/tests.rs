@@ -1,11 +1,11 @@
+use super::*;
 use crate::{
     flow::Screen,
     input::{GameplayInputBlocked, InputBlocker, KeyBindings},
 };
-use bevy::prelude::*;
+use bevy::{input_focus::InputFocus, prelude::*, ui_widgets::observe, window::PrimaryWindow};
+use civic_game::{Career, Profession};
 use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
-
-use super::*;
 
 #[test]
 fn panel_lifetime_controls_input_block() {
@@ -66,8 +66,8 @@ fn spawn_test_dialogue(app: &mut App) -> (Entity, Entity) {
                 index: 0,
             },
             ChildOf(panel),
-            bevy::ui_widgets::observe(advance_dialogue),
-            bevy::ui_widgets::observe(skip_dialogue),
+            observe(advance_dialogue),
+            observe(skip_dialogue),
         ))
         .id();
     (panel, dialogue)
@@ -111,14 +111,14 @@ fn space_advances_dialogue_and_respects_other_overlays() {
     app.init_resource::<KeyBindings>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<GameplayInputBlocked>()
-        .init_resource::<bevy::input_focus::InputFocus>()
+        .init_resource::<InputFocus>()
         .add_systems(Update, keyboard_continue);
     app.world_mut().spawn((
         Window {
             focused: true,
             ..default()
         },
-        bevy::window::PrimaryWindow,
+        PrimaryWindow,
     ));
     let (_, dialogue) = spawn_test_dialogue(&mut app);
     app.world_mut()
@@ -164,8 +164,8 @@ fn quest_offers_open_only_after_finishing_the_conversation() {
         let (panel, dialogue) = spawn_test_dialogue(&mut app);
         app.world_mut().entity_mut(panel).insert(OpenVisit {
             key: "quest.mara".into(),
-            offers: vec![civic_game::Profession::Student],
-            career: default(),
+            offers: vec![Profession(0)],
+            career: Box::new(Career::new(Profession(0))),
         });
         for _ in 0..2 {
             app.world_mut()

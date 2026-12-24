@@ -1,5 +1,7 @@
 //! The application's opening scene and its local menu state.
 
+use super::*;
+use crate::{flow::Screen, settings};
 use bevy::{
     app::AppExit,
     input_focus::tab_navigation::TabIndex,
@@ -7,11 +9,6 @@ use bevy::{
     ui_widgets::{Activate, observe},
 };
 use civic_ui::{self as ui, ButtonStyle, UiAssets};
-
-use crate::flow::Screen;
-use crate::settings;
-
-use super::*;
 
 pub(super) fn spawn_main_menu(panel: &mut ChildSpawnerCommands, assets: &UiAssets) {
     panel.spawn((

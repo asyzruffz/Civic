@@ -1,12 +1,16 @@
 //! Canonical shared scene catalog fingerprint for session content agreement.
 use super::{
     GenerationResult, SceneCatalog, SceneGenerator, SceneRecipe, SceneSchema, VisualKey,
-    serialization::FileEntity,
+    compile_scene_generators, serialization::FileEntity,
 };
-use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
-use std::collections::{BTreeMap, HashMap};
-
 use crate::{GameData, data::DataError};
+use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
+use blake3::Hasher;
+use ron::to_string as serialize_ron;
+use std::{
+    collections::{BTreeMap, HashMap},
+    iter, mem,
+};
 
 #[derive(Resource, Default, Debug)]
 pub enum SceneContent {
@@ -36,6 +40,11 @@ pub(super) struct CatalogHandles {
 }
 
 pub(super) fn fingerprint(world: &mut World) {
+    if !world.is_resource_changed::<SceneCatalog>()
+        && !matches!(world.resource::<SceneContent>(), SceneContent::Loading)
+    {
+        return;
+    }
     let paths: BTreeMap<_, _> = world
         .resource::<SceneCatalog>()
         .paths
@@ -51,7 +60,7 @@ pub(super) fn fingerprint(world: &mut World) {
     if !matches!(world.resource::<SceneContent>(), SceneContent::Loading) {
         return;
     }
-    let mut handles = std::mem::take(&mut world.resource_mut::<CatalogHandles>().handles);
+    let mut handles = mem::take(&mut world.resource_mut::<CatalogHandles>().handles);
     let result = (|| -> Result<Option<CompiledContent>, String> {
         if let Some(error) = world.get_resource::<DataError>() {
             return Err(error.0.clone());
@@ -80,18 +89,18 @@ pub(super) fn fingerprint(world: &mut World) {
             docs.insert(key.clone(), doc);
         }
         let documents = docs.iter().map(|(key, doc)| (key.clone(), doc)).collect();
-        let compiled = super::compile_scene_generators(&documents)?;
-        let mut hasher = blake3::Hasher::new();
+        let compiled = compile_scene_generators(&documents)?;
+        let mut hasher = Hasher::new();
         hasher.update(b"civic-shared-scene-catalog-v1\0");
         if let Some(data) = world.get_resource::<GameData>() {
-            hasher.update(ron::to_string(data).map_err(|e| e.to_string())?.as_bytes());
+            hasher.update(serialize_ron(data).map_err(|e| e.to_string())?.as_bytes());
         }
         for (key, mut doc) in docs {
             if let Some(mut generator) = doc.world.get_mut::<SceneGenerator>(doc.metadata) {
                 generator.candidates.sort_by(|a, b| a.key.cmp(&b.key));
                 generator.pitches.sort_by(|a, b| a.id.cmp(&b.id));
             }
-            for entity in std::iter::once(doc.metadata).chain(doc.entities.iter().copied()) {
+            for entity in iter::once(doc.metadata).chain(doc.entities.iter().copied()) {
                 doc.world
                     .entity_mut(entity)
                     .remove::<(VisualKey, FileEntity)>();
@@ -121,7 +130,10 @@ pub(super) fn fingerprint(world: &mut World) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{CivicScenePlugin, generate_scenes};
+    use crate::{
+        AreaObstacle, AssetRoot, CivicScenePlugin, SceneError, SceneInstance, SceneRequest,
+        generate_scenes,
+    };
     use bevy::asset::{
         AssetPlugin,
         io::{
@@ -129,13 +141,20 @@ mod tests {
             memory::{Dir, MemoryAssetReader},
         },
     };
-    use std::time::{Duration, Instant};
+    use std::{
+        thread,
+        time::{Duration, Instant},
+    };
 
     fn digest(source: &str) -> [u8; 32] {
         let files = Dir::default();
         files.insert_asset_text("stall.scn.ron".as_ref(), source);
         let root = files.clone();
         let mut app = App::new();
+        app.insert_resource(AssetRoot::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../fixtures"
+        )));
         app.register_asset_source(
             AssetSourceId::Default,
             AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: root.clone() })),
@@ -156,13 +175,13 @@ mod tests {
                 SceneContent::Loading => {}
             }
             assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(1));
+            thread::sleep(Duration::from_millis(1));
         }
     }
 
     #[test]
     fn digest_ignores_file_keys_and_visual_paths_but_tracks_gameplay() {
-        let scene = include_str!("../../../../Assets/Scenes/Props/stall.scn.ron");
+        let scene = include_str!("../../../fixtures/Scenes/Props/stall.scn.ron");
         let baseline = digest(scene);
         let visual = scene
             .replace("4294967293", "4294967100")
@@ -222,10 +241,14 @@ mod tests {
         files.insert_asset_text("c.scn.ron".as_ref(), &varied);
         files.insert_asset_text(
             "stall.scn.ron".as_ref(),
-            include_str!("../../../../Assets/Scenes/Props/stall.scn.ron"),
+            include_str!("../../../fixtures/Scenes/Props/stall.scn.ron"),
         );
         let root = files.clone();
         let mut app = App::new();
+        app.insert_resource(AssetRoot::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../fixtures"
+        )));
         app.register_asset_source(
             AssetSourceId::Default,
             AssetSourceBuilder::new(move || Box::new(MemoryAssetReader { root: root.clone() })),
@@ -244,55 +267,46 @@ mod tests {
         app.cleanup();
         let ticket = app
             .world_mut()
-            .spawn(crate::SceneRequest::new("gen.a", Default::default()))
+            .spawn(SceneRequest::new("gen.a", Default::default()))
             .id();
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
             app.update();
-            if let Some(error) = app.world().get::<crate::SceneError>(ticket) {
+            if let Some(error) = app.world().get::<SceneError>(ticket) {
                 panic!("{error}");
             }
-            if app.world().get::<crate::SceneInstance>(ticket).is_some() {
+            if app.world().get::<SceneInstance>(ticket).is_some() {
                 break;
             }
             assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(1));
+            thread::sleep(Duration::from_millis(1));
         }
         let counter =
-            crate::SceneInstance::find(app.world(), ticket, "generated-a/generated-b/counter")
-                .unwrap();
-        assert!(app.world().get::<crate::AreaObstacle>(counter).is_some());
-        assert_eq!(
-            crate::SceneInstance::generated(app.world(), ticket).len(),
-            2
-        );
+            SceneInstance::find(app.world(), ticket, "generated-a/generated-b/counter").unwrap();
+        assert!(app.world().get::<AreaObstacle>(counter).is_some());
+        assert_eq!(SceneInstance::generated(app.world(), ticket).len(), 2);
         let client = app
             .world_mut()
-            .spawn(crate::SceneRequest::for_client("gen.a", Default::default()))
+            .spawn(SceneRequest::for_client("gen.a", Default::default()))
             .id();
         loop {
             app.update();
-            if let Some(error) = app.world().get::<crate::SceneError>(client) {
+            if let Some(error) = app.world().get::<SceneError>(client) {
                 panic!("{error}");
             }
-            if app.world().get::<crate::SceneInstance>(client).is_some() {
+            if app.world().get::<SceneInstance>(client).is_some() {
                 break;
             }
             assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(1));
+            thread::sleep(Duration::from_millis(1));
         }
         assert_eq!(
-            crate::SceneInstance::generated(app.world(), ticket),
-            crate::SceneInstance::generated(app.world(), client)
+            SceneInstance::generated(app.world(), ticket),
+            SceneInstance::generated(app.world(), client)
         );
         let client_counter =
-            crate::SceneInstance::find(app.world(), client, "generated-a/generated-b/counter")
-                .unwrap();
-        assert!(
-            app.world()
-                .get::<crate::AreaObstacle>(client_counter)
-                .is_none()
-        );
+            SceneInstance::find(app.world(), client, "generated-a/generated-b/counter").unwrap();
+        assert!(app.world().get::<AreaObstacle>(client_counter).is_none());
         let saved = app
             .world()
             .resource::<SceneSchema>()
@@ -308,23 +322,20 @@ mod tests {
         let expected = generate_scenes(&recipe).unwrap().placements[0].key.clone();
         let seeded = app
             .world_mut()
-            .spawn(crate::SceneRequest::new("gen.a", Default::default()).with_seed(123))
+            .spawn(SceneRequest::new("gen.a", Default::default()).with_seed(123))
             .id();
         loop {
             app.update();
-            if let Some(error) = app.world().get::<crate::SceneError>(seeded) {
+            if let Some(error) = app.world().get::<SceneError>(seeded) {
                 panic!("{error}");
             }
-            if app.world().get::<crate::SceneInstance>(seeded).is_some() {
+            if app.world().get::<SceneInstance>(seeded).is_some() {
                 break;
             }
             assert!(Instant::now() < deadline);
-            std::thread::sleep(Duration::from_millis(1));
+            thread::sleep(Duration::from_millis(1));
         }
-        assert_eq!(
-            crate::SceneInstance::generated(app.world(), seeded)[0].1,
-            expected
-        );
+        assert_eq!(SceneInstance::generated(app.world(), seeded)[0].1, expected);
         let mut recipe = app.world().resource::<SceneGenerated>().1["gen.c"].clone();
         let outcomes: Vec<_> = (0..32)
             .map(|seed| {
@@ -342,21 +353,21 @@ mod tests {
         for (seed, choice) in [&outcomes[0], other] {
             let instance = app
                 .world_mut()
-                .spawn(crate::SceneRequest::new("gen.c", Default::default()).with_seed(*seed))
+                .spawn(SceneRequest::new("gen.c", Default::default()).with_seed(*seed))
                 .id();
             loop {
                 app.update();
-                if let Some(error) = app.world().get::<crate::SceneError>(instance) {
+                if let Some(error) = app.world().get::<SceneError>(instance) {
                     panic!("{error}");
                 }
-                if app.world().get::<crate::SceneInstance>(instance).is_some() {
+                if app.world().get::<SceneInstance>(instance).is_some() {
                     break;
                 }
                 assert!(Instant::now() < deadline);
-                std::thread::sleep(Duration::from_millis(1));
+                thread::sleep(Duration::from_millis(1));
             }
             assert_eq!(
-                &crate::SceneInstance::generated(app.world(), instance)[0].1,
+                &SceneInstance::generated(app.world(), instance)[0].1,
                 choice
             );
         }

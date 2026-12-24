@@ -7,12 +7,7 @@ pub struct MarkerLabel;
 const MARKER_WIDTH: f32 = 184.;
 const MARKER_HEIGHT: f32 = 40.;
 
-pub fn world_marker(
-    assets: &UiAssets,
-    server: &AssetServer,
-    symbol: Icon,
-    highlighted: bool,
-) -> impl Bundle {
+pub fn world_marker(assets: &UiAssets, symbol: Icon, highlighted: bool) -> impl Bundle {
     (
         Button,
         Node {
@@ -29,7 +24,7 @@ pub fn world_marker(
         BackgroundColor(if highlighted { ui::TEAL } else { ui::PAPER }),
         ui::raised_shadow(3., 7.),
         children![
-            symbol.image(server, 20.),
+            symbol.image(assets, 20.),
             (
                 MarkerLabel,
                 ui::text(
@@ -77,7 +72,7 @@ impl CareerUi<'_> {
         commands
             .spawn((root, TabGroup::default(), self.hud()))
             .with_children(|r| {
-                r.spawn(hud.icon.image(self.server, 32.));
+                r.spawn(hud.icon.image(self.assets, 32.));
                 r.spawn(Node {
                     width: px(228),
                     ..column(4.)

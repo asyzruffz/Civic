@@ -2,7 +2,7 @@
 use bevy::prelude::*;
 use civic_game::{
     Career, CareerAction, Character, GameData, Interactable, Interaction, Move, Position,
-    Profession, nearest_interaction, now_seconds,
+    nearest_interaction, now_seconds,
 };
 use civic_protocol::SessionResult;
 
@@ -26,7 +26,12 @@ pub(crate) fn execute(
         return SessionResult::Rejected("Character unavailable.".into());
     };
     let required = match action {
-        CareerAction::Begin(role, _) => Some(role.profile(&data).contact.as_str()),
+        CareerAction::Begin(role, _) => {
+            let Some(profile) = data.profile(role) else {
+                return SessionResult::Rejected("Unknown profession.".into());
+            };
+            Some(profile.contact.as_str())
+        }
         CareerAction::Work(choice) => career.job.as_ref().map(|job| {
             if choice == Move::Close {
                 job.role.profile(&data).contact.as_str()
@@ -41,7 +46,7 @@ pub(crate) fn execute(
     {
         return SessionResult::Rejected(format!("Go to {} first.", data.name(key).unwrap_or(key)));
     }
-    match career.apply(&data, action, now_seconds(), fastrand::u8(0..6)) {
+    match career.apply(&data, action, now_seconds(), fastrand::u8(..)) {
         Ok(()) => SessionResult::Career(Box::new(career.clone())),
         Err(reason) => SessionResult::Rejected(reason.reason().into()),
     }
@@ -84,11 +89,12 @@ fn visit(data: &GameData, career: &Career, key: &str) -> SessionResult {
             };
         }
     } else if let Some(npc) = contact {
-        offers.extend(Profession::ALL.iter().copied().filter(|&role| {
-            role.profile(data).contact == key && career.eligible(data, role).is_ok()
-        }));
-        offers.sort_by_key(|&role| career.delivered(role) > 0);
-        let message = if career.delivered(Profession::Student) == 0 {
+        offers.extend(
+            career
+                .offers(data)
+                .filter(|role| role.profile(data).contact == key),
+        );
+        let message = if career.delivered(data.rules.starter) == 0 {
             &npc.greeting
         } else {
             &npc.returning
