@@ -1,7 +1,7 @@
 use super::*;
 use crate::animation::AnimationRequest;
 use bevy::animation::graph::AnimationNodeIndex;
-use civic_game::{MoveIntent, Position, RaisedLanding, RunIntent, Terrain, Velocity};
+use civic_game::{Facing, MoveIntent, Position, RaisedLanding, RunIntent, Terrain, Velocity};
 
 #[test]
 fn animation_uses_resolved_velocity_rather_than_held_movement_intent() {
@@ -67,6 +67,7 @@ fn character_presentation_tracks_ramp_and_landing_height() {
         .world_mut()
         .spawn((
             Position(Vec3::new(0.0, 0.45, -4.5)),
+            Facing::default(),
             Velocity::default(),
             Transform::default(),
             CharacterView,
@@ -77,6 +78,40 @@ fn character_presentation_tracks_ramp_and_landing_height() {
     app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::new(0., 0.9, -7.0);
     app.update();
     assert!((app.world().get::<Transform>(player).unwrap().translation.y - 0.92).abs() < 0.0001);
+}
+
+#[test]
+fn presentation_uses_authoritative_facing_not_local_input() {
+    let mut app = App::new();
+    app.add_systems(Update, synchronize);
+    let position = Vec3::new(2.0, 0.0, 3.0);
+    let player = app
+        .world_mut()
+        .spawn((
+            Position(position),
+            Velocity::default(),
+            MoveIntent(Vec3::NEG_Z),
+            Facing(Vec3::X),
+            Transform::default(),
+            CharacterView,
+        ))
+        .id();
+    app.update();
+    let transform = app.world().get::<Transform>(player).unwrap();
+    assert!((transform.rotation * Vec3::Z - Vec3::X).length() < 0.001);
+    assert_eq!(transform.translation, position + Vec3::Y * 0.02);
+
+    app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec3::ZERO;
+    app.update();
+    let facing = app.world().get::<Transform>(player).unwrap().rotation * Vec3::Z;
+    assert!((facing - Vec3::X).length() < 0.001);
+
+    // The presentation follows the replicated direction even if local input disagrees.
+    app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec3::X;
+    app.world_mut().get_mut::<Facing>(player).unwrap().0 = Vec3::NEG_Z;
+    app.update();
+    let facing = app.world().get::<Transform>(player).unwrap().rotation * Vec3::Z;
+    assert!((facing - Vec3::NEG_Z).length() < 0.001);
 }
 
 #[test]

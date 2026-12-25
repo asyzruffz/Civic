@@ -1,6 +1,7 @@
 use super::*;
 use crate::{
-    AreaObstacle, AreaObstacles, Character, CharacterCollision, Position, Terrain, WorldLanding,
+    AreaObstacle, AreaObstacles, Character, CharacterCollision, Facing, Position, Terrain,
+    WorldLanding,
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
 
@@ -70,5 +71,23 @@ pub(super) fn move_characters(
         }
         position.0 = feet;
         velocity.0 = (feet - previous) / dt;
+    }
+}
+
+/// Face the resolved travel direction, or the requested direction when blocked.
+pub(super) fn resolve_facing(
+    mut characters: Query<(&MoveIntent, &Velocity, &mut Facing), With<Character>>,
+) {
+    for (intent, velocity, mut facing) in &mut characters {
+        let movement = velocity.0.xz();
+        let direction = if movement.length_squared() > 0.001 {
+            movement
+        } else {
+            intent.0.xz()
+        };
+        if direction.length_squared() > 0.001 {
+            let direction = direction.normalize();
+            facing.0 = Vec3::new(direction.x, 0.0, direction.y);
+        }
     }
 }

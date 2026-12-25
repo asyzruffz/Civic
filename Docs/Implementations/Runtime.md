@@ -132,12 +132,12 @@ For **An encore at Alder**, deliver the Musician's **Audience Notice**. The seco
 
 ## Simulation and presentation
 
-The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v11 carries movement samples, character state, scene snapshots, interactions and career requests. The server owns character position, progression, rewards and the session clock.
+The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v13 carries movement samples, character state, scene snapshots, interactions and career requests. The server owns character position and facing, progression, rewards and the session clock.
 
 1. **Startup.** The client passes a session key and the selected project to the local server and connects over Lightyear loopback. The server expands the starting scene, checks its interactions and selects a clear spawn. The client checks the shared content fingerprint, generated choices and initial scene snapshot before entering play.
 2. **Input.** In `PreUpdate`, `ControlSystems` orders device sampling, camera rotation and conversion to camera-relative movement. The server validates direction samples, retains them for fixed updates and expires stale input.
 3. **Movement.** At 64 Hz, `MovementPlugin` sweeps an upright 1.81-unit character box through its 3D displacement and slides on contact. `Position` is at the feet. Gravity, terrain, ramps and solid surfaces determine elevation. The same clearance test works with rotated and scaled solids at spawn. Interaction range uses 3D distance.
-4. **Presentation.** The server publishes position and resolved velocity. The client faces the character along its travel direction. Ordered `Update` systems select locomotion, bind the rig and apply playback. Camera and character transforms update before transform propagation.
+4. **Presentation.** The server resolves facing along the travel direction, or toward movement input when blocked, and publishes it with position and velocity. The client displays the published facing. Ordered `Update` systems select locomotion, bind the rig and apply playback. Camera and character transforms update before transform propagation.
 5. **Exit.** Returning to the title releases the scene hierarchy, clears terrain, obstacles and focus, and closes the server. The client retains shared UI, character and animation handles across sessions.
 
 `OrbitCamera` follows a selected `Position`. Only the controlled camera receives local orbit input. `AnimationRig` binds the configured skeleton to its graph. At rest the character uses idle. During movement the client divides resolved speed by the selected clip's reference speed, so hitting a wall also changes the animation. See [console tuning](Debug-console.md#movement-and-animation) for the defaults and a calibration example.

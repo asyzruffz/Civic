@@ -44,6 +44,7 @@ struct Observed {
     states: usize,
     climbed_ramp: bool,
     last_position: Option<[f32; 3]>,
+    last_state: Option<CharacterState>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -177,6 +178,7 @@ fn receive_state(
         for state in receiver.receive() {
             observed.states += 1;
             observed.last_position = Some(state.position);
+            observed.last_state = Some(state);
             observed.climbed_ramp |= state.position[1] > 0.2
                 && state.position[2] < -3.0
                 && state.velocity[1] > 0.0
@@ -317,8 +319,10 @@ fn independently_built_server_exchanges_gameplay_messages() {
         EquipSkill,
     ]
     .into();
-    let deadline = Instant::now() + Duration::from_secs(45);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let mut sequence = 0;
+    let mut facing_probe = 0;
+    let mut stopped_at = None;
     while Instant::now() < deadline {
         assert!(
             server.0.try_wait().unwrap().is_none(),
@@ -326,9 +330,37 @@ fn independently_built_server_exchanges_gameplay_messages() {
         );
         client.update();
         if client.world().get::<Connected>(link).is_some() {
-            let observed = client.world().resource::<Observed>();
-            if observed.states > 0 && !observed.career_ready {
-                practice_music(client.world_mut(), link);
+            let (last_state, career_ready) = {
+                let observed = client.world().resource::<Observed>();
+                (observed.last_state, observed.career_ready)
+            };
+            if let Some(state) = last_state {
+                if facing_probe == 0 {
+                    client.world_mut().resource_mut::<Observed>().direction = [1.0, 0.0, 0.0];
+                    if state.position[0] > 5.0 && state.velocity[0].abs() < 0.01 {
+                        assert!(state.facing[0] > 0.99, "blocked facing: {:?}", state.facing);
+                        facing_probe = 1;
+                        stopped_at = Some(Instant::now());
+                    }
+                } else if facing_probe == 1 {
+                    client.world_mut().resource_mut::<Observed>().direction = [0.0; 3];
+                    if stopped_at.unwrap().elapsed() >= Duration::from_millis(300) {
+                        assert!(state.velocity[0].abs() < 0.01);
+                        assert!(
+                            state.facing[0] > 0.99,
+                            "released facing: {:?}",
+                            state.facing
+                        );
+                        facing_probe = 2;
+                    }
+                } else if facing_probe == 2 {
+                    client.world_mut().resource_mut::<Observed>().direction = [-1.0, 0.0, 0.0];
+                    if state.position[0] < 0.4 {
+                        facing_probe = 3;
+                    }
+                } else if !career_ready {
+                    practice_music(client.world_mut(), link);
+                }
             }
             let observed = client.world().resource::<Observed>();
             let direction = observed.direction;
@@ -344,7 +376,7 @@ fn independently_built_server_exchanges_gameplay_messages() {
                 });
             }
             let observed = client.world().resource::<Observed>();
-            if observed.climbed_ramp && observed.career_ready {
+            if facing_probe == 3 && observed.climbed_ramp && observed.career_ready {
                 return;
             }
         }

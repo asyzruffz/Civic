@@ -14,7 +14,7 @@ mod world;
 
 pub use assets::{AssetManifest, AssetRoot, valid_asset_path};
 pub use career::{Career, CareerAction, CareerError, Profession, Profile, Rank, Report};
-pub use character::{Character, Position};
+pub use character::{Character, Facing, Position};
 pub use data::{
     CareerBalance, CareerRules, Contact, GameData, GameDataPlugin, QualityBonus, QuestAnchor, Site,
 };

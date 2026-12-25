@@ -3,15 +3,15 @@
 use super::*;
 use crate::animation::AnimationRequest;
 use bevy::prelude::*;
-use civic_game::{Position, RunIntent, Velocity};
+use civic_game::{Facing, Position, RunIntent, Velocity};
 
 pub(super) fn synchronize(
-    mut characters: Query<(&Position, &Velocity, &mut Transform), With<CharacterView>>,
+    mut characters: Query<(&Position, &Facing, &mut Transform), With<CharacterView>>,
 ) {
-    for (position, velocity, mut transform) in &mut characters {
+    for (position, facing, mut transform) in &mut characters {
         transform.translation = position.0 + Vec3::Y * 0.02;
-        if velocity.0.xz().length_squared() > 0.001 {
-            transform.rotation = Quat::from_rotation_y(velocity.0.x.atan2(velocity.0.z));
+        if facing.0.xz().length_squared() > 0.001 {
+            transform.rotation = Quat::from_rotation_y(facing.0.x.atan2(facing.0.z));
         }
     }
 }

@@ -24,6 +24,11 @@ impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(SimulationPlugin)
             .init_resource::<MovementSettings>()
-            .add_systems(FixedUpdate, move_characters.in_set(MovementResolution));
+            .add_systems(
+                FixedUpdate,
+                (move_characters, resolve_facing)
+                    .chain()
+                    .in_set(MovementResolution),
+            );
     }
 }

@@ -17,5 +17,6 @@ pub struct CharacterState {
     pub entity: NetworkEntityId,
     pub position: [f32; 3],
     pub velocity: [f32; 3],
+    pub facing: [f32; 3],
     pub running: bool,
 }

@@ -1,5 +1,5 @@
 use super::*;
-use crate::{AreaObstacle, Character, Position, RaisedLanding, WorldLanding};
+use crate::{AreaObstacle, Character, Facing, Position, RaisedLanding, WorldLanding};
 use bevy::prelude::*;
 use std::{f32::consts::FRAC_PI_4, time::Duration};
 
@@ -95,6 +95,53 @@ fn running_uses_tuned_speed_and_stops_at_boundary() {
     app.world_mut().get_mut::<Position>(player).unwrap().0.x = 9.15;
     app.world_mut().run_schedule(FixedUpdate);
     assert_eq!(app.world().get::<Velocity>(player).unwrap().0, Vec3::ZERO);
+}
+
+#[test]
+fn authoritative_facing_tracks_blocked_input_and_resolved_sliding() {
+    let mut app = App::new();
+    app.insert_resource(Time::<Fixed>::from_seconds(0.1))
+        .add_plugins(MovementPlugin);
+    app.world_mut().spawn(AreaObstacle::axis_aligned(
+        Vec3::new(1.4, 1.0, 0.0),
+        Vec3::new(0.2, 1.0, 10.0),
+    ));
+    let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
+    app.world_mut()
+        .resource_mut::<Time<Fixed>>()
+        .advance_by(Duration::from_millis(100));
+    for _ in 0..5 {
+        app.world_mut().run_schedule(FixedUpdate);
+    }
+    assert!(app.world().get::<Velocity>(player).unwrap().0.length() < 0.001);
+    assert!(
+        app.world()
+            .get::<Facing>(player)
+            .unwrap()
+            .0
+            .abs_diff_eq(Vec3::X, 0.001)
+    );
+
+    app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec3::ZERO;
+    app.world_mut().run_schedule(FixedUpdate);
+    assert!(
+        app.world()
+            .get::<Facing>(player)
+            .unwrap()
+            .0
+            .abs_diff_eq(Vec3::X, 0.001)
+    );
+
+    app.world_mut().get_mut::<MoveIntent>(player).unwrap().0 = Vec3::new(1.0, 0.0, 1.0);
+    app.world_mut().run_schedule(FixedUpdate);
+    assert!(app.world().get::<Velocity>(player).unwrap().0.z > 0.0);
+    assert!(
+        app.world()
+            .get::<Facing>(player)
+            .unwrap()
+            .0
+            .abs_diff_eq(Vec3::Z, 0.001)
+    );
 }
 
 #[test]

@@ -3,7 +3,7 @@
 use super::state::Session;
 use crate::character::LocallyControlled;
 use bevy::prelude::*;
-use civic_game::{MoveIntent, Position, RunIntent, Velocity};
+use civic_game::{Facing, MoveIntent, Position, RunIntent, Velocity};
 use civic_protocol::{CharacterState, MovementChannel, MovementInput};
 use lightyear::prelude::{Connected, MessageReceiver, MessageSender};
 
@@ -23,14 +23,18 @@ pub(super) fn receive_state(
 
 pub(super) fn apply_state(
     session: Res<Session>,
-    mut player: Query<(&mut Position, &mut Velocity, &mut RunIntent), With<LocallyControlled>>,
+    mut player: Query<
+        (&mut Position, &mut Velocity, &mut Facing, &mut RunIntent),
+        With<LocallyControlled>,
+    >,
 ) {
     let Some(state) = session.latest else { return };
-    let Ok((mut position, mut velocity, mut run)) = player.single_mut() else {
+    let Ok((mut position, mut velocity, mut facing, mut run)) = player.single_mut() else {
         return;
     };
     position.0 = Vec3::from_array(state.position);
     velocity.0 = Vec3::from_array(state.velocity);
+    facing.0 = Vec3::from_array(state.facing);
     run.0 = state.running;
 }
 

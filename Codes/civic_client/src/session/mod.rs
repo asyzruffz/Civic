@@ -3,6 +3,8 @@ mod requests;
 mod scenes;
 mod state;
 mod state_sync;
+#[cfg(test)]
+mod tests;
 
 pub(crate) use state::Session;
 
