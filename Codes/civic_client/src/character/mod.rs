@@ -2,6 +2,7 @@ mod control;
 mod controlled;
 mod locomotion;
 mod presentation;
+mod skin;
 mod spawn;
 #[cfg(test)]
 mod tests;
@@ -11,6 +12,7 @@ use crate::animation::AnimationControlSystems;
 use bevy::transform::TransformSystems;
 pub use civic_protocol::AnimationSpeedSettings;
 pub use controlled::LocallyControlled;
+pub(crate) use skin::{CharacterSkin, apply_skins};
 pub use spawn::spawn_character;
 pub use view::CharacterView;
 

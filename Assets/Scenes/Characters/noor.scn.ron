@@ -10,7 +10,7 @@
           scale: (1.0, 1.0, 1.0),
         ),
         "civic::scene::InteractionPoint": (range: 2.3, dialogue: "quest.noor"),
-        "civic::scene::VisualKey": ("characters.resident"),
+        "civic::scene::VisualKey": ("characters.resident.noor"),
       },
     ),
     4294967295: (

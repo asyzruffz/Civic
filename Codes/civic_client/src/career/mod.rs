@@ -10,6 +10,7 @@ mod quests;
 #[cfg(test)]
 mod tests;
 mod view;
+mod wardrobe;
 mod workspace;
 
 use crate::{console::ConsoleToggle, flow::Screen, input::ControlSystems};
@@ -43,6 +44,7 @@ impl Plugin for CareerPlugin {
                 Update,
                 (
                     receive,
+                    wardrobe::dress_player,
                     layout::render,
                     hud::spawn_markers,
                     hud::track,

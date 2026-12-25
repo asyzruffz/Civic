@@ -4,4 +4,6 @@ The 3D assets originate from [Kenney](https://kenney.nl). They are dedicated to 
 
 The [import script](import-protagonist.py) assigns the adventurer skin, renames the model and mesh, removes an unsupported secondary color attribute, and removes duplicate reference meshes/materials/skins from the animation files. Animation channels and skeleton paths are preserved. The original source files remain unchanged in the external collection.
 
+The [Civic skin generator](skins/render.mjs) draws the player wardrobe, profession NPCs and residents for the Animated Characters Protagonists `character-medium` UV layout. The [roster](skins/roster.mjs) supplies the face and outfit combinations. The bundled adventurer texture and the shared rig come from Kenney.
+
 The market area uses models from City Kit - Commercial, City Kit - Industrial, City Kit - Suburban, City Kit - Roads, Car Kit, Furniture Kit, and Nature Kit. The [market import script](import-market.py) selects and renames models, copies their required textures, and updates texture paths.

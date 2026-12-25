@@ -6,6 +6,7 @@ use crate::{
     animation::{AnimationRequest, AnimationRig},
     assets::ClientAssets,
     camera::CameraOccluder,
+    character::CharacterSkin,
     scene::prefabs::landing as spawn_landing,
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
@@ -95,10 +96,12 @@ pub(super) fn build_visuals(
                             assets.spawn_model(parts, model, solid.y);
                         });
                 }
-                VisualDefinition::Character { preview } => {
-                    assets.spawn_character(parent, preview.as_ref())
+                VisualDefinition::Character { preview, skin } => {
+                    assets.spawn_character(parent, preview.as_ref(), skin.as_deref())
                 }
-                VisualDefinition::Model { model } => assets.spawn_model(parent, model, solid.y),
+                VisualDefinition::Model { model } => {
+                    assets.spawn_model(parent, model, solid.y);
+                }
             });
     }
 }
@@ -109,43 +112,57 @@ impl VisualAssets<'_> {
         parent: &mut ChildSpawnerCommands,
         model: &ModelDefinition,
         half_height: f32,
-    ) {
+    ) -> Entity {
         let mut offset = Vec3::from_array(model.offset);
         if model.ground {
             offset.y -= half_height;
         }
         let asset =
             GltfAssetLabel::Scene(model.scene).from_asset(self.root.asset_path(&model.path));
-        parent.spawn((
-            WorldAssetRoot(self.server.load(asset)),
-            Transform::from_translation(offset).with_scale(Vec3::splat(model.scale)),
-        ));
+        parent
+            .spawn((
+                WorldAssetRoot(self.server.load(asset)),
+                Transform::from_translation(offset).with_scale(Vec3::splat(model.scale)),
+            ))
+            .id()
     }
 
     fn spawn_character(
         &mut self,
         parent: &mut ChildSpawnerCommands,
         preview: Option<&ModelDefinition>,
+        skin: Option<&str>,
     ) {
-        if let Some(assets) = &self.assets {
+        let model_entity = if let Some(assets) = &self.assets {
             let character = &assets.character;
-            parent.spawn((
-                WorldAssetRoot(character.scene.clone()),
-                Transform::from_scale(Vec3::splat(character.scale)),
-                AnimationRig {
-                    graph: character.graph.clone(),
-                    root_name: character.skeleton_root.clone(),
-                },
-                AnimationRequest::looping(character.idle),
-            ));
+            parent
+                .spawn((
+                    WorldAssetRoot(character.scene.clone()),
+                    Transform::from_scale(Vec3::splat(character.scale)),
+                    AnimationRig {
+                        graph: character.graph.clone(),
+                        root_name: character.skeleton_root.clone(),
+                    },
+                    AnimationRequest::looping(character.idle),
+                ))
+                .id()
         } else if let Some(model) = preview {
-            self.spawn_model(parent, model, 0.);
+            self.spawn_model(parent, model, 0.)
         } else {
             parent.spawn((
                 Mesh3d(self.meshes.add(Capsule3d::new(0.28, 1.15))),
                 MeshMaterial3d(self.materials.add(Color::srgb(0.38, 0.57, 0.75))),
                 Transform::from_xyz(0., 0.86, 0.),
             ));
+            return;
+        };
+        if let Some(path) = skin {
+            parent
+                .commands()
+                .entity(model_entity)
+                .insert(CharacterSkin(Some(
+                    self.server.load(self.root.asset_path(path)),
+                )));
         }
     }
 }

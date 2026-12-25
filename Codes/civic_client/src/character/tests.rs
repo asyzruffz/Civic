@@ -78,3 +78,63 @@ fn character_presentation_tracks_ramp_and_landing_height() {
     app.update();
     assert!((app.world().get::<Transform>(player).unwrap().translation.y - 0.92).abs() < 0.0001);
 }
+
+#[test]
+fn skin_follows_late_model_spawn_and_keeps_the_shared_material_intact() {
+    use bevy::gltf::GltfMaterialName;
+    let mut app = App::new();
+    app.init_resource::<Assets<StandardMaterial>>()
+        .init_resource::<Assets<Image>>()
+        .add_systems(Update, apply_skins);
+    let base = app
+        .world_mut()
+        .resource_mut::<Assets<StandardMaterial>>()
+        .add(StandardMaterial {
+            perceptual_roughness: 0.74,
+            ..default()
+        });
+    let [first, second] = [0, 1].map(|_| {
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .add(Image::default())
+    });
+    let root = app
+        .world_mut()
+        .spawn(CharacterSkin(Some(first.clone())))
+        .id();
+    app.update();
+    let body = app.world_mut().spawn(ChildOf(root)).id();
+    let [shirt, accessory] = ["skin", "other"].map(|name| {
+        app.world_mut()
+            .spawn((
+                ChildOf(body),
+                GltfMaterialName(name.into()),
+                MeshMaterial3d(base.clone()),
+            ))
+            .id()
+    });
+    let handle = |app: &App, entity| {
+        app.world()
+            .get::<MeshMaterial3d<StandardMaterial>>(entity)
+            .unwrap()
+            .0
+            .clone()
+    };
+    for (i, skin) in [first, second].into_iter().enumerate() {
+        if i == 1 {
+            app.world_mut()
+                .entity_mut(root)
+                .insert(CharacterSkin(Some(skin.clone())));
+        }
+        app.update();
+        let materials = app.world().resource::<Assets<StandardMaterial>>();
+        let applied = materials.get(&handle(&app, shirt)).unwrap();
+        assert_eq!(applied.base_color_texture.as_ref(), Some(&skin));
+        assert_eq!(applied.perceptual_roughness, 0.74);
+        assert!(materials.get(&base).unwrap().base_color_texture.is_none());
+        assert_eq!(handle(&app, accessory), base);
+    }
+    app.world_mut().entity_mut(root).insert(CharacterSkin(None));
+    app.update();
+    assert_eq!(handle(&app, shirt), base);
+}

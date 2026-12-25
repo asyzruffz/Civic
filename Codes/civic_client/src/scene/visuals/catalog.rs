@@ -61,7 +61,15 @@ impl VisualCatalog {
             let definition =
                 self.resolve(key, entity.get::<SolidBox>(), entity.get::<SceneLanding>())?;
             if let VisualDefinition::Character {
+                skin: Some(path), ..
+            } = definition
+                && !self.root.join(path).is_file()
+            {
+                return Err(format!("Missing skin '{path}' for visual '{}'", key.0));
+            }
+            if let VisualDefinition::Character {
                 preview: Some(model),
+                ..
             }
             | VisualDefinition::Model { model }
             | VisualDefinition::Composite { model, .. } = definition
@@ -176,6 +184,7 @@ fn expand<'a>(
 pub(super) enum VisualDefinition {
     Character {
         preview: Option<ModelDefinition>,
+        skin: Option<String>,
     },
     Landing {
         color: [f32; 3],
@@ -203,11 +212,17 @@ pub(super) enum VisualDefinition {
 impl VisualDefinition {
     fn validate(&self) -> Result<(), String> {
         match self {
-            Self::Character {
-                preview: Some(model),
+            Self::Character { preview, skin } => {
+                if let Some(model) = preview {
+                    model.validate()?;
+                }
+                if let Some(path) = skin
+                    && (!valid_asset_path(path) || !path.ends_with(".png"))
+                {
+                    return Err(format!("Expected a relative PNG skin path, got '{path}'"));
+                }
             }
-            | Self::Model { model }
-            | Self::Composite { model, .. } => model.validate()?,
+            Self::Model { model } | Self::Composite { model, .. } => model.validate()?,
             Self::Landing { color } if !valid_color(color) => {
                 return Err("Invalid landing color".into());
             }

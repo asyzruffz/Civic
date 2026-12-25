@@ -35,6 +35,246 @@
     "behavior": "character",
     "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
   },
+  "characters.resident.mara": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/mara.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.alex": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/alex.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.lina": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/lina.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.ren": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/ren.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.noor": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/noor.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.tao": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/tao.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.sam": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/sam.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.boardwalk": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/boardwalk.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.pine-trail": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/pine-trail.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.peppermint": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/peppermint.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.book-club": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/book-club.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.raincoat": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/raincoat.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.skater": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/skater.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.night-owl": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/night-owl.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.orchard": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/orchard.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.terraces": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/terraces.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.canal-run": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/canal-run.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.sunday": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/sunday.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.vinyl": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/vinyl.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.day-trip": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/day-trip.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.quay": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/quay.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.snowdrop": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/snowdrop.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.citrus": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/citrus.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.resident.lantern": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/residents/lantern.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.student": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/student.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.musician": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/musician.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.cook": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/cook.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.paramedic": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/paramedic.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.technician": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/technician.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.clerk": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/clerk.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.courier": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/courier.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.actor": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/actor.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.event-planner": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/event-planner.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.designer": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/designer.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.journalist": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/journalist.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.firefighter": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/firefighter.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.doctor": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/doctor.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.electrician": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/electrician.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.dispatcher": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/dispatcher.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.accountant": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/accountant.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.social-worker": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/social-worker.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.entertainer": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/entertainer.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.producer": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/producer.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.entrepreneur": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/entrepreneur.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.police-officer": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/police-officer.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.engineer": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/engineer.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.inventor": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/inventor.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
+  "characters.profession.politician": {
+    "behavior": "character",
+    "skin": "3D/characters/textures/professions/politician.png",
+    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+  },
   "interactables.notice": {
     "behavior": "cuboids",
     "primitives": [

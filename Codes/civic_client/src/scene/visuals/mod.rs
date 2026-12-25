@@ -15,6 +15,8 @@ use proxies::{build_loading_proxies, ensure_scene_visibility};
 pub(crate) use readiness::visuals_ready;
 use render::build_visuals;
 
+use crate::character;
+
 pub struct SceneVisualsPlugin;
 
 impl Plugin for SceneVisualsPlugin {
@@ -30,6 +32,7 @@ impl Plugin for SceneVisualsPlugin {
                 ensure_scene_visibility,
                 build_visuals,
                 build_loading_proxies,
+                character::apply_skins,
             )
                 .chain()
                 .before(TransformSystems::Propagate)

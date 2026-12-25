@@ -462,3 +462,57 @@ fn replacement_pack_drives_board_text_and_rewards() {
         );
     }
 }
+
+#[test]
+fn player_wears_the_active_profession_while_browsing_other_roles() {
+    use crate::{
+        assets::ClientAssets,
+        character::{CharacterSkin, LocallyControlled},
+    };
+    use bevy::world_serialization::WorldAsset;
+
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets"));
+    let data = GameData::load(&root).unwrap();
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, root.asset_plugin()))
+        .insert_resource(root)
+        .insert_resource(Desk::new(&data))
+        .init_asset::<WorldAsset>()
+        .init_asset::<AnimationGraph>()
+        .init_asset::<AnimationClip>()
+        .init_asset::<Image>()
+        .init_asset::<Font>()
+        .add_systems(Update, super::wardrobe::dress_player);
+    ClientAssets::install(&mut app).unwrap();
+    let assets = &app.world().resource::<ClientAssets>().character;
+    let outfits = assets.outfits.clone();
+    assert!(data.professions().eq(outfits.keys().copied()));
+    let model = WorldAssetRoot(assets.scene.clone());
+    let owner = app
+        .world_mut()
+        .spawn(LocallyControlled {
+            camera: Entity::PLACEHOLDER,
+        })
+        .id();
+    let rig = app.world_mut().spawn((ChildOf(owner), model)).id();
+    app.world_mut().resource_mut::<Desk>().selected = MUSICIAN;
+    for role in data.professions() {
+        app.world_mut().resource_mut::<Desk>().career.active = role;
+        app.update();
+        let worn = app.world().get::<CharacterSkin>(rig).unwrap();
+        assert_eq!(worn.0.as_ref(), outfits.get(&role));
+        let name = role.profile(&data).name.to_lowercase().replace(' ', "-");
+        let path = outfits[&role].path().unwrap().path();
+        assert_eq!(
+            path,
+            std::path::Path::new(&format!("3D/characters/textures/player/{name}.png"))
+        );
+        assert!(
+            app.world()
+                .resource::<AssetRoot>()
+                .path()
+                .join(path)
+                .is_file()
+        );
+    }
+}

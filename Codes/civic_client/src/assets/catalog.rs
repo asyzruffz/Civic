@@ -3,8 +3,9 @@ use bevy::{
     animation::graph::AnimationNodeIndex, asset::UntypedAssetId, prelude::*,
     world_serialization::WorldAsset,
 };
-use civic_game::AssetRoot;
+use civic_game::{AssetRoot, Profession};
 use civic_ui::UiAssets;
+use std::collections::BTreeMap;
 
 #[derive(Clone)]
 pub struct CharacterAssets {
@@ -15,6 +16,7 @@ pub struct CharacterAssets {
     pub run: AnimationNodeIndex,
     pub scale: f32,
     pub skeleton_root: String,
+    pub outfits: BTreeMap<Profession, Handle<Image>>,
 }
 
 #[derive(Resource)]
@@ -37,6 +39,12 @@ impl ClientAssets {
             ("run animation", self.run.id().untyped()),
         ];
         dependencies.extend(
+            self.character
+                .outfits
+                .values()
+                .map(|h| ("profession outfit", h.id().untyped())),
+        );
+        dependencies.extend(
             self.ui
                 .fonts()
                 .into_iter()
@@ -54,6 +62,9 @@ impl ClientAssets {
         }
         request(server, &self.title);
         request(server, &self.character.scene);
+        for texture in self.character.outfits.values() {
+            request(server, texture);
+        }
         request(server, &self.idle);
         request(server, &self.walk);
         request(server, &self.run);
@@ -82,6 +93,11 @@ impl ClientAssets {
                 .load(GltfAssetLabel::Animation(clip.index).from_asset(root.asset_path(clip.path)))
         });
         let (graph, nodes) = AnimationGraph::from_clips([idle.clone(), walk.clone(), run.clone()]);
+        let outfits = definition
+            .outfits
+            .into_iter()
+            .map(|(role, path)| (role, server.load(root.asset_path(path))))
+            .collect();
         app.insert_resource(ui.clone());
         let graph = app
             .world_mut()
@@ -97,6 +113,7 @@ impl ClientAssets {
                 run: nodes[2],
                 scale: definition.scale,
                 skeleton_root: definition.skeleton_root,
+                outfits,
             },
             idle,
             walk,

@@ -1,5 +1,6 @@
-use civic_game::valid_asset_path;
+use civic_game::{Profession, valid_asset_path};
 use serde::Deserialize;
+use std::collections::BTreeMap;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -17,6 +18,8 @@ pub(super) struct CharacterDefinition {
     pub idle: GltfPart,
     pub walk: GltfPart,
     pub run: GltfPart,
+    #[serde(default)]
+    pub outfits: BTreeMap<Profession, String>,
 }
 
 impl CharacterDefinition {
@@ -29,6 +32,11 @@ impl CharacterDefinition {
                 || !(part.path.ends_with(".glb") || part.path.ends_with(".gltf"))
             {
                 return Err(format!("Invalid character glTF path '{}'", part.path));
+            }
+        }
+        for (role, path) in &self.outfits {
+            if !valid_asset_path(path) || !path.ends_with(".png") {
+                return Err(format!("Invalid outfit for {role:?}: '{path}'"));
             }
         }
         Ok(())

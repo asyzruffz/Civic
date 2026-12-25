@@ -18,7 +18,7 @@
             "Enjoy your visit. There is always someone new to meet.",
           ],
         ),
-        "civic::scene::VisualKey": ("characters.resident"),
+        "civic::scene::VisualKey": ("characters.resident.sam"),
       },
     ),
     4294967295: (

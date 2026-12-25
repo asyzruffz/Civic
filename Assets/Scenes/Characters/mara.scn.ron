@@ -19,7 +19,7 @@
             "Take your time exploring the neighborhood.",
           ],
         ),
-        "civic::scene::VisualKey": ("characters.resident"),
+        "civic::scene::VisualKey": ("characters.resident.mara"),
       },
     ),
     4294967295: (

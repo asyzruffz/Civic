@@ -1,4 +1,5 @@
 use super::VisualCatalog;
+use crate::character::CharacterSkin;
 use bevy::{
     asset::{LoadState, RecursiveDependencyLoadState},
     prelude::*,
@@ -33,6 +34,12 @@ pub(crate) fn visuals_ready(world: &World, root: Entity) -> Result<bool, String>
         }
         if let Some(asset) = world.get::<WorldAssetRoot>(entity) {
             let server = world.resource::<AssetServer>();
+            if let Some(CharacterSkin(Some(texture))) = world.get(entity) {
+                if let LoadState::Failed(error) = server.load_state(texture.id()) {
+                    return Err(error.to_string());
+                }
+                ready &= server.is_loaded_with_dependencies(texture.id());
+            }
             if let LoadState::Failed(error) = server.load_state(asset.id()) {
                 return Err(error.to_string());
             }

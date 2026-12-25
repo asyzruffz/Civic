@@ -293,3 +293,27 @@ fn visual_catalog_reports_invalid_paths_cyclic_includes_and_missing_components()
     });
     catalog.validate_entity(wall.as_readonly()).unwrap();
 }
+
+#[test]
+fn character_skins_require_project_png_paths() {
+    for path in [
+        "../shared.png",
+        "file://skin.png",
+        "/skin.png",
+        "texture.glb",
+    ] {
+        let json = format!(r#"{{"person":{{"behavior":"character","skin":"{path}"}}}}"#);
+        assert!(VisualCatalog::parse(&json).is_err(), "{path}");
+    }
+    let catalog =
+        VisualCatalog::parse(r#"{"person":{"behavior":"character","skin":"missing.png"}}"#)
+            .unwrap();
+    let mut world = World::new();
+    let person = world.spawn(VisualKey("person".into()));
+    assert!(
+        catalog
+            .validate_entity(person.as_readonly())
+            .unwrap_err()
+            .contains("missing.png")
+    );
+}

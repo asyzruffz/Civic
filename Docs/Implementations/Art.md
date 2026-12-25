@@ -14,7 +14,7 @@ The client and editor read the same [visual catalog](../../Assets/Scenes/visuals
 | `cuboids` | Primitives with position, size and color, or includes pointing to other cuboid definitions. A nonzero `size_from_solid` adds per-axis multiples of the entity's `SolidBox.half_size`. |
 | `composite` | A model plus primitives or includes. Use `ground_offset` to lower the group by the solid's half-height. |
 | `landing` | A color for the platform and ramp described by the entity's `SceneLanding`. |
-| `character` | An optional model for the editor preview. The client uses the rig and animations selected by the project's `character` role. |
+| `character` | An optional `preview` model for the editor and an optional root-relative `skin` PNG for both editor and client. The client uses the project’s `character` rig and animations. |
 
 For example, `props.market-stall` combines a parasol model with `props.counter`. Adjusting the counter definition affects all its consumers. To change the stall's collision footprint, edit its `SolidBox` in the source scene and compare **Solids** with the preview.
 
@@ -29,7 +29,7 @@ Paths below are relative to the sample project's `Assets` directory. Use the [pr
 | Widget surfaces | `UI/surfaces/` contains eleven 64 × 64 RGBA textures for base, raised, inset, pressed, primary and secondary states, including pill shapes. |
 | Widget icons | `UI/icons/` and `UI/icons-light/` each contain fifteen 64 × 64 PNGs. The UI uses calendar, info, search, check and chevron images. |
 | Gameplay art | `UI/gameplay/` contains eight dialogue images, twelve interface pieces and twenty pictograms. |
-| Player | `3D/characters/player-character.glb` comes from `character-medium.glb` in Animated Characters Protagonists. Its skin is `3D/characters/textures/adventurer.png`. |
+| Player | `3D/characters/player-character.glb` comes from `character-medium.glb` in Animated Characters Protagonists. The model references `3D/characters/textures/adventurer.png`. The [player definition](../../Assets/Data/player.ron) maps profession IDs to outfits. |
 | Locomotion | `3D/characters/animations/` contains `idle.glb`, `walk.glb` and `run.glb`. Clip 1 follows the targeting pose in each file. |
 | Market | `3D/market/` contains shops, a workshop, a townhouse, a parasol, a lamp, a sedan, a van, a bench, a tree and a sign. The [3D notice](../../Assets/3D/NOTICE.md) records the source kits and CC0 terms. |
 
@@ -72,6 +72,16 @@ python Assets/3D/import-protagonist.py "E:/Data/Kenney/Animated Characters Prota
 The importer checks the source license for CC0 and verifies the skeleton path of each animation channel. It assigns the adventurer skin, names the runtime mesh and model, strips the unsupported secondary color attribute and keeps animation files focused on the skeleton and clips by stripping duplicate meshes, materials and skins. The external collection retains the originals.
 
 After import, check the idle pose and foot contact in motion. [Console tuning](Debug-console.md#movement-and-animation) lets you try reference speeds while watching the character.
+
+### Character skins
+
+The [character sheets](../Design/Characters/README.md) show all 72 skins in the idle pose. Each 1024 × 1024 PNG follows the Animated Characters Protagonists UV layout. The head occupies the upper left, the torso and sleeves the lower left, the shoes and hands the upper right, and the trousers the lower right. The front of the shirt sits below the neck opening. The back sits above it.
+
+**NPCs.** Select a `characters.resident.*` or `characters.profession.*` key in the scene editor. Each entry in the [visual catalog](../../Assets/Scenes/visuals.json) pairs a `skin` with the shared preview model. The client and editor copy the material named `skin` for that instance and replace its base color texture. Other materials retain their original settings.
+
+**Player.** The optional `outfits` map in [player.ron](../../Assets/Data/player.ron) uses numeric IDs from [professions.ron](../../Assets/Data/professions.ron). The client applies the active role’s texture to the existing rig. An unmapped role uses the model’s own material.
+
+**Authoring.** Edit the palettes, faces and assignments in [roster.mjs](../../Assets/3D/skins/roster.mjs), the [portrait drawing](../../Assets/3D/skins/faces.mjs) or the [clothing details](../../Assets/3D/skins/outfits.mjs). Run `node Assets/3D/skins/render.mjs` from the repository root with Inkscape on the path or set `INKSCAPE` to its executable. Append `--svg` to write editable vector artwork alongside the PNGs. Keep a new texture’s path in the appropriate catalog. Check the chest, cuffs and back in the idle and walking poses.
 
 ### Market models
 
