@@ -1,6 +1,6 @@
 # Professions and career graph
 
-[Design overview](../Overview.md) · [Progression rules](../Progression.md) · [Rationale for every node and connection](../CareerRationale.md)
+[Design overview](../Overview.md) · [Workplaces and floor plans](../Merebridge/README.md#workplaces) · [Progression rules](../Progression.md) · [Rationale for every node and connection](../CareerRationale.md)
 
 This graph is proposed for review. Everyone begins as a Student. Any one incoming arrow qualifies as the path prerequisite for the destination's placement. See [Progression](../Progression.md) for experience, branching, and switching rules.
 

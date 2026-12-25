@@ -1,6 +1,6 @@
 # World and Story
 
-[Design overview](Overview.md) · [District and quest rules](DistrictsAndQuests.md)
+[Design overview](Overview.md) · [Merebridge atlas](Merebridge/README.md) · [District and quest rules](DistrictsAndQuests.md)
 
 Civic takes place in Merebridge, a modern city built around a freight canal. Older markets and workshops sit next to new housing, and each neighborhood relies on services based somewhere else. The city's most important places are everyday ones. A covered market gives small vendors somewhere to trade in bad weather. A library becomes a place where people can get help when several public service desks have reduced hours. A local stage gives performers a first paid booking.
 
@@ -12,6 +12,8 @@ Civic takes place in Merebridge, a modern city built around a freight canal. Old
 | Eastbank | Housing, a library, a clinic, and community venues share transit links across the canal. Stories explore who can reach a service and what happens when providers share staff or space. [A Hot Week in Eastbank](Scenarios/HotWeekInEastbank.md) establishes the district. |
 | Foundry Row | Workshops, kitchens, and rehearsal spaces occupy converted industrial blocks. Shared utilities and delivery windows give tradespeople and small firms competing priorities. |
 | Central Exchange | Municipal offices, local media, and a transit interchange bring several neighborhoods into the same commitments. Larger contracts test whether the reputation earned on one street travels when the work affects more people. |
+
+Eastbank's last street borders **Pinewater**, a wooded lake and ridge. Residents can walk from the library to the lodge, follow the water to a campsite, and return by Freight Bridge. The lodge lends field equipment and posts trail conditions. A delivery there gives a new courier a reason to learn both routes.
 
 ## The player's story
 

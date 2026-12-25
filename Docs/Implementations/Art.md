@@ -81,7 +81,7 @@ Run the [market importer](../../Assets/3D/import-market.py) against the top leve
 python Assets/3D/import-market.py "E:/Data/Kenney"
 ```
 
-The importer checks the kit licenses, selects models, copies their textures and rewrites the references. Use the 1.81-unit player as a scale reference. The commercial, industrial and suburban buildings share a scale of 8.4, making a 0.27-unit source doorway about 2.27 units high. The Car Kit scale of 1.45 gives the sedan a length of about 3.7 units.
+The importer checks the kit licenses, selects models, copies their textures and rewrites the references. Use the 1.81-unit player as a scale reference. The commercial, industrial and suburban buildings share a scale of 8.4, making a 0.27-unit source doorway about 2.27 units high. The [Merebridge scale study](../Design/Merebridge/README.md#character-scale) shows the player beside three entrances and gives clearances for walk-through doors. Use the [prop dimensions table](../Design/Merebridge/PropDimensions.csv) for individual furniture, vehicle and outdoor models. For example, the sedan measures about 3.70 units long at 1.45× and the fire engine measures 6.05 at 1.78×.
 
 For another import, select the model and its dependencies, verify the source license and record provenance in the shared notice. Organize files by feature and purpose under `3D/`. Use descriptive lowercase names with hyphens and meaningful variants. Update paths in the appropriate definitions, validate the library and compare model proportions with the character in play.
 

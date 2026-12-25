@@ -28,6 +28,7 @@ The long-term game is an open-ended city and company simulation played through t
 | [Economy](Economy.md) | Earnings, expenses, household and company funds, and recovery from shortfalls |
 | [Companies](Companies.md) | Business ownership, staffing, expenses as commitments, and joint contracts |
 | [World and Story](WorldAndStory.md) | The city, district identities, recurring characters, and the long-form story |
+| [Merebridge atlas](Merebridge/README.md) | City and wilderness map, 3D studies, indoor plans and profession locations |
 | [Districts and Quests](DistrictsAndQuests.md) | Neighborhood state, quest authoring, and follow-up rules |
 | [City Simulation](CitySimulation.md) | District needs, service coverage, city changes, and long-term play |
 | [Professions](Professions/Index.md) | Profession roster and links to individual career designs |

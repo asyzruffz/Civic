@@ -1,0 +1,87 @@
+Kit,Source,Variant,Count,Scale min,Scale max,Measure,Min u,Max u,Width at max u,Height at max u,Depth at max u
+City Kit - Commercial,detail-parasol-a.glb,Standard,10,6.25,6.25,height,2.8125,2.8125,2.1651,2.8125,2.5
+City Kit - Commercial,detail-parasol-b.glb,Standard,10,6.25,6.25,height,2.8125,2.8125,2.1651,2.8125,2.5
+Furniture Kit,bear.glb,Standard,2,1.55,1.55,height,0.6975,0.6975,0.6041,0.6975,0.3836
+Furniture Kit,bedSingle.glb,Standard,3,1.88,1.88,length,2.115,2.115,1.0735,0.705,2.115
+Furniture Kit,bench.glb,Standard,60,1.9167,1.9167,seat,0.46,0.46,0.7667,0.9008,0.3833
+Furniture Kit,bookcaseClosed.glb,Standard,9,2.15,2.15,height,1.8275,1.8275,0.86,1.8275,0.5375
+Furniture Kit,bookcaseClosedDoors.glb,Standard,18,2.15,2.15,height,1.8275,1.8275,0.86,1.8275,0.5375
+Furniture Kit,bookcaseClosedWide.glb,Standard,8,2.15,2.15,height,1.6985,1.6985,1.72,1.6985,0.5375
+Furniture Kit,bookcaseOpen.glb,Standard,99,2.15,2.15,height,1.892,1.892,0.86,1.892,0.5375
+Furniture Kit,bookcaseOpenLow.glb,Standard,48,2.15,2.15,height,0.86,0.86,0.86,0.86,0.5375
+Furniture Kit,books.glb,Standard,732,2,2,height,0.2078,0.2078,0.3009,0.2078,0.189
+Furniture Kit,cardboardBoxClosed.glb,Standard,96,2.48,2.48,height,0.6969,0.6969,0.527,0.6969,0.527
+Furniture Kit,cardboardBoxOpen.glb,Standard,2,2.48,2.48,height,0.6969,0.6969,0.9223,0.6969,0.527
+Furniture Kit,chair.glb,Standard,15,1.9167,1.9167,seat,0.46,0.46,0.3833,0.9008,0.3833
+Furniture Kit,chairCushion.glb,Standard,67,1.9167,1.9167,seat,0.46,0.46,0.3833,0.8817,0.3833
+Furniture Kit,chairDesk.glb,Standard,39,1.97,1.97,seat,0.46,0.46,0.6599,1.197,0.6192
+Furniture Kit,chairModernCushion.glb,Standard,34,1.9167,1.9167,seat,0.46,0.46,0.3833,0.8817,0.3833
+Furniture Kit,coatRackStanding.glb,Standard,13,2.2,2.2,height,1.694,1.694,0.6002,1.694,0.6002
+Furniture Kit,computerKeyboard.glb,Standard,37,1.52,1.52,height,0.0419,0.0419,0.4289,0.0419,0.1797
+Furniture Kit,computerMouse.glb,Standard,28,1.48,1.48,height,0.0349,0.0349,0.0736,0.0349,0.126
+Furniture Kit,computerScreen.glb,Standard,45,1.65,1.65,height,0.4856,0.4856,0.6479,0.4856,0.1716
+Furniture Kit,desk.glb,Standard,39,1.9771,1.9771,top,0.76,0.76,1.4521,0.76,0.7756
+Furniture Kit,kitchenBar.glb,Standard,30,2.2381,2.2381,counter,0.94,0.94,0.9624,0.94,0.47
+Furniture Kit,kitchenBlender.glb,Standard,2,1.65,1.65,height,0.3754,0.3754,0.2241,0.3754,0.18
+Furniture Kit,kitchenCabinetDrawer.glb,Standard,15,2.05,2.05,height,0.9225,0.9225,0.8815,0.9225,0.9225
+Furniture Kit,kitchenCoffeeMachine.glb,Standard,1,1.8,1.8,height,0.3195,0.3195,0.3412,0.3195,0.4323
+Furniture Kit,kitchenFridge.glb,Standard,1,2.1087,2.1087,height,1.94,1.94,0.9067,1.94,0.6156
+Furniture Kit,kitchenFridgeLarge.glb,Standard,1,2.14,2.14,height,1.9688,1.9688,1.1128,1.9688,0.8679
+Furniture Kit,kitchenMicrowave.glb,Standard,2,1.76,1.76,height,0.3168,0.3168,0.5104,0.3168,0.4048
+Furniture Kit,kitchenSink.glb,Standard,4,2.1905,2.1905,sink rim,0.92,0.92,0.9419,1.0733,0.9857
+Furniture Kit,kitchenStove.glb,Standard,2,2.1395,2.1395,hob,0.92,0.92,0.92,0.9628,0.9628
+Furniture Kit,lampRoundFloor.glb,Standard,4,1.85,1.85,height,1.591,1.591,0.2813,1.591,0.3248
+Furniture Kit,lampRoundTable.glb,Standard,14,1.34,1.34,height,0.4211,0.4211,0.2037,0.4211,0.2353
+Furniture Kit,lampSquareFloor.glb,Standard,13,1.85,1.85,height,1.591,1.591,0.222,1.591,0.222
+Furniture Kit,laptop.glb,Standard,12,1.46,1.46,height,0.2362,0.2362,0.3854,0.2362,0.3505
+Furniture Kit,loungeChair.glb,Standard,13,2,2,seat,0.46,0.46,0.98,0.92,0.82
+Furniture Kit,loungeSofa.glb,Standard,38,2,2,seat,0.46,0.46,1.96,0.92,0.82
+Furniture Kit,plantSmall1.glb,Standard,15,2.4,2.4,height,0.336,0.336,0.2272,0.336,0.2272
+Furniture Kit,plantSmall2.glb,Standard,46,2.6,2.6,height,0.364,0.364,0.2461,0.364,0.2461
+Furniture Kit,plantSmall3.glb,Standard,12,2.4,2.4,height,0.348,0.348,0.2352,0.348,0.2037
+Furniture Kit,pottedPlant.glb,Standard,37,2.1,2.1,height,1.3734,1.3734,0.4453,1.3734,0.5071
+Furniture Kit,radio.glb,Standard,13,1.35,1.35,height,0.3081,0.3081,0.4253,0.3081,0.1316
+Furniture Kit,sideTable.glb,Standard,15,1.873,1.873,height,0.72,0.72,1.0011,0.72,0.4121
+Furniture Kit,speaker.glb,Standard,8,2.08,2.08,height,1.3237,1.3237,0.3078,1.3237,0.3078
+Furniture Kit,speakerSmall.glb,Standard,1,1.65,1.65,height,0.4917,0.4917,0.2442,0.4917,0.2198
+Furniture Kit,stoolBar.glb,Standard,15,1.7215,1.7215,seat,0.68,0.68,0.457,0.7489,0.3957
+Furniture Kit,table.glb,Standard,47,2.3261,2.3261,top,0.76,0.76,1.9574,0.76,1.0406
+Furniture Kit,tableCoffee.glb,Standard,26,1.8696,1.8696,height,0.43,0.43,1.2358,0.43,0.7478
+Furniture Kit,televisionModern.glb,Standard,1,2.23,2.23,height,1.0141,1.0141,1.5271,1.0141,0.2863
+Furniture Kit,trashcan.glb,Standard,5,1.84,1.84,height,0.7873,0.7873,0.3822,0.7873,0.4308
+City Kit - Industrial,shipping-container-a.glb,Barge,3,5.35,5.35,height,1.8622,1.8622,1.9934,1.8622,4.4009
+City Kit - Industrial,shipping-container-a.glb,Yard,9,6.5,6.5,height,2.2625,2.2625,2.4219,2.2625,5.3469
+City Kit - Industrial,shipping-container-b.glb,Barge,3,5.35,5.35,height,1.8622,1.8622,1.9934,1.8622,4.4009
+City Kit - Industrial,shipping-container-b.glb,Yard,6,6.5,6.5,height,2.2625,2.2625,2.4219,2.2625,5.3469
+City Kit - Industrial,shipping-container-c.glb,Yard,1,6.5,6.5,height,2.2625,2.2625,2.4219,2.2625,5.3469
+City Kit - Industrial,water-tower.glb,Standard,1,8.4,8.4,height,17.99,17.99,7.1586,17.99,6.9871
+Nature Kit,crop_melon.glb,Standard,24,0.57,0.57,height,0.1984,0.1984,0.238,0.1984,0.2061
+Nature Kit,crop_pumpkin.glb,Standard,16,0.57,0.74,height,0.1903,0.247,0.3265,0.247,0.3344
+Nature Kit,sign.glb,Standard,5,3.7674,3.7674,height,1.54,1.54,1.1302,1.54,0.2637
+Nature Kit,tent_detailedOpen.glb,Standard,3,3.4217,3.4217,height,1.92,1.92,2.9937,1.92,2.2802
+Nature Kit,tree_default.glb,Forest,44,3.5003,7.2709,height,5.9782,12.4179,5.4895,12.4179,4.7541
+Nature Kit,tree_default.glb,Street,69,2.9249,4.1981,height,4.9953,7.1698,3.1695,7.1698,2.7449
+Nature Kit,tree_default_dark.glb,Forest,44,3.3872,7.2487,height,5.785,12.3799,5.4728,12.3799,4.7395
+Nature Kit,tree_default_dark.glb,Street,36,2.9249,4.0093,height,4.9953,6.8475,3.0271,6.8475,2.6215
+Nature Kit,tree_default_fall.glb,Forest,21,3.4181,7.3029,height,5.8377,12.4725,5.5137,12.4725,4.775
+Nature Kit,tree_default_fall.glb,Street,29,2.9249,3.9366,height,4.9953,6.7232,2.9721,6.7232,2.5739
+Nature Kit,tree_oak.glb,Forest,42,4.4971,10.126,height,5.5145,12.4169,6.4862,12.4169,7.4897
+Nature Kit,tree_oak.glb,Street,25,4.0737,5.4828,height,4.9954,6.7232,3.512,6.7232,4.0553
+Nature Kit,tree_oak_dark.glb,Forest,32,4.5984,10.1172,height,5.6387,12.4062,6.4806,12.4062,7.4832
+Nature Kit,tree_oak_dark.glb,Street,31,4.0737,5.9129,height,4.9954,7.2506,3.7875,7.2506,4.3734
+Nature Kit,tree_pineDefaultA.glb,Forest,69,3.5805,8.0664,height,5.5349,12.4694,4.291,12.4694,4.291
+Nature Kit,tree_pineDefaultB.glb,Forest,51,3.6114,7.8878,height,5.5823,12.1926,4.196,12.1926,4.196
+Nature Kit,tree_pineRoundA.glb,Forest,34,4.0885,9.0709,height,5.5867,12.3948,5.5969,12.3948,6.4628
+City Kit - Roads,light-curved.glb,Low,6,6.1481,6.1481,height,4.15,4.15,0.3074,4.15,1.3833
+City Kit - Roads,light-curved.glb,Tall,28,8,8,height,5.4,5.4,0.4,5.4,1.8
+Car Kit,ambulance.glb,Standard,1,1.58,1.58,length,5.135,5.135,2.37,2.844,5.135
+Car Kit,cone.glb,Standard,4,1.1,1.1,height,0.6548,0.6548,0.5238,0.6548,0.5238
+Car Kit,delivery.glb,Standard,2,1.54,1.54,length,5.005,5.005,2.31,2.541,5.005
+Car Kit,firetruck.glb,Standard,2,1.78,1.78,length,6.052,6.052,2.67,3.026,6.052
+Car Kit,hatchback-sports.glb,Standard,1,1.39,1.39,length,3.9615,3.9615,1.807,1.529,3.9615
+Car Kit,police.glb,Standard,1,1.37,1.37,length,4.247,4.247,2.055,1.781,4.247
+Car Kit,sedan.glb,Standard,7,1.45,1.45,length,3.6975,3.6975,2.175,1.885,3.6975
+Car Kit,suv.glb,Standard,2,1.45,1.45,length,3.915,3.915,2.175,1.885,3.915
+Car Kit,taxi.glb,Standard,5,1.35,1.35,length,3.7125,3.7125,2.025,2.025,3.7125
+Car Kit,truck.glb,Standard,2,1.54,1.54,length,4.543,4.543,2.31,2.002,4.543
+Car Kit,van.glb,Standard,3,1.58,1.58,length,4.345,4.345,2.37,2.133,4.345
