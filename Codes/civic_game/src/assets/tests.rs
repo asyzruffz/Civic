@@ -1,4 +1,4 @@
-use super::Entries;
+use super::manifest::Entries;
 use ron::from_str as parse_ron;
 
 #[test]
