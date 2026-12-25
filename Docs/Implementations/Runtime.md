@@ -13,7 +13,7 @@ cargo build --manifest-path Codes/Cargo.toml -p civic_headless
 cargo run --manifest-path Codes/Cargo.toml -p civic
 ```
 
-Choose **Play** to enter the selected project. For a first visit to Alder Market, follow the [Student placement walkthrough](#complete-the-first-placement).
+Choose **Play** to enter the selected project. For a first visit to Merebridge, follow the [Student placement walkthrough](#complete-the-first-placement).
 
 For distribution, build both executables with the same Cargo profile.
 
@@ -63,23 +63,25 @@ Use **Reset** for one action or **Reset all** for the complete default set, incl
 
 Use **Tab** to move between controls and **Enter** or **Space** to activate a focused button. Closing Settings returns focus to the menu that opened it.
 
-## Careers at Alder Market
+## Careers in Merebridge
 
-Alder Market is the bundled project. Its 76 × 76 courtyard connects the central walkway, stalls and raised stage to the surrounding shops, sidewalks and road crossings. Follow the marker for your next destination and distance. If a building blocks the camera, it becomes translucent until the view clears.
+You start near Learning House and Mara in Merebridge. Walk to the gold marker by a building and press **E** to enter. Return to the turquoise marker and press **E** to leave. The prompt follows your interaction key binding. The 18 named venues have furnished floor plans. The 24 profession characters work in their designated rooms. Press **E** near one to talk. Other addresses share six smaller layouts. Buildings and trees fade when they block the camera.
+
+Follow the central walkway east across the narrow footbridge. Continue through Eastbank to Pinewater Lodge. The loop leads to the lake pier, ridge lookout and campsite. The southern spur returns to the road. Two wider bridges cross the canal upstream and downstream.
 
 ### Complete the first placement
 
 1. Follow the marker to **Mara**. Press **E** and continue to the end of the conversation. **Skip** returns you to the street.
 2. Choose the Student placement **Welcome day at the learning hub**. Review the kit and accept. **Review skills** lets you inspect your toolkit and return to the offer.
 3. At the **market display**, interact and match the request to a response. If visitors cannot hear the welcome time, choose **Announce time**.
-4. At the **welcome desk** by the east stalls, inspect the next cue or predict the change. Match the request.
+4. At the **welcome desk** east of Mara, inspect the next cue or predict the change. Match the request.
 5. Return to Mara and hand in your work. Matching both requests earns a **Full** result, a Learning Portfolio and 30 career XP.
 
-The notice board between the benches lists available assignments. Select one to mark the requester. Speak to that resident to accept the job. Work actions appear beside the world when you reach a stop. You can return to the requester early to hand in an unfinished job.
+The notice board north of Mara lists available assignments. Select one to mark the requester. Speak to that resident to accept the job. Work actions appear beside the world when you reach a stop. You can return to the requester early to hand in an unfinished job.
 
 ### Manage time and turns
 
-Each Alder Market assignment has a five-minute deadline and a turn budget. The opening cue is visible. A correct response moves you to the next stop.
+Each Merebridge assignment has a five-minute deadline and a turn budget. The opening cue is visible. A correct response moves you to the next stop.
 
 | Action | Turns | Result |
 | --- | ---: | --- |
@@ -95,7 +97,7 @@ The **Loan** kit gives one spare turn on a route of inspections and correct resp
 
 Hand-in and expiry use the same [reward rules](../../Codes/civic_game/src/career/rewards.rs). The current job panel previews the result you would earn by handing in now.
 
-| Result | Requirement | Alder Market reward |
+| Result | Requirement | Merebridge reward |
 | --- | --- | --- |
 | **Full** | Match every objective. | Base XP and pay, 10 practice and 2 reputation. A placement unlocks its profession. The delivery counts toward eligible stories. |
 | **Partial** | Match at least half, rounding up, with work still outstanding. | Half the base XP and pay, 1 reputation and 5 practice if the profession is unlocked. |
@@ -105,7 +107,7 @@ Base XP and credits start at 30 and increase by 10 per stage. A polished Full re
 
 ### Choose a path and build a toolkit
 
-**Career XP** opens stages across all professions. **Practice** belongs to the profession that earned it. The [Alder Market catalog](../../Assets/Data/professions.ron) has 24 professions, each with a supervised placement and a repeatable solo job.
+**Career XP** opens stages across all professions. **Practice** belongs to the profession that earned it. The [Merebridge catalog](../../Assets/Data/professions.ron) has 24 professions, each with a supervised placement and a repeatable solo job.
 
 | Career stage | Shared XP | Path requirement |
 | --- | ---: | --- |

@@ -484,3 +484,125 @@ fn live_scene_rejects_obstructed_placements_and_cancels_pending_loads() {
         Some(&SceneEditStatus::Applied)
     );
 }
+
+#[test]
+fn merebridge_starts_and_all_doors_allow_round_trips() {
+    use civic_game::{Doorway, Velocity};
+    use civic_protocol::SessionResult;
+
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets"));
+    let mut app = App::new();
+    app.insert_resource(root.clone()).add_plugins((
+        MinimalPlugins,
+        root.asset_plugin(),
+        CivicScenePlugin,
+        GameDataPlugin,
+        MovementPlugin,
+        VenuePlugin,
+    ));
+    app.finish();
+    app.cleanup();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    loop {
+        app.update();
+        match app.world().resource::<SessionSceneStatus>() {
+            SessionSceneStatus::Ready => break,
+            SessionSceneStatus::Failed(message) => panic!("{message}"),
+            SessionSceneStatus::Loading => assert!(Instant::now() < deadline),
+        }
+        thread::sleep(Duration::from_millis(1));
+    }
+    let world = app.world_mut();
+    let player = world
+        .query_filtered::<Entity, With<Character>>()
+        .single(world)
+        .unwrap();
+    assert!(travel(world).is_none());
+    verify_city_routes(world, player);
+    let doors: Vec<_> = world
+        .query::<(&Doorway, &Position)>()
+        .iter(world)
+        .map(|(d, p)| (d.clone(), p.0))
+        .collect();
+    assert_eq!(doors.len(), 134);
+    for (entry, start) in doors.iter().filter(|(d, _)| !d.exit) {
+        let (_, end) = doors
+            .iter()
+            .find(|(d, _)| d.pair == entry.pair && d.exit)
+            .unwrap();
+        world
+            .entity_mut(player)
+            .insert((Position(*start), Velocity(Vec3::X)));
+        for expected in [end, start] {
+            assert!(
+                matches!(travel(world), Some(SessionResult::Travelled)),
+                "{}",
+                entry.pair
+            );
+            assert_eq!(
+                world.get::<Position>(player).unwrap().0,
+                *expected,
+                "{}",
+                entry.pair
+            );
+            assert_eq!(world.get::<Velocity>(player).unwrap().0, Vec3::ZERO);
+        }
+    }
+}
+
+/// Exercise actual collision sweeps, including height changes and open spaces
+/// between parts of a compound model.
+fn verify_city_routes(world: &mut World, player: Entity) {
+    use civic_game::{MoveIntent, MovementSettings, Velocity};
+
+    let mut walk = |start: Vec3, end: Vec3| {
+        let direction = (end - start).with_y(0.);
+        let seconds = direction.length() / world.resource::<MovementSettings>().walk_speed;
+        world.entity_mut(player).insert((
+            Position(start),
+            MoveIntent(direction.normalize()),
+            Velocity::default(),
+        ));
+        let steps = (seconds * 4.).ceil() as u32;
+        for _ in 0..steps {
+            world
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(seconds / steps as f32));
+            world.run_schedule(FixedUpdate);
+        }
+        world.get::<Position>(player).unwrap().0
+    };
+    for (start, end) in [
+        (Vec3::new(-13., 0., 0.), Vec3::new(13., 0., 0.)),
+        (Vec3::new(-29., 0., -19.), Vec3::new(-29., 0., -26.8)),
+        (Vec3::new(134., 0., -27.), Vec3::new(147., 0., -43.)),
+        (Vec3::new(147., 3.64, -43.), Vec3::new(157., 0., -53.)),
+        (Vec3::new(157., 6.44, -53.), Vec3::new(157., 0., -65.)),
+        (Vec3::new(129., 0., 18.), Vec3::new(142., 0., 8.)),
+        (Vec3::new(-23., 0., 44.), Vec3::new(-23., 0., 52.)),
+    ] {
+        let actual = walk(start, end);
+        let height = if end.x == -29. {
+            0.8
+        } else if end.x > 106. {
+            ((-30. - end.z) * 0.28).clamp(0., 7.)
+        } else {
+            0.
+        };
+        assert!(
+            actual.distance(end.with_y(height)) < 0.05,
+            "{start} to {end} stopped at {actual}"
+        );
+    }
+    for (start, end, limit) in [
+        (Vec3::new(-15., 0., 8.), Vec3::new(0., 0., 8.), -12.84),
+        (Vec3::new(129., 0., -2.), Vec3::new(143., 0., -2.), 133.2),
+        (Vec3::new(197., 0., 0.), Vec3::new(206., 0., 0.), 199.16),
+    ] {
+        let actual = walk(start, end);
+        assert!(
+            actual.x <= limit && actual.x > start.x,
+            "boundary at {limit}, position {actual}"
+        );
+    }
+}

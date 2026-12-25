@@ -18,6 +18,7 @@
             "Enjoy your visit. There is always someone new to meet.",
           ],
         ),
+        "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
         "civic::scene::VisualKey": ("characters.resident.sam"),
       },
     ),

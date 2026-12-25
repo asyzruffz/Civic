@@ -38,6 +38,7 @@ pub struct SessionReply {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum SessionResult {
+    Travelled,
     Career(Box<Career>),
     CareerBoard,
     Visit {

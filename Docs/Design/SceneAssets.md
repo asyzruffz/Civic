@@ -59,13 +59,13 @@ Keep numeric Bevy file keys local to serialization. A stable authoring path such
 Start with a small library under `Assets/Scenes/`.
 
 ```text
-Locations/market.scn.ron
-  ├─ Props/stall.scn.ron  × 4
-  │    ├─ counter with a solid box and visual
-  │    ├─ parasol visual
-  │    └─ vendor socket
-  ├─ Props/bench.scn.ron  × 2
-  └─ Interactables/performance-landing.scn.ron
+Locations/merebridge.scn.ron
+  ├─ Districts/freight-canal.scn.ron
+  │    ├─ Models/street/bus-stop.scn.ron
+  │    │    ├─ mesh with camera bounds
+  │    │    └─ roof and four post colliders
+  │    └─ Models/vehicles/sedan.scn.ron
+  └─ Interiors/merebridge.scn.ron
 ```
 
 **One placement operation** takes a parent instance, stable slot ID, scene key, local pose and optional typed parameters. It returns a ticket that can be tracked or cancelled before activation. Manual references, generated output and server event requests all produce these records. A slot can host one placement at a time. Replace explicitly. Keep generated output separate from authored references until the designer chooses to bake it.
@@ -80,7 +80,7 @@ For example, a Market Day rule requests `props.stall` in a free courtyard slot, 
 
 Borrow the idea of [placement points with bounds and seeds](https://dev.epicgames.com/documentation/en-us/unreal-engine/procedural-content-generation-framework-node-reference-in-unreal-engine). Implement one pure Rust function in `civic_game::scene` that consumes a recipe and returns placement records plus diagnostics. It can run without graphics or a live ECS world.
 
-1. Start with the [four existing stall centers](../../Assets/Scenes/Locations/Market/stalls.scn.ron) at X ±6.4 and Z −4.6 or 3.8. Give each pitch a persistent ID, orientation and usable bounds. Reserve hand-placed or locked pitches first.
+1. Give each pitch a persistent ID, orientation and usable bounds. Reserve hand-placed or locked pitches first.
 2. Sort candidates and pitches by stable key. Use explicit integer weights and a versioned random algorithm. Derive a seed for each pitch from the district seed, generator ID and pitch ID. This isolates random choices from iteration order and unrelated edits.
 3. Check rotated bounds, clearance for the player, reserved paths, doors, ramp access and occupied space. Try eligible alternatives in a reproducible order. Leave an optional pitch empty with a reason. Fail a required pitch with a diagnostic. Recheck occupancy at activation if the world changed while loading.
 4. Preview the chosen placements in the editor. A designer can reroll the seed, pin individual choices or bake the results into ordinary linked `SceneRef` entities. Baking disables the corresponding recipe slots to prevent duplicate spawns.

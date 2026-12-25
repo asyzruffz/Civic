@@ -1,0 +1,19 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "interiors.warehouse-38", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("warehouse-1"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("exit-warehouse-38"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 3.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.exit"),
+      "civic::scene::Doorway": (pair: "warehouse-38", name: "Warehouse 38", exit: true),
+    }),
+  },
+)

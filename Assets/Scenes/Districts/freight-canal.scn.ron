@@ -1,0 +1,318 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.freight-canal", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("bus-stop-1"),
+      "civic::scene::Placement": (translation: (-64.0, 0.0, -46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.bus-stop"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("bus-stop-2"),
+      "civic::scene::Placement": (translation: (-24.0, 0.0, -46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.bus-stop"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("bus-stop-3"),
+      "civic::scene::Placement": (translation: (36.0, 0.0, -34.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.bus-stop"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("freight-canal-ground-4"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.districts.freight-canal-ground"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("bench-5"),
+      "civic::scene::Placement": (translation: (-64.0, 0.05, -46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("bench-6"),
+      "civic::scene::Placement": (translation: (-24.0, 0.05, -46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("bench-7"),
+      "civic::scene::Placement": (translation: (36.0, 0.05, -34.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-8"),
+      "civic::scene::Placement": (translation: (6.1, -0.6, -69.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-9"),
+      "civic::scene::Placement": (translation: (-4.1, -0.6, 83.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-10"),
+      "civic::scene::Placement": (translation: (-37.0, -0.6, 30.9), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-11"),
+      "civic::scene::Placement": (translation: (3.9, -0.6, -69.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-12"),
+      "civic::scene::Placement": (translation: (-1.9, -0.6, 83.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-13"),
+      "civic::scene::Placement": (translation: (-37.0, -0.6, 33.1), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("light-curved-14"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("light-curved-15"),
+      "civic::scene::Placement": (translation: (-111.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("light-curved-16"),
+      "civic::scene::Placement": (translation: (-92.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("light-curved-17"),
+      "civic::scene::Placement": (translation: (-63.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("light-curved-18"),
+      "civic::scene::Placement": (translation: (-43.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("light-curved-19"),
+      "civic::scene::Placement": (translation: (-21.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("light-curved-20"),
+      "civic::scene::Placement": (translation: (21.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("light-curved-21"),
+      "civic::scene::Placement": (translation: (49.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("light-curved-22"),
+      "civic::scene::Placement": (translation: (70.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967272: (components: {
+      "civic::scene::LocalId": ("light-curved-23"),
+      "civic::scene::Placement": (translation: (91.0, 0.0, -35.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967271: (components: {
+      "civic::scene::LocalId": ("light-curved-24"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967270: (components: {
+      "civic::scene::LocalId": ("light-curved-25"),
+      "civic::scene::Placement": (translation: (-111.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967269: (components: {
+      "civic::scene::LocalId": ("light-curved-26"),
+      "civic::scene::Placement": (translation: (-92.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967268: (components: {
+      "civic::scene::LocalId": ("light-curved-27"),
+      "civic::scene::Placement": (translation: (-63.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967267: (components: {
+      "civic::scene::LocalId": ("light-curved-28"),
+      "civic::scene::Placement": (translation: (-43.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967266: (components: {
+      "civic::scene::LocalId": ("light-curved-29"),
+      "civic::scene::Placement": (translation: (-21.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967265: (components: {
+      "civic::scene::LocalId": ("light-curved-30"),
+      "civic::scene::Placement": (translation: (21.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967264: (components: {
+      "civic::scene::LocalId": ("light-curved-31"),
+      "civic::scene::Placement": (translation: (49.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967263: (components: {
+      "civic::scene::LocalId": ("light-curved-32"),
+      "civic::scene::Placement": (translation: (70.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967262: (components: {
+      "civic::scene::LocalId": ("light-curved-33"),
+      "civic::scene::Placement": (translation: (91.0, 0.0, 65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967261: (components: {
+      "civic::scene::LocalId": ("light-curved-34"),
+      "civic::scene::Placement": (translation: (-30.0, 0.0, 22.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967260: (components: {
+      "civic::scene::LocalId": ("light-curved-35"),
+      "civic::scene::Placement": (translation: (-48.0, 0.0, 22.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967259: (components: {
+      "civic::scene::LocalId": ("light-curved-36"),
+      "civic::scene::Placement": (translation: (-17.0, 0.0, 43.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967258: (components: {
+      "civic::scene::LocalId": ("light-curved-37"),
+      "civic::scene::Placement": (translation: (-53.0, 0.0, 42.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967257: (components: {
+      "civic::scene::LocalId": ("light-curved-38"),
+      "civic::scene::Placement": (translation: (15.0, 0.0, -15.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967256: (components: {
+      "civic::scene::LocalId": ("light-curved-39"),
+      "civic::scene::Placement": (translation: (15.0, 0.0, 26.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967255: (components: {
+      "civic::scene::LocalId": ("light-curved-40"),
+      "civic::scene::Placement": (translation: (15.0, 0.0, 72.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967254: (components: {
+      "civic::scene::LocalId": ("light-curved-41"),
+      "civic::scene::Placement": (translation: (-14.0, 0.0, -83.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967253: (components: {
+      "civic::scene::LocalId": ("ambulance-42"),
+      "civic::scene::Placement": (translation: (62.0, 0.04, -18.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.ambulance"),
+    }),
+    4294967252: (components: {
+      "civic::scene::LocalId": ("delivery-43"),
+      "civic::scene::Placement": (translation: (-33.0, 0.04, 58.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.delivery"),
+    }),
+    4294967251: (components: {
+      "civic::scene::LocalId": ("hatchback-sports-44"),
+      "civic::scene::Placement": (translation: (-111.0, 0.04, -38.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.hatchback-sports"),
+    }),
+    4294967250: (components: {
+      "civic::scene::LocalId": ("police-45"),
+      "civic::scene::Placement": (translation: (-87.0, 0.04, 14.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.police"),
+    }),
+    4294967249: (components: {
+      "civic::scene::LocalId": ("sedan-46"),
+      "civic::scene::Placement": (translation: (-60.0, 0.04, -38.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967248: (components: {
+      "civic::scene::LocalId": ("sedan-47"),
+      "civic::scene::Placement": (translation: (51.0, 0.04, -42.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967247: (components: {
+      "civic::scene::LocalId": ("sedan-48"),
+      "civic::scene::Placement": (translation: (84.0, 0.04, 58.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967246: (components: {
+      "civic::scene::LocalId": ("sedan-49"),
+      "civic::scene::Placement": (translation: (-37.0, 0.04, 10.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967245: (components: {
+      "civic::scene::LocalId": ("sedan-50"),
+      "civic::scene::Placement": (translation: (98.0, 0.04, 37.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967244: (components: {
+      "civic::scene::LocalId": ("sedan-51"),
+      "civic::scene::Placement": (translation: (58.0, 0.04, 77.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967243: (components: {
+      "civic::scene::LocalId": ("sedan-52"),
+      "civic::scene::Placement": (translation: (-126.0, 0.04, -3.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.sedan"),
+    }),
+    4294967242: (components: {
+      "civic::scene::LocalId": ("suv-53"),
+      "civic::scene::Placement": (translation: (23.0, 0.04, 62.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.suv"),
+    }),
+    4294967241: (components: {
+      "civic::scene::LocalId": ("suv-54"),
+      "civic::scene::Placement": (translation: (-70.0, 0.04, -25.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.suv"),
+    }),
+    4294967240: (components: {
+      "civic::scene::LocalId": ("taxi-55"),
+      "civic::scene::Placement": (translation: (-87.0, 0.04, -42.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.taxi"),
+    }),
+    4294967239: (components: {
+      "civic::scene::LocalId": ("taxi-56"),
+      "civic::scene::Placement": (translation: (6.0, 0.04, -38.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.taxi"),
+    }),
+    4294967238: (components: {
+      "civic::scene::LocalId": ("taxi-57"),
+      "civic::scene::Placement": (translation: (62.0, 0.04, -65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.taxi"),
+    }),
+    4294967237: (components: {
+      "civic::scene::LocalId": ("taxi-58"),
+      "civic::scene::Placement": (translation: (-122.0, 0.04, -73.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.taxi"),
+    }),
+    4294967236: (components: {
+      "civic::scene::LocalId": ("truck-59"),
+      "civic::scene::Placement": (translation: (-104.0, 0.04, 62.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.truck"),
+    }),
+    4294967235: (components: {
+      "civic::scene::LocalId": ("truck-60"),
+      "civic::scene::Placement": (translation: (-122.0, 0.04, 40.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.truck"),
+    }),
+    4294967234: (components: {
+      "civic::scene::LocalId": ("van-61"),
+      "civic::scene::Placement": (translation: (-20.0, 0.04, -42.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.van"),
+    }),
+    4294967233: (components: {
+      "civic::scene::LocalId": ("van-62"),
+      "civic::scene::Placement": (translation: (-74.0, 0.04, 20.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.van"),
+    }),
+  },
+)

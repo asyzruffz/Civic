@@ -1,0 +1,15 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.nature.trees.tree-oak", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.nature.trees.tree-oak"),
+      "civic::scene::OcclusionBounds": (offset: (0.0, 3.01604, 0.0), half_size: (1.57549, 3.01604, 1.81922)),
+      "civic::scene::SolidBox": (offset: (-0.0732, 3.01604, 0.0), half_size: (0.94047, 3.01604, 0.91982)),
+    }),
+  },
+)

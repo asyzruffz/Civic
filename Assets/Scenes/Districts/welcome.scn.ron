@@ -1,0 +1,118 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.welcome", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("player-spawn-1"),
+      "civic::scene::Placement": (translation: (-82.0, 0.0, -9.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "spawns.player-spawn"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("mara-2"),
+      "civic::scene::Placement": (translation: (-79.0, 0.0, -9.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.mara"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("alex-3"),
+      "civic::scene::Placement": (translation: (-34.0, 0.0, -15.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.alex"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("sam-4"),
+      "civic::scene::Placement": (translation: (-64.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.sam"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("lina-5"),
+      "civic::scene::Placement": (translation: (-60.0, 0.0, -17.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.lina"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("ren-6"),
+      "civic::scene::Placement": (translation: (-40.0, 0.0, -24.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.ren"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("noor-7"),
+      "civic::scene::Placement": (translation: (-76.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.noor"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("tao-8"),
+      "civic::scene::Placement": (translation: (-61.0, 0.0, 9.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.tao"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("display"),
+      "civic::scene::Placement": (translation: (-79.0, 0.0, -4.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.display"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("sign-9"),
+      "civic::scene::Placement": (translation: (-79.0, 0.0, -4.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("desk"),
+      "civic::scene::Placement": (translation: (-69.0, 0.0, -9.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.desk"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("desk-10"),
+      "civic::scene::Placement": (translation: (-69.0, 0.0, -9.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.desk"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("laptop-11"),
+      "civic::scene::Placement": (translation: (-69.0, 0.77, -9.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.laptop"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("aid"),
+      "civic::scene::Placement": (translation: (-65.0, 0.0, -25.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.aid"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("desk-12"),
+      "civic::scene::Placement": (translation: (-65.0, 0.0, -25.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.desk"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("laptop-13"),
+      "civic::scene::Placement": (translation: (-65.0, 0.77, -25.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.laptop"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("depot"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, 10.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.depot"),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("cardboard-box-closed-14"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, 10.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("kitchen"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, -13.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.kitchen"),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("stage"),
+      "civic::scene::Placement": (translation: (-29.0, 0.8, -26.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "quest.stage"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("board"),
+      "civic::scene::Placement": (translation: (-78.0, 0.0, -15.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::InteractionPoint": (range: 2.5, dialogue: "career.board"),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("sign-15"),
+      "civic::scene::Placement": (translation: (-78.0, 0.0, -15.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+  },
+)

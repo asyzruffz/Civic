@@ -1,1 +1,1 @@
-locations.market
+locations.merebridge

@@ -1,0 +1,29 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.buildings.industrial.building-d", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.buildings.industrial.building-d"),
+      "civic::scene::OcclusionBounds": (offset: (0.0, 5.94112, 0.0), half_size: (3.71107, 5.94112, 5.964)),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("solid-1"),
+      "civic::scene::Placement": (translation: (-2.91149, 5.94112, 0.126), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.73584, 5.94112, 5.838)),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("solid-2"),
+      "civic::scene::Placement": (translation: (0.03187, 5.94112, 0.756), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (2.20752, 5.94112, 5.208)),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("solid-3"),
+      "civic::scene::Placement": (translation: (2.97523, 5.94112, 0.126), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.73584, 5.94112, 5.838)),
+    }),
+  },
+)

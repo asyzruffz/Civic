@@ -1,0 +1,466 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.alder-market", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("learning-awning-1"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, -5.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.learning-awning"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("shop-awning-2"),
+      "civic::scene::Placement": (translation: (-106.0, 0.0, -5.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.shop-awning"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("shop-awning-3"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, -23.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.shop-awning"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("shop-awning-4"),
+      "civic::scene::Placement": (translation: (-111.0, 0.0, -23.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.shop-awning"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("stage-roof-5"),
+      "civic::scene::Placement": (translation: (-29.0, 0.0, -26.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.stage-roof"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("alder-market-ground-6"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.districts.alder-market-ground"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("arcade-7"),
+      "civic::scene::Placement": (translation: (-51.0, 0.0, -16.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.arcade"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("building-a-8"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-a"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("entry-learning-house"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, -5.428), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "learning-house", name: "Learning House", exit: false),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("building-c-9"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, -27.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-c"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("entry-shop-18"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, -20.942), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "shop-18", name: "Shop 18", exit: false),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("building-d-10"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 1.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-d"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("entry-office-19"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 6.26), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "office-19", name: "Office 19", exit: false),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("building-e-11"),
+      "civic::scene::Placement": (translation: (-106.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-e"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("entry-lantern-playhouse"),
+      "civic::scene::Placement": (translation: (-106.0, 0.0, -5.71314), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "lantern-playhouse", name: "Lantern Playhouse", exit: false),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("building-f-12"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, -28.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-f"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("entry-co-op-kitchen"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, -22.194), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "co-op-kitchen", name: "Co-op Kitchen", exit: false),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("building-g-13"),
+      "civic::scene::Placement": (translation: (-111.0, 0.0, -28.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-g"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("entry-shop-22"),
+      "civic::scene::Placement": (translation: (-111.0, 0.0, -22.6476), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "shop-22", name: "Shop 22", exit: false),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("building-h-14"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, -28.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.commercial.building-h"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("entry-office-23"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, -22.28686), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "office-23", name: "Office 23", exit: false),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-15"),
+      "civic::scene::Placement": (translation: (-104.0, 0.0, -11.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967272: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-16"),
+      "civic::scene::Placement": (translation: (-84.0, 0.0, -11.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967271: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-17"),
+      "civic::scene::Placement": (translation: (-84.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967270: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-18"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, -19.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967269: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-19"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967268: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-20"),
+      "civic::scene::Placement": (translation: (-46.0, 0.0, -19.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967267: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-21"),
+      "civic::scene::Placement": (translation: (-46.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967266: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-22"),
+      "civic::scene::Placement": (translation: (-35.0, 0.0, -19.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967265: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-23"),
+      "civic::scene::Placement": (translation: (-23.0, 0.0, -19.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967264: (components: {
+      "civic::scene::LocalId": ("detail-parasol-a-24"),
+      "civic::scene::Placement": (translation: (-23.0, 0.0, -13.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-a"),
+    }),
+    4294967263: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-25"),
+      "civic::scene::Placement": (translation: (-112.0, 0.0, -11.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967262: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-26"),
+      "civic::scene::Placement": (translation: (-112.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967261: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-27"),
+      "civic::scene::Placement": (translation: (-104.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967260: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-28"),
+      "civic::scene::Placement": (translation: (-96.0, 0.0, -11.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967259: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-29"),
+      "civic::scene::Placement": (translation: (-96.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967258: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-30"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, -13.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967257: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-31"),
+      "civic::scene::Placement": (translation: (-46.0, 0.0, -13.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967256: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-32"),
+      "civic::scene::Placement": (translation: (-35.0, 0.0, -13.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967255: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-33"),
+      "civic::scene::Placement": (translation: (-35.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967254: (components: {
+      "civic::scene::LocalId": ("detail-parasol-b-34"),
+      "civic::scene::Placement": (translation: (-23.0, 0.0, -7.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.detail-parasol-b"),
+    }),
+    4294967253: (components: {
+      "civic::scene::LocalId": ("bench-35"),
+      "civic::scene::Placement": (translation: (-38.0, 0.04, -18.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967252: (components: {
+      "civic::scene::LocalId": ("bench-36"),
+      "civic::scene::Placement": (translation: (-38.0, 0.04, -12.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967251: (components: {
+      "civic::scene::LocalId": ("bench-37"),
+      "civic::scene::Placement": (translation: (-38.0, 0.04, -6.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967250: (components: {
+      "civic::scene::LocalId": ("bench-38"),
+      "civic::scene::Placement": (translation: (-20.0, 0.04, -18.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967249: (components: {
+      "civic::scene::LocalId": ("bench-39"),
+      "civic::scene::Placement": (translation: (-20.0, 0.04, -12.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967248: (components: {
+      "civic::scene::LocalId": ("bench-40"),
+      "civic::scene::Placement": (translation: (-20.0, 0.04, -6.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967247: (components: {
+      "civic::scene::LocalId": ("tree-default-41"),
+      "civic::scene::Placement": (translation: (-96.0, 0.0, -17.0), rotation_degrees: (0.0, -160.99999, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967246: (components: {
+      "civic::scene::LocalId": ("tree-default-42"),
+      "civic::scene::Placement": (translation: (-137.0, 0.0, -12.0), rotation_degrees: (0.0, -17.0, 0.0), scale: (1.11458, 1.11458, 1.11458)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967245: (components: {
+      "civic::scene::LocalId": ("tree-default-43"),
+      "civic::scene::Placement": (translation: (-132.0, 0.0, -12.0), rotation_degrees: (0.0, -115.0, 0.0), scale: (1.11458, 1.11458, 1.11458)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967244: (components: {
+      "civic::scene::LocalId": ("tree-default-44"),
+      "civic::scene::Placement": (translation: (-32.0, 0.0, 20.0), rotation_degrees: (0.0, 157.0, 0.0), scale: (0.94271, 0.94271, 0.94271)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967243: (components: {
+      "civic::scene::LocalId": ("tree-default-45"),
+      "civic::scene::Placement": (translation: (-94.0, 0.0, -22.0), rotation_degrees: (0.0, -143.0, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967242: (components: {
+      "civic::scene::LocalId": ("tree-default-46"),
+      "civic::scene::Placement": (translation: (-82.0, 0.0, -20.0), rotation_degrees: (0.0, -84.00001, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967241: (components: {
+      "civic::scene::LocalId": ("tree-default-47"),
+      "civic::scene::Placement": (translation: (-137.0, 0.0, -5.0), rotation_degrees: (0.0, 91.0, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967240: (components: {
+      "civic::scene::LocalId": ("tree-default-48"),
+      "civic::scene::Placement": (translation: (-96.0, 0.0, 1.0), rotation_degrees: (0.0, 21.0, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967239: (components: {
+      "civic::scene::LocalId": ("tree-default-49"),
+      "civic::scene::Placement": (translation: (-80.0, 0.0, 2.0), rotation_degrees: (0.0, -11.00001, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967238: (components: {
+      "civic::scene::LocalId": ("tree-default-50"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, 5.0), rotation_degrees: (0.0, 25.0, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967237: (components: {
+      "civic::scene::LocalId": ("tree-default-51"),
+      "civic::scene::Placement": (translation: (-26.0, 0.0, 4.0), rotation_degrees: (0.0, -114.0, 0.0), scale: (1.01748, 1.01748, 1.01748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967236: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-52"),
+      "civic::scene::Placement": (translation: (-112.0, 0.0, -17.0), rotation_degrees: (0.0, 76.99999, 0.0), scale: (0.93242, 0.93242, 0.93242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967235: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-53"),
+      "civic::scene::Placement": (translation: (-104.0, 0.0, -17.0), rotation_degrees: (0.0, 84.0, 0.0), scale: (0.93242, 0.93242, 0.93242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967234: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-54"),
+      "civic::scene::Placement": (translation: (-19.0, 0.0, -31.0), rotation_degrees: (0.0, -13.0, 0.0), scale: (0.98742, 0.98742, 0.98742)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967233: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-55"),
+      "civic::scene::Placement": (translation: (-19.0, 0.0, 4.0), rotation_degrees: (0.0, -95.0, 0.0), scale: (0.98742, 0.98742, 0.98742)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967232: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-56"),
+      "civic::scene::Placement": (translation: (-56.0, 0.0, 20.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (0.90493, 0.90493, 0.90493)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967231: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-57"),
+      "civic::scene::Placement": (translation: (-38.0, 0.0, 20.0), rotation_degrees: (0.0, 30.0, 0.0), scale: (0.90493, 0.90493, 0.90493)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967230: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-58"),
+      "civic::scene::Placement": (translation: (-26.0, 0.0, 20.0), rotation_degrees: (0.0, 18.0, 0.0), scale: (0.90493, 0.90493, 0.90493)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967229: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-59"),
+      "civic::scene::Placement": (translation: (-20.0, 0.0, 20.0), rotation_degrees: (0.0, 173.0, 0.0), scale: (0.90493, 0.90493, 0.90493)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967228: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-60"),
+      "civic::scene::Placement": (translation: (-116.0, 0.0, 0.0), rotation_degrees: (0.0, 63.0, 0.0), scale: (0.9767, 0.9767, 0.9767)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967227: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-61"),
+      "civic::scene::Placement": (translation: (-88.0, 0.0, -17.0), rotation_degrees: (0.0, 71.0, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967226: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-62"),
+      "civic::scene::Placement": (translation: (-81.0, 0.0, -12.0), rotation_degrees: (0.0, 44.0, 0.0), scale: (1.11458, 1.11458, 1.11458)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967225: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-63"),
+      "civic::scene::Placement": (translation: (-64.0, 0.0, 4.0), rotation_degrees: (0.0, -127.00001, 0.0), scale: (1.02864, 1.02864, 1.02864)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967224: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-64"),
+      "civic::scene::Placement": (translation: (-16.0, 0.0, -22.0), rotation_degrees: (0.0, -61.99999, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967223: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-65"),
+      "civic::scene::Placement": (translation: (-50.0, 0.0, 20.0), rotation_degrees: (0.0, 94.0, 0.0), scale: (0.94271, 0.94271, 0.94271)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967222: (components: {
+      "civic::scene::LocalId": ("tree-oak-66"),
+      "civic::scene::Placement": (translation: (-115.0, 0.0, -12.0), rotation_degrees: (0.0, -131.0, 0.0), scale: (1.11458, 1.11458, 1.11458)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967221: (components: {
+      "civic::scene::LocalId": ("tree-oak-67"),
+      "civic::scene::Placement": (translation: (-38.0, 0.0, -31.0), rotation_degrees: (0.0, 5.0, 0.0), scale: (1.02864, 1.02864, 1.02864)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967220: (components: {
+      "civic::scene::LocalId": ("tree-oak-68"),
+      "civic::scene::Placement": (translation: (-38.0, 0.0, 4.0), rotation_degrees: (0.0, -118.0, 0.0), scale: (1.02864, 1.02864, 1.02864)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967219: (components: {
+      "civic::scene::LocalId": ("tree-oak-69"),
+      "civic::scene::Placement": (translation: (-16.0, 0.0, -12.0), rotation_degrees: (0.0, -30.00001, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967218: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-70"),
+      "civic::scene::Placement": (translation: (-60.0, 0.0, -31.0), rotation_degrees: (0.0, 93.0, 0.0), scale: (0.98742, 0.98742, 0.98742)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967217: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-71"),
+      "civic::scene::Placement": (translation: (-16.0, 0.0, -5.0), rotation_degrees: (0.0, 104.0, 0.0), scale: (0.93242, 0.93242, 0.93242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967216: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-72"),
+      "civic::scene::Placement": (translation: (-44.0, 0.0, 20.0), rotation_degrees: (0.0, -16.00001, 0.0), scale: (0.90493, 0.90493, 0.90493)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967215: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-73"),
+      "civic::scene::Placement": (translation: (-116.0, 0.0, -30.0), rotation_degrees: (0.0, -94.0, 0.0), scale: (0.9767, 0.9767, 0.9767)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967214: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-74"),
+      "civic::scene::Placement": (translation: (-139.0, 0.0, -20.0), rotation_degrees: (0.0, -151.0, 0.0), scale: (0.9767, 0.9767, 0.9767)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967213: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-75"),
+      "civic::scene::Placement": (translation: (-45.0, 0.0, 4.0), rotation_degrees: (0.0, 149.0, 0.0), scale: (0.9767, 0.9767, 0.9767)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967212: (components: {
+      "civic::scene::LocalId": ("light-curved-76"),
+      "civic::scene::Placement": (translation: (-63.0, 0.0, 2.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.76852, 0.76852, 0.76852)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967211: (components: {
+      "civic::scene::LocalId": ("light-curved-77"),
+      "civic::scene::Placement": (translation: (-52.0, 0.0, 2.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.76852, 0.76852, 0.76852)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967210: (components: {
+      "civic::scene::LocalId": ("light-curved-78"),
+      "civic::scene::Placement": (translation: (-46.0, 0.0, 2.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.76852, 0.76852, 0.76852)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967209: (components: {
+      "civic::scene::LocalId": ("light-curved-79"),
+      "civic::scene::Placement": (translation: (-34.0, 0.0, 2.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.76852, 0.76852, 0.76852)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967208: (components: {
+      "civic::scene::LocalId": ("light-curved-80"),
+      "civic::scene::Placement": (translation: (-25.0, 0.0, 2.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.76852, 0.76852, 0.76852)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967207: (components: {
+      "civic::scene::LocalId": ("light-curved-81"),
+      "civic::scene::Placement": (translation: (-17.0, 0.0, 2.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.76852, 0.76852, 0.76852)),
+      "civic::scene::SceneRef": (key: "models.street.light-curved"),
+    }),
+    4294967206: (components: {
+      "civic::scene::LocalId": ("delivery-82"),
+      "civic::scene::Placement": (translation: (-64.0, 0.04, -18.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.delivery"),
+    }),
+    4294967205: (components: {
+      "civic::scene::LocalId": ("entry-alder-arcade"),
+      "civic::scene::Placement": (translation: (-51.0, 0.0, -2.6), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "alder-arcade", name: "Alder Arcade", exit: false),
+    }),
+  },
+)

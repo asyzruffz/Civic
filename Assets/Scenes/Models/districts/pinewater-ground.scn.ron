@@ -1,0 +1,103 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.districts.pinewater-ground", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("ridge"),
+      "civic::scene::Placement": (translation: (153.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneLanding": (half_width:47., back_z:-104., platform_front_z:-55., ramp_end_z:-30., height:7.),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("cliff"),
+      "civic::scene::Placement": (translation: (106.0, 4.0, -67.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.07, 5.0, 37.0)),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("solid-2"),
+      "civic::scene::Placement": (translation: (147.5, 0.0, -23.5), rotation_degrees: (0.0, 39.28941, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (7.15634, 1.5, 0.05)),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("solid-3"),
+      "civic::scene::Placement": (translation: (161.5, 0.0, -26.5), rotation_degrees: (0.0, -10.00798, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (8.68134, 1.5, 0.05)),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("solid-4"),
+      "civic::scene::Placement": (translation: (175.0, 0.0, -19.0), rotation_degrees: (0.0, -50.19443, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (7.86025, 1.5, 0.05)),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("solid-5"),
+      "civic::scene::Placement": (translation: (177.5, 0.0, -8.0), rotation_degrees: (0.0, -116.56505, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (5.64017, 1.5, 0.05)),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("solid-6"),
+      "civic::scene::Placement": (translation: (178.0, 0.0, 2.0), rotation_degrees: (0.0, -59.03624, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (5.88095, 1.5, 0.05)),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("solid-7"),
+      "civic::scene::Placement": (translation: (177.5, 0.0, 12.0), rotation_degrees: (0.0, -124.99202, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (6.15328, 1.5, 0.05)),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("solid-8"),
+      "civic::scene::Placement": (translation: (164.0, 0.0, 19.0), rotation_degrees: (0.0, -168.69007, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (10.24804, 1.5, 0.05)),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("solid-9"),
+      "civic::scene::Placement": (translation: (152.5, 0.0, 18.0), rotation_degrees: (0.0, 116.56505, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (3.4041, 1.5, 0.05)),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("solid-10"),
+      "civic::scene::Placement": (translation: (146.25, 0.0, 13.55), rotation_degrees: (0.0, 163.0245, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (5.01639, 1.5, 0.05)),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("solid-11"),
+      "civic::scene::Placement": (translation: (144.05, 0.0, 10.025), rotation_degrees: (0.0, 39.13613, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (3.33757, 1.5, 0.05)),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("solid-12"),
+      "civic::scene::Placement": (translation: (145.45, 0.0, 6.35), rotation_degrees: (0.0, 125.70669, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (2.02041, 1.5, 0.05)),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("solid-13"),
+      "civic::scene::Placement": (translation: (140.975, 0.0, 7.175), rotation_degrees: (0.0, -143.89586, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (4.16537, 1.5, 0.05)),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("solid-14"),
+      "civic::scene::Placement": (translation: (135.825, 0.0, 3.8), rotation_degrees: (0.0, 107.46645, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (6.13035, 1.5, 0.05)),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("solid-15"),
+      "civic::scene::Placement": (translation: (138.0, 0.0, -10.5), rotation_degrees: (0.0, 64.79888, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (9.44415, 1.5, 0.05)),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("solid-16"),
+      "civic::scene::Placement": (translation: (152.0, 7.45, -65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.135, 0.65, 4.0)),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("solid-17"),
+      "civic::scene::Placement": (translation: (162.0, 7.45, -65.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.135, 0.65, 4.0)),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.districts.pinewater-ground"),
+    }),
+  },
+)

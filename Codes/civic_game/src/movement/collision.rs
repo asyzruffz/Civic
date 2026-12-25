@@ -6,7 +6,7 @@ const EPSILON: f32 = 1e-5;
 
 impl AreaObstacle {
     /// Test the same upright character volume used by movement at rest.
-    pub(crate) fn blocks(&self, feet: Vec3, radius: f32) -> bool {
+    pub fn blocks(&self, feet: Vec3, radius: f32) -> bool {
         self.sweep(feet, Vec3::ZERO, radius).is_some()
     }
 

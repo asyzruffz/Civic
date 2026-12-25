@@ -1,0 +1,2124 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.pinewater", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("lodge-awning-1"),
+      "civic::scene::Placement": (translation: (118.0, 0.0, -6.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.lodge-awning"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("pinewater-ground-2"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.districts.pinewater-ground"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("rock-large-a-3"),
+      "civic::scene::Placement": (translation: (128.39783, 6.0, -94.74694), rotation_degrees: (0.0, 5.0, 0.0), scale: (1.0, 2.03947, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("rock-large-a-4"),
+      "civic::scene::Placement": (translation: (180.18764, 6.0, -84.82961), rotation_degrees: (0.0, -46.00001, 0.0), scale: (0.99138, 2.02189, 0.99138)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("rock-large-a-5"),
+      "civic::scene::Placement": (translation: (192.38754, 6.0, -59.89585), rotation_degrees: (0.0, 94.0, 0.0), scale: (0.60312, 1.23005, 0.60312)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("rock-large-a-6"),
+      "civic::scene::Placement": (translation: (192.73607, 6.0, -62.53915), rotation_degrees: (0.0, -61.99999, 0.0), scale: (0.94247, 1.92215, 0.94247)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("rock-large-a-7"),
+      "civic::scene::Placement": (translation: (124.76415, 4.10566, -48.23451), rotation_degrees: (0.0, -155.0, 0.0), scale: (0.35184, 0.71757, 0.35184)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("rock-large-a-8"),
+      "civic::scene::Placement": (translation: (185.14948, -1.0, 62.45211), rotation_degrees: (0.0, -47.0, 0.0), scale: (0.48938, 0.99808, 0.48938)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("rock-large-a-9"),
+      "civic::scene::Placement": (translation: (152.08647, -1.0, 73.22761), rotation_degrees: (0.0, 18.0, 0.0), scale: (0.40917, 0.8345, 0.40917)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("rock-large-a-10"),
+      "civic::scene::Placement": (translation: (138.07376, -1.0, 86.7811), rotation_degrees: (0.0, 97.99999, 0.0), scale: (1.2346, 2.51793, 1.2346)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("rock-large-a-11"),
+      "civic::scene::Placement": (translation: (191.23521, -1.0, 88.62106), rotation_degrees: (0.0, -108.0, 0.0), scale: (1.16829, 2.3827, 1.16829)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("rock-large-a-12"),
+      "civic::scene::Placement": (translation: (118.06593, -1.0, 81.4216), rotation_degrees: (0.0, 159.0, 0.0), scale: (0.54694, 1.11546, 0.54694)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-a"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("rock-large-b-13"),
+      "civic::scene::Placement": (translation: (125.46035, 6.0, -89.60114), rotation_degrees: (0.0, 98.0, 0.0), scale: (1.0, 2.03947, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("rock-large-b-14"),
+      "civic::scene::Placement": (translation: (140.84845, 6.0, -83.43797), rotation_degrees: (0.0, -136.0, 0.0), scale: (1.33388, 2.72041, 1.33388)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("rock-large-b-15"),
+      "civic::scene::Placement": (translation: (137.08929, 6.0, -83.41467), rotation_degrees: (0.0, -167.0, 0.0), scale: (1.53126, 3.12296, 1.53126)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("rock-large-b-16"),
+      "civic::scene::Placement": (translation: (166.74893, 6.0, -93.06232), rotation_degrees: (0.0, -91.99998, 0.0), scale: (0.72351, 1.47559, 0.72351)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("rock-large-b-17"),
+      "civic::scene::Placement": (translation: (159.15587, 6.0, -95.60635), rotation_degrees: (0.0, 42.0, 0.0), scale: (1.07067, 2.1836, 1.07067)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("rock-large-b-18"),
+      "civic::scene::Placement": (translation: (164.33319, 6.0, -95.69785), rotation_degrees: (0.0, -47.0, 0.0), scale: (1.05742, 2.15658, 1.05742)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("rock-large-b-19"),
+      "civic::scene::Placement": (translation: (156.19339, 6.0, -97.04573), rotation_degrees: (0.0, 73.0, 0.0), scale: (0.86223, 1.7585, 0.86223)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("rock-large-b-20"),
+      "civic::scene::Placement": (translation: (164.24547, 6.0, -98.65942), rotation_degrees: (0.0, -16.00001, 0.0), scale: (0.62856, 1.28193, 0.62856)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("rock-large-b-21"),
+      "civic::scene::Placement": (translation: (183.88277, 6.0, -85.51926), rotation_degrees: (0.0, -114.0, 0.0), scale: (1.2839, 2.61849, 1.2839)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("rock-large-b-22"),
+      "civic::scene::Placement": (translation: (188.29626, 6.0, -59.02018), rotation_degrees: (0.0, -8.99999, 0.0), scale: (0.92844, 1.89354, 0.92844)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967272: (components: {
+      "civic::scene::LocalId": ("rock-large-b-23"),
+      "civic::scene::Placement": (translation: (188.11858, 5.68126, -53.86166), rotation_degrees: (0.0, 55.0, 0.0), scale: (1.02224, 2.08483, 1.02224)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967271: (components: {
+      "civic::scene::LocalId": ("rock-large-b-24"),
+      "civic::scene::Placement": (translation: (178.42932, -1.0, 56.21936), rotation_degrees: (0.0, 11.0, 0.0), scale: (0.76287, 1.55584, 0.76287)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967270: (components: {
+      "civic::scene::LocalId": ("rock-large-b-25"),
+      "civic::scene::Placement": (translation: (127.59633, -1.0, 84.00689), rotation_degrees: (0.0, -62.99998, 0.0), scale: (1.00724, 2.05424, 1.00724)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967269: (components: {
+      "civic::scene::LocalId": ("rock-large-b-26"),
+      "civic::scene::Placement": (translation: (136.05296, -1.0, 92.73419), rotation_degrees: (0.0, -170.0, 0.0), scale: (1.33473, 2.72215, 1.33473)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967268: (components: {
+      "civic::scene::LocalId": ("rock-large-b-27"),
+      "civic::scene::Placement": (translation: (151.0, -0.5, 12.0), rotation_degrees: (0.0, 160.0, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967267: (components: {
+      "civic::scene::LocalId": ("rock-large-b-28"),
+      "civic::scene::Placement": (translation: (170.0, -0.5, -17.0), rotation_degrees: (0.0, -26.00001, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967266: (components: {
+      "civic::scene::LocalId": ("rock-large-b-29"),
+      "civic::scene::Placement": (translation: (167.0, -0.5, -18.0), rotation_degrees: (0.0, -169.0, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967265: (components: {
+      "civic::scene::LocalId": ("rock-large-b-30"),
+      "civic::scene::Placement": (translation: (169.0, -0.5, -14.0), rotation_degrees: (0.0, 22.0, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967264: (components: {
+      "civic::scene::LocalId": ("rock-large-b-31"),
+      "civic::scene::Placement": (translation: (143.0, -0.5, 4.0), rotation_degrees: (0.0, -159.00001, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967263: (components: {
+      "civic::scene::LocalId": ("rock-large-b-32"),
+      "civic::scene::Placement": (translation: (154.0, -0.5, 13.0), rotation_degrees: (0.0, -178.00001, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967262: (components: {
+      "civic::scene::LocalId": ("rock-large-b-33"),
+      "civic::scene::Placement": (translation: (147.0, -0.5, -24.0), rotation_degrees: (0.0, -166.0, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967261: (components: {
+      "civic::scene::LocalId": ("rock-large-b-34"),
+      "civic::scene::Placement": (translation: (141.0, -0.5, -20.0), rotation_degrees: (0.0, -9.99999, 0.0), scale: (0.24389, 0.24389, 0.24389)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-b"),
+    }),
+    4294967260: (components: {
+      "civic::scene::LocalId": ("rock-large-c-35"),
+      "civic::scene::Placement": (translation: (128.11032, 6.0, -81.666), rotation_degrees: (0.0, -143.99999, 0.0), scale: (1.0, 2.03947, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967259: (components: {
+      "civic::scene::LocalId": ("rock-large-c-36"),
+      "civic::scene::Placement": (translation: (115.06049, 6.0, -90.98778), rotation_degrees: (0.0, 14.0, 0.0), scale: (1.05834, 2.15845, 1.05834)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967258: (components: {
+      "civic::scene::LocalId": ("rock-large-c-37"),
+      "civic::scene::Placement": (translation: (120.96903, 6.0, -86.08338), rotation_degrees: (0.0, 138.0, 0.0), scale: (0.88795, 1.81096, 0.88795)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967257: (components: {
+      "civic::scene::LocalId": ("rock-large-c-38"),
+      "civic::scene::Placement": (translation: (119.00396, 6.0, -83.96378), rotation_degrees: (0.0, -4.99999, 0.0), scale: (0.85011, 1.73377, 0.85011)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967256: (components: {
+      "civic::scene::LocalId": ("rock-large-c-39"),
+      "civic::scene::Placement": (translation: (134.91588, 6.0, -93.49993), rotation_degrees: (0.0, 16.0, 0.0), scale: (1.40627, 2.86805, 1.40627)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967255: (components: {
+      "civic::scene::LocalId": ("rock-large-c-40"),
+      "civic::scene::Placement": (translation: (159.5258, -1.0, 77.14713), rotation_degrees: (0.0, -65.0, 0.0), scale: (0.56758, 1.15756, 0.56758)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967254: (components: {
+      "civic::scene::LocalId": ("rock-large-c-41"),
+      "civic::scene::Placement": (translation: (193.2189, -1.0, 97.2189), rotation_degrees: (0.0, -172.0, 0.0), scale: (0.86656, 1.76733, 0.86656)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967253: (components: {
+      "civic::scene::LocalId": ("rock-large-c-42"),
+      "civic::scene::Placement": (translation: (186.06558, -1.0, 93.59592), rotation_degrees: (0.0, 151.0, 0.0), scale: (1.40963, 2.8749, 1.40963)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967252: (components: {
+      "civic::scene::LocalId": ("rock-large-c-43"),
+      "civic::scene::Placement": (translation: (189.85254, -1.0, 93.85254), rotation_degrees: (0.0, 17.0, 0.0), scale: (1.37116, 2.79645, 1.37116)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967251: (components: {
+      "civic::scene::LocalId": ("rock-large-c-44"),
+      "civic::scene::Placement": (translation: (119.30661, -1.0, 84.28579), rotation_degrees: (0.0, 108.0, 0.0), scale: (0.61991, 1.26429, 0.61991)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-c"),
+    }),
+    4294967250: (components: {
+      "civic::scene::LocalId": ("rock-large-d-45"),
+      "civic::scene::Placement": (translation: (115.27808, 6.0, -79.10806), rotation_degrees: (0.0, 89.0, 0.0), scale: (1.0, 2.03947, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-d"),
+    }),
+    4294967249: (components: {
+      "civic::scene::LocalId": ("rock-large-d-46"),
+      "civic::scene::Placement": (translation: (192.4463, 5.54327, -53.36882), rotation_degrees: (0.0, -28.99999, 0.0), scale: (0.85238, 1.73841, 0.85238)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-d"),
+    }),
+    4294967248: (components: {
+      "civic::scene::LocalId": ("rock-large-d-47"),
+      "civic::scene::Placement": (translation: (124.48441, 6.0, -59.93032), rotation_degrees: (0.0, 73.99999, 0.0), scale: (0.35654, 0.72715, 0.35654)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-d"),
+    }),
+    4294967247: (components: {
+      "civic::scene::LocalId": ("rock-large-d-48"),
+      "civic::scene::Placement": (translation: (152.60774, -1.0, 73.25353), rotation_degrees: (0.0, -55.0, 0.0), scale: (0.75586, 1.54156, 0.75586)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-d"),
+    }),
+    4294967246: (components: {
+      "civic::scene::LocalId": ("rock-large-d-49"),
+      "civic::scene::Placement": (translation: (149.87468, -1.0, 76.88849), rotation_degrees: (0.0, -3.99999, 0.0), scale: (0.6837, 1.39438, 0.6837)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-d"),
+    }),
+    4294967245: (components: {
+      "civic::scene::LocalId": ("rock-large-d-50"),
+      "civic::scene::Placement": (translation: (119.386, -1.0, 96.96717), rotation_degrees: (0.0, -153.0, 0.0), scale: (0.52016, 1.06085, 0.52016)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-d"),
+    }),
+    4294967244: (components: {
+      "civic::scene::LocalId": ("rock-large-e-51"),
+      "civic::scene::Placement": (translation: (151.1994, 6.0, -95.45913), rotation_degrees: (0.0, -13.99999, 0.0), scale: (1.0, 2.03947, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967243: (components: {
+      "civic::scene::LocalId": ("rock-large-e-52"),
+      "civic::scene::Placement": (translation: (178.32964, 6.0, -78.50726), rotation_degrees: (0.0, -42.0, 0.0), scale: (1.63044, 3.32525, 1.63044)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967242: (components: {
+      "civic::scene::LocalId": ("rock-large-e-53"),
+      "civic::scene::Placement": (translation: (187.53575, 6.0, -92.08083), rotation_degrees: (0.0, 89.0, 0.0), scale: (0.97547, 1.98944, 0.97547)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967241: (components: {
+      "civic::scene::LocalId": ("rock-large-e-54"),
+      "civic::scene::Placement": (translation: (182.25491, 6.0, -65.54582), rotation_degrees: (0.0, 142.0, 0.0), scale: (1.2149, 2.47776, 1.2149)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967240: (components: {
+      "civic::scene::LocalId": ("rock-large-e-55"),
+      "civic::scene::Placement": (translation: (174.51509, -1.0, 65.41953), rotation_degrees: (0.0, 175.00001, 0.0), scale: (0.92785, 1.89233, 0.92785)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967239: (components: {
+      "civic::scene::LocalId": ("rock-large-e-56"),
+      "civic::scene::Placement": (translation: (187.50459, -1.0, 54.72316), rotation_degrees: (0.0, 178.0, 0.0), scale: (1.07441, 2.19123, 1.07441)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967238: (components: {
+      "civic::scene::LocalId": ("rock-large-e-57"),
+      "civic::scene::Placement": (translation: (180.06023, -1.0, 52.62102), rotation_degrees: (0.0, -69.00002, 0.0), scale: (0.62753, 1.27984, 0.62753)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967237: (components: {
+      "civic::scene::LocalId": ("rock-large-e-58"),
+      "civic::scene::Placement": (translation: (184.57443, -1.0, 61.80804), rotation_degrees: (0.0, -80.99999, 0.0), scale: (0.60325, 1.23032, 0.60325)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967236: (components: {
+      "civic::scene::LocalId": ("rock-large-e-59"),
+      "civic::scene::Placement": (translation: (150.15041, -1.0, 84.67857), rotation_degrees: (0.0, -153.0, 0.0), scale: (0.8417, 1.71662, 0.8417)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967235: (components: {
+      "civic::scene::LocalId": ("rock-large-e-60"),
+      "civic::scene::Placement": (translation: (136.84998, -1.0, 84.3756), rotation_degrees: (0.0, -51.99999, 0.0), scale: (1.43953, 2.93588, 1.43953)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967234: (components: {
+      "civic::scene::LocalId": ("rock-large-e-61"),
+      "civic::scene::Placement": (translation: (192.29494, -1.0, 93.82288), rotation_degrees: (0.0, -8.0, 0.0), scale: (1.17618, 2.39879, 1.17618)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967233: (components: {
+      "civic::scene::LocalId": ("rock-large-e-62"),
+      "civic::scene::Placement": (translation: (111.76383, -1.0, 95.63029), rotation_degrees: (0.0, 127.99999, 0.0), scale: (0.66024, 1.34654, 0.66024)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-e"),
+    }),
+    4294967232: (components: {
+      "civic::scene::LocalId": ("rock-large-f-63"),
+      "civic::scene::Placement": (translation: (145.55093, 6.0, -82.74519), rotation_degrees: (0.0, -108.0, 0.0), scale: (1.0, 2.03947, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967231: (components: {
+      "civic::scene::LocalId": ("rock-large-f-64"),
+      "civic::scene::Placement": (translation: (138.218, 6.0, -87.75464), rotation_degrees: (0.0, 153.0, 0.0), scale: (1.28425, 2.6192, 1.28425)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967230: (components: {
+      "civic::scene::LocalId": ("rock-large-f-65"),
+      "civic::scene::Placement": (translation: (175.47371, 6.0, -85.31702), rotation_degrees: (0.0, -123.00001, 0.0), scale: (0.73057, 1.48999, 0.73057)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967229: (components: {
+      "civic::scene::LocalId": ("rock-large-f-66"),
+      "civic::scene::Placement": (translation: (176.57182, 6.0, -83.5675), rotation_degrees: (0.0, -2.00001, 0.0), scale: (0.79397, 1.61928, 0.79397)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967228: (components: {
+      "civic::scene::LocalId": ("rock-large-f-67"),
+      "civic::scene::Placement": (translation: (126.56837, 4.33878, -49.06709), rotation_degrees: (0.0, 70.0, 0.0), scale: (0.35459, 0.72318, 0.35459)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967227: (components: {
+      "civic::scene::LocalId": ("rock-large-f-68"),
+      "civic::scene::Placement": (translation: (118.53254, 6.0, -59.76061), rotation_degrees: (0.0, 114.0, 0.0), scale: (0.49532, 1.0102, 0.49532)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967226: (components: {
+      "civic::scene::LocalId": ("rock-large-f-69"),
+      "civic::scene::Placement": (translation: (127.53679, 5.57803, -53.49296), rotation_degrees: (0.0, -66.99999, 0.0), scale: (0.26564, 0.54178, 0.26564)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967225: (components: {
+      "civic::scene::LocalId": ("rock-large-f-70"),
+      "civic::scene::Placement": (translation: (129.99506, 3.91019, -47.53638), rotation_degrees: (0.0, 169.0, 0.0), scale: (0.45461, 0.92717, 0.45461)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967224: (components: {
+      "civic::scene::LocalId": ("rock-large-f-71"),
+      "civic::scene::Placement": (translation: (158.51552, -1.0, 82.48061), rotation_degrees: (0.0, 64.0, 0.0), scale: (0.52114, 1.06285, 0.52114)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967223: (components: {
+      "civic::scene::LocalId": ("rock-large-f-72"),
+      "civic::scene::Placement": (translation: (127.27267, -1.0, 94.7823), rotation_degrees: (0.0, 15.0, 0.0), scale: (0.70236, 1.43245, 0.70236)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967222: (components: {
+      "civic::scene::LocalId": ("rock-large-f-73"),
+      "civic::scene::Placement": (translation: (140.26064, -1.0, 94.17561), rotation_degrees: (0.0, -65.99999, 0.0), scale: (1.05721, 2.15616, 1.05721)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967221: (components: {
+      "civic::scene::LocalId": ("rock-large-f-74"),
+      "civic::scene::Placement": (translation: (191.72099, -1.0, 95.72099), rotation_degrees: (0.0, -79.00001, 0.0), scale: (0.87207, 1.77856, 0.87207)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967220: (components: {
+      "civic::scene::LocalId": ("rock-large-f-75"),
+      "civic::scene::Placement": (translation: (120.59678, -1.0, 97.60239), rotation_degrees: (0.0, -46.99999, 0.0), scale: (0.28947, 0.59036, 0.28947)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967219: (components: {
+      "civic::scene::LocalId": ("rock-large-f-76"),
+      "civic::scene::Placement": (translation: (111.44527, -1.0, 90.24044), rotation_degrees: (0.0, -95.99999, 0.0), scale: (0.41276, 0.84182, 0.41276)),
+      "civic::scene::SceneRef": (key: "models.nature.rocks.rock-large-f"),
+    }),
+    4294967218: (components: {
+      "civic::scene::LocalId": ("sign-77"),
+      "civic::scene::Placement": (translation: (119.0, 0.04, 3.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+    4294967217: (components: {
+      "civic::scene::LocalId": ("sign-78"),
+      "civic::scene::Placement": (translation: (144.0, 0.04, 32.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+    4294967216: (components: {
+      "civic::scene::LocalId": ("sign-79"),
+      "civic::scene::Placement": (translation: (160.0, 6.2, -52.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+    4294967215: (components: {
+      "civic::scene::LocalId": ("sign-80"),
+      "civic::scene::Placement": (translation: (122.0, 0.04, 57.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+    4294967214: (components: {
+      "civic::scene::LocalId": ("sign-81"),
+      "civic::scene::Placement": (translation: (185.0, 0.04, 10.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.sign"),
+    }),
+    4294967213: (components: {
+      "civic::scene::LocalId": ("tent-detailed-open-82"),
+      "civic::scene::Placement": (translation: (152.0, 0.0, 36.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.tent-detailed-open"),
+    }),
+    4294967212: (components: {
+      "civic::scene::LocalId": ("tent-detailed-open-83"),
+      "civic::scene::Placement": (translation: (147.0, 0.0, 37.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.tent-detailed-open"),
+    }),
+    4294967211: (components: {
+      "civic::scene::LocalId": ("tent-detailed-open-84"),
+      "civic::scene::Placement": (translation: (156.0, 0.0, 42.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.outdoors.tent-detailed-open"),
+    }),
+    4294967210: (components: {
+      "civic::scene::LocalId": ("tree-default-85"),
+      "civic::scene::Placement": (translation: (131.44633, -0.18, 0.50617), rotation_degrees: (0.0, -137.00001, 0.0), scale: (1.75893, 1.75893, 1.75893)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967209: (components: {
+      "civic::scene::LocalId": ("tree-default-86"),
+      "civic::scene::Placement": (translation: (151.00497, -0.18, 24.25951), rotation_degrees: (0.0, 28.0, 0.0), scale: (1.93653, 1.93653, 1.93653)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967208: (components: {
+      "civic::scene::LocalId": ("tree-default-87"),
+      "civic::scene::Placement": (translation: (114.54006, -0.18, 92.50302), rotation_degrees: (0.0, -123.00001, 0.0), scale: (1.48035, 1.48035, 1.48035)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967207: (components: {
+      "civic::scene::LocalId": ("tree-default-88"),
+      "civic::scene::Placement": (translation: (160.25731, 1.0033, -34.22606), rotation_degrees: (0.0, 24.0, 0.0), scale: (1.62447, 1.62447, 1.62447)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967206: (components: {
+      "civic::scene::LocalId": ("tree-default-89"),
+      "civic::scene::Placement": (translation: (164.0009, 6.82, -72.38464), rotation_degrees: (0.0, 4.0, 0.0), scale: (1.11594, 1.11594, 1.11594)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967205: (components: {
+      "civic::scene::LocalId": ("tree-default-90"),
+      "civic::scene::Placement": (translation: (128.53427, 6.82, -74.48107), rotation_degrees: (0.0, 39.0, 0.0), scale: (1.69529, 1.69529, 1.69529)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967204: (components: {
+      "civic::scene::LocalId": ("tree-default-91"),
+      "civic::scene::Placement": (translation: (194.96454, -0.18, 4.54125), rotation_degrees: (0.0, -12.0, 0.0), scale: (2.03683, 2.03683, 2.03683)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967203: (components: {
+      "civic::scene::LocalId": ("tree-default-92"),
+      "civic::scene::Placement": (translation: (132.50826, 6.82, -59.82446), rotation_degrees: (0.0, 149.0, 0.0), scale: (1.82838, 1.82838, 1.82838)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967202: (components: {
+      "civic::scene::LocalId": ("tree-default-93"),
+      "civic::scene::Placement": (translation: (133.43175, -0.18, 48.85881), rotation_degrees: (0.0, 34.99999, 0.0), scale: (1.33651, 1.33651, 1.33651)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967201: (components: {
+      "civic::scene::LocalId": ("tree-default-94"),
+      "civic::scene::Placement": (translation: (152.9511, 2.74165, -40.43445), rotation_degrees: (0.0, 130.0, 0.0), scale: (1.1835, 1.1835, 1.1835)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967200: (components: {
+      "civic::scene::LocalId": ("tree-default-95"),
+      "civic::scene::Placement": (translation: (174.71693, 6.82, -61.19438), rotation_degrees: (0.0, -31.0, 0.0), scale: (1.57108, 1.57108, 1.57108)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967199: (components: {
+      "civic::scene::LocalId": ("tree-default-96"),
+      "civic::scene::Placement": (translation: (121.28448, 6.82, -76.32123), rotation_degrees: (0.0, 95.00001, 0.0), scale: (1.54589, 1.54589, 1.54589)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967198: (components: {
+      "civic::scene::LocalId": ("tree-default-97"),
+      "civic::scene::Placement": (translation: (171.37631, -0.18, 22.21737), rotation_degrees: (0.0, -120.99999, 0.0), scale: (1.24127, 1.24127, 1.24127)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967197: (components: {
+      "civic::scene::LocalId": ("tree-default-98"),
+      "civic::scene::Placement": (translation: (127.2178, -0.18, 77.48047), rotation_degrees: (0.0, -137.00001, 0.0), scale: (2.05865, 2.05865, 2.05865)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967196: (components: {
+      "civic::scene::LocalId": ("tree-default-99"),
+      "civic::scene::Placement": (translation: (167.67143, -0.18, 88.95809), rotation_degrees: (0.0, 5.0, 0.0), scale: (1.03785, 1.03785, 1.03785)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967195: (components: {
+      "civic::scene::LocalId": ("tree-default-100"),
+      "civic::scene::Placement": (translation: (167.79465, 6.82, -76.17863), rotation_degrees: (0.0, -128.00001, 0.0), scale: (1.14105, 1.14105, 1.14105)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967194: (components: {
+      "civic::scene::LocalId": ("tree-default-101"),
+      "civic::scene::Placement": (translation: (116.11752, -0.18, 95.99988), rotation_degrees: (0.0, 107.0, 0.0), scale: (1.98905, 1.98905, 1.98905)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967193: (components: {
+      "civic::scene::LocalId": ("tree-default-102"),
+      "civic::scene::Placement": (translation: (178.59464, -0.18, 87.15443), rotation_degrees: (0.0, -55.00001, 0.0), scale: (0.99894, 0.99894, 0.99894)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967192: (components: {
+      "civic::scene::LocalId": ("tree-default-103"),
+      "civic::scene::Placement": (translation: (184.09717, -0.18, 85.02644), rotation_degrees: (0.0, 5.0, 0.0), scale: (1.68863, 1.68863, 1.68863)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967191: (components: {
+      "civic::scene::LocalId": ("tree-default-104"),
+      "civic::scene::Placement": (translation: (150.64127, -0.18, 100.54592), rotation_degrees: (0.0, -129.0, 0.0), scale: (1.26458, 1.26458, 1.26458)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967190: (components: {
+      "civic::scene::LocalId": ("tree-default-105"),
+      "civic::scene::Placement": (translation: (109.78529, 6.82, -81.35595), rotation_degrees: (0.0, -110.99998, 0.0), scale: (1.93444, 1.93444, 1.93444)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967189: (components: {
+      "civic::scene::LocalId": ("tree-default-106"),
+      "civic::scene::Placement": (translation: (123.60413, 0.50803, -32.45724), rotation_degrees: (0.0, -136.0, 0.0), scale: (1.02431, 1.02431, 1.02431)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967188: (components: {
+      "civic::scene::LocalId": ("tree-default-107"),
+      "civic::scene::Placement": (translation: (188.34682, 1.77635, -36.98697), rotation_degrees: (0.0, 50.0, 0.0), scale: (1.62088, 1.62088, 1.62088)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967187: (components: {
+      "civic::scene::LocalId": ("tree-default-108"),
+      "civic::scene::Placement": (translation: (117.50342, -0.18, 50.40786), rotation_degrees: (0.0, -175.0, 0.0), scale: (1.5071, 1.5071, 1.5071)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967186: (components: {
+      "civic::scene::LocalId": ("tree-default-109"),
+      "civic::scene::Placement": (translation: (173.81068, -0.18, 60.2828), rotation_degrees: (0.0, -133.99999, 0.0), scale: (1.46726, 1.46726, 1.46726)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967185: (components: {
+      "civic::scene::LocalId": ("tree-default-110"),
+      "civic::scene::Placement": (translation: (196.74506, 0.11615, -31.05769), rotation_degrees: (0.0, 51.0, 0.0), scale: (1.62265, 1.62265, 1.62265)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967184: (components: {
+      "civic::scene::LocalId": ("tree-default-111"),
+      "civic::scene::Placement": (translation: (126.67062, -0.18, 69.32526), rotation_degrees: (0.0, 147.0, 0.0), scale: (1.73931, 1.73931, 1.73931)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967183: (components: {
+      "civic::scene::LocalId": ("tree-default-112"),
+      "civic::scene::Placement": (translation: (164.78064, -0.18, 26.3043), rotation_degrees: (0.0, 53.0, 0.0), scale: (1.88064, 1.88064, 1.88064)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967182: (components: {
+      "civic::scene::LocalId": ("tree-default-113"),
+      "civic::scene::Placement": (translation: (141.27948, -0.18, 72.99102), rotation_degrees: (0.0, 93.00001, 0.0), scale: (1.67242, 1.67242, 1.67242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967181: (components: {
+      "civic::scene::LocalId": ("tree-default-114"),
+      "civic::scene::Placement": (translation: (157.96317, 6.82, -75.05785), rotation_degrees: (0.0, -149.00001, 0.0), scale: (1.92307, 1.92307, 1.92307)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967180: (components: {
+      "civic::scene::LocalId": ("tree-default-115"),
+      "civic::scene::Placement": (translation: (178.95964, 6.82, -100.3978), rotation_degrees: (0.0, 61.0, 0.0), scale: (1.41047, 1.41047, 1.41047)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967179: (components: {
+      "civic::scene::LocalId": ("tree-default-116"),
+      "civic::scene::Placement": (translation: (150.10416, 5.92176, -51.79201), rotation_degrees: (0.0, -151.0, 0.0), scale: (1.28599, 1.28599, 1.28599)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967178: (components: {
+      "civic::scene::LocalId": ("tree-default-117"),
+      "civic::scene::Placement": (translation: (195.81026, -0.18, 49.78962), rotation_degrees: (0.0, -62.99998, 0.0), scale: (1.32562, 1.32562, 1.32562)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967177: (components: {
+      "civic::scene::LocalId": ("tree-default-118"),
+      "civic::scene::Placement": (translation: (124.7948, 6.82, -99.71414), rotation_degrees: (0.0, -13.0, 0.0), scale: (1.53965, 1.53965, 1.53965)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967176: (components: {
+      "civic::scene::LocalId": ("tree-default-119"),
+      "civic::scene::Placement": (translation: (165.97108, -0.18, 44.55741), rotation_degrees: (0.0, 105.00002, 0.0), scale: (1.86464, 1.86464, 1.86464)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967175: (components: {
+      "civic::scene::LocalId": ("tree-default-120"),
+      "civic::scene::Placement": (translation: (192.32751, 4.94524, -48.30442), rotation_degrees: (0.0, 74.99999, 0.0), scale: (1.75123, 1.75123, 1.75123)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967174: (components: {
+      "civic::scene::LocalId": ("tree-default-121"),
+      "civic::scene::Placement": (translation: (191.84026, -0.18, 9.05643), rotation_degrees: (0.0, 87.0, 0.0), scale: (1.64502, 1.64502, 1.64502)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967173: (components: {
+      "civic::scene::LocalId": ("tree-default-122"),
+      "civic::scene::Placement": (translation: (121.80574, 6.82, -60.15285), rotation_degrees: (0.0, 125.0, 0.0), scale: (2.01904, 2.01904, 2.01904)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967172: (components: {
+      "civic::scene::LocalId": ("tree-default-123"),
+      "civic::scene::Placement": (translation: (132.83492, -0.18, 43.77678), rotation_degrees: (0.0, -102.00002, 0.0), scale: (1.28216, 1.28216, 1.28216)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967171: (components: {
+      "civic::scene::LocalId": ("tree-default-124"),
+      "civic::scene::Placement": (translation: (170.12488, 6.82, -94.22066), rotation_degrees: (0.0, 45.99999, 0.0), scale: (1.83476, 1.83476, 1.83476)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967170: (components: {
+      "civic::scene::LocalId": ("tree-default-125"),
+      "civic::scene::Placement": (translation: (112.40835, -0.18, 8.42729), rotation_degrees: (0.0, 67.99999, 0.0), scale: (1.47006, 1.47006, 1.47006)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967169: (components: {
+      "civic::scene::LocalId": ("tree-default-126"),
+      "civic::scene::Placement": (translation: (176.87497, -0.18, -27.94632), rotation_degrees: (0.0, -18.99999, 0.0), scale: (1.06664, 1.06664, 1.06664)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967168: (components: {
+      "civic::scene::LocalId": ("tree-default-127"),
+      "civic::scene::Placement": (translation: (159.28255, -0.18, 67.83144), rotation_degrees: (0.0, 89.0, 0.0), scale: (2.03058, 2.03058, 2.03058)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967167: (components: {
+      "civic::scene::LocalId": ("tree-default-128"),
+      "civic::scene::Placement": (translation: (161.26251, 6.82, -56.39923), rotation_degrees: (0.0, 87.0, 0.0), scale: (0.99106, 0.99106, 0.99106)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967166: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-129"),
+      "civic::scene::Placement": (translation: (192.51505, -0.18, 65.31303), rotation_degrees: (0.0, 19.0, 0.0), scale: (1.59947, 1.59947, 1.59947)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967165: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-130"),
+      "civic::scene::Placement": (translation: (127.72652, 2.65456, -40.12343), rotation_degrees: (0.0, 149.0, 0.0), scale: (1.45603, 1.45603, 1.45603)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967164: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-131"),
+      "civic::scene::Placement": (translation: (120.31392, -0.18, 55.17677), rotation_degrees: (0.0, 120.99999, 0.0), scale: (1.67781, 1.67781, 1.67781)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967163: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-132"),
+      "civic::scene::Placement": (translation: (162.27344, 4.3931, -46.33251), rotation_degrees: (0.0, -31.0, 0.0), scale: (0.92061, 0.92061, 0.92061)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967162: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-133"),
+      "civic::scene::Placement": (translation: (146.76059, 1.65307, -36.54669), rotation_degrees: (0.0, 152.0, 0.0), scale: (1.05615, 1.05615, 1.05615)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967161: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-134"),
+      "civic::scene::Placement": (translation: (118.03589, 0.46538, -32.30492), rotation_degrees: (0.0, -38.99998, 0.0), scale: (0.97519, 0.97519, 0.97519)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967160: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-135"),
+      "civic::scene::Placement": (translation: (169.76099, -0.18, 83.24928), rotation_degrees: (0.0, -3.99999, 0.0), scale: (1.18887, 1.18887, 1.18887)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967159: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-136"),
+      "civic::scene::Placement": (translation: (122.94645, -0.18, 16.87749), rotation_degrees: (0.0, 4.0, 0.0), scale: (0.96603, 0.96603, 0.96603)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967158: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-137"),
+      "civic::scene::Placement": (translation: (193.89799, 6.82, -83.05188), rotation_degrees: (0.0, -167.99999, 0.0), scale: (1.3897, 1.3897, 1.3897)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967157: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-138"),
+      "civic::scene::Placement": (translation: (143.82523, 6.82, -94.5368), rotation_degrees: (0.0, 133.0, 0.0), scale: (1.74499, 1.74499, 1.74499)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967156: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-139"),
+      "civic::scene::Placement": (translation: (182.61008, -0.18, 50.27043), rotation_degrees: (0.0, 40.0, 0.0), scale: (1.57246, 1.57246, 1.57246)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967155: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-140"),
+      "civic::scene::Placement": (translation: (173.65332, -0.18, 89.28107), rotation_degrees: (0.0, 79.99999, 0.0), scale: (1.92203, 1.92203, 1.92203)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967154: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-141"),
+      "civic::scene::Placement": (translation: (142.72087, 0.21738, -31.41922), rotation_degrees: (0.0, 65.0, 0.0), scale: (1.94863, 1.94863, 1.94863)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967153: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-142"),
+      "civic::scene::Placement": (translation: (132.82889, -0.18, 8.18149), rotation_degrees: (0.0, -42.99999, 0.0), scale: (1.85653, 1.85653, 1.85653)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967152: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-143"),
+      "civic::scene::Placement": (translation: (186.71193, 4.03918, -45.06849), rotation_degrees: (0.0, 73.0, 0.0), scale: (1.80839, 1.80839, 1.80839)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967151: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-144"),
+      "civic::scene::Placement": (translation: (146.05128, 5.67792, -50.92113), rotation_degrees: (0.0, 43.0, 0.0), scale: (1.28672, 1.28672, 1.28672)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967150: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-145"),
+      "civic::scene::Placement": (translation: (110.97678, 1.92605, -37.5216), rotation_degrees: (0.0, -85.99999, 0.0), scale: (1.92571, 1.92571, 1.92571)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967149: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-146"),
+      "civic::scene::Placement": (translation: (191.29254, 6.82, -77.29022), rotation_degrees: (0.0, 172.0, 0.0), scale: (1.92744, 1.92744, 1.92744)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967148: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-147"),
+      "civic::scene::Placement": (translation: (114.90942, 6.82, -99.90553), rotation_degrees: (0.0, -167.0, 0.0), scale: (0.99139, 0.99139, 0.99139)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967147: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-148"),
+      "civic::scene::Placement": (translation: (110.60305, -0.18, 15.109), rotation_degrees: (0.0, 84.0, 0.0), scale: (1.82538, 1.82538, 1.82538)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967146: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-149"),
+      "civic::scene::Placement": (translation: (125.41014, 4.01591, -44.98538), rotation_degrees: (0.0, -119.0, 0.0), scale: (1.88489, 1.88489, 1.88489)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967145: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-150"),
+      "civic::scene::Placement": (translation: (168.36169, -0.18, 36.76903), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.13228, 1.13228, 1.13228)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967144: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-151"),
+      "civic::scene::Placement": (translation: (188.59973, 6.82, -68.29392), rotation_degrees: (0.0, -32.0, 0.0), scale: (1.27018, 1.27018, 1.27018)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967143: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-152"),
+      "civic::scene::Placement": (translation: (116.30634, -0.18, 14.1651), rotation_degrees: (0.0, -172.99999, 0.0), scale: (0.95815, 0.95815, 0.95815)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967142: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-153"),
+      "civic::scene::Placement": (translation: (137.77589, -0.18, 31.41323), rotation_degrees: (0.0, -95.0, 0.0), scale: (1.34403, 1.34403, 1.34403)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967141: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-154"),
+      "civic::scene::Placement": (translation: (134.366, -0.18, 29.34036), rotation_degrees: (0.0, 178.0, 0.0), scale: (1.9701, 1.9701, 1.9701)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967140: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-155"),
+      "civic::scene::Placement": (translation: (176.42979, -0.18, -23.70017), rotation_degrees: (0.0, -60.99999, 0.0), scale: (1.7644, 1.7644, 1.7644)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967139: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-156"),
+      "civic::scene::Placement": (translation: (153.63263, -0.18, 82.11456), rotation_degrees: (0.0, -146.0, 0.0), scale: (1.76161, 1.76161, 1.76161)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967138: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-157"),
+      "civic::scene::Placement": (translation: (165.00287, -0.18, 93.12406), rotation_degrees: (0.0, 172.0, 0.0), scale: (1.78795, 1.78795, 1.78795)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967137: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-158"),
+      "civic::scene::Placement": (translation: (163.99828, -0.18, 98.81474), rotation_degrees: (0.0, 68.0, 0.0), scale: (0.93936, 0.93936, 0.93936)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967136: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-159"),
+      "civic::scene::Placement": (translation: (117.3065, -0.18, 78.05817), rotation_degrees: (0.0, 49.0, 0.0), scale: (1.05519, 1.0552, 1.05519)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967135: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-160"),
+      "civic::scene::Placement": (translation: (152.3587, 6.82, -83.15733), rotation_degrees: (0.0, 14.0, 0.0), scale: (1.48287, 1.48287, 1.48287)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967134: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-161"),
+      "civic::scene::Placement": (translation: (185.68381, 6.82, -100.78674), rotation_degrees: (0.0, 1.0, 0.0), scale: (1.96182, 1.96182, 1.96182)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967133: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-162"),
+      "civic::scene::Placement": (translation: (180.31447, -0.18, 99.14404), rotation_degrees: (0.0, -42.99999, 0.0), scale: (1.44484, 1.44484, 1.44484)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967132: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-163"),
+      "civic::scene::Placement": (translation: (169.3409, 6.82, -72.56185), rotation_degrees: (0.0, 91.0, 0.0), scale: (1.06591, 1.06591, 1.06591)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967131: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-164"),
+      "civic::scene::Placement": (translation: (192.91908, -0.18, -10.33492), rotation_degrees: (0.0, 49.0, 0.0), scale: (1.59406, 1.59406, 1.59406)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967130: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-165"),
+      "civic::scene::Placement": (translation: (110.11889, -0.18, 49.678), rotation_degrees: (0.0, 55.0, 0.0), scale: (1.62491, 1.62491, 1.62491)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967129: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-166"),
+      "civic::scene::Placement": (translation: (171.9118, -0.18, 100.55018), rotation_degrees: (0.0, -107.00001, 0.0), scale: (1.45037, 1.45037, 1.45037)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967128: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-167"),
+      "civic::scene::Placement": (translation: (146.96585, 6.82, -90.68213), rotation_degrees: (0.0, -112.00002, 0.0), scale: (1.53023, 1.53023, 1.53023)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967127: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-168"),
+      "civic::scene::Placement": (translation: (138.82446, 6.25428, -52.97956), rotation_degrees: (0.0, 57.0, 0.0), scale: (1.41024, 1.41024, 1.41024)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967126: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-169"),
+      "civic::scene::Placement": (translation: (184.00845, -0.18, -1.76461), rotation_degrees: (0.0, -1.00001, 0.0), scale: (1.84379, 1.84379, 1.84379)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967125: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-170"),
+      "civic::scene::Placement": (translation: (133.2861, -0.18, 98.95337), rotation_degrees: (0.0, -162.0, 0.0), scale: (1.85036, 1.85036, 1.85036)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967124: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-171"),
+      "civic::scene::Placement": (translation: (118.85298, -0.18, 39.596), rotation_degrees: (0.0, 67.00001, 0.0), scale: (1.10098, 1.10098, 1.10098)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967123: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-172"),
+      "civic::scene::Placement": (translation: (140.80278, -0.18, 100.33559), rotation_degrees: (0.0, -43.99998, 0.0), scale: (1.40247, 1.40247, 1.40247)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967122: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-173"),
+      "civic::scene::Placement": (translation: (112.55616, -0.18, 69.30147), rotation_degrees: (0.0, 169.99999, 0.0), scale: (1.5196, 1.5196, 1.5196)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967121: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-174"),
+      "civic::scene::Placement": (translation: (193.71828, -0.18, 24.63194), rotation_degrees: (0.0, 126.0, 0.0), scale: (1.87646, 1.87646, 1.87646)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967120: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-175"),
+      "civic::scene::Placement": (translation: (171.17577, -0.18, 71.21945), rotation_degrees: (0.0, -12.00001, 0.0), scale: (1.5734, 1.5734, 1.5734)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967119: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-176"),
+      "civic::scene::Placement": (translation: (118.25147, -0.18, 29.48118), rotation_degrees: (0.0, 140.99999, 0.0), scale: (0.96778, 0.96778, 0.96778)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967118: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-177"),
+      "civic::scene::Placement": (translation: (161.53889, -0.18, 60.06079), rotation_degrees: (0.0, -170.0, 0.0), scale: (2.0677, 2.0677, 2.0677)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967117: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-178"),
+      "civic::scene::Placement": (translation: (178.01459, -0.18, 82.89022), rotation_degrees: (0.0, 2.0, 0.0), scale: (1.96256, 1.96256, 1.96256)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967116: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-179"),
+      "civic::scene::Placement": (translation: (170.28764, -0.18, 42.94653), rotation_degrees: (0.0, -2.00001, 0.0), scale: (1.31251, 1.31251, 1.31251)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967115: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-180"),
+      "civic::scene::Placement": (translation: (130.23264, -0.18, 12.21262), rotation_degrees: (0.0, 147.0, 0.0), scale: (1.97458, 1.97458, 1.97458)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967114: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-181"),
+      "civic::scene::Placement": (translation: (196.99069, -0.18, 39.32101), rotation_degrees: (0.0, -171.00001, 0.0), scale: (2.04624, 2.04624, 2.04624)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967113: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-182"),
+      "civic::scene::Placement": (translation: (146.07622, -0.18, 25.84827), rotation_degrees: (0.0, -56.99999, 0.0), scale: (1.54301, 1.54301, 1.54301)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967112: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-183"),
+      "civic::scene::Placement": (translation: (182.34201, -0.18, 8.25522), rotation_degrees: (0.0, 18.0, 0.0), scale: (1.64014, 1.64014, 1.64014)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967111: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-184"),
+      "civic::scene::Placement": (translation: (191.46136, -0.18, 34.52489), rotation_degrees: (0.0, -32.0, 0.0), scale: (1.25099, 1.25099, 1.25099)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967110: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-185"),
+      "civic::scene::Placement": (translation: (116.9277, -0.18, 6.23202), rotation_degrees: (0.0, 26.0, 0.0), scale: (1.80234, 1.80234, 1.80234)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967109: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-186"),
+      "civic::scene::Placement": (translation: (157.87605, -0.18, 86.03114), rotation_degrees: (0.0, -46.99999, 0.0), scale: (1.6579, 1.6579, 1.6579)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967108: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-187"),
+      "civic::scene::Placement": (translation: (145.18295, -0.18, 74.05786), rotation_degrees: (0.0, 157.0, 0.0), scale: (1.97211, 1.97211, 1.97211)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967107: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-188"),
+      "civic::scene::Placement": (translation: (113.31249, -0.18, 38.33773), rotation_degrees: (0.0, 39.0, 0.0), scale: (1.57686, 1.57686, 1.57686)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967106: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-189"),
+      "civic::scene::Placement": (translation: (192.80795, -0.18, 1.39079), rotation_degrees: (0.0, -177.0, 0.0), scale: (1.1118, 1.1118, 1.1118)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967105: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-190"),
+      "civic::scene::Placement": (translation: (192.21796, -0.18, 45.28611), rotation_degrees: (0.0, -17.99999, 0.0), scale: (1.99213, 1.99213, 1.99213)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967104: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-191"),
+      "civic::scene::Placement": (translation: (121.11289, -0.18, 81.29897), rotation_degrees: (0.0, 95.00001, 0.0), scale: (1.01701, 1.01701, 1.01701)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967103: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-192"),
+      "civic::scene::Placement": (translation: (175.73315, -0.18, 75.11391), rotation_degrees: (0.0, 126.0, 0.0), scale: (1.94433, 1.94433, 1.94433)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967102: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-193"),
+      "civic::scene::Placement": (translation: (184.0677, -0.18, 44.74694), rotation_degrees: (0.0, -128.00001, 0.0), scale: (1.73748, 1.73748, 1.73748)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967101: (components: {
+      "civic::scene::LocalId": ("tree-oak-194"),
+      "civic::scene::Placement": (translation: (166.597, -0.18, 71.02588), rotation_degrees: (0.0, 101.00001, 0.0), scale: (1.25391, 1.25391, 1.25391)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967100: (components: {
+      "civic::scene::LocalId": ("tree-oak-195"),
+      "civic::scene::Placement": (translation: (152.43568, 6.82, -87.29989), rotation_degrees: (0.0, -149.00001, 0.0), scale: (1.57524, 1.57524, 1.57524)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967099: (components: {
+      "civic::scene::LocalId": ("tree-oak-196"),
+      "civic::scene::Placement": (translation: (191.9541, -0.00533, -30.62383), rotation_degrees: (0.0, -71.99999, 0.0), scale: (1.56898, 1.56898, 1.56898)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967098: (components: {
+      "civic::scene::LocalId": ("tree-oak-197"),
+      "civic::scene::Placement": (translation: (129.33755, -0.18, 51.23143), rotation_degrees: (0.0, -74.00001, 0.0), scale: (1.9823, 1.9823, 1.9823)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967097: (components: {
+      "civic::scene::LocalId": ("tree-oak-198"),
+      "civic::scene::Placement": (translation: (133.09755, -0.18, 63.85065), rotation_degrees: (0.0, 119.0, 0.0), scale: (1.19603, 1.19603, 1.19603)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967096: (components: {
+      "civic::scene::LocalId": ("tree-oak-199"),
+      "civic::scene::Placement": (translation: (116.29901, -0.18, 33.81401), rotation_degrees: (0.0, -90.0, 0.0), scale: (2.05847, 2.05847, 2.05847)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967095: (components: {
+      "civic::scene::LocalId": ("tree-oak-200"),
+      "civic::scene::Placement": (translation: (176.95255, 6.78304, -54.868), rotation_degrees: (0.0, 111.0, 0.0), scale: (0.94932, 0.94932, 0.94932)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967094: (components: {
+      "civic::scene::LocalId": ("tree-oak-201"),
+      "civic::scene::Placement": (translation: (125.19494, 6.82, -64.1324), rotation_degrees: (0.0, -143.0, 0.0), scale: (1.25501, 1.25501, 1.25501)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967093: (components: {
+      "civic::scene::LocalId": ("tree-oak-202"),
+      "civic::scene::Placement": (translation: (113.41874, 4.83581, -47.91361), rotation_degrees: (0.0, 67.00001, 0.0), scale: (1.75175, 1.75175, 1.75175)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967092: (components: {
+      "civic::scene::LocalId": ("tree-oak-203"),
+      "civic::scene::Placement": (translation: (113.54056, 0.90696, -33.88201), rotation_degrees: (0.0, 43.0, 0.0), scale: (1.3562, 1.3562, 1.3562)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967091: (components: {
+      "civic::scene::LocalId": ("tree-oak-204"),
+      "civic::scene::Placement": (translation: (132.08467, -0.18, 76.18398), rotation_degrees: (0.0, 86.0, 0.0), scale: (1.46556, 1.46556, 1.46556)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967090: (components: {
+      "civic::scene::LocalId": ("tree-oak-205"),
+      "civic::scene::Placement": (translation: (113.51048, -0.18, 86.82876), rotation_degrees: (0.0, 115.00001, 0.0), scale: (1.02025, 1.02025, 1.02025)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967089: (components: {
+      "civic::scene::LocalId": ("tree-oak-206"),
+      "civic::scene::Placement": (translation: (144.93495, -0.18, 66.19228), rotation_degrees: (0.0, -105.0, 0.0), scale: (0.91419, 0.91419, 0.91419)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967088: (components: {
+      "civic::scene::LocalId": ("tree-oak-207"),
+      "civic::scene::Placement": (translation: (177.55144, -0.18, 96.47356), rotation_degrees: (0.0, 44.0, 0.0), scale: (1.46361, 1.46361, 1.46361)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967087: (components: {
+      "civic::scene::LocalId": ("tree-oak-208"),
+      "civic::scene::Placement": (translation: (193.84512, 6.82, -98.34792), rotation_degrees: (0.0, 84.0, 0.0), scale: (1.93712, 1.93712, 1.93712)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967086: (components: {
+      "civic::scene::LocalId": ("tree-oak-209"),
+      "civic::scene::Placement": (translation: (111.70542, -0.18, -24.61967), rotation_degrees: (0.0, 16.0, 0.0), scale: (1.89487, 1.89487, 1.89487)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967085: (components: {
+      "civic::scene::LocalId": ("tree-oak-210"),
+      "civic::scene::Placement": (translation: (111.28931, -0.18, 53.53776), rotation_degrees: (0.0, -56.0, 0.0), scale: (1.43115, 1.43115, 1.43115)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967084: (components: {
+      "civic::scene::LocalId": ("tree-oak-211"),
+      "civic::scene::Placement": (translation: (170.03107, 2.12929, -38.24745), rotation_degrees: (0.0, -155.99999, 0.0), scale: (1.05645, 1.05645, 1.05645)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967083: (components: {
+      "civic::scene::LocalId": ("tree-oak-212"),
+      "civic::scene::Placement": (translation: (193.0957, -0.18, 74.48156), rotation_degrees: (0.0, -23.99999, 0.0), scale: (1.8302, 1.8302, 1.8302)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967082: (components: {
+      "civic::scene::LocalId": ("tree-oak-213"),
+      "civic::scene::Placement": (translation: (112.88541, -0.18, 73.29948), rotation_degrees: (0.0, -152.0, 0.0), scale: (1.8495, 1.8495, 1.8495)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967081: (components: {
+      "civic::scene::LocalId": ("tree-oak-214"),
+      "civic::scene::Placement": (translation: (153.24237, -0.18, 55.55795), rotation_degrees: (0.0, -141.0, 0.0), scale: (1.58109, 1.58109, 1.58109)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967080: (components: {
+      "civic::scene::LocalId": ("tree-oak-215"),
+      "civic::scene::Placement": (translation: (174.17598, 1.69789, -36.70674), rotation_degrees: (0.0, -177.0, 0.0), scale: (1.76819, 1.76819, 1.76819)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967079: (components: {
+      "civic::scene::LocalId": ("tree-oak-216"),
+      "civic::scene::Placement": (translation: (141.9901, -0.18, 49.25164), rotation_degrees: (0.0, 155.0, 0.0), scale: (1.03221, 1.03221, 1.03221)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967078: (components: {
+      "civic::scene::LocalId": ("tree-oak-217"),
+      "civic::scene::Placement": (translation: (169.2881, -0.18, 56.14572), rotation_degrees: (0.0, 111.0, 0.0), scale: (1.22304, 1.22304, 1.22304)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967077: (components: {
+      "civic::scene::LocalId": ("tree-oak-218"),
+      "civic::scene::Placement": (translation: (182.46692, -0.18, -13.2057), rotation_degrees: (0.0, 112.00001, 0.0), scale: (2.03831, 2.03831, 2.03831)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967076: (components: {
+      "civic::scene::LocalId": ("tree-oak-219"),
+      "civic::scene::Placement": (translation: (182.03841, -0.18, 38.73852), rotation_degrees: (0.0, -23.99999, 0.0), scale: (1.80916, 1.80916, 1.80916)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967075: (components: {
+      "civic::scene::LocalId": ("tree-oak-220"),
+      "civic::scene::Placement": (translation: (191.68196, -0.18, 81.41999), rotation_degrees: (0.0, -90.99999, 0.0), scale: (1.36978, 1.36978, 1.36978)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967074: (components: {
+      "civic::scene::LocalId": ("tree-oak-221"),
+      "civic::scene::Placement": (translation: (162.7695, -0.18, 82.70187), rotation_degrees: (0.0, 7.0, 0.0), scale: (1.06832, 1.06832, 1.06832)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967073: (components: {
+      "civic::scene::LocalId": ("tree-oak-222"),
+      "civic::scene::Placement": (translation: (119.14852, -0.18, 45.56314), rotation_degrees: (0.0, 137.99999, 0.0), scale: (1.35263, 1.35263, 1.35263)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967072: (components: {
+      "civic::scene::LocalId": ("tree-oak-223"),
+      "civic::scene::Placement": (translation: (140.85361, 6.82, -57.26566), rotation_degrees: (0.0, -61.0, 0.0), scale: (1.88373, 1.88373, 1.88373)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967071: (components: {
+      "civic::scene::LocalId": ("tree-oak-224"),
+      "civic::scene::Placement": (translation: (162.85242, -0.18, 54.44244), rotation_degrees: (0.0, 35.0, 0.0), scale: (1.10866, 1.10866, 1.10866)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967070: (components: {
+      "civic::scene::LocalId": ("tree-oak-225"),
+      "civic::scene::Placement": (translation: (173.39975, -0.18, 53.72466), rotation_degrees: (0.0, 161.0, 0.0), scale: (0.99814, 0.99814, 0.99814)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967069: (components: {
+      "civic::scene::LocalId": ("tree-oak-226"),
+      "civic::scene::Placement": (translation: (130.48187, 6.82, -66.19952), rotation_degrees: (0.0, 57.0, 0.0), scale: (1.04552, 1.04552, 1.04552)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967068: (components: {
+      "civic::scene::LocalId": ("tree-oak-227"),
+      "civic::scene::Placement": (translation: (195.99985, -0.18, 13.44085), rotation_degrees: (0.0, 152.0, 0.0), scale: (1.57844, 1.57844, 1.57844)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967067: (components: {
+      "civic::scene::LocalId": ("tree-oak-228"),
+      "civic::scene::Placement": (translation: (177.68561, -0.18, 42.2807), rotation_degrees: (0.0, -67.99999, 0.0), scale: (1.08384, 1.08384, 1.08384)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967066: (components: {
+      "civic::scene::LocalId": ("tree-oak-229"),
+      "civic::scene::Placement": (translation: (120.34933, -0.18, 93.45882), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.62114, 1.62114, 1.62114)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967065: (components: {
+      "civic::scene::LocalId": ("tree-oak-230"),
+      "civic::scene::Placement": (translation: (186.40247, -0.18, 49.6551), rotation_degrees: (0.0, 63.0, 0.0), scale: (1.47938, 1.47938, 1.47938)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967064: (components: {
+      "civic::scene::LocalId": ("tree-oak-231"),
+      "civic::scene::Placement": (translation: (135.73027, 6.82, -70.96273), rotation_degrees: (0.0, 166.0, 0.0), scale: (2.02847, 2.02847, 2.02847)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967063: (components: {
+      "civic::scene::LocalId": ("tree-oak-232"),
+      "civic::scene::Placement": (translation: (116.32457, -0.18, 24.3099), rotation_degrees: (0.0, -27.0, 0.0), scale: (2.02466, 2.02466, 2.02466)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967062: (components: {
+      "civic::scene::LocalId": ("tree-oak-233"),
+      "civic::scene::Placement": (translation: (188.14822, -0.18, -29.99922), rotation_degrees: (0.0, -113.00001, 0.0), scale: (0.94148, 0.94148, 0.94148)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967061: (components: {
+      "civic::scene::LocalId": ("tree-oak-234"),
+      "civic::scene::Placement": (translation: (188.66983, -0.18, 63.56718), rotation_degrees: (0.0, 47.0, 0.0), scale: (1.36507, 1.36507, 1.36507)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967060: (components: {
+      "civic::scene::LocalId": ("tree-oak-235"),
+      "civic::scene::Placement": (translation: (141.22672, 6.82, -98.8342), rotation_degrees: (0.0, -150.99999, 0.0), scale: (1.95242, 1.95242, 1.95242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967059: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-236"),
+      "civic::scene::Placement": (translation: (181.1143, 6.82, -95.51597), rotation_degrees: (0.0, 23.0, 0.0), scale: (1.83995, 1.83995, 1.83995)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967058: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-237"),
+      "civic::scene::Placement": (translation: (121.23192, -0.18, 65.11411), rotation_degrees: (0.0, -154.00001, 0.0), scale: (1.08685, 1.08685, 1.08685)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967057: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-238"),
+      "civic::scene::Placement": (translation: (166.54691, 6.82, -81.02113), rotation_degrees: (0.0, -32.99999, 0.0), scale: (1.06416, 1.06416, 1.06416)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967056: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-239"),
+      "civic::scene::Placement": (translation: (118.41824, 2.36557, -39.09133), rotation_degrees: (0.0, -127.00001, 0.0), scale: (1.41493, 1.41493, 1.41493)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967055: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-240"),
+      "civic::scene::Placement": (translation: (160.1218, -0.18, 100.19754), rotation_degrees: (0.0, 158.00001, 0.0), scale: (1.79465, 1.79465, 1.79465)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967054: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-241"),
+      "civic::scene::Placement": (translation: (165.08742, 6.82, -58.83194), rotation_degrees: (0.0, 123.0, 0.0), scale: (1.82235, 1.82235, 1.82235)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967053: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-242"),
+      "civic::scene::Placement": (translation: (142.12431, 6.82, -73.10634), rotation_degrees: (0.0, 169.0, 0.0), scale: (1.36171, 1.36171, 1.36171)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967052: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-243"),
+      "civic::scene::Placement": (translation: (169.82579, 6.82, -63.79607), rotation_degrees: (0.0, -138.0, 0.0), scale: (1.30575, 1.30575, 1.30575)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967051: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-244"),
+      "civic::scene::Placement": (translation: (176.90196, 6.82, -67.37282), rotation_degrees: (0.0, 38.0, 0.0), scale: (1.72839, 1.72839, 1.72839)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967050: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-245"),
+      "civic::scene::Placement": (translation: (117.30042, 6.82, -71.36113), rotation_degrees: (0.0, 48.0, 0.0), scale: (1.1331, 1.1331, 1.1331)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967049: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-246"),
+      "civic::scene::Placement": (translation: (181.97803, -0.18, -18.73703), rotation_degrees: (0.0, -13.99999, 0.0), scale: (1.37617, 1.37617, 1.37617)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967048: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-247"),
+      "civic::scene::Placement": (translation: (109.8828, 5.24227, -49.36526), rotation_degrees: (0.0, 71.0, 0.0), scale: (1.15325, 1.15325, 1.15325)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967047: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-248"),
+      "civic::scene::Placement": (translation: (127.2138, 6.82, -70.22741), rotation_degrees: (0.0, 125.00001, 0.0), scale: (1.7099, 1.7099, 1.7099)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967046: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-249"),
+      "civic::scene::Placement": (translation: (126.20799, 1.5486, -36.17356), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.30103, 1.30103, 1.30103)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967045: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-250"),
+      "civic::scene::Placement": (translation: (122.35655, 1.89433, -37.40833), rotation_degrees: (0.0, -88.00001, 0.0), scale: (1.02675, 1.02675, 1.02675)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967044: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-251"),
+      "civic::scene::Placement": (translation: (196.30295, -0.18, 85.2887), rotation_degrees: (0.0, -93.0, 0.0), scale: (1.84843, 1.84843, 1.84843)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967043: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-252"),
+      "civic::scene::Placement": (translation: (148.77524, 0.44068, -32.21672), rotation_degrees: (0.0, -171.00001, 0.0), scale: (1.89816, 1.89816, 1.89816)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967042: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-253"),
+      "civic::scene::Placement": (translation: (156.7785, 6.82, -83.40398), rotation_degrees: (0.0, 62.0, 0.0), scale: (1.93883, 1.93883, 1.93883)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967041: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-254"),
+      "civic::scene::Placement": (translation: (109.02261, -0.18, 39.28395), rotation_degrees: (0.0, -103.00001, 0.0), scale: (1.63162, 1.63162, 1.63162)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967040: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-255"),
+      "civic::scene::Placement": (translation: (138.39975, -0.18, 63.00615), rotation_degrees: (0.0, -46.00001, 0.0), scale: (1.91925, 1.91925, 1.91925)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967039: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-256"),
+      "civic::scene::Placement": (translation: (144.31931, -0.18, 78.53355), rotation_degrees: (0.0, 10.0, 0.0), scale: (1.97427, 1.97427, 1.97427)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967038: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-257"),
+      "civic::scene::Placement": (translation: (146.18692, -0.18, 99.36286), rotation_degrees: (0.0, -101.0, 0.0), scale: (1.06395, 1.06395, 1.06395)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967037: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-258"),
+      "civic::scene::Placement": (translation: (145.53278, 6.82, -75.52395), rotation_degrees: (0.0, 140.99999, 0.0), scale: (0.89732, 0.89732, 0.89732)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967036: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-259"),
+      "civic::scene::Placement": (translation: (165.63823, 2.3373, -38.99036), rotation_degrees: (0.0, -27.0, 0.0), scale: (1.20421, 1.20421, 1.20421)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967035: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-260"),
+      "civic::scene::Placement": (translation: (169.45676, 6.82, -99.55607), rotation_degrees: (0.0, -129.99999, 0.0), scale: (0.95367, 0.95367, 0.95367)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967034: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-261"),
+      "civic::scene::Placement": (translation: (194.97705, 6.82, -78.41817), rotation_degrees: (0.0, 109.0, 0.0), scale: (0.921, 0.921, 0.921)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967033: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-262"),
+      "civic::scene::Placement": (translation: (162.77777, -0.18, 77.25801), rotation_degrees: (0.0, 51.0, 0.0), scale: (1.08989, 1.08989, 1.08989)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967032: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-263"),
+      "civic::scene::Placement": (translation: (130.3889, -0.18, -6.23717), rotation_degrees: (0.0, -75.0, 0.0), scale: (1.65845, 1.65845, 1.65845)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967031: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-264"),
+      "civic::scene::Placement": (translation: (112.61283, 6.82, -61.02688), rotation_degrees: (0.0, 152.0, 0.0), scale: (1.45202, 1.45202, 1.45202)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967030: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-265"),
+      "civic::scene::Placement": (translation: (136.23283, 6.82, -56.32699), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.285, 1.285, 1.285)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967029: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-266"),
+      "civic::scene::Placement": (translation: (146.22212, -0.18, 48.47128), rotation_degrees: (0.0, 174.0, 0.0), scale: (1.433, 1.433, 1.433)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967028: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-267"),
+      "civic::scene::Placement": (translation: (168.23824, -0.18, 47.81161), rotation_degrees: (0.0, -51.0, 0.0), scale: (1.0734, 1.0734, 1.0734)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967027: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-268"),
+      "civic::scene::Placement": (translation: (183.1384, -0.18, 32.2044), rotation_degrees: (0.0, -159.00001, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967026: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-269"),
+      "civic::scene::Placement": (translation: (126.97404, -0.18, -0.26882), rotation_degrees: (0.0, 36.0, 0.0), scale: (1.14718, 1.14718, 1.14718)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967025: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-270"),
+      "civic::scene::Placement": (translation: (193.90356, 6.82, -92.63349), rotation_degrees: (0.0, -33.99999, 0.0), scale: (0.96457, 0.96457, 0.96457)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967024: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-271"),
+      "civic::scene::Placement": (translation: (196.03883, -0.18, 32.60143), rotation_degrees: (0.0, 132.99999, 0.0), scale: (0.72614, 0.72614, 0.72614)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967023: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-272"),
+      "civic::scene::Placement": (translation: (155.24741, -0.18, 99.14696), rotation_degrees: (0.0, -133.0, 0.0), scale: (1.07669, 1.07669, 1.07669)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967022: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-273"),
+      "civic::scene::Placement": (translation: (196.99431, -0.18, -3.94838), rotation_degrees: (0.0, 19.0, 0.0), scale: (0.90967, 0.90967, 0.90967)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967021: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-274"),
+      "civic::scene::Placement": (translation: (125.44514, -0.18, 46.52563), rotation_degrees: (0.0, -85.0, 0.0), scale: (0.74201, 0.74201, 0.74201)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967020: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-275"),
+      "civic::scene::Placement": (translation: (186.87129, 6.82, -79.11484), rotation_degrees: (0.0, -135.00001, 0.0), scale: (0.64543, 0.64543, 0.64543)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967019: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-276"),
+      "civic::scene::Placement": (translation: (133.68633, 6.82, -76.97305), rotation_degrees: (0.0, -165.0, 0.0), scale: (0.66357, 0.66357, 0.66357)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967018: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-277"),
+      "civic::scene::Placement": (translation: (128.11031, -0.18, 43.06485), rotation_degrees: (0.0, 118.0, 0.0), scale: (0.71791, 0.71791, 0.71791)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967017: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-278"),
+      "civic::scene::Placement": (translation: (182.99745, 6.82, -56.92268), rotation_degrees: (0.0, -42.0, 0.0), scale: (0.73143, 0.73143, 0.73143)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967016: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-279"),
+      "civic::scene::Placement": (translation: (196.44551, -0.18, 69.16461), rotation_degrees: (0.0, -179.99999, 0.0), scale: (0.8513, 0.8513, 0.8513)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967015: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-280"),
+      "civic::scene::Placement": (translation: (129.29314, 5.49231, -50.25825), rotation_degrees: (0.0, 100.0, 0.0), scale: (0.56452, 0.56452, 0.56452)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967014: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-281"),
+      "civic::scene::Placement": (translation: (180.94659, -0.18, 70.65811), rotation_degrees: (0.0, -98.00001, 0.0), scale: (1.11083, 1.11083, 1.11083)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967013: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-282"),
+      "civic::scene::Placement": (translation: (109.45142, -0.18, 34.99229), rotation_degrees: (0.0, -3.0, 0.0), scale: (0.51969, 0.51969, 0.51969)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967012: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-283"),
+      "civic::scene::Placement": (translation: (174.11606, 6.82, -97.49287), rotation_degrees: (0.0, 168.0, 0.0), scale: (0.76986, 0.76986, 0.76986)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967011: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-284"),
+      "civic::scene::Placement": (translation: (122.83646, -0.18, 97.6226), rotation_degrees: (0.0, 163.00001, 0.0), scale: (0.86403, 0.86403, 0.86403)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967010: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-285"),
+      "civic::scene::Placement": (translation: (195.91145, 6.82, -66.61056), rotation_degrees: (0.0, 29.0, 0.0), scale: (1.16227, 1.16227, 1.16227)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967009: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-286"),
+      "civic::scene::Placement": (translation: (157.60481, -0.18, 95.22917), rotation_degrees: (0.0, 68.99999, 0.0), scale: (0.91106, 0.91106, 0.91106)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967008: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-287"),
+      "civic::scene::Placement": (translation: (146.11708, -0.18, 85.89214), rotation_degrees: (0.0, 143.0, 0.0), scale: (0.77762, 0.77762, 0.77762)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967007: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-288"),
+      "civic::scene::Placement": (translation: (154.79144, -0.18, 67.48656), rotation_degrees: (0.0, 25.0, 0.0), scale: (0.87335, 0.87335, 0.87335)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967006: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-289"),
+      "civic::scene::Placement": (translation: (128.85324, -0.18, 63.53416), rotation_degrees: (0.0, 147.99999, 0.0), scale: (0.70823, 0.70823, 0.70823)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967005: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-290"),
+      "civic::scene::Placement": (translation: (183.3078, -0.18, 64.62695), rotation_degrees: (0.0, -22.0, 0.0), scale: (0.69135, 0.69135, 0.69135)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967004: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-291"),
+      "civic::scene::Placement": (translation: (178.73582, 4.9004, -48.1443), rotation_degrees: (0.0, -137.00001, 0.0), scale: (0.70035, 0.70035, 0.70035)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967003: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-292"),
+      "civic::scene::Placement": (translation: (122.10506, 4.57653, -46.98762), rotation_degrees: (0.0, -128.0, 0.0), scale: (0.84265, 0.84265, 0.84265)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967002: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-293"),
+      "civic::scene::Placement": (translation: (111.7573, -0.18, 25.5095), rotation_degrees: (0.0, -143.99999, 0.0), scale: (0.54869, 0.54869, 0.54869)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967001: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-294"),
+      "civic::scene::Placement": (translation: (158.39253, 6.82, -89.03462), rotation_degrees: (0.0, 127.99999, 0.0), scale: (0.59753, 0.59753, 0.59753)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294967000: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-295"),
+      "civic::scene::Placement": (translation: (165.73555, 3.58079, -43.43138), rotation_degrees: (0.0, 36.0, 0.0), scale: (0.74836, 0.74836, 0.74836)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966999: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-296"),
+      "civic::scene::Placement": (translation: (147.82408, 6.82, -56.83118), rotation_degrees: (0.0, -86.0, 0.0), scale: (0.98325, 0.98325, 0.98325)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966998: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-297"),
+      "civic::scene::Placement": (translation: (178.42416, 6.82, -58.56959), rotation_degrees: (0.0, 159.0, 0.0), scale: (0.69709, 0.69709, 0.69709)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966997: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-298"),
+      "civic::scene::Placement": (translation: (190.17766, -0.18, 42.0511), rotation_degrees: (0.0, 62.0, 0.0), scale: (0.67643, 0.67643, 0.67643)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966996: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-299"),
+      "civic::scene::Placement": (translation: (131.94498, 1.79882, -37.06722), rotation_degrees: (0.0, 109.0, 0.0), scale: (0.5159, 0.5159, 0.5159)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966995: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-300"),
+      "civic::scene::Placement": (translation: (123.91241, -0.18, 38.61952), rotation_degrees: (0.0, 145.0, 0.0), scale: (1.10747, 1.10747, 1.10747)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966994: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-301"),
+      "civic::scene::Placement": (translation: (115.61942, 6.82, -65.89953), rotation_degrees: (0.0, -152.0, 0.0), scale: (0.97021, 0.97021, 0.97021)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966993: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-302"),
+      "civic::scene::Placement": (translation: (123.80321, -0.18, -24.22881), rotation_degrees: (0.0, 96.00001, 0.0), scale: (1.12086, 1.12086, 1.12086)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966992: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-303"),
+      "civic::scene::Placement": (translation: (162.92827, -0.18, 88.97219), rotation_degrees: (0.0, -157.0, 0.0), scale: (1.06957, 1.06957, 1.06957)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966991: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-304"),
+      "civic::scene::Placement": (translation: (170.78822, 6.82, -78.79939), rotation_degrees: (0.0, 124.0, 0.0), scale: (0.79987, 0.79987, 0.79987)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966990: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-305"),
+      "civic::scene::Placement": (translation: (170.51129, 6.82, -57.7771), rotation_degrees: (0.0, 132.99999, 0.0), scale: (0.67304, 0.67304, 0.67304)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966989: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-306"),
+      "civic::scene::Placement": (translation: (178.26172, 6.82, -71.83871), rotation_degrees: (0.0, 25.0, 0.0), scale: (0.70874, 0.70874, 0.70874)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966988: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-307"),
+      "civic::scene::Placement": (translation: (126.07455, 6.82, -57.66026), rotation_degrees: (0.0, -14.99999, 0.0), scale: (0.58684, 0.58684, 0.58684)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966987: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-308"),
+      "civic::scene::Placement": (translation: (120.16077, -0.18, -22.085), rotation_degrees: (0.0, 144.0, 0.0), scale: (0.81793, 0.81793, 0.81793)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966986: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-309"),
+      "civic::scene::Placement": (translation: (175.34848, -0.18, 49.7107), rotation_degrees: (0.0, 19.0, 0.0), scale: (0.71745, 0.71745, 0.71745)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966985: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-310"),
+      "civic::scene::Placement": (translation: (149.98027, -0.18, 80.81303), rotation_degrees: (0.0, -150.0, 0.0), scale: (0.79131, 0.79131, 0.79131)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966984: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-311"),
+      "civic::scene::Placement": (translation: (150.1044, 6.82, -77.98955), rotation_degrees: (0.0, 4.0, 0.0), scale: (0.96946, 0.96946, 0.96946)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966983: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-312"),
+      "civic::scene::Placement": (translation: (109.68515, 6.82, -57.16035), rotation_degrees: (0.0, -155.0, 0.0), scale: (1.05912, 1.05912, 1.05912)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966982: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-313"),
+      "civic::scene::Placement": (translation: (154.72385, 1.01561, -34.27003), rotation_degrees: (0.0, -64.00001, 0.0), scale: (0.71049, 0.71049, 0.71049)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966981: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-314"),
+      "civic::scene::Placement": (translation: (192.12375, 1.28934, -35.24763), rotation_degrees: (0.0, -80.0, 0.0), scale: (0.98526, 0.98526, 0.98526)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966980: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-315"),
+      "civic::scene::Placement": (translation: (137.57707, -0.18, -22.49191), rotation_degrees: (0.0, 158.00001, 0.0), scale: (0.57157, 0.57157, 0.57157)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966979: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-316"),
+      "civic::scene::Placement": (translation: (185.77286, -0.18, 36.20736), rotation_degrees: (0.0, 167.0, 0.0), scale: (1.05548, 1.05548, 1.05548)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966978: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-317"),
+      "civic::scene::Placement": (translation: (172.89217, -0.18, 93.60451), rotation_degrees: (0.0, 112.99999, 0.0), scale: (1.12861, 1.12861, 1.12861)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966977: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-318"),
+      "civic::scene::Placement": (translation: (120.67557, -0.18, 68.87462), rotation_degrees: (0.0, 5.0, 0.0), scale: (0.87, 0.87, 0.87)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966976: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-319"),
+      "civic::scene::Placement": (translation: (182.62924, -0.18, -23.71208), rotation_degrees: (0.0, -140.99999, 0.0), scale: (0.83937, 0.83937, 0.83937)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966975: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-320"),
+      "civic::scene::Placement": (translation: (129.2655, 0.64918, -32.96135), rotation_degrees: (0.0, 143.0, 0.0), scale: (0.77407, 0.77407, 0.77407)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966974: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-321"),
+      "civic::scene::Placement": (translation: (118.45706, -0.18, 74.22762), rotation_degrees: (0.0, 143.0, 0.0), scale: (0.72994, 0.72994, 0.72994)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966973: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-322"),
+      "civic::scene::Placement": (translation: (161.789, 6.82, -81.80465), rotation_degrees: (0.0, -165.0, 0.0), scale: (1.10646, 1.10646, 1.10646)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966972: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-323"),
+      "civic::scene::Placement": (translation: (194.73946, 6.82, -73.72662), rotation_degrees: (0.0, -69.00001, 0.0), scale: (0.6705, 0.6705, 0.6705)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966971: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-324"),
+      "civic::scene::Placement": (translation: (187.27815, -0.18, 30.80405), rotation_degrees: (0.0, -11.00001, 0.0), scale: (1.06667, 1.06667, 1.06667)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966970: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-325"),
+      "civic::scene::Placement": (translation: (183.62747, -0.18, 59.57235), rotation_degrees: (0.0, -6.00001, 0.0), scale: (1.00967, 1.00967, 1.00967)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966969: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-326"),
+      "civic::scene::Placement": (translation: (164.5932, 6.82, -88.70457), rotation_degrees: (0.0, 86.0, 0.0), scale: (0.74098, 0.74098, 0.74098)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966968: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-327"),
+      "civic::scene::Placement": (translation: (153.59302, 6.82, -91.8584), rotation_degrees: (0.0, 5.0, 0.0), scale: (0.84172, 0.84172, 0.84172)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966967: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-328"),
+      "civic::scene::Placement": (translation: (196.83377, -0.18, 55.0616), rotation_degrees: (0.0, -167.99999, 0.0), scale: (0.63325, 0.63325, 0.63325)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966966: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-329"),
+      "civic::scene::Placement": (translation: (192.63553, -0.18, -2.7399), rotation_degrees: (0.0, -120.99999, 0.0), scale: (1.01908, 1.01908, 1.01908)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966965: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-330"),
+      "civic::scene::Placement": (translation: (109.55093, 6.82, -73.30593), rotation_degrees: (0.0, -28.99999, 0.0), scale: (0.61509, 0.61509, 0.61509)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966964: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-331"),
+      "civic::scene::Placement": (translation: (166.59906, -0.18, 40.55704), rotation_degrees: (0.0, -32.99999, 0.0), scale: (1.05131, 1.05131, 1.05131)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966963: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-332"),
+      "civic::scene::Placement": (translation: (169.69374, -0.18, 67.14793), rotation_degrees: (0.0, 20.0, 0.0), scale: (0.90287, 0.90287, 0.90287)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966962: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-333"),
+      "civic::scene::Placement": (translation: (187.82291, -0.18, 80.45063), rotation_degrees: (0.0, -6.00001, 0.0), scale: (0.97721, 0.97721, 0.97721)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966961: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-334"),
+      "civic::scene::Placement": (translation: (196.76439, 4.14626, -45.45095), rotation_degrees: (0.0, -163.0, 0.0), scale: (0.81419, 0.81419, 0.81419)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966960: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-335"),
+      "civic::scene::Placement": (translation: (116.44122, -0.18, 55.26871), rotation_degrees: (0.0, -163.0, 0.0), scale: (0.67663, 0.67663, 0.67663)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966959: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-a-336"),
+      "civic::scene::Placement": (translation: (121.58429, 6.82, -71.8942), rotation_degrees: (0.0, 129.0, 0.0), scale: (0.60548, 0.60548, 0.60548)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-a"),
+    }),
+    4294966958: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-337"),
+      "civic::scene::Placement": (translation: (164.9008, 6.82, -68.41513), rotation_degrees: (0.0, 113.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966957: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-338"),
+      "civic::scene::Placement": (translation: (183.23422, 3.49285, -43.11733), rotation_degrees: (0.0, -38.99998, 0.0), scale: (1.05842, 1.05842, 1.05842)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966956: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-339"),
+      "civic::scene::Placement": (translation: (114.22046, -0.18, 45.54157), rotation_degrees: (0.0, -57.99999, 0.0), scale: (0.69773, 0.69773, 0.69773)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966955: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-340"),
+      "civic::scene::Placement": (translation: (191.46436, -0.18, 59.30209), rotation_degrees: (0.0, -153.0, 0.0), scale: (1.0492, 1.0492, 1.0492)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966954: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-341"),
+      "civic::scene::Placement": (translation: (109.18529, 6.82, -68.69018), rotation_degrees: (0.0, 113.0, 0.0), scale: (0.63342, 0.63342, 0.63342)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966953: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-342"),
+      "civic::scene::Placement": (translation: (178.80736, -0.18, 15.88157), rotation_degrees: (0.0, -31.00001, 0.0), scale: (0.93399, 0.93399, 0.93399)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966952: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-343"),
+      "civic::scene::Placement": (translation: (133.75441, 6.82, -100.01022), rotation_degrees: (0.0, -133.99999, 0.0), scale: (1.28786, 1.28786, 1.28786)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966951: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-344"),
+      "civic::scene::Placement": (translation: (165.81839, 6.2554, -52.98356), rotation_degrees: (0.0, 117.0, 0.0), scale: (0.73682, 0.73682, 0.73682)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966950: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-345"),
+      "civic::scene::Placement": (translation: (195.70604, 1.93895, -37.56768), rotation_degrees: (0.0, -49.00001, 0.0), scale: (1.12199, 1.12199, 1.12199)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966949: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-346"),
+      "civic::scene::Placement": (translation: (193.18541, 3.29023, -42.39367), rotation_degrees: (0.0, 127.0, 0.0), scale: (0.99785, 0.99785, 0.99785)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966948: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-347"),
+      "civic::scene::Placement": (translation: (150.60538, -0.18, 66.15088), rotation_degrees: (0.0, 14.0, 0.0), scale: (1.24686, 1.24686, 1.24686)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966947: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-348"),
+      "civic::scene::Placement": (translation: (150.07578, -0.18, 89.39557), rotation_degrees: (0.0, 159.0, 0.0), scale: (1.09651, 1.09651, 1.09651)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966946: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-349"),
+      "civic::scene::Placement": (translation: (156.99701, 2.36451, -39.08752), rotation_degrees: (0.0, -95.99999, 0.0), scale: (1.27645, 1.27645, 1.27645)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966945: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-350"),
+      "civic::scene::Placement": (translation: (122.13152, 5.68092, -50.93187), rotation_degrees: (0.0, -167.99999, 0.0), scale: (1.11689, 1.11689, 1.11689)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966944: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-351"),
+      "civic::scene::Placement": (translation: (136.14015, -0.18, 72.26711), rotation_degrees: (0.0, -30.00001, 0.0), scale: (1.05755, 1.05755, 1.05755)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966943: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-352"),
+      "civic::scene::Placement": (translation: (138.89487, -0.18, 45.82083), rotation_degrees: (0.0, 15.0, 0.0), scale: (0.82109, 0.82109, 0.82109)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966942: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-353"),
+      "civic::scene::Placement": (translation: (185.41486, -0.18, 75.90355), rotation_degrees: (0.0, -129.99999, 0.0), scale: (0.78761, 0.78761, 0.78761)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966941: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-354"),
+      "civic::scene::Placement": (translation: (146.78635, 6.82, -68.4613), rotation_degrees: (0.0, -27.0, 0.0), scale: (0.65284, 0.65284, 0.65284)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966940: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-355"),
+      "civic::scene::Placement": (translation: (180.10229, -0.18, 47.28876), rotation_degrees: (0.0, 49.0, 0.0), scale: (0.74543, 0.74543, 0.74543)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966939: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-356"),
+      "civic::scene::Placement": (translation: (172.29536, 6.82, -67.6272), rotation_degrees: (0.0, -160.99999, 0.0), scale: (0.59787, 0.59787, 0.59787)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966938: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-357"),
+      "civic::scene::Placement": (translation: (110.34579, -0.18, 78.43153), rotation_degrees: (0.0, -107.00001, 0.0), scale: (0.95049, 0.95049, 0.95049)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966937: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-358"),
+      "civic::scene::Placement": (translation: (140.80125, -0.18, 36.35028), rotation_degrees: (0.0, 71.0, 0.0), scale: (1.19216, 1.19216, 1.19216)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966936: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-359"),
+      "civic::scene::Placement": (translation: (176.64505, -0.18, 35.22411), rotation_degrees: (0.0, -118.0, 0.0), scale: (0.93028, 0.93028, 0.93028)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966935: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-360"),
+      "civic::scene::Placement": (translation: (195.14856, -0.18, -25.30273), rotation_degrees: (0.0, -28.0, 0.0), scale: (1.08662, 1.08662, 1.08662)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966934: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-361"),
+      "civic::scene::Placement": (translation: (115.93473, 6.82, -57.26723), rotation_degrees: (0.0, 14.0, 0.0), scale: (1.26831, 1.26831, 1.26831)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966933: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-362"),
+      "civic::scene::Placement": (translation: (195.96365, -0.18, -18.41607), rotation_degrees: (0.0, -74.00001, 0.0), scale: (1.19796, 1.19796, 1.19796)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966932: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-363"),
+      "civic::scene::Placement": (translation: (123.15805, -0.18, 25.13768), rotation_degrees: (0.0, -38.99998, 0.0), scale: (1.26157, 1.26157, 1.26157)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966931: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-364"),
+      "civic::scene::Placement": (translation: (158.97569, -0.18, 53.26556), rotation_degrees: (0.0, 154.0, 0.0), scale: (0.65638, 0.65638, 0.65638)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966930: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-365"),
+      "civic::scene::Placement": (translation: (151.62024, 6.82, -71.9581), rotation_degrees: (0.0, -61.0, 0.0), scale: (1.03517, 1.03517, 1.03517)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966929: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-366"),
+      "civic::scene::Placement": (translation: (190.92584, -0.18, 51.75507), rotation_degrees: (0.0, 158.00001, 0.0), scale: (1.17306, 1.17306, 1.17306)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966928: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-367"),
+      "civic::scene::Placement": (translation: (130.86969, -0.18, 70.5307), rotation_degrees: (0.0, 54.0, 0.0), scale: (1.26816, 1.26816, 1.26816)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966927: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-368"),
+      "civic::scene::Placement": (translation: (123.69579, 6.82, -94.2523), rotation_degrees: (0.0, -69.00002, 0.0), scale: (1.22683, 1.22683, 1.22683)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966926: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-369"),
+      "civic::scene::Placement": (translation: (135.366, 5.1263, -48.95106), rotation_degrees: (0.0, 155.0, 0.0), scale: (0.70973, 0.70973, 0.70973)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966925: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-370"),
+      "civic::scene::Placement": (translation: (156.74559, -0.18, 63.09382), rotation_degrees: (0.0, -47.0, 0.0), scale: (1.08263, 1.08263, 1.08263)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966924: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-371"),
+      "civic::scene::Placement": (translation: (169.4142, 0.03166, -30.75592), rotation_degrees: (0.0, 169.99999, 0.0), scale: (0.75572, 0.75572, 0.75572)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966923: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-372"),
+      "civic::scene::Placement": (translation: (134.93047, 3.13915, -41.8541), rotation_degrees: (0.0, 7.0, 0.0), scale: (0.80261, 0.80261, 0.80261)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966922: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-373"),
+      "civic::scene::Placement": (translation: (151.72028, 6.82, -57.25312), rotation_degrees: (0.0, 69.0, 0.0), scale: (0.75841, 0.75841, 0.75841)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966921: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-374"),
+      "civic::scene::Placement": (translation: (167.35219, -0.18, 76.69306), rotation_degrees: (0.0, -46.00001, 0.0), scale: (0.90571, 0.90571, 0.90571)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966920: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-375"),
+      "civic::scene::Placement": (translation: (196.83969, -0.18, 95.41004), rotation_degrees: (0.0, -178.00001, 0.0), scale: (0.66581, 0.66581, 0.66581)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966919: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-376"),
+      "civic::scene::Placement": (translation: (119.62958, -0.18, 20.02771), rotation_degrees: (0.0, -93.0, 0.0), scale: (0.5962, 0.5962, 0.5962)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966918: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-377"),
+      "civic::scene::Placement": (translation: (122.94325, 3.19233, -42.04404), rotation_degrees: (0.0, -64.00002, 0.0), scale: (1.2687, 1.2687, 1.2687)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966917: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-378"),
+      "civic::scene::Placement": (translation: (139.27367, 4.26737, -45.88345), rotation_degrees: (0.0, 130.0, 0.0), scale: (0.58964, 0.58964, 0.58964)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966916: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-379"),
+      "civic::scene::Placement": (translation: (182.26842, -0.18, 80.24361), rotation_degrees: (0.0, -86.0, 0.0), scale: (0.79542, 0.79542, 0.79542)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966915: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-380"),
+      "civic::scene::Placement": (translation: (195.09901, 6.82, -56.98054), rotation_degrees: (0.0, 0.0, 0.0), scale: (0.73476, 0.73476, 0.73476)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966914: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-381"),
+      "civic::scene::Placement": (translation: (196.02722, -0.18, 63.81738), rotation_degrees: (0.0, -117.00001, 0.0), scale: (1.22821, 1.22821, 1.22821)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966913: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-382"),
+      "civic::scene::Placement": (translation: (137.73279, 6.82, -66.74585), rotation_degrees: (0.0, 173.0, 0.0), scale: (1.19325, 1.19325, 1.19325)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966912: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-383"),
+      "civic::scene::Placement": (translation: (122.75036, -0.18, 77.64318), rotation_degrees: (0.0, 67.99999, 0.0), scale: (0.97972, 0.97972, 0.97972)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966911: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-384"),
+      "civic::scene::Placement": (translation: (195.1133, -0.18, -14.30178), rotation_degrees: (0.0, 99.0, 0.0), scale: (0.59089, 0.59089, 0.59089)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966910: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-385"),
+      "civic::scene::Placement": (translation: (159.77022, -0.18, 27.9343), rotation_degrees: (0.0, 44.0, 0.0), scale: (0.91809, 0.91809, 0.91809)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966909: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-386"),
+      "civic::scene::Placement": (translation: (109.10312, -0.18, -28.66446), rotation_degrees: (0.0, -3.99999, 0.0), scale: (0.96144, 0.96144, 0.96144)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966908: (components: {
+      "civic::scene::LocalId": ("tree-pine-default-b-387"),
+      "civic::scene::Placement": (translation: (158.30684, 3.62457, -43.58776), rotation_degrees: (0.0, 132.0, 0.0), scale: (0.92551, 0.92551, 0.92551)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-default-b"),
+    }),
+    4294966907: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-388"),
+      "civic::scene::Placement": (translation: (196.9691, -0.18, 18.8273), rotation_degrees: (0.0, 69.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966906: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-389"),
+      "civic::scene::Placement": (translation: (195.99402, -0.18, -7.76697), rotation_degrees: (0.0, -174.0, 0.0), scale: (1.86705, 1.86705, 1.86705)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966905: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-390"),
+      "civic::scene::Placement": (translation: (127.86204, -0.18, 37.5007), rotation_degrees: (0.0, 153.0, 0.0), scale: (1.84053, 1.84053, 1.84053)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966904: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-391"),
+      "civic::scene::Placement": (translation: (189.5484, -0.18, 21.60111), rotation_degrees: (0.0, 109.0, 0.0), scale: (1.67136, 1.67136, 1.67136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966903: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-392"),
+      "civic::scene::Placement": (translation: (119.19473, 6.82, -100.94076), rotation_degrees: (0.0, -37.0, 0.0), scale: (0.87642, 0.87642, 0.87642)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966902: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-393"),
+      "civic::scene::Placement": (translation: (161.30026, -0.18, 48.84106), rotation_degrees: (0.0, 28.0, 0.0), scale: (1.85185, 1.85185, 1.85185)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966901: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-394"),
+      "civic::scene::Placement": (translation: (109.35434, 3.59315, -43.47555), rotation_degrees: (0.0, 129.0, 0.0), scale: (1.0899, 1.0899, 1.0899)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966900: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-395"),
+      "civic::scene::Placement": (translation: (117.67857, 4.71943, -47.49796), rotation_degrees: (0.0, 160.0, 0.0), scale: (1.48121, 1.48121, 1.48121)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966899: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-396"),
+      "civic::scene::Placement": (translation: (149.97652, -0.18, 96.0871), rotation_degrees: (0.0, -38.99999, 0.0), scale: (1.393, 1.393, 1.393)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966898: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-397"),
+      "civic::scene::Placement": (translation: (138.99213, -0.18, 69.57413), rotation_degrees: (0.0, -143.99999, 0.0), scale: (1.48686, 1.48686, 1.48686)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966897: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-398"),
+      "civic::scene::Placement": (translation: (173.11569, -0.18, 79.3693), rotation_degrees: (0.0, 2.0, 0.0), scale: (1.90239, 1.90239, 1.90239)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966896: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-399"),
+      "civic::scene::Placement": (translation: (145.83989, 6.82, -62.33633), rotation_degrees: (0.0, -142.00001, 0.0), scale: (0.90614, 0.90614, 0.90614)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966895: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-400"),
+      "civic::scene::Placement": (translation: (122.15456, -0.18, 49.6386), rotation_degrees: (0.0, 134.0, 0.0), scale: (1.29967, 1.29967, 1.29967)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966894: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-401"),
+      "civic::scene::Placement": (translation: (134.05438, -0.18, 38.11287), rotation_degrees: (0.0, -98.00002, 0.0), scale: (1.0899, 1.0899, 1.0899)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966893: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-402"),
+      "civic::scene::Placement": (translation: (163.65216, -0.05115, -30.46017), rotation_degrees: (0.0, -38.99999, 0.0), scale: (1.83561, 1.83561, 1.83561)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966892: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-403"),
+      "civic::scene::Placement": (translation: (143.20201, 4.29916, -45.99701), rotation_degrees: (0.0, -33.99999, 0.0), scale: (1.68666, 1.68666, 1.68666)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966891: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-404"),
+      "civic::scene::Placement": (translation: (124.89276, -0.18, 29.92861), rotation_degrees: (0.0, -76.0, 0.0), scale: (1.53046, 1.53046, 1.53046)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966890: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-405"),
+      "civic::scene::Placement": (translation: (125.83977, -0.18, 21.2812), rotation_degrees: (0.0, -100.00001, 0.0), scale: (1.8329, 1.8329, 1.8329)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966889: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-406"),
+      "civic::scene::Placement": (translation: (127.07059, -0.18, 4.27989), rotation_degrees: (0.0, -3.0, 0.0), scale: (1.05501, 1.05501, 1.05501)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966888: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-407"),
+      "civic::scene::Placement": (translation: (109.15945, -0.18, 63.86194), rotation_degrees: (0.0, -80.99999, 0.0), scale: (1.11499, 1.11499, 1.11499)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966887: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-408"),
+      "civic::scene::Placement": (translation: (145.77286, -0.18, 58.07513), rotation_degrees: (0.0, 110.0, 0.0), scale: (1.55245, 1.55245, 1.55245)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966886: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-409"),
+      "civic::scene::Placement": (translation: (141.48109, -0.18, 22.17519), rotation_degrees: (0.0, -162.0, 0.0), scale: (1.85494, 1.85494, 1.85494)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966885: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-410"),
+      "civic::scene::Placement": (translation: (122.9595, 6.82, -55.29278), rotation_degrees: (0.0, -155.0, 0.0), scale: (1.94446, 1.94446, 1.94446)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966884: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-411"),
+      "civic::scene::Placement": (translation: (164.86838, -0.18, 65.90492), rotation_degrees: (0.0, 117.00001, 0.0), scale: (1.06582, 1.06582, 1.06582)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966883: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-412"),
+      "civic::scene::Placement": (translation: (120.68052, 6.82, -66.95266), rotation_degrees: (0.0, 31.0, 0.0), scale: (1.31279, 1.31279, 1.31279)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966882: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-413"),
+      "civic::scene::Placement": (translation: (171.04678, 6.82, -88.79855), rotation_degrees: (0.0, 55.0, 0.0), scale: (1.18015, 1.18015, 1.18015)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966881: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-414"),
+      "civic::scene::Placement": (translation: (184.7773, 6.82, -70.64133), rotation_degrees: (0.0, 154.0, 0.0), scale: (1.1324, 1.1324, 1.1324)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966880: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-415"),
+      "civic::scene::Placement": (translation: (139.07608, 6.82, -61.59028), rotation_degrees: (0.0, 21.0, 0.0), scale: (1.43131, 1.43131, 1.43131)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966879: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-416"),
+      "civic::scene::Placement": (translation: (173.2057, 6.82, -74.52025), rotation_degrees: (0.0, -138.99999, 0.0), scale: (0.99101, 0.99101, 0.99101)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966878: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-417"),
+      "civic::scene::Placement": (translation: (186.33693, -0.18, 72.10398), rotation_degrees: (0.0, -66.0, 0.0), scale: (1.70277, 1.70277, 1.70277)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966877: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-418"),
+      "civic::scene::Placement": (translation: (138.21243, -0.18, 77.91529), rotation_degrees: (0.0, -57.99998, 0.0), scale: (1.72781, 1.72781, 1.72781)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966876: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-419"),
+      "civic::scene::Placement": (translation: (183.40201, -0.18, -9.24637), rotation_degrees: (0.0, -131.99999, 0.0), scale: (1.68423, 1.68423, 1.68423)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966875: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-420"),
+      "civic::scene::Placement": (translation: (178.29745, -0.18, 61.49199), rotation_degrees: (0.0, -117.00002, 0.0), scale: (1.90256, 1.90256, 1.90256)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966874: (components: {
+      "civic::scene::LocalId": ("tree-pine-round-a-421"),
+      "civic::scene::Placement": (translation: (129.20061, -0.18, 30.62983), rotation_degrees: (0.0, 111.0, 0.0), scale: (0.88484, 0.88484, 0.88484)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-pine-round-a"),
+    }),
+    4294966873: (components: {
+      "civic::scene::LocalId": ("building-type-s-422"),
+      "civic::scene::Placement": (translation: (118.0, 0.0, -12.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.residential.building-type-s"),
+    }),
+    4294966872: (components: {
+      "civic::scene::LocalId": ("entry-pinewater-lodge"),
+      "civic::scene::Placement": (translation: (118.0, 0.0, -5.9572), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "pinewater-lodge", name: "Pinewater Lodge", exit: false),
+    }),
+  },
+)

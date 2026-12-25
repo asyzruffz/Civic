@@ -1,8 +1,11 @@
 mod console_command;
 #[cfg(test)]
 mod console_tests;
+mod doors;
 mod live;
 mod venue;
+
+pub(crate) use doors::travel;
 
 use crate::console::ConsoleRegistry;
 use bevy::prelude::*;

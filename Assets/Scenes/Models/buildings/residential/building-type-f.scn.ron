@@ -1,0 +1,39 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.buildings.residential.building-type-f", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.buildings.residential.building-type-f"),
+      "civic::scene::OcclusionBounds": (offset: (0.0, 4.7775, 0.0), half_size: (5.9976, 4.7775, 5.90474)),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("solid-1"),
+      "civic::scene::Placement": (translation: (-4.83, 4.7775, 1.72154), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (1.1676, 4.7775, 3.864)),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("solid-2"),
+      "civic::scene::Placement": (translation: (-2.4948, 4.7775, 0.43634), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (1.1676, 4.7775, 5.1492)),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("solid-3"),
+      "civic::scene::Placement": (translation: (-0.1596, 4.7775, 0.04994), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (1.1676, 4.7775, 5.5524)),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("solid-4"),
+      "civic::scene::Placement": (translation: (2.1756, 4.7775, 0.37754), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (1.1676, 4.7775, 5.208)),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("solid-5"),
+      "civic::scene::Placement": (translation: (4.5108, 4.7775, 0.04154), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (1.1676, 4.7775, 5.544)),
+    }),
+  },
+)

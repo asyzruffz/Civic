@@ -2,7 +2,7 @@
 
 [Implementation guides](README.md) · [Manifest roles](Assets.md#manifest-roles) · [Civic UI](UI.md) · [Content inventory](../Roadmap/ContentResources.md)
 
-The project manifest points to the files the client presents. Scene entities select visuals by key. UI code selects images by role. The character definition selects a model and animation clips by file and index. This guide uses the bundled Alder Market project for paths, dimensions and import commands.
+The project manifest points to the files the client presents. Scene entities select visuals by key. UI code selects images by role. The character definition selects a model and animation clips by file and index. This guide uses the bundled Merebridge project for paths, dimensions and import commands.
 
 ## Visual definitions
 
@@ -16,7 +16,7 @@ The client and editor read the same [visual catalog](../../Assets/Scenes/visuals
 | `landing` | A color for the platform and ramp described by the entity's `SceneLanding`. |
 | `character` | An optional `preview` model for the editor and an optional root-relative `skin` PNG for both editor and client. The client uses the project’s `character` rig and animations. |
 
-For example, `props.market-stall` combines a parasol model with `props.counter`. Adjusting the counter definition affects all its consumers. To change the stall's collision footprint, edit its `SolidBox` in the source scene and compare **Solids** with the preview.
+The [bus shelter](../../Assets/Scenes/Models/street/bus-stop.scn.ron) has a visual, four posts and a roof. The camera tests the entire shelter for fading. The character can walk between the posts.
 
 ## Runtime resources
 
@@ -31,7 +31,7 @@ Paths below are relative to the sample project's `Assets` directory. Use the [pr
 | Gameplay art | `UI/gameplay/` contains eight dialogue images, twelve interface pieces and twenty pictograms. |
 | Player | `3D/characters/player-character.glb` comes from `character-medium.glb` in Animated Characters Protagonists. The model references `3D/characters/textures/adventurer.png`. The [player definition](../../Assets/Data/player.ron) maps profession IDs to outfits. |
 | Locomotion | `3D/characters/animations/` contains `idle.glb`, `walk.glb` and `run.glb`. Clip 1 follows the targeting pose in each file. |
-| Market | `3D/market/` contains shops, a workshop, a townhouse, a parasol, a lamp, a sedan, a van, a bench, a tree and a sign. The [3D notice](../../Assets/3D/NOTICE.md) records the source kits and CC0 terms. |
+| Merebridge | `3D/buildings/` separates commercial, industrial and residential shells. `architecture/`, `districts/`, `street/`, `freight/`, `furniture/`, `vehicles/` and `nature/` hold the other models under `3D/`. The [3D notice](../../Assets/3D/NOTICE.md) lists the kits. |
 
 ## Gameplay artwork
 
@@ -83,15 +83,15 @@ The [character sheets](../Design/Characters/README.md) show all 72 skins in the 
 
 **Authoring.** Edit the palettes, faces and assignments in [roster.mjs](../../Assets/3D/skins/roster.mjs), the [portrait drawing](../../Assets/3D/skins/faces.mjs) or the [clothing details](../../Assets/3D/skins/outfits.mjs). Run `node Assets/3D/skins/render.mjs` from the repository root with Inkscape on the path or set `INKSCAPE` to its executable. Append `--svg` to write editable vector artwork alongside the PNGs. Keep a new texture’s path in the appropriate catalog. Check the chest, cuffs and back in the idle and walking poses.
 
-### Market models
+### Merebridge models
 
-Run the [market importer](../../Assets/3D/import-market.py) against the top level of the same source library.
+Run the [scene builder](../../Assets/3D/merebridge/build.py) from the repository root with Python 3 and NumPy. It reads the committed Merebridge and Interiors GLBs. Regeneration overwrites generated models, model scenes, districts, interiors, the city root and environment visual definitions. Keep changes to generated content in the builder or source studies.
 
 ```sh
-python Assets/3D/import-market.py "E:/Data/Kenney"
+python -B Assets/3D/merebridge/build.py
 ```
 
-The importer checks the kit licenses, selects models, copies their textures and rewrites the references. Use the 1.81-unit player as a scale reference. The commercial, industrial and suburban buildings share a scale of 8.4, making a 0.27-unit source doorway about 2.27 units high. The [Merebridge scale study](../Design/Merebridge/README.md#character-scale) shows the player beside three entrances and gives clearances for walk-through doors. Use the [prop dimensions table](../Design/Merebridge/PropDimensions.csv) for individual furniture, vehicle and outdoor models. For example, the sedan measures about 3.70 units long at 1.45× and the fire engine measures 6.05 at 1.78×.
+The builder keeps each model’s mesh parts and embedded textures together. Each model has a source scene under `Scenes/Models` with its local scale and collision shape. Use the 1.81-unit player as a scale reference. The commercial, industrial and suburban buildings share a scale of 8.4, making a 0.27-unit source doorway about 2.27 units high. The [Merebridge scale study](../Design/Merebridge/README.md#character-scale) shows the player beside three entrances and gives clearances for walk-through doors. Use the [prop dimensions table](../Design/Merebridge/PropDimensions.csv) for individual furniture, vehicle and outdoor models. For example, the sedan measures about 3.70 units long at 1.45× and the fire engine measures 6.05 at 1.78×.
 
 For another import, select the model and its dependencies, verify the source license and record provenance in the shared notice. Organize files by feature and purpose under `3D/`. Use descriptive lowercase names with hyphens and meaningful variants. Update paths in the appropriate definitions, validate the library and compare model proportions with the character in play.
 

@@ -3,7 +3,7 @@ use super::{
     GenerationResult, SceneCatalog, SceneGenerator, SceneRecipe, SceneSchema, VisualKey,
     compile_scene_generators, serialization::FileEntity,
 };
-use crate::{GameData, data::DataError};
+use crate::{GameData, OcclusionBounds, data::DataError};
 use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
 use blake3::Hasher;
 use ron::to_string as serialize_ron;
@@ -103,7 +103,7 @@ pub(super) fn fingerprint(world: &mut World) {
             for entity in iter::once(doc.metadata).chain(doc.entities.iter().copied()) {
                 doc.world
                     .entity_mut(entity)
-                    .remove::<(VisualKey, FileEntity)>();
+                    .remove::<(VisualKey, OcclusionBounds, FileEntity)>();
             }
             let text = doc.serialize(schema).map_err(|e| e.to_string())?;
             for bytes in [key.as_bytes(), text.as_bytes()] {

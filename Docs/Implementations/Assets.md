@@ -35,7 +35,7 @@ Place one `*.civic.ron` manifest directly in the project root. Map each role to 
 | `font.*` | Font files for each weight | Client, showcase and editor |
 | `ui.*`, `art.*` | Widget surfaces, dialogue, pictograms and other gameplay art | Client and showcase |
 
-The [Alder Market manifest](../../Assets/project.civic.ron) covers all consumers. The [harbor manifest](../../Codes/fixtures/harbor/demo.civic.ron) shows the five roles a headless project uses. Its `scenes` role selects `maps` and its `startup` file contains `port`. The same loaders handle both projects.
+The [Merebridge manifest](../../Assets/project.civic.ron) covers all consumers. The [harbor manifest](../../Codes/fixtures/harbor/demo.civic.ron) shows the five roles a headless project uses. Its `scenes` role selects `maps` and its `startup` file contains `port`. The same loaders handle both projects.
 
 When moving a file, update its manifest entry and any paths inside other assets that refer to it. Keep scene keys, interaction keys and gameplay IDs stable to preserve their relationships.
 
@@ -43,9 +43,9 @@ When moving a file, update its manifest entry and any paths inside other assets 
 
 Start with the rules for a location, then define its professions and connect them into stories. The [gameplay catalog](../../Codes/civic_game/src/data/catalog.rs) loads these three files together.
 
-| Catalog | Decisions it owns | Alder Market example |
+| Catalog | Decisions it owns | Merebridge example |
 | --- | --- | --- |
-| `rules` | Career location, board, contacts, work sites, target definitions, starting profession, thresholds, timing and rewards | [Market rules](../../Assets/Data/market.ron) |
+| `rules` | Career location, board, contacts, work sites, target definitions, starting profession, thresholds, timing and rewards | [Merebridge rules](../../Assets/Data/merebridge.ron) |
 | `professions` | Stages, predecessors, requester, route, cues and responses, placement, repeat job, output, kit, skills and icon | [Profession profiles](../../Assets/Data/professions.ron) |
 | `stories` | Requester, goal, ordered handoffs, alternatives and conclusion | [Personal stories](../../Assets/Data/stories.ron) |
 
@@ -53,7 +53,7 @@ Start with the rules for a location, then define its professions and connect the
 
 The Student placement illustrates how the files fit together.
 
-1. The rules select `locations.market` and starter profession `0`. The starting scene [links a quest layer](../../Assets/Scenes/Locations/Market/quests.scn.ron) alongside its other scenery.
+1. The rules select `locations.merebridge` and starter profession `0`. The starting scene [links a quest layer](../../Assets/Scenes/Districts/welcome.scn.ron) alongside its other scenery.
 2. The Student profile names `quest.mara` as its contact. Its route is `["quest.display", "quest.desk"]`. Those keys select the names, dialogue and instructions in the rules.
 3. Each corresponding scene entity has an `InteractionPoint`. Its `dialogue` field carries the matching key. The point's transform and range determine where the player can interact.
 4. The server checks that the configured career location contains exactly one point for the board, every contact and every site. The client uses those same points for guidance. Moving the desk in the editor moves the destination for every route that uses it.
@@ -94,24 +94,28 @@ Scene format v1 uses an empty resources map and one metadata entity with a uniqu
 | `Socket` | An attachment point with a kind. A socket accepts one live attachment. |
 | `PlayerSpawn` | A possible starting point. The server chooses one clear of solids and other characters. |
 | `SolidBox` | A box with a local center offset and half-extents. The server derives an obstacle from its world transform. |
+| `OcclusionBounds` | Local offset and half-size for camera fading independently of physics. |
+| `Doorway` | A stable pair key, display name and exit flag. Supply one entry and one exit with clear landing space. |
 | `SceneLanding` | A walkable platform and ramp. |
 | `SceneDialogue` | A self-contained interaction with a range, optional speaker and messages. |
 | `InteractionPoint` | A range and a key through which game data assigns a board, contact or work site. |
 | `VisualKey` | A reference to a [visual definition](Art.md#visual-definitions) for rendering and preview. |
 
-The [market root](../../Assets/Scenes/Locations/market.scn.ron) links reusable groups of terrain, props, characters and vehicles. Its [perimeter](../../Assets/Scenes/Locations/Market/perimeter.scn.ron) uses four solid boxes. Their inner faces define the walking area. Place spawns on the intended side of those walls. Open edges allow movement through them.
+The [Merebridge root](../../Assets/Scenes/Locations/merebridge.scn.ron) links districts, the welcome area and a separate [interior layout](../../Assets/Scenes/Interiors/merebridge.scn.ron). Each venue has a marked entrance and a return point. Interior origins are 100 units apart. Keep rooms within 36 units of their exit for the indoor prompt and marker filter.
+
+A model scene can have any number of collision-only entities, each with a unique `LocalId`, a `Placement` and a `SolidBox`. A `SceneRef` moves, rotates and scales all of them with the visual. For example, the [water tower](../../Assets/Scenes/Models/freight/water-tower.scn.ron) leaves a path between the four supports. The server uses these boxes for movement, spawn checks and doorway clearance.
 
 A scene may link other scenes up to 32 levels deep and 16,384 expanded entities per request. The resolver checks for cycles before activation. Use [editor validation](SceneEditor.md#validate-and-save) to check the composed result.
 
 ### Generate placements
 
-A **pitch** is a named marker where the generator can place a scene. Give the marker a `LocalId` and `Placement`. On the metadata entity, define a seed, pitches and weighted candidates. This fragment pins the Alder Market stall to the marker `pitch-a`.
+A **pitch** is a named marker where the generator can place a scene. Give the marker a `LocalId` and `Placement`. On the metadata entity, define a seed, pitches and weighted candidates. This fragment pins the Merebridge bench to the marker `pitch-a`.
 
 ```ron
 "civic::scene::SceneGenerator": (
     seed: 7,
-    pitches: [(id: "pitch-a", pinned: Some("props.stall"), enabled: true)],
-    candidates: [(key: "props.stall", weight: 1)],
+    pitches: [(id: "pitch-a", pinned: Some("models.furniture.bench"), enabled: true)],
+    candidates: [(key: "models.furniture.bench", weight: 1)],
 ),
 ```
 
@@ -132,4 +136,4 @@ The [scene editor guide](SceneEditor.md) covers navigation, linked scenes, extra
 
 The client loads shared UI, title and player assets from the manifest. Each scene owns the handles for its linked content. Returning to the title releases the scene hierarchy and keeps the shared assets available for the next session.
 
-See the [Alder Market resource inventory](Art.md#runtime-resources) for sample paths, import tools and source notices. [Civic UI](UI.md) explains how to use those resources in a screen.
+See the [Merebridge resource inventory](Art.md#runtime-resources) for sample paths, import tools and source notices. [Civic UI](UI.md) explains how to use those resources in a screen.

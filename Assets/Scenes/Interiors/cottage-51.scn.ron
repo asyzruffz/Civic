@@ -1,0 +1,19 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "interiors.cottage-51", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("cottage-1"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("exit-cottage-51"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 3.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.exit"),
+      "civic::scene::Doorway": (pair: "cottage-51", name: "Cottage 51", exit: true),
+    }),
+  },
+)

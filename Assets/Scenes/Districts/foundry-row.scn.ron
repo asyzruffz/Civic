@@ -1,0 +1,379 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.foundry-row", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("building-b-1"),
+      "civic::scene::Placement": (translation: (-105.0, 0.0, 26.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-b"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("entry-fire-station"),
+      "civic::scene::Placement": (translation: (-105.0, 0.0, 32.7804), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "fire-station", name: "Fire Station", exit: false),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("building-d-2"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 48.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-d"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-26"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 40.556), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-26", name: "Warehouse 26", exit: false),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("building-e-3"),
+      "civic::scene::Placement": (translation: (-87.0, 0.0, 77.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-e"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("entry-workshop-27"),
+      "civic::scene::Placement": (translation: (-87.0, 0.0, 83.898), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "workshop-27", name: "Workshop 27", exit: false),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("building-f-4"),
+      "civic::scene::Placement": (translation: (-110.0, 0.0, 76.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-f"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-28"),
+      "civic::scene::Placement": (translation: (-110.0, 0.0, 82.856), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-28", name: "Warehouse 28", exit: false),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("building-g-5"),
+      "civic::scene::Placement": (translation: (-29.0, 0.0, 76.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-g"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("entry-workshop-29"),
+      "civic::scene::Placement": (translation: (-29.0, 0.0, 82.87107), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "workshop-29", name: "Workshop 29", exit: false),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("building-h-6"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 77.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-h"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-30"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 83.982), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-30", name: "Warehouse 30", exit: false),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("building-j-7"),
+      "civic::scene::Placement": (translation: (-47.0, 0.0, 47.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-j"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("entry-old-canal-depot"),
+      "civic::scene::Placement": (translation: (-42.0, 0.0, 54.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "old-canal-depot", name: "Old Canal Depot", exit: false),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("building-j-8"),
+      "civic::scene::Placement": (translation: (-37.0, 0.0, 47.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-j"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("building-k-9"),
+      "civic::scene::Placement": (translation: (-86.0, 0.0, 25.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-k"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-32"),
+      "civic::scene::Placement": (translation: (-86.0, 0.0, 30.31707), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-32", name: "Warehouse 32", exit: false),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("building-l-10"),
+      "civic::scene::Placement": (translation: (-108.0, 0.0, 46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-l"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("entry-workshop-33"),
+      "civic::scene::Placement": (translation: (-108.0, 0.0, 36.666), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "workshop-33", name: "Workshop 33", exit: false),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("building-m-11"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 28.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-m"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-34"),
+      "civic::scene::Placement": (translation: (-135.0, 0.0, 36.62), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-34", name: "Warehouse 34", exit: false),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("building-q-12"),
+      "civic::scene::Placement": (translation: (-54.0, 0.0, 75.0), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-q"),
+    }),
+    4294967272: (components: {
+      "civic::scene::LocalId": ("entry-pattern-studio"),
+      "civic::scene::Placement": (translation: (-54.0, 0.0, 83.91354), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "pattern-studio", name: "Pattern Studio", exit: false),
+    }),
+    4294967271: (components: {
+      "civic::scene::LocalId": ("building-s-13"),
+      "civic::scene::Placement": (translation: (-113.0, 0.0, 99.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-s"),
+    }),
+    4294967270: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-36"),
+      "civic::scene::Placement": (translation: (-113.0, 0.0, 93.67164), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-36", name: "Warehouse 36", exit: false),
+    }),
+    4294967269: (components: {
+      "civic::scene::LocalId": ("building-s-14"),
+      "civic::scene::Placement": (translation: (-94.0, 0.0, 99.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-s"),
+    }),
+    4294967268: (components: {
+      "civic::scene::LocalId": ("entry-workshop-37"),
+      "civic::scene::Placement": (translation: (-94.0, 0.0, 93.67164), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "workshop-37", name: "Workshop 37", exit: false),
+    }),
+    4294967267: (components: {
+      "civic::scene::LocalId": ("building-s-15"),
+      "civic::scene::Placement": (translation: (-51.0, 0.0, 99.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-s"),
+    }),
+    4294967266: (components: {
+      "civic::scene::LocalId": ("entry-warehouse-38"),
+      "civic::scene::Placement": (translation: (-51.0, 0.0, 93.67164), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "warehouse-38", name: "Warehouse 38", exit: false),
+    }),
+    4294967265: (components: {
+      "civic::scene::LocalId": ("building-s-16"),
+      "civic::scene::Placement": (translation: (-27.0, 0.0, 99.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-s"),
+    }),
+    4294967264: (components: {
+      "civic::scene::LocalId": ("entry-workshop-39"),
+      "civic::scene::Placement": (translation: (-27.0, 0.0, 93.67164), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "workshop-39", name: "Workshop 39", exit: false),
+    }),
+    4294967263: (components: {
+      "civic::scene::LocalId": ("building-t-17"),
+      "civic::scene::Placement": (translation: (-86.0, 0.0, 47.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.buildings.industrial.building-t"),
+    }),
+    4294967262: (components: {
+      "civic::scene::LocalId": ("entry-public-works"),
+      "civic::scene::Placement": (translation: (-86.0, 0.0, 39.682), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.entry"),
+      "civic::scene::Doorway": (pair: "public-works", name: "Public Works", exit: false),
+    }),
+    4294967261: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-18"),
+      "civic::scene::Placement": (translation: (-57.2, 0.0, 28.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967260: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-19"),
+      "civic::scene::Placement": (translation: (-60.0, 0.0, 37.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967259: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-20"),
+      "civic::scene::Placement": (translation: (-60.0, 0.0, 46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967258: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-21"),
+      "civic::scene::Placement": (translation: (-87.2, 0.0, 36.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967257: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-22"),
+      "civic::scene::Placement": (translation: (-114.5, 0.0, 34.8), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967256: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-23"),
+      "civic::scene::Placement": (translation: (-22.2, 0.0, 87.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967255: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-24"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 84.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967254: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-25"),
+      "civic::scene::Placement": (translation: (-97.2, 0.0, 84.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967253: (components: {
+      "civic::scene::LocalId": ("shipping-container-a-26"),
+      "civic::scene::Placement": (translation: (-131.0, 0.0, 66.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-a"),
+    }),
+    4294967252: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-27"),
+      "civic::scene::Placement": (translation: (-60.0, 0.0, 28.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967251: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-28"),
+      "civic::scene::Placement": (translation: (-57.2, 0.0, 46.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967250: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-29"),
+      "civic::scene::Placement": (translation: (-90.0, 0.0, 36.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967249: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-30"),
+      "civic::scene::Placement": (translation: (-111.7, 0.0, 34.8), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967248: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-31"),
+      "civic::scene::Placement": (translation: (-25.0, 0.0, 87.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967247: (components: {
+      "civic::scene::LocalId": ("shipping-container-b-32"),
+      "civic::scene::Placement": (translation: (-128.2, 0.0, 66.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.21495, 1.21495, 1.21495)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-b"),
+    }),
+    4294967246: (components: {
+      "civic::scene::LocalId": ("shipping-container-c-33"),
+      "civic::scene::Placement": (translation: (-57.2, 0.0, 37.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.shipping-container-c"),
+    }),
+    4294967245: (components: {
+      "civic::scene::LocalId": ("water-tower-34"),
+      "civic::scene::Placement": (translation: (-23.0, 0.0, 48.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.freight.water-tower"),
+    }),
+    4294967244: (components: {
+      "civic::scene::LocalId": ("tree-default-35"),
+      "civic::scene::Placement": (translation: (-81.0, 0.0, 36.0), rotation_degrees: (0.0, 144.00001, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967243: (components: {
+      "civic::scene::LocalId": ("tree-default-36"),
+      "civic::scene::Placement": (translation: (-116.0, 0.0, 68.0), rotation_degrees: (0.0, -129.99999, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967242: (components: {
+      "civic::scene::LocalId": ("tree-default-37"),
+      "civic::scene::Placement": (translation: (-42.0, 0.0, 68.0), rotation_degrees: (0.0, -107.00001, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967241: (components: {
+      "civic::scene::LocalId": ("tree-default-38"),
+      "civic::scene::Placement": (translation: (-18.0, 0.0, 71.0), rotation_degrees: (0.0, -142.00001, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967240: (components: {
+      "civic::scene::LocalId": ("tree-default-39"),
+      "civic::scene::Placement": (translation: (-116.0, 0.0, 18.0), rotation_degrees: (0.0, 67.00001, 0.0), scale: (0.97136, 0.97136, 0.97136)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967239: (components: {
+      "civic::scene::LocalId": ("tree-default-40"),
+      "civic::scene::Placement": (translation: (-80.0, 0.0, 82.0), rotation_degrees: (0.0, 124.0, 0.0), scale: (0.94465, 0.94465, 0.94465)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default"),
+    }),
+    4294967238: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-41"),
+      "civic::scene::Placement": (translation: (-62.0, 0.0, 52.0), rotation_degrees: (0.0, -38.99998, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967237: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-42"),
+      "civic::scene::Placement": (translation: (-78.0, 0.0, 53.0), rotation_degrees: (0.0, -143.99999, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967236: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-43"),
+      "civic::scene::Placement": (translation: (-17.0, 0.0, 51.0), rotation_degrees: (0.0, -165.0, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967235: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-44"),
+      "civic::scene::Placement": (translation: (-17.0, 0.0, 99.0), rotation_degrees: (0.0, -66.0, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967234: (components: {
+      "civic::scene::LocalId": ("tree-default-dark-45"),
+      "civic::scene::Placement": (translation: (-64.0, 0.0, 68.0), rotation_degrees: (0.0, -18.99999, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-dark"),
+    }),
+    4294967233: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-46"),
+      "civic::scene::Placement": (translation: (-63.0, 0.0, 22.0), rotation_degrees: (0.0, -56.99999, 0.0), scale: (0.94465, 0.94465, 0.94465)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967232: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-47"),
+      "civic::scene::Placement": (translation: (-116.0, 0.0, 85.0), rotation_degrees: (0.0, 69.99999, 0.0), scale: (0.94465, 0.94465, 0.94465)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967231: (components: {
+      "civic::scene::LocalId": ("tree-default-fall-48"),
+      "civic::scene::Placement": (translation: (-21.0, 0.0, 68.0), rotation_degrees: (0.0, 46.0, 0.0), scale: (0.94465, 0.94465, 0.94465)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-default-fall"),
+    }),
+    4294967230: (components: {
+      "civic::scene::LocalId": ("tree-oak-49"),
+      "civic::scene::Placement": (translation: (-65.0, 0.0, 82.0), rotation_degrees: (0.0, -66.0, 0.0), scale: (0.94465, 0.94465, 0.94465)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak"),
+    }),
+    4294967229: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-50"),
+      "civic::scene::Placement": (translation: (-19.0, 0.0, 84.0), rotation_degrees: (0.0, -108.00001, 0.0), scale: (0.93242, 0.93242, 0.93242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967228: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-51"),
+      "civic::scene::Placement": (translation: (-133.0, 0.0, 18.0), rotation_degrees: (0.0, -42.0, 0.0), scale: (0.93242, 0.93242, 0.93242)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967227: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-52"),
+      "civic::scene::Placement": (translation: (-114.0, 0.0, 56.0), rotation_degrees: (0.0, -28.99999, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967226: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-53"),
+      "civic::scene::Placement": (translation: (-79.0, 0.0, 69.0), rotation_degrees: (0.0, 100.0, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967225: (components: {
+      "civic::scene::LocalId": ("tree-oak-dark-54"),
+      "civic::scene::Placement": (translation: (-133.0, 0.0, 86.0), rotation_degrees: (0.0, 46.0, 0.0), scale: (0.90679, 0.90679, 0.90679)),
+      "civic::scene::SceneRef": (key: "models.nature.trees.tree-oak-dark"),
+    }),
+    4294967224: (components: {
+      "civic::scene::LocalId": ("firetruck-55"),
+      "civic::scene::Placement": (translation: (-99.0, 0.04, 33.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.vehicles.firetruck"),
+    }),
+  },
+)

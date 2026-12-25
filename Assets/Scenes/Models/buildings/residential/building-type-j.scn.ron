@@ -1,0 +1,15 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.buildings.residential.building-type-j", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.buildings.residential.building-type-j"),
+      "civic::scene::OcclusionBounds": (offset: (0.0, 4.3575, 0.0), half_size: (5.754, 4.3575, 3.8472)),
+      "civic::scene::SolidBox": (offset: (0.126, 4.3575, 0.0), half_size: (5.628, 4.3575, 3.5448)),
+    }),
+  },
+)

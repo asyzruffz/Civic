@@ -1,0 +1,19 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "interiors.shop-10", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("shop-1"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("exit-shop-10"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 3.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.exit"),
+      "civic::scene::Doorway": (pair: "shop-10", name: "Shop 10", exit: true),
+    }),
+  },
+)

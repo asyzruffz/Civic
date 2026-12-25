@@ -101,3 +101,36 @@ fn authored_components_round_trip_into_gameplay() {
     assert_eq!(landing.height_at(Vec3::new(8., 0., -0.5)), Some(0.75));
     assert_eq!(landing.height_at(Vec3::new(13., 0., -0.5)), None);
 }
+
+#[test]
+fn separate_collision_boxes_share_the_model_scene_without_copying_its_visual() {
+    let mut world = World::new();
+    let metadata = world
+        .spawn(SceneInfo {
+            key: "shelter".into(),
+            version: SCENE_VERSION,
+        })
+        .id();
+    let pose = Placement {
+        translation: Vec3::X,
+        ..default()
+    };
+    let mesh = world
+        .spawn((LocalId("roof".into()), pose, VisualKey("roof".into())))
+        .id();
+    let mut doc = SceneDocument {
+        world,
+        metadata,
+        entities: vec![mesh],
+    };
+    let mut selection = String::from("roof");
+    for index in 1..=2 {
+        Edit::AddCollider.apply(&mut doc, &mut selection).unwrap();
+        let part = doc.world.entity(doc.entities[index]);
+        assert!(part.contains::<SolidBox>());
+        assert!(!part.contains::<VisualKey>());
+        assert_eq!(part.get::<Placement>(), Some(&pose));
+        assert_eq!(selection, format!("collider-{index:02}"));
+    }
+    assert!(!doc.world.entity(mesh).contains::<SolidBox>());
+}

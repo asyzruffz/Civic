@@ -10,7 +10,7 @@ use crate::{
     scene::prefabs::landing as spawn_landing,
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
-use civic_game::{AssetRoot, SceneLanding, SolidBox, VisualKey};
+use civic_game::{AssetRoot, OcclusionBounds, SceneLanding, SolidBox, VisualKey};
 use std::collections::HashMap;
 
 type NewVisual = (Without<VisualBuild>, With<Transform>);
@@ -19,6 +19,7 @@ type VisualData<'a> = (
     &'a VisualKey,
     Option<&'a SolidBox>,
     Option<&'a SceneLanding>,
+    Option<&'a OcclusionBounds>,
 );
 
 #[derive(SystemParam)]
@@ -37,7 +38,7 @@ pub(super) fn build_visuals(
     mut assets: VisualAssets,
 ) {
     let mut batch = CuboidBatch::default();
-    for (entity, key, shape, landing) in &visuals {
+    for (entity, key, shape, landing, bounds) in &visuals {
         let mut owner = commands.entity(entity);
         let definition = match catalog.resolve(key, shape, landing) {
             Ok(definition) => definition,
@@ -58,11 +59,11 @@ pub(super) fn build_visuals(
         if let VisualDefinition::Model { model } | VisualDefinition::Composite { model, .. } =
             definition
             && model.occluder
-            && let Some(shape) = shape
+            && let Some(half_size) = bounds
+                .map(|b| b.half_size)
+                .or_else(|| shape.map(|s| s.half_size))
         {
-            owner.insert(CameraOccluder {
-                half_size: shape.half_size,
-            });
+            owner.insert(CameraOccluder { half_size });
         }
         let solid = shape.map_or(Vec3::ZERO, |shape| shape.half_size);
         owner

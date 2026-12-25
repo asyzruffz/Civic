@@ -85,6 +85,31 @@ impl SolidBox {
     }
 }
 
+/// Sightline volume for a model whose physical boxes have a different silhouette.
+#[derive(Component, Reflect, Debug, Clone, Copy)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct OcclusionBounds {
+    pub offset: Vec3,
+    pub half_size: Vec3,
+}
+
+/// Two markers share a pair key and have opposite directions.
+#[derive(Component, Reflect, Debug, Clone)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct Doorway {
+    pub pair: String,
+    pub name: String,
+    pub exit: bool,
+}
+
+impl Doorway {
+    pub const RANGE: f32 = 1.65;
+    /// Covers a furnished floor, with room for its farthest corner.
+    pub const ROOM_RADIUS: f32 = 36.;
+}
+
 #[derive(Component, Reflect, Debug, Clone)]
 #[reflect(Component)]
 #[type_path = "civic::scene"]

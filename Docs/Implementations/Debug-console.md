@@ -47,11 +47,11 @@ A **slot** names a placement in the running world. A **key** identifies a scene 
 
 Use letters, digits, dots, hyphens or underscores for the slot. Supply finite XYZ coordinates. The optional unsigned integer seed overrides the root scene's generation seed for this instance.
 
-### Try a stall in Alder Market
+### Try a bench in Merebridge
 
-Enter `scene add event-stall props.stall 0 0 28 123`. If the server replies `Scene edit 1 queued.`, enter `scene status 1`. Use the number in your own reply if it differs.
+Enter `scene add event-bench models.furniture.bench -76 0 -8 123`. If the server replies `Scene edit 1 queued.`, enter `scene status 1`. Use the number in your own reply if it differs.
 
-When the ticket reads `Applied`, look for the stall. Enter `scene remove event-stall` and check the new ticket to confirm removal. If a placement fails, check the scene key, the slot's current state and the space available around the coordinates. The server checks for overlap with existing solids and characters before activation.
+When the ticket reads `Applied`, look for the bench. Enter `scene remove event-bench` and check the new ticket to confirm removal. If a placement fails, check the scene key, the slot's current state and the space available around the coordinates. The server checks for overlap with existing solids and characters before activation.
 
 ## Command ownership
 

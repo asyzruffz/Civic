@@ -1,0 +1,343 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "interiors.merebridge", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("inside-ward-station"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.ward-station"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("inside-exchange-station"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.exchange-station"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("inside-beacon-news"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.beacon-news"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("inside-shop-04"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-04"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("inside-office-05"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-05"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("inside-shop-06"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-06"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("inside-office-07"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-07"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("inside-shop-08"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-08"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("inside-canalside-hall"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 300.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.canalside-hall"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("inside-shop-10"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-10"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("inside-office-11"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-11"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("inside-city-hall"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.city-hall"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("inside-office-13"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-13"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("inside-enterprise-house"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.enterprise-house"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("inside-office-15"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-15"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("inside-shop-16"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-16"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("inside-learning-house"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.learning-house"),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("inside-shop-18"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 400.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-18"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("inside-office-19"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-19"),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("inside-lantern-playhouse"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.lantern-playhouse"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("inside-co-op-kitchen"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.co-op-kitchen"),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("inside-shop-22"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-22"),
+    }),
+    4294967272: (components: {
+      "civic::scene::LocalId": ("inside-office-23"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-23"),
+    }),
+    4294967271: (components: {
+      "civic::scene::LocalId": ("inside-alder-arcade"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.alder-arcade"),
+    }),
+    4294967270: (components: {
+      "civic::scene::LocalId": ("inside-fire-station"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.fire-station"),
+    }),
+    4294967269: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-26"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-26"),
+    }),
+    4294967268: (components: {
+      "civic::scene::LocalId": ("inside-workshop-27"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 500.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.workshop-27"),
+    }),
+    4294967267: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-28"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-28"),
+    }),
+    4294967266: (components: {
+      "civic::scene::LocalId": ("inside-workshop-29"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.workshop-29"),
+    }),
+    4294967265: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-30"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-30"),
+    }),
+    4294967264: (components: {
+      "civic::scene::LocalId": ("inside-old-canal-depot"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.old-canal-depot"),
+    }),
+    4294967263: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-32"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-32"),
+    }),
+    4294967262: (components: {
+      "civic::scene::LocalId": ("inside-workshop-33"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.workshop-33"),
+    }),
+    4294967261: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-34"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-34"),
+    }),
+    4294967260: (components: {
+      "civic::scene::LocalId": ("inside-pattern-studio"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.pattern-studio"),
+    }),
+    4294967259: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-36"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 600.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-36"),
+    }),
+    4294967258: (components: {
+      "civic::scene::LocalId": ("inside-workshop-37"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.workshop-37"),
+    }),
+    4294967257: (components: {
+      "civic::scene::LocalId": ("inside-warehouse-38"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.warehouse-38"),
+    }),
+    4294967256: (components: {
+      "civic::scene::LocalId": ("inside-workshop-39"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.workshop-39"),
+    }),
+    4294967255: (components: {
+      "civic::scene::LocalId": ("inside-public-works"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.public-works"),
+    }),
+    4294967254: (components: {
+      "civic::scene::LocalId": ("inside-outreach-house"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.outreach-house"),
+    }),
+    4294967253: (components: {
+      "civic::scene::LocalId": ("inside-birch-clinic"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.birch-clinic"),
+    }),
+    4294967252: (components: {
+      "civic::scene::LocalId": ("inside-office-43"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-43"),
+    }),
+    4294967251: (components: {
+      "civic::scene::LocalId": ("inside-shop-44"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-44"),
+    }),
+    4294967250: (components: {
+      "civic::scene::LocalId": ("inside-office-45"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 700.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-45"),
+    }),
+    4294967249: (components: {
+      "civic::scene::LocalId": ("inside-shop-46"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.shop-46"),
+    }),
+    4294967248: (components: {
+      "civic::scene::LocalId": ("inside-office-47"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.office-47"),
+    }),
+    4294967247: (components: {
+      "civic::scene::LocalId": ("inside-eastbank-library"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.eastbank-library"),
+    }),
+    4294967246: (components: {
+      "civic::scene::LocalId": ("inside-cottage-49"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-49"),
+    }),
+    4294967245: (components: {
+      "civic::scene::LocalId": ("inside-flat-50"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-50"),
+    }),
+    4294967244: (components: {
+      "civic::scene::LocalId": ("inside-cottage-51"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-51"),
+    }),
+    4294967243: (components: {
+      "civic::scene::LocalId": ("inside-flat-52"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-52"),
+    }),
+    4294967242: (components: {
+      "civic::scene::LocalId": ("inside-cottage-53"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-53"),
+    }),
+    4294967241: (components: {
+      "civic::scene::LocalId": ("inside-flat-54"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 800.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-54"),
+    }),
+    4294967240: (components: {
+      "civic::scene::LocalId": ("inside-cottage-55"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-55"),
+    }),
+    4294967239: (components: {
+      "civic::scene::LocalId": ("inside-flat-56"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-56"),
+    }),
+    4294967238: (components: {
+      "civic::scene::LocalId": ("inside-cottage-57"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-57"),
+    }),
+    4294967237: (components: {
+      "civic::scene::LocalId": ("inside-flat-58"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-58"),
+    }),
+    4294967236: (components: {
+      "civic::scene::LocalId": ("inside-cottage-59"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-59"),
+    }),
+    4294967235: (components: {
+      "civic::scene::LocalId": ("inside-flat-60"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-60"),
+    }),
+    4294967234: (components: {
+      "civic::scene::LocalId": ("inside-cottage-61"),
+      "civic::scene::Placement": (translation: (200.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-61"),
+    }),
+    4294967233: (components: {
+      "civic::scene::LocalId": ("inside-flat-62"),
+      "civic::scene::Placement": (translation: (300.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-62"),
+    }),
+    4294967232: (components: {
+      "civic::scene::LocalId": ("inside-cottage-63"),
+      "civic::scene::Placement": (translation: (400.0, 0.0, 900.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-63"),
+    }),
+    4294967231: (components: {
+      "civic::scene::LocalId": ("inside-flat-64"),
+      "civic::scene::Placement": (translation: (-400.0, 0.0, 1000.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-64"),
+    }),
+    4294967230: (components: {
+      "civic::scene::LocalId": ("inside-cottage-65"),
+      "civic::scene::Placement": (translation: (-300.0, 0.0, 1000.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.cottage-65"),
+    }),
+    4294967229: (components: {
+      "civic::scene::LocalId": ("inside-flat-66"),
+      "civic::scene::Placement": (translation: (-200.0, 0.0, 1000.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.flat-66"),
+    }),
+    4294967228: (components: {
+      "civic::scene::LocalId": ("inside-pinewater-lodge"),
+      "civic::scene::Placement": (translation: (-100.0, 0.0, 1000.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.pinewater-lodge"),
+    }),
+  },
+)

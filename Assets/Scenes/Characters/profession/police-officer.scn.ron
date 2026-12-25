@@ -1,0 +1,15 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "characters.profession.police-officer", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("resident"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("characters.profession.police-officer"),
+      "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
+      "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Police Officer"), messages: ["The central bridge is the quietest crossing on foot."]),
+    }),
+  },
+)

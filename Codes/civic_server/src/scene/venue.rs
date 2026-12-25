@@ -1,4 +1,4 @@
-use crate::career::check_locations;
+use crate::{career::check_locations, scene::doors};
 use bevy::prelude::*;
 use civic_game::{
     Character, CharacterCollision, Placement, Position, SceneCatalog, SceneContent, SceneError,
@@ -63,7 +63,7 @@ pub(crate) fn activate_venue(world: &mut World) {
     if world.get::<SceneInstance>(root).is_none() {
         return;
     }
-    if let Err(message) = check_locations(world) {
+    if let Err(message) = check_locations(world).and_then(|_| doors::validate(world)) {
         fail(world, message);
         return;
     }

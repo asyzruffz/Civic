@@ -1,0 +1,14 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.nature.outdoors.crop-pumpkin", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.nature.outdoors.crop-pumpkin"),
+      "civic::scene::SolidBox": (offset: (0.0, 0.09514, 0.0), half_size: (0.12576, 0.09514, 0.1288)),
+    }),
+  },
+)

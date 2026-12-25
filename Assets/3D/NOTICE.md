@@ -6,4 +6,4 @@ The [import script](import-protagonist.py) assigns the adventurer skin, renames 
 
 The [Civic skin generator](skins/render.mjs) draws the player wardrobe, profession NPCs and residents for the Animated Characters Protagonists `character-medium` UV layout. The [roster](skins/roster.mjs) supplies the face and outfit combinations. The bundled adventurer texture and the shared rig come from Kenney.
 
-The market area uses models from City Kit - Commercial, City Kit - Industrial, City Kit - Suburban, City Kit - Roads, Car Kit, Furniture Kit, and Nature Kit. The [market import script](import-market.py) selects and renames models, copies their required textures, and updates texture paths.
+Merebridge uses City Kit - Commercial, City Kit - Industrial, City Kit - Suburban, City Kit - Roads, Car Kit, Furniture Kit and Nature Kit. The [scene builder](merebridge/build.py) extracts the embedded Kenney meshes and textures from the [city and interior studies](../../Docs/Design/Merebridge/) and batches the custom architecture by location.

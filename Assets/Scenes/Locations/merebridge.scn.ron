@@ -1,0 +1,53 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "locations.merebridge", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("merebridge-1"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.merebridge"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("freight-canal-2"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.freight-canal"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("central-exchange-3"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.central-exchange"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("alder-market-4"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.alder-market"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("foundry-row-5"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.foundry-row"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("eastbank-6"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.eastbank"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("pinewater-7"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.pinewater"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("welcome-8"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.welcome"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("residents-9"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.residents"),
+    }),
+  },
+)

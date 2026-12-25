@@ -1,0 +1,15 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.nature.trees.tree-default-fall", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.nature.trees.tree-default-fall"),
+      "civic::scene::OcclusionBounds": (offset: (0.0, 3.01603, 0.0), half_size: (1.33329, 3.01603, 1.15466)),
+      "civic::scene::SolidBox": (offset: (0.0, 3.01603, 0.0), half_size: (0.24308, 3.01603, 0.24308)),
+    }),
+  },
+)

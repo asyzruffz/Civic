@@ -19,6 +19,7 @@
             "Take your time exploring the neighborhood.",
           ],
         ),
+        "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
         "civic::scene::VisualKey": ("characters.resident.mara"),
       },
     ),

@@ -317,3 +317,58 @@ fn character_skins_require_project_png_paths() {
             .contains("missing.png")
     );
 }
+
+#[test]
+fn merebridge_loads_its_complete_visual_hierarchy() {
+    use bevy::{
+        gltf::GltfPlugin,
+        image::{CompressedImageFormats, ImageLoader},
+        mesh::MeshPlugin,
+    };
+    use civic_game::{Placement, SceneError, SceneInstance, SceneRequest};
+    use std::time::{Duration, Instant};
+
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets"));
+    let mut app = App::new();
+    app.insert_resource(root.clone())
+        .add_plugins((
+            MinimalPlugins,
+            root.asset_plugin(),
+            TransformPlugin,
+            MeshPlugin,
+            GltfPlugin::default(),
+            CivicScenePlugin,
+            SceneVisualsPlugin,
+        ))
+        .init_asset::<Image>()
+        .register_asset_loader(ImageLoader::new(CompressedImageFormats::NONE))
+        .init_asset::<StandardMaterial>()
+        .init_asset::<AnimationClip>();
+    app.finish();
+    app.cleanup();
+    let city = app
+        .world_mut()
+        .spawn((
+            SceneRequest::for_client("locations.merebridge", Placement::default()),
+            Visibility::default(),
+        ))
+        .id();
+    let deadline = Instant::now() + Duration::from_secs(60);
+    loop {
+        app.update();
+        let world = app.world();
+        if let Some(err) = world.get::<SceneError>(city) {
+            panic!("{err}");
+        }
+        if world.get::<SceneInstance>(city).is_some() && visuals_ready(world, city).unwrap() {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "Merebridge models did not finish loading"
+        );
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let world = app.world_mut();
+    assert!(world.query::<&Mesh3d>().iter(world).count() > 3000);
+}

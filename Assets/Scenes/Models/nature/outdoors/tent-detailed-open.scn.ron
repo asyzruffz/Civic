@@ -1,0 +1,14 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.nature.outdoors.tent-detailed-open", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.nature.outdoors.tent-detailed-open"),
+      "civic::scene::SolidBox": (offset: (0.0, 0.96, 0.0), half_size: (1.49686, 0.96, 1.1401)),
+    }),
+  },
+)

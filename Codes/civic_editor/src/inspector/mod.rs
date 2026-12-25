@@ -30,6 +30,7 @@ pub enum Edit {
     New(Option<String>),
     ToggleSpawn,
     ToggleBox,
+    AddCollider,
     RemoveVisual,
     RemoveLink,
     ToggleSocket,
@@ -82,6 +83,17 @@ impl Edit {
                     .is_some_and(|v| v.0 == *selection)
             })
             .ok_or("Select a local entity to edit")?;
+        if matches!(self, Self::AddCollider) {
+            let pose = *doc.world.get::<Placement>(id).unwrap();
+            *selection = unique(doc, "collider");
+            let shape = SolidBox {
+                offset: Vec3::Y * 0.5,
+                half_size: Vec3::splat(0.5),
+            };
+            let part = doc.world.spawn((LocalId(selection.clone()), pose, shape));
+            doc.entities.push(part.id());
+            return Ok(());
+        }
         if matches!(self, Self::Duplicate) {
             let mut pose = *doc.world.get::<Placement>(id).unwrap();
             pose.translation.x += 3.;
@@ -171,7 +183,7 @@ impl Edit {
                     height: 0.5,
                 },
             ),
-            Self::New(_) | Self::Duplicate => unreachable!(),
+            Self::New(_) | Self::Duplicate | Self::AddCollider => unreachable!(),
         }
         Ok(())
     }

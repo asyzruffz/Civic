@@ -1,8 +1,8 @@
 //! Keep the controlled character visible when scenery crosses the camera view.
 use super::{ControlledCamera, OrbitCamera};
 use bevy::prelude::*;
-use civic_game::{Position, ScenePose, SolidBox};
-use std::collections::HashMap;
+use civic_game::{OcclusionBounds, Position, ScenePose, SolidBox};
+use std::collections::HashSet;
 
 const OBSTRUCTION_OPACITY: f32 = 0.3;
 
@@ -24,6 +24,7 @@ type SceneOccluder<'a> = (
     &'a CameraOccluder,
     Option<&'a ScenePose>,
     Option<&'a SolidBox>,
+    Option<&'a OcclusionBounds>,
 );
 
 type OcclusionFilter = Or<(
@@ -42,12 +43,18 @@ pub(super) fn fade_obstructions(
     cameras: Query<&OrbitCamera, With<ControlledCamera>>,
     targets: Query<&Position>,
     scenery: Query<SceneOccluder>,
-    parents: Query<&ChildOf>,
+    children: Query<&Children>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut meshes: Query<FadingMesh, OcclusionFilter>,
 ) {
-    let mut obstructions = HashMap::new();
-    for (entity, transform, bounds, pose, shape) in &scenery {
+    let mut obstructions = HashSet::new();
+    for (entity, transform, bounds, pose, shape, volume) in &scenery {
+        let shape = volume
+            .map(|v| SolidBox {
+                offset: v.offset,
+                half_size: v.half_size,
+            })
+            .or(shape.copied());
         let (center, half_size) = if let (Some(pose), Some(shape)) = (pose, shape) {
             let obstacle = shape.obstacle(pose.0);
             (obstacle.center, obstacle.bounds())
@@ -64,19 +71,13 @@ pub(super) fn fade_obstructions(
             let (origin, target) = camera.sightline(position.0);
             intersects_segment(origin, target, center, half_size)
         });
-        obstructions.insert(entity, blocked);
+        if blocked {
+            obstructions.insert(entity);
+            obstructions.extend(children.iter_descendants(entity));
+        }
     }
     for (entity, mut material, saved) in &mut meshes {
-        let mut ancestor = Some(entity);
-        let mut blocked = false;
-        while let Some(current) = ancestor {
-            if let Some(&occluded) = obstructions.get(&current) {
-                blocked = occluded;
-                break;
-            }
-            ancestor = parents.get(current).ok().map(ChildOf::parent);
-        }
-        if blocked {
+        if obstructions.contains(&entity) {
             if let Some(saved) = saved {
                 if material.0 != saved.faded {
                     material.0 = saved.faded.clone();

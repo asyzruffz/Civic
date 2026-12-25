@@ -1,0 +1,15 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.buildings.commercial.building-l", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.buildings.commercial.building-l"),
+      "civic::scene::OcclusionBounds": (offset: (0.0, 9.534, 0.0), half_size: (5.754, 9.534, 5.8884)),
+      "civic::scene::SolidBox": (offset: (0.546, 9.534, 0.5208), half_size: (5.208, 9.534, 5.2164)),
+    }),
+  },
+)

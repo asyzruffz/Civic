@@ -1,0 +1,14 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.furniture.speaker-small", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("mesh"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("models.furniture.speaker-small"),
+      "civic::scene::SolidBox": (offset: (0.0, 0.24583, 0.0), half_size: (0.1221, 0.24583, 0.10989)),
+    }),
+  },
+)

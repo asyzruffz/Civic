@@ -95,6 +95,8 @@ impl SceneSchema {
             Placement,
             SceneRef,
             SolidBox,
+            OcclusionBounds,
+            Doorway,
             VisualKey,
             Socket,
             InteractionPoint,
@@ -312,6 +314,17 @@ impl Item {
             .get::<Placement>()
             .filter(|p| p.valid())
             .ok_or_else(|| error("missing or invalid Placement"))?;
+        if entity
+            .get::<Doorway>()
+            .is_some_and(|door| !valid_key(&door.pair) || door.name.trim().is_empty())
+        {
+            return Err(error("invalid doorway pair or name"));
+        }
+        if entity.get::<OcclusionBounds>().is_some_and(|b| {
+            !b.offset.is_finite() || !b.half_size.is_finite() || b.half_size.min_element() <= 0.
+        }) {
+            return Err(error("invalid occlusion bounds"));
+        }
         let solid = entity.get::<SolidBox>().copied();
         if let Some(shape) = solid
             && (!shape.offset.is_finite()

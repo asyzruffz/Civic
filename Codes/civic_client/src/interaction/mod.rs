@@ -1,5 +1,6 @@
 mod dialogue;
 mod dialogue_state;
+mod doors;
 mod request;
 #[cfg(test)]
 mod tests;
@@ -24,7 +25,13 @@ impl Plugin for InteractionPlugin {
         .add_systems(OnExit(Screen::Sandbox), clear_pending)
         .add_systems(
             Update,
-            (interact, receive_interaction, keyboard_continue).run_if(is_gameplay),
+            (
+                interact,
+                receive_interaction,
+                keyboard_continue,
+                doors::prompt,
+            )
+                .run_if(is_gameplay),
         );
     }
 }

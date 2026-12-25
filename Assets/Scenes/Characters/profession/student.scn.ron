@@ -1,0 +1,15 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "characters.profession.student", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("resident"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("characters.profession.student"),
+      "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
+      "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Student"), messages: ["Mara helped me start my portfolio. Look for her outside Learning House."]),
+    }),
+  },
+)

@@ -12,15 +12,21 @@ From the repository root, run the editor with the [configured project](Assets.md
 cargo run --manifest-path Codes/Cargo.toml -p civic_editor
 ```
 
-The editor opens the startup scene. To work on a particular file, pass its path. For example, open the row of stalls in Alder Market with the following command.
+The editor opens the startup scene. To work on a particular file, pass its path. For example, open the bus shelter in Merebridge with the following command.
 
 ```sh
-cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Locations/Market/row.scn.ron
+cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Models/street/bus-stop.scn.ron
 ```
 
 You can also pass a project folder or a directory within its scene library. The editor locates the containing manifest and indexes sibling folders so links can cross categories.
 
 To switch projects while the editor is running, save all open changes, choose **Asset folder**, browse to the folder containing the manifest and select **Use folder**. The editor checks the candidate library and startup key before switching. It refreshes previews, visual definitions and fonts even when the new project uses the same filenames. This selection lasts for the editor session.
+
+## Fit a model with several collision boxes
+
+Open the source scene under `Scenes/Models`. Select its local mesh and choose **Separate collision box** in the component menu. This selects a new collision-only entity at the selected placement. Adjust its transform, offset and half-size with **Solids** enabled. Repeat for each distinct part. Keep passageways clear for the 1.7-unit-wide, 1.81-unit-tall character. A single large solid covering the entire model will also block the gaps.
+
+Save the source and place the model by scene reference in a district or furnished room. The model’s boxes follow each instance. Use `OcclusionBounds` on the visual to control camera fading separately.
 
 ## Place and edit an object
 

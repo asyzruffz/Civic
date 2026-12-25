@@ -2,7 +2,7 @@
     "scenes": "Scenes",
     "startup": "Scenes/default-location.txt",
     "visuals": "Scenes/visuals.json",
-    "rules": "Data/market.ron",
+    "rules": "Data/merebridge.ron",
     "professions": "Data/professions.ron",
     "stories": "Data/stories.ron",
     "character": "Data/player.ron",

@@ -11,7 +11,7 @@ use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_game::{GameData, InteractionPoint, Position, Profession, QuestAnchor};
+use civic_game::{Doorway, GameData, InteractionPoint, Position, Profession, QuestAnchor};
 use civic_protocol::SessionOperation;
 use civic_ui::{
     GameplayIcon as Icon,
@@ -148,6 +148,7 @@ pub(super) fn track(
     mut labels: Query<&mut Text, With<MarkerLabel>>,
     cameras: Query<(&Camera, &GlobalTransform), With<ControlledCamera>>,
     points: Query<(&Position, &InteractionPoint)>,
+    doors: Query<(&Position, &Doorway)>,
     session: Res<Session>,
     data: Res<GameData>,
 ) {
@@ -157,6 +158,9 @@ pub(super) fn track(
     let Some(size) = camera.logical_viewport_size() else {
         return;
     };
+    let indoors = doors
+        .iter()
+        .any(|(pos, door)| door.exit && origin.distance(pos.0) <= Doorway::ROOM_RADIUS);
     let nearest = points
         .iter()
         .filter(|(p, point)| {
@@ -170,6 +174,11 @@ pub(super) fn track(
             commands.entity(id).despawn();
             continue;
         };
+        if indoors && origin.distance(pos.0) > Doorway::ROOM_RADIUS {
+            node.display = Display::None;
+            marker.reachable = false;
+            continue;
+        }
         let key = point.dialogue.as_str();
         let contact = data.contact(key).is_some();
         let world = pos.0 + Vec3::Y * if contact { 2.1 } else { 1.2 };

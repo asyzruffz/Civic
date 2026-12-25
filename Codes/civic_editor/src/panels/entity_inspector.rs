@@ -248,6 +248,7 @@ impl Fonts {
                 entity.contains::<SceneRef>(),
                 Choose(InspectorMenu::Scenes(0)),
             ),
+            ("Separate collision box", false, Change(Edit::AddCollider)),
             (
                 "Solid box",
                 entity.contains::<SolidBox>(),

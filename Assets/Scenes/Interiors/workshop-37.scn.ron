@@ -1,0 +1,19 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "interiors.workshop-37", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("workshop-1"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "interiors.workshop"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("exit-workshop-37"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 3.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("doors.exit"),
+      "civic::scene::Doorway": (pair: "workshop-37", name: "Workshop 37", exit: true),
+    }),
+  },
+)

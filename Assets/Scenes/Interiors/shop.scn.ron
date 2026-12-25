@@ -1,0 +1,118 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "interiors.shop", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("floor"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("interiors.shop"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("solid-1"),
+      "civic::scene::Placement": (translation: (0.0, 0.8, -4.9), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (6.0, 0.8, 0.1)),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("solid-2"),
+      "civic::scene::Placement": (translation: (-5.9, 0.8, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.1, 0.8, 5.0)),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("solid-3"),
+      "civic::scene::Placement": (translation: (5.9, 0.8, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.1, 0.8, 5.0)),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("solid-4"),
+      "civic::scene::Placement": (translation: (-3.65, 0.8, 4.9), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (2.35, 0.8, 0.1)),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("solid-5"),
+      "civic::scene::Placement": (translation: (3.65, 0.8, 4.9), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (2.35, 0.8, 0.1)),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("solid-6"),
+      "civic::scene::Placement": (translation: (0.1, 0.8, -3.4), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.1, 0.8, 1.5)),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("solid-7"),
+      "civic::scene::Placement": (translation: (-6.1, 1.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.1, 1.0, 5.0)),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("solid-8"),
+      "civic::scene::Placement": (translation: (0.0, 1.0, -5.1), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (6.0, 1.0, 0.1)),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("solid-9"),
+      "civic::scene::Placement": (translation: (6.1, 1.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.1, 1.0, 5.0)),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("solid-10"),
+      "civic::scene::Placement": (translation: (0.0, 1.0, 5.1), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (6.0, 1.0, 0.1)),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("backdrop"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("rooms.backdrop"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("kitchen-bar-1"),
+      "civic::scene::Placement": (translation: (-3.6, 0.015, -3.4), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("stool-bar-2"),
+      "civic::scene::Placement": (translation: (-3.6, 0.015, -1.6), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.stool-bar"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("bookcase-open-3"),
+      "civic::scene::Placement": (translation: (2.6, 0.015, -4.0), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bookcase-open"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("bookcase-open-low-4"),
+      "civic::scene::Placement": (translation: (4.0, 0.015, -4.0), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bookcase-open-low"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("table-5"),
+      "civic::scene::Placement": (translation: (-3.0, 0.015, 2.9), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.table"),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("chair-6"),
+      "civic::scene::Placement": (translation: (-3.0, 0.015, 1.6), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.chair"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("potted-plant-7"),
+      "civic::scene::Placement": (translation: (4.8, 0.015, 3.7), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("bench-8"),
+      "civic::scene::Placement": (translation: (4.8, 0.015, 1.6), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.bench"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("coat-rack-standing-9"),
+      "civic::scene::Placement": (translation: (2.1, 0.015, 4.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.coat-rack-standing"),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("lamp-square-floor-10"),
+      "civic::scene::Placement": (translation: (-5.0, 0.015, 3.7), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.furniture.lamp-square-floor"),
+    }),
+  },
+)

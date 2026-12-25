@@ -1,0 +1,93 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.residents", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("boardwalk-1"),
+      "civic::scene::Placement": (translation: (-16.0, 0.0, 11.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.boardwalk"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("pine-trail-2"),
+      "civic::scene::Placement": (translation: (119.0, 0.0, -2.0), rotation_degrees: (0.0, 70.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.pine-trail"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("peppermint-3"),
+      "civic::scene::Placement": (translation: (-96.0, 0.0, -14.0), rotation_degrees: (0.0, 140.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.peppermint"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("book-club-4"),
+      "civic::scene::Placement": (translation: (32.0, 0.0, -14.0), rotation_degrees: (0.0, 210.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.book-club"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("raincoat-5"),
+      "civic::scene::Placement": (translation: (-58.0, 0.0, -44.0), rotation_degrees: (0.0, 280.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.raincoat"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("skater-6"),
+      "civic::scene::Placement": (translation: (40.0, 0.0, 13.0), rotation_degrees: (0.0, 350.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.skater"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("night-owl-7"),
+      "civic::scene::Placement": (translation: (-99.0, 0.0, -66.0), rotation_degrees: (0.0, 60.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.night-owl"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("orchard-8"),
+      "civic::scene::Placement": (translation: (76.0, 0.0, 32.0), rotation_degrees: (0.0, 130.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.orchard"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("terraces-9"),
+      "civic::scene::Placement": (translation: (80.0, 0.0, 54.0), rotation_degrees: (0.0, 200.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.terraces"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("canal-run-10"),
+      "civic::scene::Placement": (translation: (16.0, 0.0, 9.0), rotation_degrees: (0.0, 270.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.canal-run"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("sunday-11"),
+      "civic::scene::Placement": (translation: (31.0, 0.0, 38.0), rotation_degrees: (0.0, 340.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.sunday"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("vinyl-12"),
+      "civic::scene::Placement": (translation: (-114.0, 0.0, -9.0), rotation_degrees: (0.0, 50.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.vinyl"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("day-trip-13"),
+      "civic::scene::Placement": (translation: (155.0, 0.0, 33.0), rotation_degrees: (0.0, 120.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.day-trip"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("quay-14"),
+      "civic::scene::Placement": (translation: (-42.0, 0.0, 19.0), rotation_degrees: (0.0, 190.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.quay"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("snowdrop-15"),
+      "civic::scene::Placement": (translation: (75.0, 0.0, -15.0), rotation_degrees: (0.0, 260.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.snowdrop"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("citrus-16"),
+      "civic::scene::Placement": (translation: (-44.0, 0.0, -3.0), rotation_degrees: (0.0, 330.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.citrus"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("lantern-17"),
+      "civic::scene::Placement": (translation: (-25.0, 0.0, -15.0), rotation_degrees: (0.0, 40.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "characters.resident.lantern"),
+    }),
+  },
+)

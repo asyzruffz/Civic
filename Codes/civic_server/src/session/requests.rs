@@ -1,6 +1,6 @@
 //! Validation and execution of authoritative session requests.
 
-use crate::{animation::AnimationSettings, career, console};
+use crate::{animation::AnimationSettings, career, console, scene};
 use bevy::prelude::*;
 use civic_protocol::{
     SessionChannel, SessionCommand, SessionOperation, SessionReply, SessionResult,
@@ -53,9 +53,11 @@ pub(super) fn handle_requests(world: &mut World) {
             SessionOperation::Career(action) => world
                 .run_system_cached_with(career::execute, action)
                 .expect("career request system"),
-            SessionOperation::Interact => world
-                .run_system_cached(career::interact)
-                .expect("world interaction system"),
+            SessionOperation::Interact => scene::travel(world).unwrap_or_else(|| {
+                world
+                    .run_system_cached(career::interact)
+                    .expect("world interaction system")
+            }),
             SessionOperation::Console(command) => {
                 let output = console::execute(&command, world);
                 let animation = world.resource::<AnimationSettings>();

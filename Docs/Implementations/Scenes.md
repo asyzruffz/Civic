@@ -8,18 +8,18 @@ A scene key identifies a document. A request creates one instance of it at a par
 
 Install [`CivicScenePlugin`](../../Codes/civic_game/src/scene/mod.rs) after Bevy's asset plugin. The game client and server plugins do this for their hosts. Tools that need registration, serialization and validation can install `SceneSchemaPlugin` on its own. Tests with in-memory asset sources can insert a populated `SceneCatalog` before installing the scene plugin.
 
-The following system requests the row scene in the Alder Market project. Use a key from the active project's catalog.
+The following system requests the bus shelter in Merebridge. Use a key from the active project's catalog.
 
 ```rust
 use bevy::prelude::*;
 use civic_game::{Placement, SceneRequest};
 
-fn add_row(mut commands: Commands) {
+fn add_shelter(mut commands: Commands) {
     let pose = Placement {
         translation: Vec3::new(0.0, 0.0, -4.6),
         ..default()
     };
-    commands.spawn(SceneRequest::new("locations.market.row", pose));
+    commands.spawn(SceneRequest::new("models.street.bus-stop", pose));
 }
 ```
 

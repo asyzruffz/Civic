@@ -1,549 +1,3657 @@
 {
-  "props.walkway": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [0, 0, 0], "size": [1, 0.04, 1], "color": [0.62, 0.61, 0.56]}
-    ]
-  },
-  "interactables.landing": {
-    "behavior": "landing",
-    "color": [0.72, 0.69, 0.6]
-  },
-  "props.market-stall": {
-    "behavior": "composite",
-    "model": {"path": "3D/market/market-parasol.glb", "scale": 5.3, "offset": [0, 0.05, 0], "ground": false, "occluder": false},
-    "ground_offset": true,
-    "includes": ["props.counter"]
-  },
-  "props.counter": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [0, 0.48, 0], "size": [2.2, 0.9, 1.25], "color": [0.39, 0.25, 0.16]},
-      {"position": [0, 0.96, 0], "size": [2.4, 0.12, 1.4], "color": [0.63, 0.44, 0.27]},
-      {"position": [-0.65, 1.1, 0], "size": [0.42, 0.18, 0.52], "color": [0.72, 0.28, 0.16]},
-      {"position": [0, 1.1, 0], "size": [0.42, 0.18, 0.52], "color": [0.72, 0.28, 0.16]},
-      {"position": [0.65, 1.1, 0], "size": [0.42, 0.18, 0.52], "color": [0.72, 0.28, 0.16]}
-    ]
-  },
-  "props.rail": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [0, -0.48, 0], "size": [0, 1.04, 0], "color": [0.63, 0.44, 0.27], "size_from_solid": [2, 0, 2]}
-    ]
-  },
   "characters.resident": {
     "behavior": "character",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.mara": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/mara.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.alex": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/alex.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.lina": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/lina.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.ren": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/ren.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.noor": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/noor.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.tao": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/tao.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.sam": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/sam.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.boardwalk": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/boardwalk.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.pine-trail": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/pine-trail.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.peppermint": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/peppermint.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.book-club": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/book-club.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.raincoat": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/raincoat.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.skater": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/skater.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.night-owl": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/night-owl.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.orchard": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/orchard.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.terraces": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/terraces.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.canal-run": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/canal-run.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.sunday": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/sunday.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.vinyl": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/vinyl.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.day-trip": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/day-trip.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.quay": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/quay.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.snowdrop": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/snowdrop.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.citrus": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/citrus.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.resident.lantern": {
     "behavior": "character",
     "skin": "3D/characters/textures/residents/lantern.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.student": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/student.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.musician": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/musician.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.cook": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/cook.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.paramedic": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/paramedic.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.technician": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/technician.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.clerk": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/clerk.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.courier": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/courier.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.actor": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/actor.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.event-planner": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/event-planner.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.designer": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/designer.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.journalist": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/journalist.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.firefighter": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/firefighter.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.doctor": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/doctor.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.electrician": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/electrician.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.dispatcher": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/dispatcher.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.accountant": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/accountant.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.social-worker": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/social-worker.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.entertainer": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/entertainer.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.producer": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/producer.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.entrepreneur": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/entrepreneur.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.police-officer": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/police-officer.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.engineer": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/engineer.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.inventor": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/inventor.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
   "characters.profession.politician": {
     "behavior": "character",
     "skin": "3D/characters/textures/professions/politician.png",
-    "preview": {"path": "3D/characters/player-character.glb", "scale": 0.48}
+    "preview": {
+      "path": "3D/characters/player-character.glb",
+      "scale": 0.48
+    }
   },
-  "interactables.notice": {
+  "doors.entry": {
     "behavior": "cuboids",
     "primitives": [
-      {"position": [0, 0.75, 0], "size": [1.3, 1.5, 0.2], "color": [0.45, 0.25, 0.1]}
+      {
+        "size": [
+          2.26,
+          0.05,
+          1.5
+        ],
+        "position": [
+          0,
+          0.022,
+          0
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          2.12,
+          0.02,
+          1.36
+        ],
+        "position": [
+          0,
+          0.056,
+          0
+        ],
+        "color": [
+          1,
+          0.69,
+          0.17
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          -0.44999999999999996,
+          0.073,
+          0.13999999999999996
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          -0.3,
+          0.073,
+          -0.010000000000000009
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          -0.15,
+          0.073,
+          -0.16
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.0,
+          0.073,
+          -0.31
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.15,
+          0.073,
+          -0.16
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.3,
+          0.073,
+          -0.010000000000000009
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.44999999999999996,
+          0.073,
+          0.13999999999999996
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      }
     ]
   },
-  "locations.market.ground": {
-    "behavior": "cuboids",
-    "includes": ["locations.market.ground.grass", "locations.market.ground.roads", "locations.market.ground.sidewalks", "locations.market.ground.paving", "locations.market.ground.markings"]
-  },
-  "locations.market.ground.grass": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [0, -0.2, 0], "size": [76, 0.32, 76], "color": [0.42, 0.56, 0.35]}
-    ]
-  },
-  "locations.market.ground.roads": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [0, -0.03, -32], "size": [71, 0.04, 7], "color": [0.22, 0.25, 0.27]},
-      {"position": [-32, -0.03, 0], "size": [7, 0.04, 71], "color": [0.22, 0.25, 0.27]},
-      {"position": [0, -0.03, 32], "size": [71, 0.04, 7], "color": [0.22, 0.25, 0.27]},
-      {"position": [32, -0.03, 0], "size": [7, 0.04, 71], "color": [0.22, 0.25, 0.27]}
-    ]
-  },
-  "locations.market.ground.sidewalks": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [0, -0.02, -13], "size": [29.5, 0.04, 3.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-13, -0.02, 0], "size": [3.5, 0.04, 29.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [0, -0.01, -27.25], "size": [52, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-27.25, -0.01, 0], "size": [2.5, 0.04, 52], "color": [0.62, 0.61, 0.56]},
-      {"position": [0, -0.01, -36.75], "size": [76, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-36.75, -0.01, 0], "size": [2.5, 0.04, 76], "color": [0.62, 0.61, 0.56]},
-      {"position": [-27.25, -0.01, -27.25], "size": [2.5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-27.25, -0.01, 27.25], "size": [2.5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-6, -0.01, -20], "size": [2.5, 0.04, 15], "color": [0.62, 0.61, 0.56]},
-      {"position": [-20, -0.01, -6], "size": [15, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-6, -0.01, -10.5], "size": [2.5, 0.04, 5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-10.5, -0.01, -6], "size": [5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [6, -0.01, -20], "size": [2.5, 0.04, 15], "color": [0.62, 0.61, 0.56]},
-      {"position": [-20, -0.01, 6], "size": [15, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [6, -0.01, -10.5], "size": [2.5, 0.04, 5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-10.5, -0.01, 6], "size": [5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [0, -0.02, 13], "size": [29.5, 0.04, 3.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [13, -0.02, 0], "size": [3.5, 0.04, 29.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [0, -0.01, 27.25], "size": [52, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [27.25, -0.01, 0], "size": [2.5, 0.04, 52], "color": [0.62, 0.61, 0.56]},
-      {"position": [0, -0.01, 36.75], "size": [76, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [36.75, -0.01, 0], "size": [2.5, 0.04, 76], "color": [0.62, 0.61, 0.56]},
-      {"position": [27.25, -0.01, -27.25], "size": [2.5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [27.25, -0.01, 27.25], "size": [2.5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-6, -0.01, 20], "size": [2.5, 0.04, 15], "color": [0.62, 0.61, 0.56]},
-      {"position": [20, -0.01, -6], "size": [15, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [-6, -0.01, 10.5], "size": [2.5, 0.04, 5], "color": [0.62, 0.61, 0.56]},
-      {"position": [10.5, -0.01, -6], "size": [5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [6, -0.01, 20], "size": [2.5, 0.04, 15], "color": [0.62, 0.61, 0.56]},
-      {"position": [20, -0.01, 6], "size": [15, 0.04, 2.5], "color": [0.62, 0.61, 0.56]},
-      {"position": [6, -0.01, 10.5], "size": [2.5, 0.04, 5], "color": [0.62, 0.61, 0.56]},
-      {"position": [10.5, -0.01, 6], "size": [5, 0.04, 2.5], "color": [0.62, 0.61, 0.56]}
-    ]
-  },
-  "locations.market.ground.paving": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [-5.3, -0.045, 0], "size": [5.4, 0.02, 16], "color": [0.62, 0.61, 0.56]},
-      {"position": [5.3, -0.045, 0], "size": [5.4, 0.02, 16], "color": [0.62, 0.61, 0.56]},
-      {"position": [0, -0.045, 2.5], "size": [5.2, 0.02, 11], "color": [0.62, 0.61, 0.56]},
-      {"position": [-7, -0.03, -7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-7, -0.03, -5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-7, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-7, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-7, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-7, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-7, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-7, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-5, -0.03, -7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-5, -0.03, -5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-5, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-5, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-5, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-5, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-5, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-5, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-3, -0.03, -7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-3, -0.03, -5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-3, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-3, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-3, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-3, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-3, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-3, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-1, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-1, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-1, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-1, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [-1, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [-1, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [1, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [1, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [1, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [1, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [1, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [1, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [3, -0.03, -7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [3, -0.03, -5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [3, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [3, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [3, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [3, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [3, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [3, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [5, -0.03, -7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [5, -0.03, -5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [5, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [5, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [5, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [5, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [5, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [5, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [7, -0.03, -7], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [7, -0.03, -5], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [7, -0.03, -3], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [7, -0.03, -1], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [7, -0.03, 1], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [7, -0.03, 3], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]},
-      {"position": [7, -0.03, 5], "size": [1.95, 0.04, 1.95], "color": [0.7, 0.68, 0.6]},
-      {"position": [7, -0.03, 7], "size": [1.95, 0.04, 1.95], "color": [0.74, 0.71, 0.63]}
-    ]
-  },
-  "locations.market.ground.markings": {
-    "behavior": "cuboids",
-    "primitives": [
-      {"position": [-27.0, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, -27.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-22.5, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, -22.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-18.0, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, -18.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-13.5, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, -13.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-9.0, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, -9.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-4.5, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, -4.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [4.5, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, 4.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [9.0, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, 9.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [13.5, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, 13.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [18.0, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, 18.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [22.5, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, 22.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [27.0, 0.006, -32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32, 0.006, 27.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -34.7], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-34.7, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -33.8], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-33.8, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -32.9], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32.9, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -32.0], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-32.0, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -31.1], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-31.1, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -30.2], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-30.2, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, -29.3], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [-29.3, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [-27.0, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, -27.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-22.5, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, -22.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-18.0, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, -18.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-13.5, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, -13.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-9.0, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, -9.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [-4.5, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, -4.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [4.5, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, 4.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [9.0, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, 9.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [13.5, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, 13.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [18.0, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, 18.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [22.5, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, 22.5], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [27.0, 0.006, 32], "size": [2, 0.01, 0.12], "color": [0.88, 0.85, 0.73]},
-      {"position": [32, 0.006, 27.0], "size": [0.12, 0.01, 2], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 29.3], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [29.3, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 30.2], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [30.2, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 31.1], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [31.1, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 32.0], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [32.0, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 32.9], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [32.9, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 33.8], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [33.8, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]},
-      {"position": [0, 0.006, 34.7], "size": [2.4, 0.01, 0.45], "color": [0.88, 0.85, 0.73]},
-      {"position": [34.7, 0.006, 0], "size": [0.45, 0.01, 2.4], "color": [0.88, 0.85, 0.73]}
-    ]
-  },
-  "terrain.curb": {
+  "doors.exit": {
     "behavior": "cuboids",
     "primitives": [
-      {"position": [0, 0.16, 0], "size": [0, 0.32, 0], "color": [0.72, 0.69, 0.6], "size_from_solid": [2, 0, 2]}
+      {
+        "size": [
+          2.26,
+          0.05,
+          1.5
+        ],
+        "position": [
+          0,
+          0.022,
+          0
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          2.12,
+          0.02,
+          1.36
+        ],
+        "position": [
+          0,
+          0.056,
+          0
+        ],
+        "color": [
+          0.22,
+          0.93,
+          0.8
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          -0.44999999999999996,
+          0.073,
+          0.13999999999999996
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          -0.3,
+          0.073,
+          -0.010000000000000009
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          -0.15,
+          0.073,
+          -0.16
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.0,
+          0.073,
+          -0.31
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.15,
+          0.073,
+          -0.16
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.3,
+          0.073,
+          -0.010000000000000009
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      },
+      {
+        "size": [
+          0.15,
+          0.02,
+          0.28
+        ],
+        "position": [
+          0.44999999999999996,
+          0.073,
+          0.13999999999999996
+        ],
+        "color": [
+          0.1,
+          0.22,
+          0.26
+        ]
+      }
     ]
   },
-  "buildings.shop.corner": {
+  "models.buildings.commercial.building-a": {
     "behavior": "model",
-    "model": {"path": "3D/market/shop-corner.glb", "scale": 8.4, "offset": [0, 0, 0], "ground": true, "occluder": true}
+    "model": {
+      "path": "3D/buildings/commercial/building-a.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "buildings.shop.front": {
+  "models.buildings.commercial.building-b": {
     "behavior": "model",
-    "model": {"path": "3D/market/shop-front.glb", "scale": 8.4, "offset": [0, 0, 0], "ground": true, "occluder": true}
+    "model": {
+      "path": "3D/buildings/commercial/building-b.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "buildings.shop.low": {
+  "models.buildings.commercial.building-c": {
     "behavior": "model",
-    "model": {"path": "3D/market/shop-low.glb", "scale": 8.4, "offset": [0, 0, 0], "ground": true, "occluder": true}
+    "model": {
+      "path": "3D/buildings/commercial/building-c.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "buildings.shop.townhouse": {
+  "models.buildings.commercial.building-d": {
     "behavior": "model",
-    "model": {"path": "3D/market/townhouse.glb", "scale": 8.4, "offset": [0, 0, 0], "ground": true, "occluder": true}
+    "model": {
+      "path": "3D/buildings/commercial/building-d.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "buildings.shop.workshop": {
+  "models.buildings.commercial.building-e": {
     "behavior": "model",
-    "model": {"path": "3D/market/workshop.glb", "scale": 8.4, "offset": [0, 0, 0], "ground": true, "occluder": true}
+    "model": {
+      "path": "3D/buildings/commercial/building-e.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "vehicles.sedan": {
+  "models.buildings.commercial.building-f": {
     "behavior": "model",
-    "model": {"path": "3D/market/parked-sedan.glb", "scale": 1.45, "offset": [0, 0.01, 0], "ground": true, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-f.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "vehicles.van": {
+  "models.buildings.commercial.building-g": {
     "behavior": "model",
-    "model": {"path": "3D/market/delivery-van.glb", "scale": 1.45, "offset": [0, 0.01, 0], "ground": true, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-g.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "nature.tree": {
+  "models.buildings.commercial.building-h": {
     "behavior": "model",
-    "model": {"path": "3D/market/shade-tree.glb", "scale": 2.1, "offset": [0, 0, 0], "ground": true, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-h.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "props.lamp": {
+  "models.buildings.commercial.building-i": {
     "behavior": "model",
-    "model": {"path": "3D/market/street-lamp.glb", "scale": 4, "offset": [0, 0, 0], "ground": true, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-i.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "props.bench": {
+  "models.buildings.commercial.building-j": {
     "behavior": "model",
-    "model": {"path": "3D/market/park-bench.glb", "scale": 3, "offset": [-0.6, 0.05, 0.3], "ground": true, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-j.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "props.sign": {
+  "models.buildings.commercial.building-k": {
     "behavior": "model",
-    "model": {"path": "3D/market/market-sign.glb", "scale": 3, "offset": [0, 0.05, 0], "ground": true, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-k.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "props.parasol": {
+  "models.buildings.commercial.building-l": {
     "behavior": "model",
-    "model": {"path": "3D/market/market-parasol.glb", "scale": 5.3, "offset": [0, 0.05, 0], "ground": false, "occluder": false}
+    "model": {
+      "path": "3D/buildings/commercial/building-l.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
   },
-  "props.rail.back": {
+  "models.buildings.commercial.building-m": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/commercial/building-m.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.commercial.building-n": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/commercial/building-n.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.commercial.building-skyscraper-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/commercial/building-skyscraper-a.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.commercial.building-skyscraper-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/commercial/building-skyscraper-b.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.commercial.building-skyscraper-c": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/commercial/building-skyscraper-c.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.commercial.building-skyscraper-d": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/commercial/building-skyscraper-d.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.street.detail-parasol-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/detail-parasol-a.glb",
+      "scale": 6.25,
+      "occluder": true
+    }
+  },
+  "models.street.detail-parasol-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/detail-parasol-b.glb",
+      "scale": 6.25,
+      "occluder": true
+    }
+  },
+  "models.furniture.bench": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bench.glb",
+      "scale": 1.916667,
+      "occluder": false
+    }
+  },
+  "models.buildings.industrial.building-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-b.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-d": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-d.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-e": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-e.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-f": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-f.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-g": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-g.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-h": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-h.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-j": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-j.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-k": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-k.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-l": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-l.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-m": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-m.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-q": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-q.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-s": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-s.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.industrial.building-t": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/industrial/building-t.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.freight.shipping-container-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/freight/shipping-container-a.glb",
+      "scale": 5.35,
+      "occluder": false
+    }
+  },
+  "models.freight.shipping-container-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/freight/shipping-container-b.glb",
+      "scale": 5.35,
+      "occluder": false
+    }
+  },
+  "models.freight.shipping-container-c": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/freight/shipping-container-c.glb",
+      "scale": 6.5,
+      "occluder": true
+    }
+  },
+  "models.freight.water-tower": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/freight/water-tower.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.nature.rocks.rock-large-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/rocks/rock-large-a.glb",
+      "scale": 15.78488,
+      "occluder": true
+    }
+  },
+  "models.nature.rocks.rock-large-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/rocks/rock-large-b.glb",
+      "scale": 16.400892,
+      "occluder": true
+    }
+  },
+  "models.nature.rocks.rock-large-c": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/rocks/rock-large-c.glb",
+      "scale": 15.844385,
+      "occluder": true
+    }
+  },
+  "models.nature.rocks.rock-large-d": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/rocks/rock-large-d.glb",
+      "scale": 17.285448,
+      "occluder": true
+    }
+  },
+  "models.nature.rocks.rock-large-e": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/rocks/rock-large-e.glb",
+      "scale": 13.539166,
+      "occluder": true
+    }
+  },
+  "models.nature.rocks.rock-large-f": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/rocks/rock-large-f.glb",
+      "scale": 19.823702,
+      "occluder": true
+    }
+  },
+  "models.nature.outdoors.sign": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/outdoors/sign.glb",
+      "scale": 3.7674,
+      "occluder": false
+    }
+  },
+  "models.nature.outdoors.tent-detailed-open": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/outdoors/tent-detailed-open.glb",
+      "scale": 3.421667,
+      "occluder": false
+    }
+  },
+  "models.nature.trees.tree-default": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-default.glb",
+      "scale": 3.531885,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-default-dark": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-default-dark.glb",
+      "scale": 3.679352,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-default-fall": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-default-fall.glb",
+      "scale": 3.531885,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-oak": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-oak.glb",
+      "scale": 4.91916,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-oak-dark": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-oak-dark.glb",
+      "scale": 5.12455,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-pine-default-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-pine-default-a.glb",
+      "scale": 6.940228,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-pine-default-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-pine-default-b.glb",
+      "scale": 6.124763,
+      "occluder": true
+    }
+  },
+  "models.nature.trees.tree-pine-round-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/trees/tree-pine-round-a.glb",
+      "scale": 4.664988,
+      "occluder": true
+    }
+  },
+  "models.street.light-curved": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/light-curved.glb",
+      "scale": 8,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-a": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-a.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-b": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-b.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-c": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-c.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-f": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-f.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-h": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-h.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-j": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-j.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-k": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-k.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-o": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-o.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-s": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-s.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.buildings.residential.building-type-u": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/buildings/residential/building-type-u.glb",
+      "scale": 8.4,
+      "occluder": true
+    }
+  },
+  "models.vehicles.ambulance": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/ambulance.glb",
+      "scale": 1.58,
+      "occluder": true
+    }
+  },
+  "models.vehicles.delivery": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/delivery.glb",
+      "scale": 1.54,
+      "occluder": true
+    }
+  },
+  "models.vehicles.firetruck": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/firetruck.glb",
+      "scale": 1.78,
+      "occluder": true
+    }
+  },
+  "models.vehicles.hatchback-sports": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/hatchback-sports.glb",
+      "scale": 1.39,
+      "occluder": false
+    }
+  },
+  "models.vehicles.police": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/police.glb",
+      "scale": 1.37,
+      "occluder": false
+    }
+  },
+  "models.vehicles.sedan": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/sedan.glb",
+      "scale": 1.45,
+      "occluder": false
+    }
+  },
+  "models.vehicles.suv": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/suv.glb",
+      "scale": 1.45,
+      "occluder": false
+    }
+  },
+  "models.vehicles.taxi": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/taxi.glb",
+      "scale": 1.35,
+      "occluder": false
+    }
+  },
+  "models.vehicles.truck": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/truck.glb",
+      "scale": 1.54,
+      "occluder": false
+    }
+  },
+  "models.vehicles.van": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/van.glb",
+      "scale": 1.58,
+      "occluder": true
+    }
+  },
+  "models.furniture.bear": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bear.glb",
+      "scale": 1.55,
+      "occluder": false
+    }
+  },
+  "models.furniture.bed-single": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bed-single.glb",
+      "scale": 1.88,
+      "occluder": false
+    }
+  },
+  "models.furniture.bookcase-closed": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bookcase-closed.glb",
+      "scale": 2.15,
+      "occluder": false
+    }
+  },
+  "models.furniture.bookcase-closed-doors": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bookcase-closed-doors.glb",
+      "scale": 2.15,
+      "occluder": false
+    }
+  },
+  "models.furniture.bookcase-closed-wide": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bookcase-closed-wide.glb",
+      "scale": 2.15,
+      "occluder": false
+    }
+  },
+  "models.furniture.bookcase-open": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bookcase-open.glb",
+      "scale": 2.15,
+      "occluder": false
+    }
+  },
+  "models.furniture.bookcase-open-low": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/bookcase-open-low.glb",
+      "scale": 2.15,
+      "occluder": false
+    }
+  },
+  "models.furniture.books": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/books.glb",
+      "scale": 2,
+      "occluder": false
+    }
+  },
+  "models.furniture.cardboard-box-closed": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/cardboard-box-closed.glb",
+      "scale": 2.48,
+      "occluder": false
+    }
+  },
+  "models.furniture.cardboard-box-open": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/cardboard-box-open.glb",
+      "scale": 2.48,
+      "occluder": false
+    }
+  },
+  "models.furniture.chair": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/chair.glb",
+      "scale": 1.916667,
+      "occluder": false
+    }
+  },
+  "models.furniture.chair-cushion": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/chair-cushion.glb",
+      "scale": 1.916667,
+      "occluder": false
+    }
+  },
+  "models.furniture.chair-desk": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/chair-desk.glb",
+      "scale": 1.970021,
+      "occluder": false
+    }
+  },
+  "models.furniture.chair-modern-cushion": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/chair-modern-cushion.glb",
+      "scale": 1.916667,
+      "occluder": false
+    }
+  },
+  "models.furniture.coat-rack-standing": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/coat-rack-standing.glb",
+      "scale": 2.2,
+      "occluder": false
+    }
+  },
+  "models.furniture.computer-keyboard": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/computer-keyboard.glb",
+      "scale": 1.52,
+      "occluder": false
+    }
+  },
+  "models.furniture.computer-mouse": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/computer-mouse.glb",
+      "scale": 1.48,
+      "occluder": false
+    }
+  },
+  "models.furniture.computer-screen": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/computer-screen.glb",
+      "scale": 1.65,
+      "occluder": false
+    }
+  },
+  "models.furniture.desk": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/desk.glb",
+      "scale": 1.977107,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-bar": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-bar.glb",
+      "scale": 2.238095,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-blender": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-blender.glb",
+      "scale": 1.65,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-cabinet-drawer": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-cabinet-drawer.glb",
+      "scale": 2.05,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-coffee-machine": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-coffee-machine.glb",
+      "scale": 1.8,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-fridge": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-fridge.glb",
+      "scale": 2.108696,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-fridge-large": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-fridge-large.glb",
+      "scale": 2.14,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-microwave": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-microwave.glb",
+      "scale": 1.76,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-sink": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-sink.glb",
+      "scale": 2.190476,
+      "occluder": false
+    }
+  },
+  "models.furniture.kitchen-stove": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/kitchen-stove.glb",
+      "scale": 2.139535,
+      "occluder": false
+    }
+  },
+  "models.furniture.lamp-round-floor": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/lamp-round-floor.glb",
+      "scale": 1.85,
+      "occluder": false
+    }
+  },
+  "models.furniture.lamp-round-table": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/lamp-round-table.glb",
+      "scale": 1.34,
+      "occluder": false
+    }
+  },
+  "models.furniture.lamp-square-floor": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/lamp-square-floor.glb",
+      "scale": 1.85,
+      "occluder": false
+    }
+  },
+  "models.furniture.laptop": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/laptop.glb",
+      "scale": 1.46,
+      "occluder": false
+    }
+  },
+  "models.furniture.lounge-chair": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/lounge-chair.glb",
+      "scale": 2,
+      "occluder": false
+    }
+  },
+  "models.furniture.lounge-sofa": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/lounge-sofa.glb",
+      "scale": 2,
+      "occluder": false
+    }
+  },
+  "models.furniture.plant-small1": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/plant-small1.glb",
+      "scale": 2.4,
+      "occluder": false
+    }
+  },
+  "models.furniture.plant-small2": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/plant-small2.glb",
+      "scale": 2.6,
+      "occluder": false
+    }
+  },
+  "models.furniture.plant-small3": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/plant-small3.glb",
+      "scale": 2.4,
+      "occluder": false
+    }
+  },
+  "models.furniture.potted-plant": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/potted-plant.glb",
+      "scale": 2.1,
+      "occluder": false
+    }
+  },
+  "models.furniture.radio": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/radio.glb",
+      "scale": 1.35,
+      "occluder": false
+    }
+  },
+  "models.furniture.side-table": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/side-table.glb",
+      "scale": 1.873049,
+      "occluder": false
+    }
+  },
+  "models.furniture.speaker": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/speaker.glb",
+      "scale": 2.08,
+      "occluder": false
+    }
+  },
+  "models.furniture.speaker-small": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/speaker-small.glb",
+      "scale": 1.65,
+      "occluder": false
+    }
+  },
+  "models.furniture.stool-bar": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/stool-bar.glb",
+      "scale": 1.721519,
+      "occluder": false
+    }
+  },
+  "models.furniture.table": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/table.glb",
+      "scale": 2.32608,
+      "occluder": false
+    }
+  },
+  "models.furniture.table-coffee": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/table-coffee.glb",
+      "scale": 1.869565,
+      "occluder": false
+    }
+  },
+  "models.furniture.television-modern": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/television-modern.glb",
+      "scale": 2.23,
+      "occluder": false
+    }
+  },
+  "models.furniture.trashcan": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/furniture/trashcan.glb",
+      "scale": 1.84,
+      "occluder": false
+    }
+  },
+  "models.nature.outdoors.crop-melon": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/outdoors/crop-melon.glb",
+      "scale": 0.57,
+      "occluder": false
+    }
+  },
+  "models.nature.outdoors.crop-pumpkin": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/nature/outdoors/crop-pumpkin.glb",
+      "scale": 0.57,
+      "occluder": false
+    }
+  },
+  "models.vehicles.cone": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/vehicles/cone.glb",
+      "scale": 1.1,
+      "occluder": false
+    }
+  },
+  "rooms.backdrop": {
     "behavior": "cuboids",
     "primitives": [
-      {"position": [0, 0.12, 0], "size": [0, 0.45, 0], "color": [0.63, 0.44, 0.27], "size_from_solid": [2, 0, 2]}
+      {
+        "size": [
+          84,
+          0.1,
+          84
+        ],
+        "position": [
+          0,
+          -0.37,
+          0
+        ],
+        "color": [
+          0.12,
+          0.19,
+          0.23
+        ]
+      }
     ]
+  },
+  "interiors.flat": {
+    "behavior": "cuboids",
+    "primitives": [
+      {
+        "size": [
+          12,
+          0.22,
+          10
+        ],
+        "position": [
+          0,
+          -0.11,
+          0
+        ],
+        "color": [
+          0.85,
+          0.77,
+          0.62
+        ]
+      },
+      {
+        "size": [
+          4,
+          0.01,
+          3
+        ],
+        "position": [
+          -2.8,
+          0.005,
+          1.8
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          3,
+          0.01,
+          2
+        ],
+        "position": [
+          2.9,
+          0.005,
+          -3.1
+        ],
+        "color": [
+          0.92,
+          0.88,
+          0.76
+        ]
+      },
+      {
+        "size": [
+          2.6,
+          0.05,
+          0.35
+        ],
+        "position": [
+          0,
+          0.03,
+          4.8
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          12,
+          1.6,
+          0.2
+        ],
+        "position": [
+          0,
+          0.8,
+          -4.9
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          12,
+          0.09,
+          0.2
+        ],
+        "position": [
+          0,
+          1.64,
+          -4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          -5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          -5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          3
+        ],
+        "position": [
+          0.1,
+          0.8,
+          -3.4
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          3
+        ],
+        "position": [
+          0.1,
+          1.64,
+          -3.4
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      }
+    ]
+  },
+  "interiors.cottage": {
+    "behavior": "cuboids",
+    "primitives": [
+      {
+        "size": [
+          12,
+          0.22,
+          10
+        ],
+        "position": [
+          0,
+          -0.11,
+          0
+        ],
+        "color": [
+          0.85,
+          0.77,
+          0.62
+        ]
+      },
+      {
+        "size": [
+          4,
+          0.01,
+          3
+        ],
+        "position": [
+          -2.8,
+          0.005,
+          1.8
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          3,
+          0.01,
+          2
+        ],
+        "position": [
+          2.9,
+          0.005,
+          -3.1
+        ],
+        "color": [
+          0.92,
+          0.88,
+          0.76
+        ]
+      },
+      {
+        "size": [
+          2.6,
+          0.05,
+          0.35
+        ],
+        "position": [
+          0,
+          0.03,
+          4.8
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          12,
+          1.6,
+          0.2
+        ],
+        "position": [
+          0,
+          0.8,
+          -4.9
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          12,
+          0.09,
+          0.2
+        ],
+        "position": [
+          0,
+          1.64,
+          -4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          -5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          -5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          3
+        ],
+        "position": [
+          0.1,
+          0.8,
+          -3.4
+        ],
+        "color": [
+          0.67,
+          0.84,
+          0.79
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          3
+        ],
+        "position": [
+          0.1,
+          1.64,
+          -3.4
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      }
+    ]
+  },
+  "interiors.office": {
+    "behavior": "cuboids",
+    "primitives": [
+      {
+        "size": [
+          12,
+          0.22,
+          10
+        ],
+        "position": [
+          0,
+          -0.11,
+          0
+        ],
+        "color": [
+          0.85,
+          0.77,
+          0.62
+        ]
+      },
+      {
+        "size": [
+          4,
+          0.01,
+          3
+        ],
+        "position": [
+          -2.8,
+          0.005,
+          1.8
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          3,
+          0.01,
+          2
+        ],
+        "position": [
+          2.9,
+          0.005,
+          -3.1
+        ],
+        "color": [
+          0.92,
+          0.88,
+          0.76
+        ]
+      },
+      {
+        "size": [
+          2.6,
+          0.05,
+          0.35
+        ],
+        "position": [
+          0,
+          0.03,
+          4.8
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          12,
+          1.6,
+          0.2
+        ],
+        "position": [
+          0,
+          0.8,
+          -4.9
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          12,
+          0.09,
+          0.2
+        ],
+        "position": [
+          0,
+          1.64,
+          -4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          -5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          -5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          3
+        ],
+        "position": [
+          0.1,
+          0.8,
+          -3.4
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          3
+        ],
+        "position": [
+          0.1,
+          1.64,
+          -3.4
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      }
+    ]
+  },
+  "interiors.shop": {
+    "behavior": "cuboids",
+    "primitives": [
+      {
+        "size": [
+          12,
+          0.22,
+          10
+        ],
+        "position": [
+          0,
+          -0.11,
+          0
+        ],
+        "color": [
+          0.85,
+          0.77,
+          0.62
+        ]
+      },
+      {
+        "size": [
+          4,
+          0.01,
+          3
+        ],
+        "position": [
+          -2.8,
+          0.005,
+          1.8
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          3,
+          0.01,
+          2
+        ],
+        "position": [
+          2.9,
+          0.005,
+          -3.1
+        ],
+        "color": [
+          0.92,
+          0.88,
+          0.76
+        ]
+      },
+      {
+        "size": [
+          2.6,
+          0.05,
+          0.35
+        ],
+        "position": [
+          0,
+          0.03,
+          4.8
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          12,
+          1.6,
+          0.2
+        ],
+        "position": [
+          0,
+          0.8,
+          -4.9
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          12,
+          0.09,
+          0.2
+        ],
+        "position": [
+          0,
+          1.64,
+          -4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          -5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          -5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          3
+        ],
+        "position": [
+          0.1,
+          0.8,
+          -3.4
+        ],
+        "color": [
+          0.95,
+          0.72,
+          0.5
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          3
+        ],
+        "position": [
+          0.1,
+          1.64,
+          -3.4
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      }
+    ]
+  },
+  "interiors.workshop": {
+    "behavior": "cuboids",
+    "primitives": [
+      {
+        "size": [
+          12,
+          0.22,
+          10
+        ],
+        "position": [
+          0,
+          -0.11,
+          0
+        ],
+        "color": [
+          0.85,
+          0.77,
+          0.62
+        ]
+      },
+      {
+        "size": [
+          4,
+          0.01,
+          3
+        ],
+        "position": [
+          -2.8,
+          0.005,
+          1.8
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          3,
+          0.01,
+          2
+        ],
+        "position": [
+          2.9,
+          0.005,
+          -3.1
+        ],
+        "color": [
+          0.92,
+          0.88,
+          0.76
+        ]
+      },
+      {
+        "size": [
+          2.6,
+          0.05,
+          0.35
+        ],
+        "position": [
+          0,
+          0.03,
+          4.8
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          12,
+          1.6,
+          0.2
+        ],
+        "position": [
+          0,
+          0.8,
+          -4.9
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          12,
+          0.09,
+          0.2
+        ],
+        "position": [
+          0,
+          1.64,
+          -4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          -5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          -5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          3
+        ],
+        "position": [
+          0.1,
+          0.8,
+          -3.4
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          3
+        ],
+        "position": [
+          0.1,
+          1.64,
+          -3.4
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      }
+    ]
+  },
+  "interiors.warehouse": {
+    "behavior": "cuboids",
+    "primitives": [
+      {
+        "size": [
+          12,
+          0.22,
+          10
+        ],
+        "position": [
+          0,
+          -0.11,
+          0
+        ],
+        "color": [
+          0.85,
+          0.77,
+          0.62
+        ]
+      },
+      {
+        "size": [
+          4,
+          0.01,
+          3
+        ],
+        "position": [
+          -2.8,
+          0.005,
+          1.8
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          3,
+          0.01,
+          2
+        ],
+        "position": [
+          2.9,
+          0.005,
+          -3.1
+        ],
+        "color": [
+          0.92,
+          0.88,
+          0.76
+        ]
+      },
+      {
+        "size": [
+          2.6,
+          0.05,
+          0.35
+        ],
+        "position": [
+          0,
+          0.03,
+          4.8
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          12,
+          1.6,
+          0.2
+        ],
+        "position": [
+          0,
+          0.8,
+          -4.9
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          12,
+          0.09,
+          0.2
+        ],
+        "position": [
+          0,
+          1.64,
+          -4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          -5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          -5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          10
+        ],
+        "position": [
+          5.9,
+          0.8,
+          0
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          10
+        ],
+        "position": [
+          5.9,
+          1.64,
+          0
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          -3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          1.6,
+          0.2
+        ],
+        "position": [
+          3.65,
+          0.8,
+          4.9
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          4.7,
+          0.09,
+          0.2
+        ],
+        "position": [
+          3.65,
+          1.64,
+          4.9
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          1.6,
+          3
+        ],
+        "position": [
+          0.1,
+          0.8,
+          -3.4
+        ],
+        "color": [
+          0.57,
+          0.75,
+          0.83
+        ]
+      },
+      {
+        "size": [
+          0.2,
+          0.09,
+          3
+        ],
+        "position": [
+          0.1,
+          1.64,
+          -3.4
+        ],
+        "color": [
+          0.43,
+          0.28,
+          0.21
+        ]
+      }
+    ]
+  },
+  "models.architecture.learning-house": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/learning-house.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.alder-arcade": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/alder-arcade.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.lantern-playhouse": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/lantern-playhouse.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.co-op-kitchen": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/co-op-kitchen.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.city-hall": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/city-hall.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.beacon-news": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/beacon-news.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.exchange-station": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/exchange-station.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.enterprise-house": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/enterprise-house.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.ward-station": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/ward-station.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.canalside-hall": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/canalside-hall.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.eastbank-library": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/eastbank-library.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.birch-clinic": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/birch-clinic.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.outreach-house": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/outreach-house.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.fire-station": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/fire-station.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.public-works": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/public-works.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.pattern-studio": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/pattern-studio.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.old-canal-depot": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/old-canal-depot.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.architecture.pinewater-lodge": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/architecture/pinewater-lodge.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.street.bus-stop": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/bus-stop.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.districts.freight-canal-ground": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/districts/freight-canal-ground.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.street.exchange-awning": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/exchange-awning.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.street.platform": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/platform.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.districts.central-exchange-ground": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/districts/central-exchange-ground.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.street.learning-awning": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/learning-awning.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.street.shop-awning": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/shop-awning.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.street.stage-roof": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/stage-roof.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "street.stage": {
+    "behavior": "landing",
+    "color": [
+      0.73,
+      0.48,
+      0.29
+    ]
+  },
+  "models.districts.alder-market-ground": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/districts/alder-market-ground.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.street.arcade": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/arcade.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.street.library-awning": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/library-awning.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.districts.eastbank-ground": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/districts/eastbank-ground.glb",
+      "scale": 1,
+      "occluder": false
+    }
+  },
+  "models.street.lodge-awning": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/street/lodge-awning.glb",
+      "scale": 1,
+      "occluder": true
+    }
+  },
+  "models.districts.pinewater-ground": {
+    "behavior": "model",
+    "model": {
+      "path": "3D/districts/pinewater-ground.glb",
+      "scale": 1,
+      "occluder": false
+    }
   }
 }
