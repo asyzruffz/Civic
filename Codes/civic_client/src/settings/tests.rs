@@ -1,4 +1,77 @@
 //! Shared settings dialog for application and gameplay menus.
+mod controls_tests {
+    use super::super::controls::*;
+    use crate::input::Action;
+    use bevy::input_focus::FocusCause;
+    use bevy::{input_focus::InputFocus, prelude::*, ui_widgets::ScrollIntoView};
+
+    #[derive(Resource, Default)]
+    struct Revealed(Vec<Entity>);
+
+    #[test]
+    fn focusing_a_binding_requests_that_it_be_scrolled_into_view() {
+        let mut app = App::new();
+        app.init_resource::<InputFocus>()
+            .init_resource::<Revealed>()
+            .add_observer(
+                |event: On<ScrollIntoView>, mut revealed: ResMut<Revealed>| {
+                    revealed.0.push(event.entity);
+                },
+            )
+            .add_systems(Update, reveal_focused_binding);
+        let button = app.world_mut().spawn(BindingButton(Action::Forward)).id();
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(button, FocusCause::Navigated);
+        app.update();
+        assert_eq!(app.world().resource::<Revealed>().0, vec![button]);
+        app.update();
+        assert_eq!(app.world().resource::<Revealed>().0, vec![button]);
+    }
+}
+
+mod storage_tests {
+    use super::super::storage::*;
+    use crate::input::Action;
+    use bevy::prelude::KeyCode;
+    use std::fs;
+    use std::{env, process};
+
+    #[test]
+    fn default_file_is_next_to_the_executable() {
+        let expected = env::current_exe()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("settings.json");
+        assert_eq!(
+            SettingsStorage::default().path.as_deref(),
+            Some(expected.as_path())
+        );
+    }
+
+    #[test]
+    fn round_trip_preserves_other_settings_and_rejects_invalid_controls() {
+        let dir = env::temp_dir().join(format!("civic-settings-test-{}", process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("settings.json");
+        fs::write(&path, r#"{"graphics":{"quality":"high"}}"#).unwrap();
+        let storage = SettingsStorage::at(path.clone());
+        let mut settings = storage.load();
+        settings
+            .controls
+            .bind(Action::Forward, KeyCode::ArrowUp)
+            .unwrap();
+        storage.save(&settings).unwrap();
+        let loaded = read(&path).unwrap();
+        assert_eq!(loaded.controls, settings.controls);
+        assert_eq!(loaded.other["graphics"]["quality"], "high");
+        fs::write(&path, b"not json").unwrap();
+        assert!(read(&path).is_err());
+        fs::remove_file(path).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+}
 
 use super::*;
 use crate::{

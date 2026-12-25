@@ -92,39 +92,3 @@ pub(crate) fn sync_dialogs(
         state.was_open = state.open;
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn dialog_focus_visibility_and_restore_follow_open_state() {
-        let mut app = App::new();
-        app.init_resource::<InputFocus>()
-            .add_systems(Update, sync_dialogs);
-        let previous = app.world_mut().spawn_empty().id();
-        let dialog = app.world_mut().spawn(dialog()).id();
-        let initial = app
-            .world_mut()
-            .spawn((DialogInitialFocus, ChildOf(dialog)))
-            .id();
-        app.world_mut()
-            .resource_mut::<InputFocus>()
-            .set(previous, FocusCause::Navigated);
-        app.world_mut().get_mut::<DialogState>(dialog).unwrap().open = true;
-        app.update();
-        assert_eq!(app.world().resource::<InputFocus>().get(), Some(initial));
-        assert_eq!(
-            *app.world().get::<Visibility>(dialog).unwrap(),
-            Visibility::Inherited
-        );
-        assert!(app.world().get::<TabGroup>(dialog).unwrap().modal);
-        app.world_mut().get_mut::<DialogState>(dialog).unwrap().open = false;
-        app.update();
-        assert_eq!(app.world().resource::<InputFocus>().get(), Some(previous));
-        assert_eq!(
-            *app.world().get::<Visibility>(dialog).unwrap(),
-            Visibility::Hidden
-        );
-    }
-}

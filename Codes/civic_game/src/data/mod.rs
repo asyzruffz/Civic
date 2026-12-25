@@ -2,6 +2,8 @@
 mod anchors;
 mod catalog;
 mod loading;
+#[cfg(test)]
+mod tests;
 mod validation;
 
 pub use anchors::QuestAnchor;

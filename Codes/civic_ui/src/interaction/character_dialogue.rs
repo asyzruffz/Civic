@@ -229,7 +229,3 @@ pub(crate) fn sync_character_dialogue(
         }
     }
 }
-
-#[cfg(test)]
-#[path = "dialogue_tests.rs"]
-mod tests;

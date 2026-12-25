@@ -10,10 +10,10 @@ use civic_protocol::{GeneratedChoice, ScenePlacement, SceneSnapshot};
 use lightyear::prelude::{Connected, MessageReceiver};
 use std::{collections::BTreeMap, mem};
 
-struct LocalScene {
+pub(super) struct LocalScene {
     placement: ScenePlacement,
-    entity: Entity,
-    proxy: Option<Entity>,
+    pub(super) entity: Entity,
+    pub(super) proxy: Option<Entity>,
 }
 
 impl LocalScene {
@@ -49,9 +49,9 @@ impl LocalScene {
 
 #[derive(Resource, Default)]
 pub(super) struct RemoteScenes {
-    snapshot: Option<SceneSnapshot>,
-    active: BTreeMap<String, LocalScene>,
-    pending: BTreeMap<String, LocalScene>,
+    pub(super) snapshot: Option<SceneSnapshot>,
+    pub(super) active: BTreeMap<String, LocalScene>,
+    pub(super) pending: BTreeMap<String, LocalScene>,
 }
 
 pub(super) fn reset(mut commands: Commands, mut state: ResMut<RemoteScenes>) {
@@ -233,7 +233,3 @@ pub(super) fn reconcile(world: &mut World) {
         world.resource_mut::<Session>().scene_ready = pending.is_empty();
     });
 }
-
-#[cfg(test)]
-#[path = "tests/scenes.rs"]
-mod tests;

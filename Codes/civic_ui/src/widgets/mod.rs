@@ -24,6 +24,8 @@ mod stepper;
 mod switch;
 mod table;
 mod tabs_group;
+#[cfg(test)]
+mod tests;
 mod text_input;
 mod text_link;
 mod toast;
@@ -76,6 +78,3 @@ pub(crate) use table::sync_tables;
 pub(crate) use text_link::sync_text_links;
 pub(crate) use tooltip::{cleanup_tooltips, prepare_tooltips, sync_tooltips};
 pub(crate) use tooltip_placement::constrain_tooltips;
-
-#[cfg(test)]
-mod tests;

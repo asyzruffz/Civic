@@ -1,6 +1,8 @@
 mod input;
 mod interface;
 mod requests;
+#[cfg(test)]
+mod tests;
 mod view;
 
 use bevy::{input::InputSystems, text::EditableTextSystems, ui::UiSystems};

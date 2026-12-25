@@ -1,5 +1,10 @@
 use super::{super::sync_dialogue_buttons, *};
-use bevy::{a11y::AccessibilityNode, ui_widgets::Button};
+use crate::UiAssets;
+use bevy::{
+    a11y::AccessibilityNode,
+    prelude::*,
+    ui_widgets::{Activate, Button},
+};
 
 #[derive(Resource, Default)]
 struct AdvanceCount(usize);

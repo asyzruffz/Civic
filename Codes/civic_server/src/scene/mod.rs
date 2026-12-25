@@ -1,8 +1,8 @@
 mod console_command;
-#[cfg(test)]
-mod console_tests;
 mod doors;
 mod live;
+#[cfg(test)]
+mod tests;
 mod venue;
 
 pub(crate) use doors::travel;
@@ -26,6 +26,3 @@ impl Plugin for VenuePlugin {
         register(&mut app.world_mut().resource_mut::<ConsoleRegistry>());
     }
 }
-
-#[cfg(test)]
-mod tests;

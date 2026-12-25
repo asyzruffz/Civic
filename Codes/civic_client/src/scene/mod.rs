@@ -1,5 +1,7 @@
 mod lifecycle;
 mod prefabs;
+#[cfg(test)]
+mod tests;
 mod visuals;
 
 pub(crate) use lifecycle::{ClientScene, retry};

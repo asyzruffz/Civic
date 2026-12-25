@@ -5,6 +5,8 @@ mod foundations;
 mod navigation;
 mod pagination;
 mod specialized;
+#[cfg(test)]
+mod tests;
 
 use bevy::{input_focus::tab_navigation::TabGroup, prelude::*, ui_widgets::ScrollArea};
 use civic_game::AssetRoot;

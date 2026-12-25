@@ -5,6 +5,8 @@ mod hierarchy;
 mod layout;
 mod scene_assets;
 mod scene_settings;
+#[cfg(test)]
+mod tests;
 mod toolbar;
 mod widgets;
 

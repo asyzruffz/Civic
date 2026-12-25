@@ -313,33 +313,3 @@ pub(super) fn reveal_focused_binding(
         commands.trigger(ScrollIntoView { entity });
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use bevy::input_focus::FocusCause;
-
-    #[derive(Resource, Default)]
-    struct Revealed(Vec<Entity>);
-
-    #[test]
-    fn focusing_a_binding_requests_that_it_be_scrolled_into_view() {
-        let mut app = App::new();
-        app.init_resource::<InputFocus>()
-            .init_resource::<Revealed>()
-            .add_observer(
-                |event: On<ScrollIntoView>, mut revealed: ResMut<Revealed>| {
-                    revealed.0.push(event.entity);
-                },
-            )
-            .add_systems(Update, reveal_focused_binding);
-        let button = app.world_mut().spawn(BindingButton(Action::Forward)).id();
-        app.world_mut()
-            .resource_mut::<InputFocus>()
-            .set(button, FocusCause::Navigated);
-        app.update();
-        assert_eq!(app.world().resource::<Revealed>().0, vec![button]);
-        app.update();
-        assert_eq!(app.world().resource::<Revealed>().0, vec![button]);
-    }
-}

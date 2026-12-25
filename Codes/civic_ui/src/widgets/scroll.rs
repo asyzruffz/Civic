@@ -99,7 +99,7 @@ pub fn scroll_area(
         .id()
 }
 
-fn scroll_on_key(
+pub(super) fn scroll_on_key(
     mut event: On<FocusedInput<KeyboardInput>>,
     mut areas: Query<(&ComputedNode, &mut ScrollPosition), With<ScrollArea>>,
 ) {
@@ -123,97 +123,4 @@ fn scroll_on_key(
     };
     position.y = next.clamp(0.0, max);
     event.propagate(false);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use bevy::input::keyboard::Key;
-
-    #[test]
-    fn keyboard_scrolling_respects_the_content_bounds() {
-        let mut app = App::new();
-        let window = app.world_mut().spawn_empty().id();
-        let viewport = app
-            .world_mut()
-            .spawn((
-                ScrollArea,
-                ComputedNode {
-                    size: Vec2::new(100.0, 100.0),
-                    content_size: Vec2::new(100.0, 350.0),
-                    inverse_scale_factor: 1.0,
-                    ..default()
-                },
-                observe(scroll_on_key),
-            ))
-            .id();
-
-        for (key_code, expected) in [
-            (KeyCode::ArrowDown, 32.0),
-            (KeyCode::PageDown, 132.0),
-            (KeyCode::End, 250.0),
-            (KeyCode::PageDown, 250.0),
-            (KeyCode::Home, 0.0),
-            (KeyCode::ArrowUp, 0.0),
-        ] {
-            app.world_mut().trigger(FocusedInput::new(
-                viewport,
-                KeyboardInput {
-                    key_code,
-                    logical_key: Key::Character("".into()),
-                    state: ButtonState::Pressed,
-                    text: None,
-                    repeat: false,
-                    window,
-                },
-                window,
-            ));
-            assert_eq!(
-                app.world().get::<ScrollPosition>(viewport).unwrap().y,
-                expected
-            );
-        }
-    }
-
-    #[test]
-    fn scrollbar_appears_only_when_content_overflows() {
-        let mut app = App::new();
-        app.add_systems(Update, sync_scrollbar_visibility);
-        let viewport = app
-            .world_mut()
-            .spawn((
-                ScrollArea,
-                ComputedNode {
-                    size: Vec2::new(100.0, 100.0),
-                    content_size: Vec2::new(100.0, 80.0),
-                    inverse_scale_factor: 1.0,
-                    ..default()
-                },
-            ))
-            .id();
-        let bar = app
-            .world_mut()
-            .spawn((
-                Scrollbar::new(viewport, ControlOrientation::Vertical, 24.0),
-                AutoHideScrollbar,
-                Node::default(),
-            ))
-            .id();
-        app.update();
-        assert_eq!(app.world().get::<Node>(bar).unwrap().display, Display::None);
-        app.world_mut()
-            .get_mut::<ComputedNode>(viewport)
-            .unwrap()
-            .content_size
-            .y = 200.0;
-        app.update();
-        assert_eq!(app.world().get::<Node>(bar).unwrap().display, Display::Flex);
-        app.world_mut()
-            .get_mut::<ComputedNode>(viewport)
-            .unwrap()
-            .size
-            .y = 240.0;
-        app.update();
-        assert_eq!(app.world().get::<Node>(bar).unwrap().display, Display::None);
-    }
 }

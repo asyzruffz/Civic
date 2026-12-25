@@ -3,8 +3,12 @@
 mod config;
 mod manifest;
 mod project;
+#[cfg(test)]
+mod tests;
 
 pub use manifest::AssetManifest;
+#[cfg(test)]
+use manifest::Entries;
 use std::path::absolute;
 
 use bevy::{

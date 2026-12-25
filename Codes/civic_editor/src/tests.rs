@@ -1,3 +1,45 @@
+mod gizmo_tests {
+    use super::super::gizmo::*;
+    use bevy::prelude::*;
+
+    #[test]
+    fn pick_and_drag_all_nine_handles() {
+        let camera = Quat::from_euler(EulerRot::YXZ, 0.48, -0.52, 0.);
+        let project = |v: Vec3| (camera.inverse() * v).xy() * Vec2::new(1., -1.) * SIZE;
+        for (i, axis) in AXES.into_iter().enumerate() {
+            let start = project(axis);
+            for tool in [Tool::Move, Tool::Scale] {
+                let h = pick(default(), tool, Vec2::ZERO, start, camera, 1. / SIZE).unwrap();
+                let p = h.drag(default(), start, 2. * start, false);
+                assert_eq!(h.axis, i);
+                if tool == Tool::Move {
+                    assert!(p.translation.abs_diff_eq(axis, 1e-4));
+                } else {
+                    assert!(p.scale.abs_diff_eq(Vec3::ONE + axis, 1e-4));
+                }
+            }
+            let start = project(ring(i, 0.67));
+            let end = project(ring(i, 1.17));
+            let h = pick(
+                default(),
+                Tool::Rotate,
+                Vec2::ZERO,
+                start,
+                camera,
+                1. / SIZE,
+            )
+            .unwrap();
+            assert_eq!(h.axis, i);
+            let pose = h.drag(default(), start, end, false);
+            assert!(
+                pose.transform()
+                    .rotation
+                    .abs_diff_eq(Quat::from_axis_angle(axis, 0.5), 1e-4)
+            );
+        }
+    }
+}
+
 use crate::{
     document::{Codec, Library},
     generation::bake,

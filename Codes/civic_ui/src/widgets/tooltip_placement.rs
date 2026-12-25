@@ -10,7 +10,7 @@ const MAX_WIDTH: f32 = 220.0;
 
 /// Returns the smallest translation that puts a rectangle inside the bounds.
 /// Oversized rectangles are aligned to the leading edge until layout resizes them.
-fn viewport_shift(rect: Rect, bounds: Rect) -> Vec2 {
+pub(super) fn viewport_shift(rect: Rect, bounds: Rect) -> Vec2 {
     fn axis(start: f32, end: f32, minimum: f32, maximum: f32) -> f32 {
         if end - start > maximum - minimum || start < minimum {
             minimum - start
@@ -108,40 +108,5 @@ pub(crate) fn constrain_tooltips(
                 *transform = affine.into();
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn clamps_edges_and_corners_without_moving_in_bounds_rectangles() {
-        let bounds = Rect::from_corners(Vec2::splat(8.0), Vec2::new(312.0, 192.0));
-        for rect in [
-            Rect::from_corners(Vec2::new(-30.0, -25.0), Vec2::new(80.0, 10.0)),
-            Rect::from_corners(Vec2::new(280.0, -10.0), Vec2::new(390.0, 25.0)),
-            Rect::from_corners(Vec2::new(-20.0, 170.0), Vec2::new(90.0, 205.0)),
-            Rect::from_corners(Vec2::new(280.0, 175.0), Vec2::new(390.0, 210.0)),
-            Rect::from_corners(Vec2::new(90.0, 70.0), Vec2::new(200.0, 105.0)),
-        ] {
-            let shift = viewport_shift(rect, bounds);
-            let adjusted = Rect {
-                min: rect.min + shift,
-                max: rect.max + shift,
-            };
-            assert!(adjusted.min.cmpge(bounds.min).all());
-            assert!(adjusted.max.cmple(bounds.max).all());
-            if bounds.contains(rect.min) && bounds.contains(rect.max) {
-                assert_eq!(shift, Vec2::ZERO);
-            }
-        }
-    }
-
-    #[test]
-    fn oversized_rect_aligns_to_the_available_origin() {
-        let bounds = Rect::from_corners(Vec2::splat(8.0), Vec2::new(42.0, 32.0));
-        let rect = Rect::from_corners(Vec2::new(-20.0, 0.0), Vec2::new(100.0, 60.0));
-        assert_eq!(rect.min + viewport_shift(rect, bounds), bounds.min);
     }
 }

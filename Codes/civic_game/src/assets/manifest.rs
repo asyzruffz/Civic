@@ -98,7 +98,7 @@ pub(super) fn read_ron<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
     parse_ron(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-struct Entries(BTreeMap<String, String>);
+pub(super) struct Entries(BTreeMap<String, String>);
 
 impl<'de> Deserialize<'de> for Entries {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -124,15 +124,5 @@ impl<'de> Deserialize<'de> for Entries {
         }
 
         deserializer.deserialize_map(ManifestVisitor)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{Entries, parse_ron};
-
-    #[test]
-    fn duplicate_roles_are_an_error() {
-        assert!(parse_ron::<Entries>(r#"{"title":"a","title":"b"}"#).is_err());
     }
 }

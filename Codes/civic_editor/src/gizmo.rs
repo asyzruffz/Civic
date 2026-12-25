@@ -17,8 +17,8 @@ pub const AXIS_COLORS: [Color; 3] = [
     Color::srgb(0.36, 1., 0.49),
     Color::srgb(0.3, 0.64, 1.),
 ];
-const AXES: [Vec3; 3] = [Vec3::X, Vec3::Y, Vec3::Z];
-const SIZE: f32 = 108.;
+pub(super) const AXES: [Vec3; 3] = [Vec3::X, Vec3::Y, Vec3::Z];
+pub(super) const SIZE: f32 = 108.;
 const SEGMENTS: usize = 80;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -37,7 +37,7 @@ fn direction(tool: Tool, pose: Placement, axis: usize) -> Vec3 {
     }
 }
 
-fn ring(axis: usize, angle: f32) -> Vec3 {
+pub(super) fn ring(axis: usize, angle: f32) -> Vec3 {
     let (sin, cos) = angle.sin_cos();
     AXES[(axis + 1) % 3] * cos + AXES[(axis + 2) % 3] * sin
 }
@@ -168,47 +168,5 @@ impl Handle {
             }
         }
         pose
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn pick_and_drag_all_nine_handles() {
-        let camera = Quat::from_euler(EulerRot::YXZ, 0.48, -0.52, 0.);
-        let project = |v: Vec3| (camera.inverse() * v).xy() * Vec2::new(1., -1.) * SIZE;
-        for (i, axis) in AXES.into_iter().enumerate() {
-            let start = project(axis);
-            for tool in [Tool::Move, Tool::Scale] {
-                let h = pick(default(), tool, Vec2::ZERO, start, camera, 1. / SIZE).unwrap();
-                let p = h.drag(default(), start, 2. * start, false);
-                assert_eq!(h.axis, i);
-                if tool == Tool::Move {
-                    assert!(p.translation.abs_diff_eq(axis, 1e-4));
-                } else {
-                    assert!(p.scale.abs_diff_eq(Vec3::ONE + axis, 1e-4));
-                }
-            }
-            let start = project(ring(i, 0.67));
-            let end = project(ring(i, 1.17));
-            let h = pick(
-                default(),
-                Tool::Rotate,
-                Vec2::ZERO,
-                start,
-                camera,
-                1. / SIZE,
-            )
-            .unwrap();
-            assert_eq!(h.axis, i);
-            let pose = h.drag(default(), start, end, false);
-            assert!(
-                pose.transform()
-                    .rotation
-                    .abs_diff_eq(Quat::from_axis_angle(axis, 0.5), 1e-4)
-            );
-        }
     }
 }

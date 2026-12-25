@@ -1,6 +1,8 @@
 mod apply;
 mod receive;
 mod state;
+#[cfg(test)]
+mod tests;
 
 use apply::*;
 use bevy::prelude::*;

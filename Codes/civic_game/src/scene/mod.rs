@@ -10,6 +10,8 @@ mod instance;
 mod loading;
 mod schedule;
 mod serialization;
+#[cfg(test)]
+mod tests;
 
 pub use agreement::{SceneContent, SceneGenerated};
 pub use catalog::{SceneCatalog, scene_files};
