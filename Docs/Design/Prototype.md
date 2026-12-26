@@ -14,10 +14,18 @@ Include a prequalified player company in the first online slice. It exercises me
 
 Use the market to test a transferable Musician skill on an Actor job and an optional player colleague contribution on a shared job. Add one company-created food-service venture and one visible district need with a review window. Confirm that staff, funds, and coverage are committed when the service opens, and that an unfinished venture can be revised without duplicating jobs or money. Test the shared board with simultaneous claim attempts and a second district copy. The proposed skill slot count, planning timers, and city values are tuning decisions.
 
+## Everyday work playtest
+
+Run the [library supper example](WorldWork.md#one-counter-two-ways-to-play) first with an empty journal, then with the company contract. Include a full bag, two simultaneous pickup attempts, a jammed locker and a handover across a disconnect. Compare it with street music and a walk-in at City Hall. The three activities should be recognizable from their tools, movements and NPC reactions with quest tracking off.
+
 ## Acceptance checks
 
 | Area | The build passes when |
 | --- | --- |
+| Independent progress | After placement, a player can learn a skill and reach the next career threshold entirely through fresh everyday work. Returning the same parcel or repeating an inspection grants no extra credit. |
+| World objectives | Walking to each destination and opening every prompt leaves the need outstanding. A recipient, object or service visibly changes on success. |
+| Custody and credit | A full bag or stale claim leaves the item in place. Transfer, expiry and reconnect leave one current holder. Workers keep their own credit and the contract awards only the remaining balance. |
+| Cooperation | A Cook can leave a sealed meal, a Courier can deliver it later and a Technician can restore the jammed locker. Each earns progress even if the others are offline. |
 | Profession identity | A tester who plays two jobs can explain the different decisions they made and why their actions fit those jobs. |
 | Shared work rules | Players see the same workspace and action order. Conflicting actions are rechecked, the predicted costs and timed events match what resolves, and repeated closeout cannot pay twice. |
 | Handoffs | A change to the Route Plan's scope changes the options on the fire job, and the receiving workspace explains the reason. |

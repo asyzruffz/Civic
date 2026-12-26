@@ -29,6 +29,14 @@ In the dispatch encounter, one accessible vehicle can run a through route or pro
 
 The journalist can verify operating hours against the coordinator's published scope and confirm departures against the dispatcher. A housekeeper's estimate that the hall will open early remains a lead until supported. Confirmed services appear on the map when they open. A completed bulletin lets residents learn about them in advance and reduces wrong-site arrivals as a scenario quality effect.
 
+## At the library
+
+The Engineer moves the queue rails and runs a cart between the entrance and meal shelf. The Electrician fits the desk and kitchen load tokens to the service model. A Technician prints a sample ticket at each supported desk and asks the first visitor to use it. When the display fails, carry the numbered slips to the staffed table and process the next visitor there. The queue visibly splits or moves as stations open.
+
+At the platform the Dispatcher fits the correct destination plate and calls the waiting passengers aboard. The Cook seals tagged meals at the pass. Couriers can take outstanding orders from the rack to the library collection shelf under the [ordinary delivery rules](../WorldWork.md). Only accepted project orders count toward the event.
+
+At intake the Doctor pairs available staff with consultation spaces and receives a first visitor at each open desk. The Social Worker walks a consenting resident through a booked connection. The Journalist compares the operating desks with the published schedule and replaces the public service notice. A reader heading for the closed hall turns toward the library.
+
 ## Wednesday follow-up
 
 With both hubs open, people across the canal use the hall and the library retains capacity for walk-ins. If only the library opens, the journal shows which services are available there and surfaces a new job to improve access for the canal side. If neither site can open, the district lists the existing clinic and municipal public spaces that remain available in the simulation and posts a new planning window. Residents with unresolved referrals stay on the outreach office's follow-up list in each branch.

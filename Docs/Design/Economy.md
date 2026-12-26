@@ -10,6 +10,8 @@ Each home world has its own shared economy. Player characters have separate pers
 
 ## Job payments
 
+For [everyday work](WorldWork.md), inspect the object or request to see the payer, fee, eligible tip and supply cost. A funded fee settles when the provider accepts the result. Self-directed practice earns [progress](Progression.md#earning-progress-through-work) even when unpaid. A reserved contract target uses the contract payment terms throughout. Its receipt shows any advance already paid. A single delivery draws one fee.
+
 The offer lists the payer, guaranteed components, outcome payments, any quality bonus, and known costs. A routine shift can pay an attendance component when its stated conditions are met. Result-based contracts pay the full quoted fee on Full, the disclosed reduced fee on Partial, and any explicitly guaranteed component on Deferred. A declined or expired offer produces no new charge unless the player already accepted a stated cancellation term. Completion pay and quality bonuses are credited at closeout. The ledger groups earnings and expenses by job or contract so the player can trace why the balance changed.
 
 Public-service shifts may have a steady attendance component. Private work can offer more variable bonuses and require the player to factor in supplies or crew costs. Pay should give both routes viable advancement opportunities. Shortcuts become interesting when they preserve time or supplies at a visible cost to scope or quality.

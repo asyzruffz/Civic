@@ -2,7 +2,7 @@
 
 Civic is a modern urban RPG about making a neighborhood work. Players build careers across public service, trades, care, business, and culture. A tense shift might mean keeping a public venue usable, finding missing money before a deadline, restoring the only usable registration desk, or winning back a restless audience. Players' decisions leave visible traces in the city and create opportunities for other professions.
 
-The initial design targets a multi-player PC game in a fictional city. Players explore compact districts from an overhead view and make deliberate, readable decisions during jobs. Everyone begins as a Student and branches into professions across the city. Players can work independently, cooperate with other professions, or form a company with other players and NPC staff.
+The initial design targets a multi-player PC game in a fictional city. Players explore compact districts from an overhead view and practice their professions on the street, at workstations and with residents. Everyone begins as a Student and branches into professions across the city. Players can work independently, cooperate with other professions, or form a company with other players and NPC staff.
 
 ## Design pillars
 
@@ -22,6 +22,7 @@ The long-term game is an open-ended city and company simulation played through t
 | [Scene editor](SceneEditor.md) | Proposed `civic_editor` workflow, preview, component editing and saving |
 | [Play Loop](PlayLoop.md) | The player journey, district exploration, world time, and interface |
 | [Multiplayer and Shared World](Multiplayer.md) | Worlds, parties, cooperative jobs, participation, communication, and reconnects |
+| [Work in the city](WorldWork.md) | Repeatable activities, world interactions, shared targets and cooperation between professions |
 | [Work and Skills](WorkAndSkills.md) | Job resolution, work turns, action rules, outcomes, and profession handoffs |
 | [Progression](Progression.md) | Career branches, experience, unlocks, skills, and reputation |
 | [Equipment and Buffs](EquipmentAndBuffs.md) | Inventory, loadouts, supplies, and temporary effects |
@@ -40,9 +41,8 @@ The long-term game is an open-ended city and company simulation played through t
 
 ## Kept in view
 
-- **Profession feel.** Revisit the distinctive moment-to-moment experience of each profession after the shared systems have a direction.
 - **Life outside work.** Decide later whether home, leisure, personal projects, or other activities have a place in Civic.
 
 ## Maintaining the design
 
-Edit a rule in the document that owns it and link there from examples and related systems. A profession page owns that career's actions and outputs. A scenario owns its local schedule, cast, and outcomes. Put a new quest or profession in its own file and add it to the closest index. Check linked examples when changing a rule they depend on.
+Edit a rule in the document that owns it and link there from examples and related systems. A profession page owns that career's everyday work, skill effects, quest examples and outputs. A scenario owns its local schedule, cast, and outcomes. Put a new quest or profession in its own file and add it to the closest index. Check linked examples when changing a rule they depend on.

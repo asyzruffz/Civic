@@ -18,6 +18,22 @@ Personal cases and profession placements are available independently to each eli
 
 The journal presents known dependencies and deadlines as work the player can act on. Required handoffs gate the scope they authorize. Optional jobs can improve quality, save time, or open a new route. When jobs overlap, give the player a decision about what to do, who can cover another step, or which scope to pursue. A visible fallback helps single-career players understand what will happen without retraining.
 
+## Objectives in the world
+
+Build a quest around a change someone can use. Start with a profession's [everyday work](WorldWork.md), then change the constraint, combine services or give the player competing outcomes. Moving a marker or choosing a dialogue line can reveal information. Completion requires evidence in the world.
+
+| Author this | Example for an evening library delivery |
+| --- | --- |
+| Beneficiary, unit and starting state | The reading group awaits a sealed crate. Its named crate is on the Exchange Station shelf. |
+| Observable success | The librarian accepts the crate at the cart or staffed bay before the reading starts. A visitor takes the first book. |
+| Complication and choice | The locker fits small parcels. Find the librarian's cart for the large crate or enlist a Dispatcher to hold the staffed bay. |
+| Quality and recovery | Keep the checkout lane clear for the bonus. If the cart departs, return the crate for the next window. Retain its sorting credit. |
+| Scope and proof | Reserve the contract crate. Record who delivered it, where, to whom and for which reading. General deliveries continue alongside it. |
+
+For deliveries and performances, count the accepted event once even if the goods are used or the audience leaves. For continuing conditions, such as two working desks during intake, recheck the named condition at the specified time. Show a changed condition and the action that can restore it. A quest can accept existing evidence when the subject, window and permissions match. State explicitly when a fresh action by the participant is required. A pre-existing result can satisfy a prerequisite without paying for its creation again.
+
+Offer at least two paths through the complication, including a route using basic tools or a disclosed reduced outcome. The journal describes the recipient's need and evidence still missing. Keep the solution discoverable from objects, behavior and conversation with tracking off.
+
 ## Follow-through
 
 Each terminal state gives the people affected something concrete to do or say. Full can complete the original request and open an opportunity beyond it. Partial applies its safe result and points to any work still outstanding. Deferred leaves the issue visible and may lead to a rescheduled job, city follow-up, or missed opportunity. If returning to a case makes sense, the follow-up starts at the state the previous attempt left behind. The journal keeps completed work and active follow-ups together so the player can trace the chain.

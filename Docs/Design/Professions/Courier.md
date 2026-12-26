@@ -9,4 +9,23 @@ Couriers carry packages, supplies, and messages through a busy city. The workspa
 - **Confirm recipient** discovers an available delivery point or alternate contact.
 - **Reroute** changes the remaining sequence when a new condition appears.
 
-The placement asks the player to deliver supplies to two venues with conflicting time windows. A partial outcome gets one delivery through and arranges a new window for the other. A **Delivery Record** tells senders and recipients what arrived and what still needs attention. Practice unlocks alternate route previews and handover options.
+The placement asks the player to deliver supplies to two venues with conflicting time windows. A partial outcome gets one delivery through and arranges a new window for the other. A **Delivery Record** tells senders and recipients what arrived and what still needs attention.
+
+## Everyday work
+
+[How to work in the city](../WorldWork.md) · [Progress and credit](../Progression.md#earning-progress-through-work)
+
+**Practice · Deliver a waiting parcel.** Look for raised flags at shop counters, apartment mailrooms and Exchange Station. Read any pending label, match the parcel to its dispatch sleeve and stow it in the bag.
+
+**Result.** Carry that parcel to the named recipient or authorized locker. Give it to the recipient or fit it into an available compartment. The scan closes that delivery. The sender’s flag drops when the rack empties at pickup.
+
+**Variation.** Vary parcel size, walking route and recipient schedule. Catch a traveling recipient at their first advertised stop for a tip.
+
+**Skills**
+
+- **Shortcut** lets a worker with an eligible load open a marked service passage, also useful to a Cook pushing a cart.
+- **Street Sense** reveals the next recipient stop and its alternate drop point, or a Dispatcher’s likely missed connection.
+
+**Quest · Before curtain.** The loan bag fits a bulky stage prop or two small scripts. Deliver all three before curtain by using a staffed relay or making two trips. A signed prop delivery alone enables a silent rehearsal. Undelivered scripts go back to the rack.
+
+**Team up with a [Dispatcher](Dispatcher.md).** Slide the prop onto the assigned transfer cart and obtain a custody scan. The Dispatcher can release that cart. Final credit goes to the worker who delivers the prop.

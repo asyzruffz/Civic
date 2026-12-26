@@ -2,21 +2,21 @@
 
 [Design overview](Overview.md) · [Progression](Progression.md) · [Equipment and Buffs](EquipmentAndBuffs.md)
 
-Jobs model a profession's decisions in a compact workspace. The rules below are shared. The [profession pages](Professions/Index.md) own the verbs, information, and tradeoffs each career brings to a job.
+[Work in the city](WorldWork.md) defines the actions players can perform whenever a need exists. A job adds a commitment, a turn budget and an outcome to those same actions. A workspace is the relevant part of the world viewed up close, such as the shelf, stage, group of people or desk. Read the plan from anywhere. Perform the action at its target. The [profession pages](Professions/Index.md) own the verbs, information, and tradeoffs each career brings to a job.
 
 ## Job setup
 
 Every job defines eligible professions from the [career progression](Progression.md), participant roles, a work-turn limit, a world-time deadline, completion conditions, a safe Partial condition where available, optional quality checks, and possible handoff outputs. It can also define timed events and one local pressure track. Pressure describes a source of friction, such as congestion, an unresolved balance, or audience drift. Its thresholds, displayed effects, and reset conditions belong to the specific job. Turning points may restrict options, alter the site, or make a quality check harder to earn.
 
-An action defines its target, prerequisites, costs, and effects. A basic action is available to workers on assignments for the role that uses it. An equipped compatible skill can add an action or change what an existing action can achieve, including skills learned in other professions. [Progression](Progression.md) owns skill learning and loadouts. Gear and temporary effects can change a cost, reveal information, or open an option. The action preview identifies when information is still unknown and shows the known costs and effects before commitment. An action must fit within the remaining work turns.
+An action defines its target, prerequisites, costs, and effects. A basic action is available to an eligible worker at a matching target, including during everyday work. An equipped compatible skill can add an action or change what an existing action can achieve, including skills learned in other professions. [Progression](Progression.md) owns skill learning and loadouts. Gear and temporary effects can change a cost, reveal information, or open an option. The action preview identifies when information is still unknown and shows the known costs and effects before commitment. An action must fit within the remaining work turns.
 
 ## Resolve a turn
 
-1. Commit an eligible action and pay its displayed costs. Apply its stated changes to the workspace.
+1. At the target, recheck reach, role, custody and current conditions. Commit the eligible action, pay its displayed costs and update the object or NPC. Record [earned progress](Progression.md#earning-progress-through-work) on the first qualifying change.
 2. If the action spends work turns, advance through them in order and apply their scheduled events. Resolve any pressure threshold whenever the track crosses it, including changes caused by the action or a scheduled event.
 3. Check the updated objectives and show the current eligible outcomes. A solo player can close early with an eligible Full or Partial result. A group can close early under the agreement rules in [Multiplayer and Shared World](Multiplayer.md). When the work-turn limit is reached, the job closes at the best eligible result after that turn resolves.
 
-Planning and inspecting already visible information spend no work turns, while world time continues. If a participant leaves a group job, the team follows the continuation rules in [Multiplayer and Shared World](Multiplayer.md). A job author gives qualified participants a readable way to meet required objectives with starter gear and basic actions when the advertised requirements are met. Advanced actions improve flexibility or make optional accomplishments more attainable.
+Walking, planning and inspecting already visible information spend no work turns, while world time continues. Routine work outside assignments uses world time alone. A reserved job target always follows the job budget, even with the journal closed. If a participant leaves a group job, the team follows the continuation rules in [Multiplayer and Shared World](Multiplayer.md). A job author gives qualified participants a readable way to meet required objectives with starter gear and basic actions when the advertised requirements are met. Advanced actions improve flexibility or make optional accomplishments more attainable.
 
 ## Outcomes
 
@@ -38,7 +38,7 @@ A recovery opportunity addresses the actual remaining need. The player can take 
 
 ## Handoffs
 
-A handoff is a durable result another worker can use, such as a Route Plan. It records its issuer, subject, applicable scope, and any expiry. At closeout the job publishes the handoffs supported by the result. The receiving job shows what each handoff enables and whether its scope covers the current site or task.
+A formal handoff is a durable result another worker can use, such as a Route Plan. It records its issuer, subject, applicable scope, and any expiry. At closeout the job publishes the handoffs supported by the result. The receiving job shows what each handoff enables and whether its scope covers the current site or task.
 
 - **Required handoffs** gate the named scope. If one is unavailable, the receiving quest shows the path to obtain it or the safe reduced scope it can support.
 - **Optional handoffs** change the starting state or available actions. The receiving job remains playable without them.
