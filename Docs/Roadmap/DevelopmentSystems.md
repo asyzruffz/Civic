@@ -6,15 +6,30 @@ Use this as an implementation checklist. An unchecked item is not verified as co
 
 **Scope key**: **P** = first online prototype required by [Prototype](../Design/Prototype.md); **F** = further supported design. A system can have both prototype and full-scope work. Values such as skill slots, timeouts, population limits, and economy rates remain configuration and balancing decisions.
 
-## Verified starting point
+## Current implementation
 
-- Rust 2024 Cargo workspace at `Codes/` with `civic`, `civic_game`, `civic_client`, and `civic_ui`, using Bevy. `Assets/` is the configured development asset root.
-- Shared character movement and area bounds are implemented. Networking, economy, and city-simulation systems remain unimplemented.
-- Reuse existing UI resources where suitable. Source and import status are tracked in [Content and resource inventory](ContentResources.md).
+The Rust 2024 Bevy workspace contains `civic`, `civic_client`, `civic_game`, `civic_protocol`, `civic_server`, `civic_headless`, `civic_ui`, and `civic_editor`. The project manifest selects the asset root and content catalogs. A local client launches an authoritative headless server and connects over Lightyear loopback. The server accepts one client per session. [Runtime](../Implementations/Runtime.md) and [content projects](../Implementations/Assets.md) describe the current entry points and behavior.
 
-## Planned application boundaries
+Merebridge has a shared scene catalog, movement and interaction, 24 authored professions, solo placements and repeat jobs, transferable skills, and six personal quest chains. Career state and live world changes belong to the running session. Control settings persist across sessions. [Local server](LocalServer.md) tracks this milestone and its remaining checks.
 
-Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` composes the client application, `civic_game` owns shared rules and simulation, `civic_client` owns client input and presentation, and `civic_ui` supplies reusable interface components. The future `civic_headless` executable composes `civic_server` and shared simulation. The [walking sandbox](../Implementations/Runtime.md#sandbox-and-controls) provides the first slice of this structure; networking and server infrastructure follow later.
+## Implemented foundation
+
+These checked items are complete at the stated local-session scope. The wider prototype items below remain open until all of their listed MMO requirements are satisfied.
+
+- [x] **Local application and session**: Play launches a local headless server; loading synchronizes scene and assets; menu exit stops the session; loading failures offer retry and back.
+- [x] **Local transport and authority**: Lightyear loopback, per-session connection key, protocol checks, authoritative movement, interactions, career requests, and server replies.
+- [x] **Movement and scenes**: client input and camera, server movement/collision, shared scene catalog, spawn validation, door transitions, terrain, and scene replication.
+- [x] **Authored content and validation**: project manifest and RON rules, professions and stories; scene library; stable IDs, references, and gameplay-data validation.
+- [x] **Solo career slice**: Student portfolio, career graph and predecessor checks, placement unlocks, profession switching, experience, practice, credits, reputation, and repeat assignments within a session.
+- [x] **Cross-profession toolkit**: practice unlocks, three equipped slots in the bundled rules, compatibility checks, skill use limits, training, and loan/compact/master kit choices.
+- [x] **Solo work and results**: job board, work locations, cue and response actions, turn budgets, deadline settlement, Full/Partial/Deferred results, and once-only personal payout.
+- [x] **Personal quest slice**: six ordered handoff stories, alternatives, tracked objectives, journal, and story bonuses.
+- [x] **Scene authoring**: editor project selection, scene hierarchy and inspector, linked scenes, validation, placement editing, generation, preview, and save.
+- [x] **Client presentation**: title/loading/pause, remappable controls, settings, dialogue, career/skills/journal, work and results panels, and reusable UI.
+
+## Application boundaries
+
+The [game systems architecture](../Design/GameArchitecture.md) separates `civic` composition, `civic_game` shared simulation, `civic_client` presentation, `civic_protocol` messages, `civic_server` authority, `civic_headless` execution, and `civic_ui` components. `civic_editor` provides scene authoring. The [local server](LocalServer.md) records the implemented loopback scope.
 
 ## Code systems
 
@@ -24,7 +39,7 @@ Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` c
 - [ ] **P — Content loading**: load versioned profession, action, item, job, quest, map, dialogue, and simulation definitions; validate IDs and references; report invalid content.
 - [ ] **P — Shared game rules**: authoritative command validation, time sources, deterministic work resolution, result preview, and localized error reasons.
 - [ ] **P — Persistence**: durable character, world, company, job, inventory, and settlement state; schema migration; restore after process failure.
-- [ ] **P — Networking**: authenticated client session, command/reply, subscriptions and state updates, sequencing, reconnect/resync, and disconnect detection. Select transport and deployment architecture separately.
+- [ ] **P — Networking**: authenticated client session, command/reply, subscriptions and state updates, sequencing, reconnect/resync, and disconnect detection. The current session uses Lightyear loopback; remote multi-client transport and deployment remain to be designed.
 - [ ] **P — Atomic operations**: concurrent claim protection, reservations, idempotent commands and settlement, consistent ledger/inventory updates, and recovery after interruption.
 - [ ] **P — Time and scheduling**: world clock, published calendars, deadlines, timers, duration previews, expiry, review windows, outage suspension, and deadline extension.
 - [ ] **P — Access and authorization**: ownership, world membership, participant roles, company permissions, and permission checks for every state-changing action.
@@ -97,6 +112,8 @@ Follow the [game systems architecture](../Design/GameArchitecture.md): `civic` c
 - [ ] **F — Production readiness**: population and concurrent-session load tests, abuse detection and moderation workflow, observability, backup restoration, deployment/rollback, and live content migration.
 
 ## Entities and records
+
+Existing local types include `Career`, `Profession`, `Profile`, `Skill`, `Toolkit`, `Assignment`, `Report`, `QuestLog`, `Record`, `SessionCommand`, `SessionReply`, and `SceneSnapshot`. Their current roles are in the [runtime guide](../Implementations/Runtime.md#simulation-and-presentation). The groups below track the broader target entities.
 
 Implement only the fields needed by an actual feature, but preserve these identities and ownership boundaries. Definitions are authored content. State records are created during play. IDs are stable references, not necessarily database primary keys.
 

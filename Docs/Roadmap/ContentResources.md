@@ -12,10 +12,22 @@ For each commissioned or imported resource, record its owner, source, license/pe
 | --- | --- | --- |
 | Title image | `Assets/Images/Title.png` and the title-screen implementation. | Verify source rights, editable original, and packaging. |
 | Inter fonts | Regular, Medium, SemiBold, and Bold files and `OFL.txt` in `Assets/Fonts/Inter/`. | Retain license; review glyph coverage and fallback fonts. |
-| UI surfaces | Nine PNG files in `Assets/UI/surfaces/` and generation scripts. | Map to game screens and verify scaling, focus, and accessibility. |
+| UI surfaces | Eleven PNG files in `Assets/UI/surfaces/` and generation scripts. | Map to game screens and verify scaling, focus, and accessibility. |
 | UI icons | 15 named icons in each of `Assets/UI/icons/` and `Assets/UI/icons-light/`. | Map to actions and identify missing game-specific icons. |
-| UI implementation | `civic_ui`, UI showcase, title screen, and gameplay pause menu. | Integrate later game screens; Continue is absent. |
-| Kenney 3D library | [Source inventory](../Implementations/Assets.md) records the player character, adventurer skin, and idle/walk/run animations from Animated Characters Protagonists. | Verify each future selection and retain the shared asset notice. |
+| UI implementation | `civic_ui`, showcase, title/loading/pause, dialogue, career, skill, job, and journal views. | Integrate shared-world, company, and exchange screens. |
+| 3D models and skins | Bundled player, locomotion, character skins, buildings, interiors, street props, nature, and vehicles are documented in [Artwork and models](../Implementations/Art.md#runtime-resources). `Assets/3D/NOTICE.md` records the imported kits. | Review remaining needs against the scene and character libraries; retain attribution and source notices. |
+
+## Integrated content
+
+These checks describe the current local-session slice. Complete profession packages and MMO scenario checklists below retain their wider acceptance criteria.
+
+- [x] **Career catalog**: 24 profession profiles, graph connections, two named skills per profession, placements, repeat jobs, routes, cues, output names, and icon references in [professions.ron](../../Assets/Data/professions.ron).
+- [x] **Rules and personal stories**: [Merebridge rules](../../Assets/Data/merebridge.ron) define career thresholds, three skill slots, locations, contacts, rewards, and job windows. [stories.ron](../../Assets/Data/stories.ron) defines six personal handoff chains.
+- [x] **Student introduction**: Mara's welcome placement, two route stops, Learning Portfolio, and career XP are playable in the [local session](../Implementations/Runtime.md#complete-the-first-placement).
+- [x] **Transferable skill examples**: Musician Read the Room and Clerk Organize Requests are authored and supported by the shared job rules. Automated career tests cover compatible use and grouped requests.
+- [x] **Merebridge scene**: the starting district, career contacts and work sites, 18 furnished named venues, character skins, and connected routes are documented in [Runtime](../Implementations/Runtime.md#careers-in-merebridge).
+- [x] **Presentation library**: title, Inter fonts, 11 UI surfaces, 15 standard icons per color set, gameplay art, player model/skins, and idle/walk/run clips are integrated in the bundled project. See [Artwork and models](../Implementations/Art.md#runtime-resources).
+- [x] **Scene content pipeline**: project manifest, RON scene library, visual catalog, editor, and project validator support authored and reusable scene content. See [Content projects and assets](../Implementations/Assets.md).
 
 ## Authored content packages
 
@@ -36,7 +48,7 @@ For each commissioned or imported resource, record its owner, source, license/pe
 
 ### Profession packages
 
-Each row needs a profession definition, placement, basic actions, at least one suitable job, practice/skills, compatible targets, UI labels and icons, relevant equipment/loan kit, output handoff, rewards, NPC/requester, and dialogue. A row is checked only when its complete package is playable. Follow the [profession pages](../Design/Professions/Index.md) for details.
+Each row needs a profession definition, placement, basic actions, at least one suitable job, practice/skills, compatible targets, UI labels and icons, relevant equipment/loan kit, output handoff, rewards, NPC/requester, and dialogue. A row is checked only when its complete package is playable. All 24 have a placement, repeat job, two skill definitions, and an output in the current shared solo work loop. The broader individual workspaces, MMO integration, and complete asset packages remain tracked by the rows. Follow the [profession pages](../Design/Professions/Index.md) for details.
 
 | Complete | Scope | Profession | Signature output |
 | --- | --- | --- | --- |
