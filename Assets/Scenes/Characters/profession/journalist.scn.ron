@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.journalist"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Journalist"), messages: ["The best leads come from waiting at Exchange Station and listening."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "mentor.journalist"),
     }),
   },
 )

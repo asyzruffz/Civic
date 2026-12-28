@@ -4,6 +4,7 @@ import json
 
 from districts import streets
 from people import populate
+from workplaces import install
 from geometry import load
 from interiors import furnished, primitive, small_rooms
 from scenes import Scene, VISUALS, catalog, import_models, models, scenes, slug, split
@@ -105,7 +106,9 @@ def build():
             venue(district, interiors, floors, count, None, -51,-16,0, None)
             count += 1
     residents(root)
-    populate(root, [floor for _, floor in floors.values()])
+    venues = [floor for _, floor in floors.values()]
+    populate(root, venues)
+    install(root, venues)
     assert all(any(not exit and key == slug(title) for s in scenes.values()
                    for _, key, exit in s.doors) for title,_ in floors.values())
     return root

@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.event-planner"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Event Planner"), messages: ["We keep a lane open between the vendor counters for deliveries."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "mentor.event-planner"),
     }),
   },
 )

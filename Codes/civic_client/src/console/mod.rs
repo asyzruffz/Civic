@@ -23,7 +23,7 @@ impl Plugin for ConsolePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Console>()
             .add_systems(Startup, view::setup)
-            .add_systems(OnEnter(Screen::Sandbox), initialize)
+            .add_systems(OnEnter(Screen::Gameplay), initialize)
             .add_systems(
                 PreUpdate,
                 toggle

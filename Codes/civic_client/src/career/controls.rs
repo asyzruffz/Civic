@@ -19,15 +19,17 @@ pub(crate) struct OpenVisit {
 }
 
 impl Desk {
-    fn submit(&mut self, session: &mut Session, action: CareerAction) {
+    pub(super) fn submit(&mut self, session: &mut Session, action: CareerAction) {
+        self.error = None;
         self.pending = Some(session.request(SessionOperation::Career(action)));
     }
 }
 
-pub(super) const SHORTCUTS: [(Action, Page); 3] = [
+pub(super) const SHORTCUTS: [(Action, Page); 4] = [
     (Action::Career, Page::Paths),
     (Action::Skills, Page::Skills),
     (Action::Journal, Page::Journal),
+    (Action::Bag, Page::Bag),
 ];
 
 pub(super) fn open_board(
@@ -99,6 +101,7 @@ pub(super) fn activate(
         }
         Control::Page(page) => desk.navigate(page),
         Control::Kit(kit) => desk.kit = kit,
+        Control::Inventory(choice) => super::bag::select(&mut desk, &mut session, &data, choice),
         Control::Submit(action) => desk.submit(&mut session, action),
         Control::Close => desk.close(),
     }
@@ -148,6 +151,9 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
         };
         desk.pending = None;
         match reply.result {
+            SessionResult::NearbyStations(sites) if desk.page == Page::Bag => {
+                desk.stations = sites;
+            }
             SessionResult::Career(career) => {
                 let started = desk.career.job.is_none() && career.job.is_some();
                 let ended = desk.career.job.is_some() && career.job.is_none();
@@ -170,6 +176,16 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
             SessionResult::Rejected(message) => desk.error = Some(message),
             _ => {}
         }
+    }
+    if desk.page == Page::Bag
+        && let Some(position) = session.position()
+        && desk.checked_at != Some(position)
+    {
+        desk.checked_at = Some(position);
+        desk.stations.clear();
+        desk.bag = default();
+        desk.pending = Some(session.request(SessionOperation::NearbyStations));
+        return;
     }
     if desk
         .career

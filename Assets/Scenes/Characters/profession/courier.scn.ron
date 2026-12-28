@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.courier"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Courier"), messages: ["Parcels for Eastbank go over the road bridge. I take the footbridge home."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "mentor.courier"),
     }),
   },
 )

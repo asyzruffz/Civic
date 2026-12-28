@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.inventor"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Inventor"), messages: ["The first prototype takes a week. Finding the right switch takes a month."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "mentor.inventor"),
     }),
   },
 )

@@ -22,7 +22,7 @@ impl Plugin for InteractionPlugin {
             block_input.in_set(ControlSystems::UpdateBlocking),
         )
         .init_resource::<PendingInteraction>()
-        .add_systems(OnExit(Screen::Sandbox), clear_pending)
+        .add_systems(OnExit(Screen::Gameplay), clear_pending)
         .add_systems(
             Update,
             (

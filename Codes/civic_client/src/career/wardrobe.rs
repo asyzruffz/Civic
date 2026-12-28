@@ -12,7 +12,12 @@ pub(super) fn dress_player(
     players: Query<&Children, With<LocallyControlled>>,
     models: Query<Option<&CharacterSkin>, With<WorldAssetRoot>>,
 ) {
-    let texture = assets.character.outfits.get(&desk.career.active);
+    let role = desk
+        .career
+        .job
+        .as_ref()
+        .map_or(desk.career.active, |j| j.role);
+    let texture = assets.character.outfits.get(&role);
     for player in &players {
         for child in player.iter() {
             if let Ok(current) = models.get(child)

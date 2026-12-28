@@ -3,7 +3,7 @@ use super::{
     view::View,
 };
 use bevy::prelude::*;
-use civic_game::{CareerAction, Profession, Rank};
+use civic_game::{Profession, Rank};
 use civic_ui::career::grid;
 use civic_ui::{
     self as ui, GameplayIcon as Icon,
@@ -80,7 +80,18 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
     v.accent(p, format!("{} / {xp} career XP", v.career.xp));
     p.spawn(ui::progress(v.assets, v.career.xp as f32 / xp as f32));
     if tier_roles(v.data, stage).any(|r| v.career.eligible(v.data, r).is_ok()) {
-        v.body(p, "Residents have new placements to offer.");
+        v.body(p, "Visit a mentor to start a supervised placement.");
+        for candidate in tier_roles(v.data, stage)
+            .filter(|&r| !v.career.unlocked(r) && v.career.eligible(v.data, r).is_ok())
+        {
+            let mentor = v.data.name(&candidate.profile(v.data).contact).unwrap();
+            v.button(
+                p,
+                format!("Find {mentor}"),
+                Control::Guide(candidate),
+                false,
+            );
+        }
     } else if stage == 1 {
         v.note(
             p,
@@ -193,8 +204,8 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
         if c.job.is_none() {
             v.button(
                 p,
-                format!("Switch to {}", profile.name.as_str()),
-                Control::Submit(CareerAction::Switch(role)),
+                format!("Find {}", v.data.name(&profile.contact).unwrap()),
+                Control::Guide(role),
                 true,
             );
         } else {

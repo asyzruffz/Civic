@@ -45,8 +45,8 @@ Start with the rules for a location, then define its professions and connect the
 
 | Catalog | Decisions it owns | Merebridge example |
 | --- | --- | --- |
-| `rules` | Career location, board, contacts, work sites, target definitions, starting profession, thresholds, timing and rewards | [Merebridge rules](../../Assets/Data/merebridge.ron) |
-| `professions` | Stages, predecessors, requester, route, cues and responses, placement, repeat job, output, kit, skills and icon | [Profession profiles](../../Assets/Data/professions.ron) |
+| `rules` | Career location, board, contacts, work sites, items, target definitions, starting profession, thresholds, timing and rewards | [Merebridge rules](../../Assets/Data/merebridge.ron) |
+| `professions` | Stages, predecessors, requester, route, optional dispatch, placement, repeat job, output, kit, utility, supply, skills and icon | [Profession profiles](../../Assets/Data/professions.ron) |
 | `stories` | Requester, goal, ordered handoffs, alternatives and conclusion | [Personal stories](../../Assets/Data/stories.ron) |
 
 ### Connect a placement to the world
@@ -54,9 +54,11 @@ Start with the rules for a location, then define its professions and connect the
 The Student placement illustrates how the files fit together.
 
 1. The rules select `locations.merebridge` and starter profession `0`. The starting scene [links a quest layer](../../Assets/Scenes/Districts/welcome.scn.ron) alongside its other scenery.
-2. The Student profile names `quest.mara` as its contact. Its route is `["quest.display", "quest.desk"]`. Those keys select the names, dialogue and instructions in the rules.
+2. The Student profile names `quest.mara` as its contact. Its route is `["work.loan-cart", "work.sorting-mat", "work.student"]`. Those keys select the names, dialogue and instructions in the rules.
 3. Each corresponding scene entity has an `InteractionPoint`. Its `dialogue` field carries the matching key. The point's transform and range determine where the player can interact.
-4. The server checks that the configured career location contains exactly one point for the board, every contact and every site. The client uses those same points for guidance. Moving the desk in the editor moves the destination for every route that uses it.
+4. The server checks that the configured career location contains exactly one point for the board, every contact and every site. The client uses those same points for guidance. Moving the cart in the editor moves the destination for every route that uses it.
+
+Author Merebridge routes and item transfers in [jobs.py](../../Assets/3D/merebridge/jobs.py). [workplaces.py](../../Assets/3D/merebridge/workplaces.py) joins the activity to its existing resident or mounts a device on the specified piece of furniture. The city build exports the site rules, profession routes, equipment and scene links together. See [station controls](Runtime.md#work-at-a-station).
 
 ### Define careers and stories
 
@@ -65,9 +67,14 @@ Profession, story and target IDs are independent unsigned 32-bit values. A recor
 | Element | Authoring rule |
 | --- | --- |
 | Starter and stages | Set `starter` to the only stage-zero profession. Begin `thresholds` at zero and increase each successive value. Each later profession needs at least one distinct predecessor in the preceding stage. |
-| Contacts and sites | Give the board, each contact and each site distinct interaction keys. Use letters, digits, dots, underscores or hyphens. |
+| Contacts and sites | Give the board, contacts and sites distinct interaction keys. A mentor participating in work can share one interaction point with a site by setting `shared_site: true` on the contact. Use letters, digits, dots, underscores or hyphens. |
 | Route | Supply a contact and at least one site. Adjacent stops must differ. A route can revisit an earlier site. |
-| Decisions | Supply 2 to 255 cue and response pairs. The target provides the shortcut label and determines whether the first requests can be paired. |
+| Physical work | Set each site’s `task` to `Take`, `Hand`, `Meet`, `Route`, `Fit`, `Pair`, `Balance` or `Play`. Include an instruction and a result. The previous site’s `produces` must match the next site’s `needs`. Begin and end empty-handed. |
+| [Inventory](Runtime.md#inventory-and-equipment) | List goods in `rules.items` with a unique `key`, a display `name`, a `model` suffix for `models.work.items.*` and a `size` of `Small`, `Standard`, `Bulky` or `Oversized`. Every physical `needs` and `produces` references an item key. |
+| [Profession equipment](../Design/ProfessionItems.md) | Each physical route starts at a locker access point. Set `kit` and `utility` to display names. Select an `effect` supported by a route step from the [utility definitions](../../Codes/civic_game/src/work/utility.rs). The Adapter also names a second printing site in `backup`. Point `supply` to a small, unsealed item marked `loose: true`. |
+| Packaging | Set `sealed: true`, name a home `station` and supply `contents` as distinct pairs of loose item keys and positive quantities. The same recipe checks packing and unpacking. |
+| Dispatch | The receiving profile can specify `dispatch: Some((supplier_id, [pickup, destination]))`. Its pickup must produce the sealed item accepted at the supplier’s final stop. Each supplier feeds one dispatch route. |
+| Response routes | Supply an inspection label and 2 to 255 cue and response pairs for routes using `Response`. The target provides the shortcut label and determines whether the first requests can be paired. |
 | Skills and icons | Supply one skill at Skilled and one at Expert. Use the suffix of an `art.icons.*` role for the icon. Compatible skills share a target ID with the job. |
 | Story | Give `steps` a nonempty sequence of profession IDs. Each choice at a later step must accept every choice at the preceding step as a predecessor. |
 

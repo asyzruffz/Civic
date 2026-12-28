@@ -73,10 +73,32 @@ pub(super) fn results(v: &View, parent: &mut ChildSpawnerCommands, report: &Repo
                 report.outcome
             ),
         );
+        if let Some(key) = &report.last_site
+            && let Some(site) = v.data.site(key).filter(|s| !s.result.is_empty())
+        {
+            v.body(p, &site.result);
+        }
+        if v.data.uses_stations(role) {
+            v.note(
+                p,
+                format!(
+                    "{}   •   {} from site   /   {} personal",
+                    profile.supply, report.site_used, report.personal_used
+                ),
+            );
+            if let Some(id) = report.accepted {
+                v.note(p, format!("Item #{id} accepted"));
+            }
+            if report.returned_tool {
+                v.note(p, format!("{} returned", profile.kit));
+            }
+        }
         if report.expired {
             v.note(p, "Time expired. Your completed work counts.");
         }
-        if full {
+        if report.routine {
+            v.accent(p, "Personal work completed");
+        } else if full {
             v.accent(p, format!("Delivered   •   {}", profile.output.as_str()));
             if report.placement {
                 v.body(
@@ -128,7 +150,26 @@ pub(super) fn results(v: &View, parent: &mut ChildSpawnerCommands, report: &Repo
                 v.accent(p, format!("New skill   /   {}", s.name(v.data)));
             }
         }
-        v.note(p, "Talk to a resident for your next assignment.");
+        for role in v.data.professions() {
+            let profile = role.profile(v.data);
+            if let Some((_, route)) = &profile.dispatch
+                && v.career.waiting(role) > 0
+            {
+                v.accent(
+                    p,
+                    format!(
+                        "{}   •   {} waiting at {}",
+                        profile.name,
+                        v.career.waiting(role),
+                        v.data.name(&route[0]).unwrap()
+                    ),
+                );
+            }
+        }
+        v.note(
+            p,
+            "Visit your home station for practice or ask a resident for an assignment.",
+        );
         p.spawn(grid(2)).with_children(|r| {
             v.button(r, "Career path", Control::Page(Page::Paths), true);
             v.button(r, "Skills", Control::Page(Page::Skills), false);

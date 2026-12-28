@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.actor"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Actor"), messages: ["I practice my lines here before we take the show out to the arcade."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.scene-partner"),
     }),
   },
 )

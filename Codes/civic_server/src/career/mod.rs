@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use civic_game::{Career, Character, GameData};
 pub(crate) use locations::check_locations;
 use requests::expire;
-pub(crate) use requests::{execute, interact};
+pub(crate) use requests::{execute, interact, nearby_stations};
 
 pub(crate) struct CareerPlugin;
 

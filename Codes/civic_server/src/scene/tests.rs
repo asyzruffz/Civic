@@ -519,6 +519,7 @@ fn merebridge_starts_and_all_doors_allow_round_trips() {
         .unwrap();
     assert!(travel(world).is_none());
     verify_city_routes(world, player);
+    verify_work_sites(world, player);
     let doors: Vec<_> = world
         .query::<(&Doorway, &Position)>()
         .iter(world)
@@ -547,6 +548,218 @@ fn merebridge_starts_and_all_doors_allow_round_trips() {
             );
             assert_eq!(world.get::<Velocity>(player).unwrap().0, Vec3::ZERO);
         }
+    }
+}
+
+fn verify_work_sites(world: &mut World, player: Entity) {
+    use civic_game::{Career, CareerAction, CharacterCollision, Stroke, Task};
+    use civic_protocol::SessionResult;
+    let starter = world.resource::<GameData>().rules.starter;
+    world.entity_mut(player).insert(Career::new(starter));
+    let run = |world: &mut World, action| {
+        world
+            .run_system_cached_with(crate::career::execute, action)
+            .unwrap()
+    };
+    assert!(matches!(
+        run(world, CareerAction::Practice),
+        SessionResult::Rejected(_)
+    ));
+    let request = CareerAction::Bag {
+        revision: 0,
+        action: civic_game::BagAction::Claim,
+    };
+    assert!(matches!(run(world, request), SessionResult::Rejected(_)));
+    assert_eq!(
+        world
+            .get::<Career>(player)
+            .unwrap()
+            .inventory
+            .items()
+            .count(),
+        0
+    );
+    let positions = world
+        .query::<(&Interactable, &Position)>()
+        .iter(world)
+        .filter_map(|(target, p)| {
+            let GameInteraction::Quest(key) = &target.interaction else {
+                return None;
+            };
+            let site = world.resource::<GameData>().site(key)?;
+            (site.task != Task::Response).then_some((key.clone(), p.0, target.range))
+        })
+        .collect::<Vec<_>>();
+    let solids = world
+        .query::<&AreaObstacle>()
+        .iter(world)
+        .copied()
+        .collect::<Vec<_>>();
+    let radius = world.resource::<CharacterCollision>().clearance_radius;
+    let data = world.resource::<GameData>();
+    assert_eq!(
+        positions.len(),
+        data.rules
+            .sites
+            .iter()
+            .filter(|s| s.task != Task::Response)
+            .count()
+    );
+    let mut cart = None;
+    let mut failures = Vec::new();
+    for (key, pos, range) in positions {
+        let nearby = solids
+            .iter()
+            .filter(|s| {
+                (pos - s.center)
+                    .abs()
+                    .cmple(s.bounds() + Vec3::splat(range + 2.))
+                    .all()
+            })
+            .collect::<Vec<_>>();
+        let spot = (-13..=13)
+            .flat_map(|x| (-13..=13).map(move |z| (x, z)))
+            .find_map(|(x, z)| {
+                let height = if pos.x > 106. && pos.z < -50. {
+                    7.
+                } else if key == "work.stage-piano" {
+                    0.8
+                } else {
+                    0.
+                };
+                let feet = Vec3::new(pos.x + x as f32 * 0.2, height, pos.z + z as f32 * 0.2);
+                (feet.distance(pos) <= range
+                    && !nearby
+                        .iter()
+                        .any(|s| s.blocks(feet, radius) || s.separates(feet, pos)))
+                .then_some(feet)
+            });
+        if key == "work.loan-cart" {
+            cart = spot;
+        }
+        if spot.is_none() {
+            failures.push(key);
+        }
+    }
+    assert!(failures.is_empty(), "no clear approach to {failures:?}");
+    let cook = civic_game::Profession(2);
+    verify_mentors(world, player, &solids, radius);
+    world.entity_mut(player).insert(Career::new(cook));
+    world.entity_mut(player).insert(Position(cart.unwrap()));
+    assert!(matches!(
+        run(world, CareerAction::Switch(cook)),
+        SessionResult::Rejected(_)
+    ));
+    assert!(matches!(
+        run(world, CareerAction::Begin(cook, civic_game::Kit::Loan)),
+        SessionResult::Rejected(_)
+    ));
+    let access = world
+        .run_system_cached(crate::career::nearby_stations)
+        .unwrap();
+    assert!(
+        matches!(access, SessionResult::NearbyStations(keys) if keys.iter().any(|s|s=="work.loan-cart"))
+    );
+    world.entity_mut(player).insert(Career::new(starter));
+    assert!(matches!(run(world, request), SessionResult::Career(_)));
+    assert_eq!(
+        world
+            .get::<Career>(player)
+            .unwrap()
+            .inventory
+            .items()
+            .count(),
+        3
+    );
+    assert!(matches!(run(world, request), SessionResult::Rejected(_)));
+    assert!(matches!(
+        run(world, CareerAction::Practice),
+        SessionResult::Career(_)
+    ));
+    assert!(matches!(
+        run(
+            world,
+            CareerAction::Operate {
+                step: 0,
+                input: Stroke::Use
+            }
+        ),
+        SessionResult::Career(_)
+    ));
+    assert!(matches!(
+        run(
+            world,
+            CareerAction::Operate {
+                step: 1,
+                input: Stroke::Down
+            }
+        ),
+        SessionResult::Rejected(_)
+    ));
+    assert_eq!(
+        world
+            .get::<Career>(player)
+            .unwrap()
+            .cargo()
+            .unwrap()
+            .kind
+            .definition(world.resource::<GameData>())
+            .unwrap()
+            .key,
+        "satchel"
+    );
+}
+
+fn verify_mentors(world: &mut World, player: Entity, solids: &[AreaObstacle], radius: f32) {
+    use civic_game::{Career, CareerAction};
+    use civic_protocol::SessionResult;
+    let targets = world
+        .query::<(&Position, &Interactable)>()
+        .iter(world)
+        .map(|(p, t)| (p.0, t.clone()))
+        .collect::<Vec<_>>();
+    let data = world.resource::<GameData>();
+    let mentors = data
+        .professions()
+        .map(|r| (r, r.profile(data).contact.clone()))
+        .collect::<Vec<_>>();
+    assert_eq!(mentors.len(), 24);
+    assert_eq!(data.name(&mentors[2].1), Some("Head Cook"));
+    for (role, key) in mentors {
+        let (at, target) = targets
+            .iter()
+            .find(|(_, t)| matches!(&t.interaction,GameInteraction::Quest(k) if k == &key))
+            .unwrap();
+        let nearby = solids
+            .iter()
+            .filter(|s| {
+                (s.center - *at)
+                    .abs()
+                    .cmple(s.bounds() + Vec3::splat(5.))
+                    .all()
+            })
+            .collect::<Vec<_>>();
+        let spot = (-11..=11).flat_map(|x|(-11..=11).map(move |z|(x,z)))
+            .map(|(x,z)| Vec3::new(at.x+x as f32*0.2,0.,at.z+z as f32*0.2))
+            .filter(|p|p.distance(*at)<=target.range && !nearby.iter().any(|s|s.blocks(*p,radius)||s.separates(*p,*at)))
+            .filter(|p|matches!(civic_game::nearest_interaction(*p, targets.iter().map(|(pos,t)|(*pos,t))),Some(GameInteraction::Quest(k)) if k==&key))
+            .min_by_key(|p|(p.distance_squared(*at)*1000.) as u32)
+            .unwrap_or_else(|| panic!("No clear position to talk to {key}"));
+        world
+            .entity_mut(player)
+            .insert((Position(spot), Career::new(role)));
+        let visit = world.run_system_cached(crate::career::interact).unwrap();
+        assert!(
+            matches!(visit,SessionResult::Visit{ref offers,..} if offers == &[role]),
+            "{key} {visit:?}"
+        );
+        let switch = world
+            .run_system_cached_with(crate::career::execute, CareerAction::Switch(role))
+            .unwrap();
+        assert!(
+            matches!(switch, SessionResult::Career(_)),
+            "{key} {switch:?}"
+        );
     }
 }
 

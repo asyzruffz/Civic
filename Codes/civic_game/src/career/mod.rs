@@ -1,5 +1,6 @@
 //! Shared progression rules and the authored career graph.
 mod catalog;
+mod field;
 mod progress;
 mod rewards;
 

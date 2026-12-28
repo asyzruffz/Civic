@@ -42,7 +42,7 @@ pub fn world_marker(assets: &UiAssets, symbol: Icon, highlighted: bool) -> impl 
 pub fn position_marker(node: &mut Node, pixel: Vec2, size: Vec2, priority: bool) {
     let margin = Vec2::new(MARKER_WIDTH / 2. + 10., MARKER_HEIGHT + 12.);
     let mut clamped = pixel.clamp(margin, (size - margin).max(margin));
-    if clamped.x < 680. + MARKER_WIDTH / 2. && clamped.y < 165. {
+    if clamped.x < 740. + MARKER_WIDTH / 2. && clamped.y < 165. {
         clamped.y = 165.;
     }
     if !priority && pixel != clamped {
@@ -59,7 +59,7 @@ pub struct CareerHud<C> {
     pub title: String,
     pub objective: String,
     pub deadline: Option<u64>,
-    pub buttons: [(&'static str, C, bool); 3],
+    pub buttons: [(&'static str, C, bool); 4],
 }
 
 impl CareerUi<'_> {
@@ -88,7 +88,7 @@ impl CareerUi<'_> {
                     }
                 });
                 for (title, action, primary) in hud.buttons {
-                    self.sized_button(r, title, action, primary, px(94));
+                    self.sized_button(r, title, action, primary, px(80));
                 }
             });
     }

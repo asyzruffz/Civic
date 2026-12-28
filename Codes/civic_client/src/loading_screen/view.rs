@@ -111,7 +111,7 @@ pub(super) fn update(
     }
     match &*status {
         AssetStatus::Ready if session.ready && session.scene_ready && scene.ready => {
-            next.set(Screen::Sandbox)
+            next.set(Screen::Gameplay)
         }
         AssetStatus::Ready if session.ready => {
             for mut text in &mut messages {

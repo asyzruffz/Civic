@@ -20,7 +20,7 @@ impl Plugin for SandboxPlugin {
             .add_systems(OnEnter(Screen::Loading), load)
             .add_systems(Update, check.run_if(in_state(Screen::Loading)))
             .add_systems(OnEnter(Screen::Title), unload)
-            .add_systems(OnEnter(Screen::Sandbox), setup)
-            .add_systems(OnExit(Screen::Sandbox), cleanup);
+            .add_systems(OnEnter(Screen::Gameplay), setup)
+            .add_systems(OnExit(Screen::Gameplay), cleanup);
     }
 }

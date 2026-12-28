@@ -11,7 +11,7 @@ use civic_ui::{CharacterDialogue, DialogueAdvance, DialogueSkip};
 fn panel_lifetime_controls_input_block() {
     let mut app = App::new();
     app.init_resource::<GameplayInputBlocked>()
-        .insert_resource(State::new(Screen::Sandbox))
+        .insert_resource(State::new(Screen::Gameplay))
         .add_systems(Update, block_input);
     let panel = app.world_mut().spawn(InteractionPanel).id();
     app.update();
@@ -33,7 +33,7 @@ fn panel_lifetime_controls_input_block() {
 fn leaving_gameplay_cleans_up_dialogue_and_unblocks_input() {
     let mut app = App::new();
     app.init_resource::<GameplayInputBlocked>()
-        .insert_resource(State::new(Screen::Sandbox))
+        .insert_resource(State::new(Screen::Gameplay))
         .add_systems(PreUpdate, block_input);
     let (panel, _) = spawn_test_dialogue(&mut app);
     app.update();

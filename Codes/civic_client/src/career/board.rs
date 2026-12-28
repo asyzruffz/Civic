@@ -89,25 +89,83 @@ fn offer(v: &View, p: &mut ChildSpawnerCommands) {
     let job = Assignment::new(v.data, role, kit, 0, 0);
     let full = c.preview(v.data, &job, Outcome::Full);
     let partial = c.preview(v.data, &job, Outcome::Partial);
-    v.body(
-        p,
-        format!(
-            "Match {} {} in {} turns. {} to finish.",
-            Assignment::required(v.data, role),
-            profile.target.definition(v.data).label.as_str(),
-            job.turns,
-            format_args!(
-                "{}:{:02}",
+    if v.data.uses_stations(role) {
+        let supplies = profile
+            .route
+            .iter()
+            .filter(|k| v.data.site(k).is_some_and(|s| s.task.manual()))
+            .count();
+        v.note(
+            p,
+            format!(
+                "Site allowance   •   {supplies} {}   •   Optional {}",
+                profile.supply, profile.utility
+            ),
+        );
+        v.body(
+            p,
+            format!(
+                "{} steps in the city   •   {} min   •   Hand in to {}",
+                job.required,
                 v.data.rules.window_seconds / 60,
-                v.data.rules.window_seconds % 60
-            )
-        ),
-    );
+                npc.name
+            ),
+        );
+        if let Some(tool) = profile.effect {
+            v.note(p, tool.description());
+        }
+        let mut preview = c.clone();
+        match preview.apply(v.data, CareerAction::Begin(role, kit), 0, 0) {
+            Ok(()) => {
+                let gear = if preview.job.as_ref().is_some_and(|j| j.field.borrowed) {
+                    "on loan"
+                } else {
+                    "equipped"
+                };
+                let peak = profile
+                    .route
+                    .iter()
+                    .filter_map(|key| v.data.item(&v.data.site(key)?.produces))
+                    .map(|d| d.size.spaces())
+                    .max()
+                    .unwrap_or(0);
+                let free = preview
+                    .inventory
+                    .space(v.data, civic_game::Location::Bag)
+                    .free();
+                v.note(p, format!("{} {gear}   •   {free} spaces free after equipping   •   Up to {peak} needed", profile.kit));
+            }
+            Err(error) => v.note(p, error.reason()),
+        }
+    } else {
+        v.body(
+            p,
+            format!(
+                "Match {} {} in {} turns. {} to finish.",
+                Assignment::required(v.data, role),
+                profile.target.definition(v.data).label.as_str(),
+                job.turns,
+                format_args!(
+                    "{}:{:02}",
+                    v.data.rules.window_seconds / 60,
+                    v.data.rules.window_seconds % 60
+                )
+            ),
+        );
+    }
     v.note(p, format!("Full   +{} XP   /   {} credits   /   {} practice\nPartial   +{} XP   /   {} credits   /   {} practice",
             full.xp, full.credits, full.practice, partial.xp, partial.credits, partial.practice));
-    if v.desk.location.is_none() {
+    if v.desk.location.as_deref() != Some(profile.contact.as_str()) {
         v.button(p, format!("Find {}", npc.name), Control::Guide(role), true);
         return;
+    }
+    if c.active != role && c.unlocked(role) {
+        v.button(
+            p,
+            format!("Switch to {}", profile.name),
+            Control::Submit(CareerAction::Switch(role)),
+            false,
+        );
     }
     p.spawn(grid(2)).with_children(|r| {
         v.button(
@@ -120,15 +178,24 @@ fn offer(v: &View, p: &mut ChildSpawnerCommands) {
             Control::Submit(CareerAction::Begin(role, kit)),
             true,
         );
-        v.button(r, "Review skills", Control::Page(Page::Preparation), false);
+        v.button(
+            r,
+            "Skills and training",
+            Control::Page(Page::Preparation),
+            false,
+        );
     });
-    v.note(
-        p,
-        format!(
-            "{} supplied free. Compact trades 1 turn for {} more credits on Full.",
-            profile.kit, v.data.rules.balance.compact_bonus
-        ),
-    );
+    if v.data.uses_stations(role) {
+        v.note(p, format!("Loan forgives one mistake. Compact pays {} extra credits for Full. Master forgives two.",v.data.rules.balance.compact_bonus));
+    } else {
+        v.note(
+            p,
+            format!(
+                "{} supplied free. Compact trades 1 turn for {} more credits on Full.",
+                profile.kit, v.data.rules.balance.compact_bonus
+            ),
+        );
+    }
     p.spawn(grid(if c.rank(v.data, role) == Rank::Master {
         3
     } else {

@@ -516,3 +516,125 @@ fn player_wears_the_active_profession_while_browsing_other_roles() {
         );
     }
 }
+
+#[test]
+fn stock_follows_confirmed_pickup_and_release() {
+    use crate::character::LocallyControlled;
+    use civic_game::{InteractionPoint, LocalId, Position, Stroke, VisualKey};
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets"));
+    let data = GameData::load(&root).unwrap();
+    let mut desk = Desk::new(&data);
+    desk.career
+        .apply(&data, CareerAction::Practice, 0, 0)
+        .unwrap();
+    desk.career
+        .apply(
+            &data,
+            CareerAction::Operate {
+                step: 0,
+                input: Stroke::Use,
+            },
+            0,
+            0,
+        )
+        .unwrap();
+    let mut app = App::new();
+    app.insert_resource(desk)
+        .insert_resource(data)
+        .add_systems(Update, super::props::display);
+    let player = app
+        .world_mut()
+        .spawn(LocallyControlled {
+            camera: Entity::PLACEHOLDER,
+        })
+        .id();
+    let cart = app
+        .world_mut()
+        .spawn((
+            InteractionPoint {
+                range: 2.6,
+                dialogue: "work.loan-cart".into(),
+            },
+            Position(Vec3::ZERO),
+        ))
+        .id();
+    let stock = app
+        .world_mut()
+        .spawn((
+            ChildOf(cart),
+            LocalId("stock".into()),
+            Visibility::Inherited,
+        ))
+        .id();
+    app.update();
+    let world = app.world_mut();
+    assert_eq!(world.get::<Visibility>(stock), Some(&Visibility::Hidden));
+    let (parent, key) = world
+        .query::<(&ChildOf, &VisualKey)>()
+        .iter(world)
+        .find(|(p, _)| p.parent() == player)
+        .unwrap();
+    assert_eq!(parent.parent(), player);
+    assert_eq!(key.0, "models.work.items.satchel");
+    world.resource_scope(|world, mut desk: Mut<Desk>| {
+        desk.career
+            .apply(world.resource::<GameData>(), CareerAction::Release, 0, 0)
+            .unwrap();
+    });
+    app.update();
+    let world = app.world_mut();
+    assert_eq!(world.get::<Visibility>(stock), Some(&Visibility::Inherited));
+    assert_eq!(world.query::<&VisualKey>().iter(world).count(), 0);
+}
+
+#[test]
+fn bag_shortcut_blocks_movement_and_station_preview_is_read_only() {
+    use super::bag::{Choice, Tab};
+    use civic_game::BagAction;
+    let data = GameData::load(&AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../Assets"
+    )))
+    .unwrap();
+    let mut app = with_renderer(fixture_for(data));
+    assert_eq!(press(&mut app, KeyCode::KeyB), Page::Bag);
+    assert!(app.world().resource::<GameplayInputBlocked>().is_blocked());
+    assert!(
+        !labels(&mut app)
+            .iter()
+            .any(|s| s == "Locker" || s == "Station" || s.contains("/ 84"))
+    );
+    app.world_mut().resource_mut::<Desk>().stations = vec!["work.loan-cart".into()];
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .reset_all();
+    app.update();
+    click(&mut app, Control::Inventory(Choice::Tab(Tab::Station)));
+    click(
+        &mut app,
+        Control::Inventory(Choice::Preview(BagAction::Claim)),
+    );
+    let text = labels(&mut app);
+    assert!(
+        text.iter().any(|s| s.contains("Locker  4 / 84")),
+        "{text:?}"
+    );
+    assert!(app.world().resource::<Desk>().pending.is_none());
+    assert_eq!(
+        app.world()
+            .resource::<Desk>()
+            .career
+            .inventory
+            .items()
+            .count(),
+        0
+    );
+    click(&mut app, Control::Inventory(Choice::Cancel));
+    assert_eq!(press(&mut app, KeyCode::KeyB), Page::World);
+    assert_eq!(press(&mut app, KeyCode::KeyB), Page::Bag);
+    assert!(
+        !labels(&mut app)
+            .iter()
+            .any(|s| s == "Locker" || s == "Station" || s.contains("/ 84"))
+    );
+}

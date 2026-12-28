@@ -5,11 +5,11 @@ pub(crate) enum Screen {
     #[default]
     Title,
     Loading,
-    Sandbox,
+    Gameplay,
 }
 
 impl Screen {
     pub(crate) fn is_gameplay(self) -> bool {
-        matches!(self, Self::Sandbox)
+        self == Self::Gameplay
     }
 }

@@ -525,75 +525,76 @@
       "civic::scene::SceneRef": (key: "models.furniture.lamp-square-floor"),
     }),
     4294967190: (components: {
-      "civic::scene::LocalId": ("laptop-105"),
-      "civic::scene::Placement": (translation: (6.93, 0.792, -6.6), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.laptop"),
-    }),
-    4294967189: (components: {
       "civic::scene::LocalId": ("plant-small1-106"),
       "civic::scene::Placement": (translation: (-0.82, 1.7305, -6.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.plant-small1"),
     }),
-    4294967188: (components: {
+    4294967189: (components: {
       "civic::scene::LocalId": ("plant-small2-107"),
       "civic::scene::Placement": (translation: (-7.2, 0.79201, 3.55), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.plant-small2"),
     }),
-    4294967187: (components: {
+    4294967188: (components: {
       "civic::scene::LocalId": ("potted-plant-108"),
       "civic::scene::Placement": (translation: (9.96, 0.032, -6.95), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
     }),
-    4294967186: (components: {
+    4294967187: (components: {
       "civic::scene::LocalId": ("radio-109"),
       "civic::scene::Placement": (translation: (-1.73, 1.7305, -6.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.radio"),
     }),
-    4294967185: (components: {
+    4294967186: (components: {
       "civic::scene::LocalId": ("table-110"),
       "civic::scene::Placement": (translation: (-7.2, 0.032, 3.55), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967184: (components: {
+    4294967185: (components: {
       "civic::scene::LocalId": ("table-111"),
       "civic::scene::Placement": (translation: (6.5, 0.032, -6.6), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967183: (components: {
+    4294967184: (components: {
       "civic::scene::LocalId": ("cone-112"),
       "civic::scene::Placement": (translation: (-7.5, 0.032, -1.45), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.vehicles.cone"),
     }),
-    4294967182: (components: {
+    4294967183: (components: {
       "civic::scene::LocalId": ("cone-113"),
       "civic::scene::Placement": (translation: (-6.0, 0.032, -1.45), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.vehicles.cone"),
     }),
-    4294967181: (components: {
+    4294967182: (components: {
       "civic::scene::LocalId": ("cone-114"),
       "civic::scene::Placement": (translation: (-4.5, 0.032, -1.45), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.vehicles.cone"),
     }),
-    4294967180: (components: {
+    4294967181: (components: {
       "civic::scene::LocalId": ("cone-115"),
       "civic::scene::Placement": (translation: (-3.0, 0.032, -1.45), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.vehicles.cone"),
     }),
-    4294967179: (components: {
+    4294967180: (components: {
       "civic::scene::LocalId": ("firetruck-116"),
       "civic::scene::Placement": (translation: (-4.5, 0.032, -4.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.vehicles.firetruck"),
     }),
-    4294967178: (components: {
+    4294967179: (components: {
       "civic::scene::LocalId": ("exit-fire-station"),
       "civic::scene::Placement": (translation: (-4.5, 0.0, 6.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("doors.exit"),
       "civic::scene::Doorway": (pair: "fire-station", name: "Fire Station", exit: true),
     }),
-    4294967177: (components: {
+    4294967178: (components: {
       "civic::scene::LocalId": ("firefighter-117"),
       "civic::scene::Placement": (translation: (5.0, 0.0, -4.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "characters.profession.firefighter"),
+    }),
+    4294967177: (components: {
+      "civic::scene::LocalId": ("drill-kit"),
+      "civic::scene::Placement": (translation: (6.5, 0.79201, -6.6), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.drill-kit"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.drill-kit"),
     }),
   },
 )

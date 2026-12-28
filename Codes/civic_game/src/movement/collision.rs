@@ -10,6 +10,22 @@ impl AreaObstacle {
         self.sweep(feet, Vec3::ZERO, radius).is_some()
     }
 
+    /// A partition cuts off a nearby workstation. Counters, other residents
+    /// and the workstation's own pedestal still allow handoffs.
+    pub fn separates(&self, feet: Vec3, target: Vec3) -> bool {
+        let half = self.bounds();
+        if half.y < BODY_HEIGHT * 0.55
+            || (feet - self.center)
+                .abs()
+                .cmpgt(half + (target - feet).abs() + Vec3::Y * BODY_HEIGHT)
+                .any()
+        {
+            return false;
+        }
+        let end = target.with_y(feet.y);
+        self.sweep(feet, end - feet, 0.).is_some()
+    }
+
     // Continuous separating-axis test between an upright body and an affine box.
     // Intersect contact intervals on face normals and all pairs of edge directions.
     fn sweep(&self, feet: Vec3, delta: Vec3, radius: f32) -> Option<(f32, Vec3)> {

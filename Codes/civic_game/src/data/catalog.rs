@@ -1,4 +1,4 @@
-use crate::{AssetRoot, Brief, Profession, Profile, Story, Target, TargetDefinition};
+use crate::{AssetRoot, Brief, Profession, Profile, Story, Target, TargetDefinition, Task};
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Contact {
+    #[serde(default)]
+    pub shared_site: bool,
     pub key: String,
     pub name: String,
     pub greeting: String,
@@ -16,6 +18,14 @@ pub struct Contact {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Site {
+    #[serde(default)]
+    pub task: Task,
+    #[serde(default)]
+    pub needs: String,
+    #[serde(default)]
+    pub produces: String,
+    #[serde(default)]
+    pub result: String,
     pub key: String,
     pub name: String,
     pub instruction: String,
@@ -61,6 +71,8 @@ pub struct CareerRules {
     pub story_bonus: u32,
     pub contacts: Vec<Contact>,
     pub sites: Vec<Site>,
+    #[serde(default)]
+    pub items: Vec<crate::ItemDefinition>,
 }
 
 #[derive(Resource, Debug, Serialize)]
@@ -106,6 +118,14 @@ impl GameData {
 
     pub fn profile(&self, id: Profession) -> Option<&Profile> {
         self.professions.get(&id)
+    }
+
+    pub fn uses_stations(&self, role: Profession) -> bool {
+        role.profile(self)
+            .route
+            .first()
+            .and_then(|key| self.site(key))
+            .is_some_and(|s| s.task != Task::Response)
     }
 
     pub fn contact(&self, key: &str) -> Option<&Contact> {

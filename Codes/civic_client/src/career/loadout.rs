@@ -94,7 +94,17 @@ fn skill_card(v: &View, card: &mut ChildSpawnerCommands, skill: Skill) {
             skill.source.profile(v.data).name.as_str()
         ),
     );
-    v.body(card, skill.effect(v.data).description());
+    let field = v.data.uses_stations(role);
+    if field {
+        let amount = if skill.effect(v.data) == civic_game::Effect::Finish {
+            2
+        } else {
+            1
+        };
+        v.body(card, format!("Quality allowance   +{amount} when equipped"));
+    } else {
+        v.body(card, skill.effect(v.data).description());
+    }
     let target = skill
         .source
         .profile(v.data)
@@ -128,16 +138,38 @@ fn skill_card(v: &View, card: &mut ChildSpawnerCommands, skill: Skill) {
         );
     }
     if c.toolkit.upgraded.contains(&skill) {
-        v.accent(card, "Rank II   •   Free action");
+        v.accent(
+            card,
+            if field {
+                "Rank II   •   One extra correction"
+            } else {
+                "Rank II   •   Free action"
+            },
+        );
     } else if c.learned(v.data, skill) {
         v.note(
             card,
-            format!(
-                "Rank I costs 1 turn. Train at {} practice for a free action.",
-                skill.training_requirement(v.data)
-            ),
+            if field {
+                format!(
+                    "Train at {} practice for one extra correction.",
+                    skill.training_requirement(v.data)
+                )
+            } else {
+                format!(
+                    "Rank I costs 1 turn. Train at {} practice for a free action.",
+                    skill.training_requirement(v.data)
+                )
+            },
         );
-        if c.can_train(v.data, skill).is_ok() {
+        let mentor = &skill.source.profile(v.data).contact;
+        if v.desk.location.as_ref() != Some(mentor) || v.desk.page != Page::Preparation {
+            v.button(
+                card,
+                format!("Train with {}", v.data.name(mentor).unwrap()),
+                Control::Guide(skill.source),
+                false,
+            );
+        } else if c.can_train(v.data, skill).is_ok() {
             v.button(
                 card,
                 format!("Train rank II   /   {training_cost} credits"),

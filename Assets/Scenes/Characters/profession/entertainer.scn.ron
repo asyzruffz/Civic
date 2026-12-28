@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.entertainer"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Entertainer"), messages: ["Some nights we play to a packed house. Today you get the front row."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.house-performer"),
     }),
   },
 )

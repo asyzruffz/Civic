@@ -51,7 +51,7 @@ impl Plugin for SessionPlugin {
             )
                 .chain(),
         )
-        .add_systems(Update, scenes::recover.run_if(in_state(Screen::Sandbox)))
+        .add_systems(Update, scenes::recover.run_if(in_state(Screen::Gameplay)))
         .add_systems(FixedUpdate, send_input);
     }
 }

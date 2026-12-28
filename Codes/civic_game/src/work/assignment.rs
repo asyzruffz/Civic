@@ -1,6 +1,6 @@
 //! One solo assignment. Only the current observation is exposed to the player.
 use crate::{
-    GameData,
+    FieldWork, GameData,
     career::{CareerError, Profession},
     skills::{Effect, Skill, Target, Toolkit},
 };
@@ -51,6 +51,7 @@ pub enum Outcome {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Assignment {
+    pub field: FieldWork,
     pub role: Profession,
     pub kit: Kit,
     pub deadline: u64,
@@ -80,12 +81,17 @@ impl Assignment {
         Self {
             role,
             kit,
+            field: FieldWork {
+                seed: draw,
+                ..Default::default()
+            },
             deadline: now.saturating_add(data.rules.window_seconds),
             required: Self::required(data, role),
             target: role.profile(data).target,
             turns: Self::budget(data, role, kit),
             done: 0,
-            cue: Some(draw % role.profile(data).decisions.len() as u8),
+            cue: (!data.uses_stations(role))
+                .then(|| draw % role.profile(data).decisions.len() as u8),
             previous: None,
             quality: false,
             grouped: false,
@@ -115,8 +121,7 @@ impl Assignment {
         if self.turns == 0 {
             return &profile.contact;
         }
-        profile
-            .route
+        self.route(data)
             .get(self.done as usize)
             .map_or(&profile.contact, String::as_str)
     }
@@ -142,6 +147,9 @@ impl Assignment {
         toolkit: &Toolkit,
     ) -> Result<u8, CareerError> {
         use CareerError::*;
+        if self.field.routine || (data.uses_stations(self.role) && action != Move::Close) {
+            return Err(WrongTool);
+        }
         let choices = self.role.profile(data).decisions.len();
         match action {
             Move::Close => return Ok(0),

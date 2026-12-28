@@ -53,27 +53,31 @@ pub(super) fn work(v: &View, parent: &mut ChildSpawnerCommands, job: &Assignment
 fn objective(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment, key: &str) {
     let profile = job.role.profile(v.data);
     let required = job.required;
-    if let Some(site) = v.data.site(key) {
+    if let Some(site) = v.data.site(key).filter(|_| job.done < job.required) {
         v.note(p, &site.instruction);
     }
-    v.heading(
-        p,
-        if v.career.unlocked(job.role) {
-            v.icon(job.role)
-        } else {
-            Icon::Offer
-        },
-        format!(
-            "{}    •    {} {} left",
+    if v.data.uses_stations(job.role) {
+        v.heading(p, v.icon(job.role), &profile.name);
+    } else {
+        v.heading(
+            p,
             if v.career.unlocked(job.role) {
-                profile.name.as_str()
+                v.icon(job.role)
             } else {
-                "Placement"
+                Icon::Offer
             },
-            job.turns,
-            if job.turns == 1 { "turn" } else { "turns" }
-        ),
-    );
+            format!(
+                "{}    •    {} {} left",
+                if v.career.unlocked(job.role) {
+                    profile.name.as_str()
+                } else {
+                    "Placement"
+                },
+                job.turns,
+                if job.turns == 1 { "turn" } else { "turns" }
+            ),
+        );
+    }
     v.body(
         p,
         if v.career.delivered(job.role) == 0 {
@@ -85,7 +89,7 @@ fn objective(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment, key: &str
     v.accent(
         p,
         format!(
-            "{} / {required} matched    •    {} for Partial",
+            "{} / {required} complete    •    {} for Partial",
             job.done,
             required.div_ceil(2)
         ),
@@ -171,7 +175,9 @@ fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
         p,
         format!(
             "+{} XP   /   {} credits   /   +{} practice",
-            reward.xp, reward.credits, reward.practice
+            reward.xp.saturating_sub(job.field.paid_xp),
+            reward.credits,
+            reward.practice.saturating_sub(job.field.paid_practice)
         ),
     );
     if v.desk.location.as_deref() == Some(&profile.contact) {
@@ -200,6 +206,22 @@ fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
         "The deadline settles the earned result. Only Full unlocks a placement.",
     );
     v.accent(p, format!("{}   /   {}", job.kit.label(), profile.kit));
+    if v.data.uses_stations(job.role) {
+        v.note(
+            p,
+            format!(
+                "{} mistakes   •   {}",
+                job.field.errors,
+                if job.quality {
+                    "Quality earned"
+                } else {
+                    "Quality depends on accuracy"
+                }
+            ),
+        );
+        v.button(p, "Quest journal", Control::Page(Page::Journal), false);
+        return;
+    }
     if job.quality {
         v.accent(p, "Quality prepared. Finish Full to earn the bonus.");
     } else {

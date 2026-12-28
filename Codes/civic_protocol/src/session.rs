@@ -25,6 +25,7 @@ pub struct SessionCommand {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum SessionOperation {
+    NearbyStations,
     Interact,
     Console(String),
     Career(CareerAction),
@@ -38,6 +39,7 @@ pub struct SessionReply {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum SessionResult {
+    NearbyStations(Vec<String>),
     Travelled,
     Career(Box<Career>),
     CareerBoard,

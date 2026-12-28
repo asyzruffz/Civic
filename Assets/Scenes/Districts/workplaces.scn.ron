@@ -1,0 +1,44 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.workplaces", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("stage-piano"),
+      "civic::scene::Placement": (translation: (-31.0, 1.65, -26.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.stage-piano"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.stage-piano"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("trail-fork"),
+      "civic::scene::Placement": (translation: (114.0, 0.85, 3.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.trail-fork"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.trail-fork"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("drill-layout"),
+      "civic::scene::Placement": (translation: (-96.0, 0.85, 37.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.drill-layout"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.drill-layout"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("lane-divider"),
+      "civic::scene::Placement": (translation: (-85.0, 0.85, 32.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.lane-divider"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.lane-divider"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("crossing-sign"),
+      "civic::scene::Placement": (translation: (-20.0, 0.85, 3.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.crossing-sign"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.crossing-sign"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("lookout-mount"),
+      "civic::scene::Placement": (translation: (159.4, 7.85, -63.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.lookout-mount"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.lookout-mount"),
+    }),
+  },
+)

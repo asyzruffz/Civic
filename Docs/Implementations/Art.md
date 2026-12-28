@@ -33,6 +33,12 @@ Paths below are relative to the sample project's `Assets` directory. Use the [pr
 | Locomotion | `3D/characters/animations/` contains `idle.glb`, `walk.glb` and `run.glb`. Clip 1 follows the targeting pose in each file. |
 | Merebridge | `3D/buildings/` separates commercial, industrial and residential shells. `architecture/`, `districts/`, `street/`, `freight/`, `furniture/`, `vehicles/` and `nature/` hold the other models under `3D/`. The [3D notice](../../Assets/3D/NOTICE.md) lists the kits. |
 
+## Work equipment
+
+[Equipment definitions](../../Assets/3D/merebridge/equipment.py) build 62 workstations and 32 portable items from colored cuboids. Each has a [model scene](../../Assets/Scenes/Models/work). Indoor devices use the top of a scaled Kenney desk, counter or table. Outdoor stands supply their own collision boxes. Pickup scenes link the item as `stock`. The client hides that copy after a confirmed pickup. It shows drawn goods in hand, bulky work cargo on the back and reserved supplies and outputs at the workstation. Loose labels, forms, portions and fasteners each have a separate scene, as do the script case and supply trunk.
+
+Gold marks the goal, blue the movable piece, red an obstacle or surplus, and mint a finished step. [Text cues](../../Codes/civic_client/src/career/guidance.rs) show tile numbers, control bindings, values and receipt differences. The close-up uses the board’s axes, preserving the player’s orbit when they step away.
+
 ## Gameplay artwork
 
 Keep labels, quantities and behavior in [UI nodes](UI.md#gameplay-artwork). The transparent artwork supplies the frame, highlights, shadows and symbols. The vector sources are [dialogue](../../Assets/UI/art/dialogue.mjs), [system pieces](../../Assets/UI/art/systems.mjs) and [pictograms](../../Assets/UI/art/icons.mjs). They share a [palette](../../Assets/UI/art/render.mjs) and [drawing helpers](../../Assets/UI/art/shapes.mjs).

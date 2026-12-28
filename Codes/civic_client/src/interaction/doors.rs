@@ -1,4 +1,5 @@
 use crate::{
+    career::WorkFocus,
     flow::Screen,
     input::{Action, GameplayInputBlocked, KeyBindings},
     session::Session,
@@ -11,17 +12,22 @@ use civic_ui::{self as ui, UiAssets};
 pub(super) struct DoorHint;
 
 pub(super) fn prompt(
+    assets: Res<UiAssets>,
     mut commands: Commands,
     session: Res<Session>,
-    blocked: Res<GameplayInputBlocked>,
-    bindings: Res<KeyBindings>,
-    assets: Res<UiAssets>,
+    (blocked, bindings): (Res<GameplayInputBlocked>, Res<KeyBindings>),
+    work: Option<Res<WorkFocus>>,
     doors: Query<(&Doorway, &Position)>,
     mut hints: Query<(Entity, &mut Text), With<DoorHint>>,
 ) {
     let nearest = session
         .position()
-        .filter(|_| !blocked.is_blocked())
+        .filter(|_| {
+            !blocked.is_blocked()
+                && work
+                    .as_ref()
+                    .is_none_or(|f| !f.active && f.preview.is_none())
+        })
         .and_then(|origin| {
             doors
                 .iter()
@@ -57,7 +63,7 @@ pub(super) fn prompt(
     }
     commands.spawn((
         DoorHint,
-        DespawnOnExit(Screen::Sandbox),
+        DespawnOnExit(Screen::Gameplay),
         Node {
             position_type: PositionType::Absolute,
             bottom: px(90),

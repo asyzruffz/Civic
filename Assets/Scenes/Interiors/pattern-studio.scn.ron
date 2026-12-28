@@ -155,435 +155,429 @@
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
     4294967264: (components: {
-      "civic::scene::LocalId": ("books-31"),
-      "civic::scene::Placement": (translation: (-9.95, 0.792, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.books"),
-    }),
-    4294967263: (components: {
       "civic::scene::LocalId": ("books-32"),
       "civic::scene::Placement": (translation: (-4.15, 0.792, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967262: (components: {
+    4294967263: (components: {
       "civic::scene::LocalId": ("books-33"),
       "civic::scene::Placement": (translation: (2.842, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967261: (components: {
+    4294967262: (components: {
       "civic::scene::LocalId": ("books-34"),
       "civic::scene::Placement": (translation: (3.218, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967260: (components: {
+    4294967261: (components: {
       "civic::scene::LocalId": ("books-35"),
       "civic::scene::Placement": (translation: (2.842, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967259: (components: {
+    4294967260: (components: {
       "civic::scene::LocalId": ("books-36"),
       "civic::scene::Placement": (translation: (3.218, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967258: (components: {
+    4294967259: (components: {
       "civic::scene::LocalId": ("books-37"),
       "civic::scene::Placement": (translation: (2.842, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967257: (components: {
+    4294967258: (components: {
       "civic::scene::LocalId": ("books-38"),
       "civic::scene::Placement": (translation: (3.218, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967256: (components: {
+    4294967257: (components: {
       "civic::scene::LocalId": ("books-39"),
       "civic::scene::Placement": (translation: (3.812, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967255: (components: {
+    4294967256: (components: {
       "civic::scene::LocalId": ("books-40"),
       "civic::scene::Placement": (translation: (4.188, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967254: (components: {
+    4294967255: (components: {
       "civic::scene::LocalId": ("books-41"),
       "civic::scene::Placement": (translation: (3.812, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967253: (components: {
+    4294967254: (components: {
       "civic::scene::LocalId": ("books-42"),
       "civic::scene::Placement": (translation: (4.188, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967252: (components: {
+    4294967253: (components: {
       "civic::scene::LocalId": ("books-43"),
       "civic::scene::Placement": (translation: (3.812, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967251: (components: {
+    4294967252: (components: {
       "civic::scene::LocalId": ("books-44"),
       "civic::scene::Placement": (translation: (4.188, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967250: (components: {
+    4294967251: (components: {
       "civic::scene::LocalId": ("books-45"),
       "civic::scene::Placement": (translation: (4.782, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967249: (components: {
+    4294967250: (components: {
       "civic::scene::LocalId": ("books-46"),
       "civic::scene::Placement": (translation: (5.158, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967248: (components: {
+    4294967249: (components: {
       "civic::scene::LocalId": ("books-47"),
       "civic::scene::Placement": (translation: (4.782, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967247: (components: {
+    4294967248: (components: {
       "civic::scene::LocalId": ("books-48"),
       "civic::scene::Placement": (translation: (5.158, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967246: (components: {
+    4294967247: (components: {
       "civic::scene::LocalId": ("books-49"),
       "civic::scene::Placement": (translation: (4.782, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967245: (components: {
+    4294967246: (components: {
       "civic::scene::LocalId": ("books-50"),
       "civic::scene::Placement": (translation: (5.158, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967244: (components: {
+    4294967245: (components: {
       "civic::scene::LocalId": ("books-51"),
       "civic::scene::Placement": (translation: (7.842, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967243: (components: {
+    4294967244: (components: {
       "civic::scene::LocalId": ("books-52"),
       "civic::scene::Placement": (translation: (8.218, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967242: (components: {
+    4294967243: (components: {
       "civic::scene::LocalId": ("books-53"),
       "civic::scene::Placement": (translation: (7.842, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967241: (components: {
+    4294967242: (components: {
       "civic::scene::LocalId": ("books-54"),
       "civic::scene::Placement": (translation: (8.218, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967240: (components: {
+    4294967241: (components: {
       "civic::scene::LocalId": ("books-55"),
       "civic::scene::Placement": (translation: (7.842, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967239: (components: {
+    4294967240: (components: {
       "civic::scene::LocalId": ("books-56"),
       "civic::scene::Placement": (translation: (8.218, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967238: (components: {
+    4294967239: (components: {
       "civic::scene::LocalId": ("books-57"),
       "civic::scene::Placement": (translation: (8.812, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967237: (components: {
+    4294967238: (components: {
       "civic::scene::LocalId": ("books-58"),
       "civic::scene::Placement": (translation: (9.188, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967236: (components: {
+    4294967237: (components: {
       "civic::scene::LocalId": ("books-59"),
       "civic::scene::Placement": (translation: (8.812, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967235: (components: {
+    4294967236: (components: {
       "civic::scene::LocalId": ("books-60"),
       "civic::scene::Placement": (translation: (9.188, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967234: (components: {
+    4294967235: (components: {
       "civic::scene::LocalId": ("books-61"),
       "civic::scene::Placement": (translation: (8.812, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967233: (components: {
+    4294967234: (components: {
       "civic::scene::LocalId": ("books-62"),
       "civic::scene::Placement": (translation: (9.188, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967232: (components: {
+    4294967233: (components: {
       "civic::scene::LocalId": ("books-63"),
       "civic::scene::Placement": (translation: (9.782, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967231: (components: {
+    4294967232: (components: {
       "civic::scene::LocalId": ("books-64"),
       "civic::scene::Placement": (translation: (10.158, 0.3115, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967230: (components: {
+    4294967231: (components: {
       "civic::scene::LocalId": ("books-65"),
       "civic::scene::Placement": (translation: (9.782, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967229: (components: {
+    4294967230: (components: {
       "civic::scene::LocalId": ("books-66"),
       "civic::scene::Placement": (translation: (10.158, 0.8275, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967228: (components: {
+    4294967229: (components: {
       "civic::scene::LocalId": ("books-67"),
       "civic::scene::Placement": (translation: (9.782, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967227: (components: {
+    4294967228: (components: {
       "civic::scene::LocalId": ("books-68"),
       "civic::scene::Placement": (translation: (10.158, 1.3435, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.books"),
     }),
-    4294967226: (components: {
+    4294967227: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-69"),
       "civic::scene::Placement": (translation: (9.02, 0.032, 6.29), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967225: (components: {
+    4294967226: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-70"),
       "civic::scene::Placement": (translation: (9.78, 0.032, 6.29), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967224: (components: {
+    4294967225: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-71"),
       "civic::scene::Placement": (translation: (9.02, 0.032, 7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967223: (components: {
+    4294967224: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-72"),
       "civic::scene::Placement": (translation: (9.78, 0.032, 7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967222: (components: {
+    4294967223: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-73"),
       "civic::scene::Placement": (translation: (3.22, 0.032, 6.29), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967221: (components: {
+    4294967222: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-74"),
       "civic::scene::Placement": (translation: (3.98, 0.032, 6.29), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967220: (components: {
+    4294967221: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-75"),
       "civic::scene::Placement": (translation: (3.22, 0.032, 7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967219: (components: {
+    4294967220: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-76"),
       "civic::scene::Placement": (translation: (3.98, 0.032, 7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967218: (components: {
+    4294967219: (components: {
       "civic::scene::LocalId": ("cardboard-box-closed-77"),
       "civic::scene::Placement": (translation: (9.95, 0.032, 4.47), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.cardboard-box-closed"),
     }),
-    4294967217: (components: {
+    4294967218: (components: {
       "civic::scene::LocalId": ("chair-desk-78"),
       "civic::scene::Placement": (translation: (-9.4, 0.032, -5.85), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.chair-desk"),
     }),
-    4294967216: (components: {
+    4294967217: (components: {
       "civic::scene::LocalId": ("chair-desk-79"),
       "civic::scene::Placement": (translation: (3.6, 0.032, -5.85), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.chair-desk"),
     }),
-    4294967215: (components: {
+    4294967216: (components: {
       "civic::scene::LocalId": ("chair-desk-80"),
       "civic::scene::Placement": (translation: (9.4, 0.032, -5.85), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.chair-desk"),
     }),
-    4294967214: (components: {
+    4294967215: (components: {
       "civic::scene::LocalId": ("chair-modern-cushion-81"),
       "civic::scene::Placement": (translation: (-9.4, 0.032, -3.33), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.chair-modern-cushion"),
     }),
-    4294967213: (components: {
+    4294967214: (components: {
       "civic::scene::LocalId": ("chair-modern-cushion-82"),
       "civic::scene::Placement": (translation: (-8.69, 0.032, -3.33), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.chair-modern-cushion"),
     }),
-    4294967212: (components: {
+    4294967213: (components: {
       "civic::scene::LocalId": ("chair-modern-cushion-83"),
       "civic::scene::Placement": (translation: (-7.98, 0.032, -3.33), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.chair-modern-cushion"),
     }),
-    4294967211: (components: {
+    4294967212: (components: {
       "civic::scene::LocalId": ("computer-keyboard-84"),
       "civic::scene::Placement": (translation: (-9.4, 0.792, -6.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.computer-keyboard"),
     }),
-    4294967210: (components: {
+    4294967211: (components: {
       "civic::scene::LocalId": ("computer-keyboard-85"),
       "civic::scene::Placement": (translation: (3.6, 0.792, -6.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.computer-keyboard"),
     }),
-    4294967209: (components: {
-      "civic::scene::LocalId": ("computer-keyboard-86"),
-      "civic::scene::Placement": (translation: (9.4, 0.792, -6.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.computer-keyboard"),
-    }),
-    4294967208: (components: {
+    4294967210: (components: {
       "civic::scene::LocalId": ("computer-mouse-87"),
       "civic::scene::Placement": (translation: (-9.04, 0.792, -6.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.computer-mouse"),
     }),
-    4294967207: (components: {
+    4294967209: (components: {
       "civic::scene::LocalId": ("computer-mouse-88"),
       "civic::scene::Placement": (translation: (3.96, 0.792, -6.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.computer-mouse"),
     }),
-    4294967206: (components: {
-      "civic::scene::LocalId": ("computer-mouse-89"),
-      "civic::scene::Placement": (translation: (9.76, 0.792, -6.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.computer-mouse"),
-    }),
-    4294967205: (components: {
+    4294967208: (components: {
       "civic::scene::LocalId": ("computer-screen-90"),
       "civic::scene::Placement": (translation: (-9.4, 0.792, -7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.computer-screen"),
     }),
-    4294967204: (components: {
+    4294967207: (components: {
       "civic::scene::LocalId": ("computer-screen-91"),
       "civic::scene::Placement": (translation: (3.6, 0.792, -7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.computer-screen"),
     }),
-    4294967203: (components: {
-      "civic::scene::LocalId": ("computer-screen-92"),
-      "civic::scene::Placement": (translation: (9.4, 0.792, -7.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.computer-screen"),
-    }),
-    4294967202: (components: {
+    4294967206: (components: {
       "civic::scene::LocalId": ("desk-93"),
       "civic::scene::Placement": (translation: (-9.4, 0.032, -6.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.desk"),
     }),
-    4294967201: (components: {
+    4294967205: (components: {
       "civic::scene::LocalId": ("desk-94"),
       "civic::scene::Placement": (translation: (3.6, 0.032, -6.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.desk"),
     }),
-    4294967200: (components: {
+    4294967204: (components: {
       "civic::scene::LocalId": ("desk-95"),
       "civic::scene::Placement": (translation: (9.4, 0.032, -6.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.desk"),
     }),
-    4294967199: (components: {
+    4294967203: (components: {
       "civic::scene::LocalId": ("kitchen-cabinet-drawer-96"),
       "civic::scene::Placement": (translation: (3.6, 0.032, -1.35), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-cabinet-drawer"),
     }),
-    4294967198: (components: {
+    4294967202: (components: {
       "civic::scene::LocalId": ("lamp-round-floor-97"),
       "civic::scene::Placement": (translation: (-5.6, 0.032, -1.35), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.lamp-round-floor"),
     }),
-    4294967197: (components: {
+    4294967201: (components: {
       "civic::scene::LocalId": ("lamp-round-floor-98"),
       "civic::scene::Placement": (translation: (-9.95, 0.032, 4.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.lamp-round-floor"),
     }),
-    4294967196: (components: {
+    4294967200: (components: {
       "civic::scene::LocalId": ("lounge-sofa-99"),
       "civic::scene::Placement": (translation: (-9.4, 0.032, 6.65), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.lounge-sofa"),
     }),
-    4294967195: (components: {
+    4294967199: (components: {
       "civic::scene::LocalId": ("lounge-sofa-100"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 6.65), rotation_degrees: (0.0, -179.99999, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.lounge-sofa"),
     }),
-    4294967194: (components: {
-      "civic::scene::LocalId": ("plant-small1-101"),
-      "civic::scene::Placement": (translation: (-8.79, 0.792, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.plant-small1"),
-    }),
-    4294967193: (components: {
+    4294967198: (components: {
       "civic::scene::LocalId": ("plant-small1-102"),
       "civic::scene::Placement": (translation: (-2.99, 0.792, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.plant-small1"),
     }),
-    4294967192: (components: {
+    4294967197: (components: {
       "civic::scene::LocalId": ("plant-small2-103"),
       "civic::scene::Placement": (translation: (-9.92, 0.792, -6.97), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.plant-small2"),
     }),
-    4294967191: (components: {
+    4294967196: (components: {
       "civic::scene::LocalId": ("plant-small2-104"),
       "civic::scene::Placement": (translation: (3.08, 0.792, -6.97), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.plant-small2"),
     }),
-    4294967190: (components: {
-      "civic::scene::LocalId": ("plant-small2-105"),
-      "civic::scene::Placement": (translation: (8.88, 0.792, -6.97), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.plant-small2"),
-    }),
-    4294967189: (components: {
+    4294967195: (components: {
       "civic::scene::LocalId": ("potted-plant-106"),
       "civic::scene::Placement": (translation: (-10.32, 0.032, -4.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
     }),
-    4294967188: (components: {
+    4294967194: (components: {
       "civic::scene::LocalId": ("potted-plant-107"),
       "civic::scene::Placement": (translation: (-5.8, 0.032, 6.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
     }),
-    4294967187: (components: {
+    4294967193: (components: {
       "civic::scene::LocalId": ("potted-plant-108"),
       "civic::scene::Placement": (translation: (-0.92, 0.032, -7.25), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
     }),
-    4294967186: (components: {
+    4294967192: (components: {
       "civic::scene::LocalId": ("potted-plant-109"),
       "civic::scene::Placement": (translation: (0.92, 0.032, -7.25), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
     }),
-    4294967185: (components: {
+    4294967191: (components: {
       "civic::scene::LocalId": ("stool-bar-110"),
       "civic::scene::Placement": (translation: (9.4, 0.032, -2.55), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.stool-bar"),
     }),
-    4294967184: (components: {
+    4294967190: (components: {
       "civic::scene::LocalId": ("table-111"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, -1.35), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967183: (components: {
+    4294967189: (components: {
       "civic::scene::LocalId": ("table-112"),
       "civic::scene::Placement": (translation: (-9.4, 0.032, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967182: (components: {
+    4294967188: (components: {
       "civic::scene::LocalId": ("table-113"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967181: (components: {
+    4294967187: (components: {
       "civic::scene::LocalId": ("exit-pattern-studio"),
       "civic::scene::Placement": (translation: (0.0, 0.0, 6.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("doors.exit"),
       "civic::scene::Doorway": (pair: "pattern-studio", name: "Pattern Studio", exit: true),
     }),
-    4294967180: (components: {
+    4294967186: (components: {
       "civic::scene::LocalId": ("designer-114"),
       "civic::scene::Placement": (translation: (-6.5, 0.0, -5.5), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "characters.profession.designer"),
     }),
-    4294967179: (components: {
+    4294967185: (components: {
       "civic::scene::LocalId": ("inventor-115"),
       "civic::scene::Placement": (translation: (6.5, 0.0, -5.5), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "characters.profession.inventor"),
+    }),
+    4294967184: (components: {
+      "civic::scene::LocalId": ("stencil-rack"),
+      "civic::scene::Placement": (translation: (-9.4, 0.79201, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.stencil-rack"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.stencil-rack"),
+    }),
+    4294967183: (components: {
+      "civic::scene::LocalId": ("sign-press"),
+      "civic::scene::Placement": (translation: (-3.6, 0.79201, -1.35), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.sign-press"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.sign-press"),
+    }),
+    4294967182: (components: {
+      "civic::scene::LocalId": ("parts-bin"),
+      "civic::scene::Placement": (translation: (9.4, 0.79201, -6.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.parts-bin"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.parts-bin"),
+    }),
+    4294967181: (components: {
+      "civic::scene::LocalId": ("prototype-rig"),
+      "civic::scene::Placement": (translation: (3.6, 0.9545, -1.35), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.prototype-rig"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.prototype-rig"),
     }),
   },
 )

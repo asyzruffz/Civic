@@ -1,7 +1,7 @@
 """Local characters in their workplaces and along the routes through the city."""
 
 import json
-from scenes import Scene, bounds, catalog, slug
+from scenes import Scene, bounds, catalog, slug, scenes
 
 # Site, role, position relative to the floor entrance scene, and greeting.
 STAFF = [
@@ -41,6 +41,17 @@ WALKERS = [
 ]
 
 
+# Residents who give directions between shifts.
+DIRECTIONS = {
+    "raincoat": ("Commuter", "Exchange Station keeps Eastbank parcels on the outbound shelf. The bridge is quicker than waiting for a lift."),
+    "skater": ("Skater", "The reading group meets just north of the footbridge. I take the south bank when they crowd the path."),
+    "orchard": ("Fruit grower", "I sent the fruit to Enterprise House for a stall trial. They weigh the samples at the arcade."),
+    "terraces": ("Neighbour", "I book reading visits at Outreach House. The adviser marks an accessible route on the map."),
+    "vinyl": ("Record collector", "I heard the piano on the arcade stage. The house musician rehearses inside Lantern Playhouse first."),
+    "day-trip": ("Rambler", "Test the light at Pinewater Lodge before heading to the lookout. The mount is beside the ridge path."),
+}
+
+
 def person(key, label=None, line=None):
     visual = "characters."+key
     assert visual in catalog
@@ -56,8 +67,11 @@ def person(key, label=None, line=None):
 def populate(root, floors):
     for site, role, x, z, line in STAFF:
         actor = person("profession."+slug(role), role, line)
+        # Jobs reuse this same person when they assign a work interaction.
+        if role != "Student":
+            scenes[actor].items["resident"]["InteractionPoint"] = f'(range: 2.25, dialogue: "mentor.{slug(role)}")'
         floors[site-1].link(actor, [x,0,z], 180 if z == -2.5 else 0)
     crowd = Scene("districts.residents")
     root.link(crowd.key)
     for i, (name, x, z) in enumerate(WALKERS):
-        crowd.link(person("resident."+name), [x,0,z], i*70%360)
+        crowd.link(person("resident."+name, *DIRECTIONS.get(name, ())), [x,0,z], i*70%360)

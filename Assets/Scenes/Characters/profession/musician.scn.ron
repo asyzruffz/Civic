@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.musician"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Musician"), messages: ["You can hear the afternoon rehearsal all the way across the canal."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.house-musician"),
     }),
   },
 )

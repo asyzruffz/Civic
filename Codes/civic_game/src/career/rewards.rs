@@ -7,6 +7,12 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Report {
+    pub routine: bool,
+    pub last_site: Option<String>,
+    pub accepted: Option<crate::ItemId>,
+    pub site_used: u8,
+    pub personal_used: u8,
+    pub returned_tool: bool,
     pub role: Profession,
     pub outcome: Outcome,
     pub expired: bool,
@@ -66,6 +72,16 @@ impl Career {
             0
         };
         Report {
+            routine: job.field.routine,
+            accepted: job.field.accepted,
+            site_used: job.field.site_used,
+            personal_used: job.field.personal_used,
+            returned_tool: job.field.borrowed,
+            last_site: if outcome == Outcome::Full && data.uses_stations(role) {
+                job.route(data).last().cloned()
+            } else {
+                None
+            },
             role,
             placement,
             quality,

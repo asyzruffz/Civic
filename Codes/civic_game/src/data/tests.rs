@@ -34,3 +34,20 @@ fn rejects_impossible_turn_budgets_and_reward_overflow() {
     data.rules.story_bonus = u32::MAX;
     assert!(data.validate().unwrap_err().contains("rewards"));
 }
+
+#[test]
+fn rejects_a_broken_custody_chain_or_a_response_on_a_physical_route() {
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets"));
+    let mut data = GameData::load(&root).unwrap();
+    let index = data
+        .rules
+        .sites
+        .iter()
+        .position(|s| s.key == "work.sorting-mat")
+        .unwrap();
+    data.rules.sites[index].needs = "meal".into();
+    assert!(data.validate().unwrap_err().contains("work.sorting-mat"));
+    data.rules.sites[index].needs = "satchel".into();
+    data.rules.sites[index].task = crate::Task::Response;
+    assert!(data.validate().unwrap_err().contains("work.sorting-mat"));
+}

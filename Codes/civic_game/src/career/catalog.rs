@@ -23,8 +23,21 @@ pub struct Profile {
     pub job: String,
     pub output: String,
     pub kit: String,
+    #[serde(default)]
+    pub utility: String,
+    #[serde(default)]
+    pub effect: Option<crate::Utility>,
+    #[serde(default)]
+    pub backup: String,
+    #[serde(default)]
+    pub supply: String,
     pub target: Target,
+    /// A delivery unlocked by another profession's completed order.
+    #[serde(default)]
+    pub dispatch: Option<(Profession, Vec<String>)>,
+    #[serde(default)]
     pub inspect: String,
+    #[serde(default)]
     pub decisions: Vec<(String, String)>,
     pub skills: [(String, Effect); 2],
 }

@@ -10,6 +10,7 @@ pub struct OrbitCamera {
     pub height: f32,
     pub target_height: f32,
     pub sensitivity: f32,
+    pub closeup: Option<Vec3>,
 }
 
 impl OrbitCamera {
@@ -21,10 +22,15 @@ impl OrbitCamera {
             height: 16.0,
             target_height: 0.8,
             sensitivity: 0.006,
+            closeup: None,
         }
     }
 
     pub(super) fn sightline(&self, position: Vec3) -> (Vec3, Vec3) {
+        // Align the keyboard axes with the physical board, preserving orbit yaw.
+        if let Some(center) = self.closeup {
+            return (center + Vec3::new(0., 3.4, 1.55), center);
+        }
         let target = position + Vec3::Y * self.target_height;
         let offset = Vec3::new(
             self.yaw.sin() * self.distance,

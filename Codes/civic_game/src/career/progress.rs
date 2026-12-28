@@ -1,6 +1,6 @@
 use super::{Profession, Report};
 use crate::{
-    GameData,
+    BagAction, BagError, GameData, Inventory, Stroke,
     quests::QuestLog,
     skills::{Skill, Toolkit},
     work::{Assignment, Kit, Move, Outcome},
@@ -17,7 +17,12 @@ pub enum CareerAction {
     Train(Skill),
     Remove(Skill),
     Begin(Profession, Kit),
+    Practice,
+    Collect,
+    Release,
+    Bag { revision: u64, action: BagAction },
     Work(Move),
+    Operate { step: u8, input: Stroke },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,6 +40,8 @@ pub enum CareerError {
     Slots,
     Missing,
     NoJob,
+    WrongTool,
+    Storage(BagError),
     NeedCue,
     NoHiddenCue,
     AlreadyPolished,
@@ -44,9 +51,16 @@ pub enum CareerError {
     TooLate,
 }
 
+impl From<BagError> for CareerError {
+    fn from(error: BagError) -> Self {
+        Self::Storage(error)
+    }
+}
+
 impl CareerError {
-    pub fn reason(self) -> &'static str {
+    pub fn reason(self) -> String {
         match self {
+            Self::Storage(e) => return e.message(),
             Self::Busy => "Finish your current assignment first.",
             Self::Locked => "Complete this placement first.",
             Self::Portfolio => "Finish your first placement with a Full result first.",
@@ -59,6 +73,7 @@ impl CareerError {
             Self::Equipped => "Already equipped.",
             Self::Slots => "Remove a skill to free a slot.",
             Self::Missing => "This skill is not equipped.",
+            Self::WrongTool => "Use the indicated object and its controls.",
             Self::NoJob => "There is no active assignment.",
             Self::NeedCue => "Inspect before responding.",
             Self::NoHiddenCue => "Requires a hidden cue.",
@@ -68,6 +83,7 @@ impl CareerError {
             Self::NoPair => "Requires the opening pair of requests.",
             Self::TooLate => "Too few turns left.",
         }
+        .into()
     }
 }
 
@@ -99,8 +115,10 @@ pub struct Career {
     pub toolkit: Toolkit,
     pub job: Option<Assignment>,
     pub report: Option<Report>,
-    practice: BTreeMap<Profession, u32>,
+    pub(super) practice: BTreeMap<Profession, u32>,
     pub quests: QuestLog,
+    pub(super) prepared: BTreeSet<(Profession, bool)>,
+    pub inventory: Inventory,
     pub(super) learning: BTreeSet<Profession>,
 }
 
@@ -117,6 +135,8 @@ impl Career {
             practice: BTreeMap::new(),
             quests: QuestLog::default(),
             learning: BTreeSet::new(),
+            prepared: BTreeSet::new(),
+            inventory: Inventory::default(),
         }
     }
 
@@ -209,15 +229,38 @@ impl Career {
         if self.expire(data, now) {
             return Ok(());
         }
-        if self.job.is_some() && !matches!(action, View | Work(_)) {
+        if self.job.is_some()
+            && !matches!(
+                action,
+                View | Work(_) | Release | Operate { .. } | Bag { .. }
+            )
+        {
             return Err(Busy);
         }
         match action {
             View => {}
+            Bag { revision, action } => {
+                if revision != self.inventory.revision() {
+                    return Err(BagError::Stale.into());
+                }
+                let (stock, credits) = self.preview_bag(data, action)?;
+                if let BagAction::Draw(id) = action
+                    && let Some(job) = &mut self.job
+                    && job.field.dispatch
+                    && stock
+                        .held()
+                        .is_some_and(|i| i.owner == crate::Owner::Entrusted(job.role))
+                {
+                    job.field.cargo = Some(id);
+                }
+                self.inventory = stock;
+                self.credits = credits;
+            }
             Switch(role) => {
                 if data.profile(role).is_none() || !self.unlocked(role) {
                     return Err(Locked);
                 }
+                self.inventory.change_role(data, role, None)?;
                 self.active = role;
             }
             Train(skill) => {
@@ -251,11 +294,34 @@ impl Career {
                 if kit == Kit::Master && self.rank(data, role) != Rank::Master {
                     return Err(Mastery);
                 }
+                self.start_work(data, Assignment::new(data, role, kit, now, draw))?;
                 if self.unlocked(role) {
                     self.active = role;
                 }
-                self.job = Some(Assignment::new(data, role, kit, now, draw));
-                self.report = None;
+            }
+            Practice | Collect => {
+                if !data.uses_stations(self.active) {
+                    return Err(WrongTool);
+                }
+                let mut job = Assignment::new(data, self.active, Kit::Loan, now, draw);
+                job.field.routine = true;
+                if action == Collect {
+                    self.pickup(data).ok_or(WrongTool)?;
+                    job.field.dispatch = true;
+                    job.required = job.route(data).len() as u8;
+                }
+                self.start_work(data, job)?;
+            }
+            Release => {
+                if !self.job.as_ref().is_some_and(|job| job.field.routine) {
+                    return Err(WrongTool);
+                }
+                self.inventory.release();
+                self.job = None;
+            }
+            Operate { step, input } => {
+                self.operate_with_inventory(data, step, input)?;
+                self.credit_field(data);
             }
             Work(action) => {
                 if self
@@ -274,6 +340,10 @@ impl Career {
     fn close(&mut self, data: &GameData, expired: bool) {
         let job = self.job.take().expect("closing an active assignment");
         let role = job.role;
+        self.inventory.release();
+        if job.field.routine {
+            return;
+        }
         let mut report = self.preview(data, &job, job.outcome());
         report.expired = expired;
         self.quests.settle(data, role, report.outcome, expired);
@@ -283,11 +353,14 @@ impl Career {
         if job.inspected {
             self.learning.insert(role);
         }
-        self.xp = self.xp.saturating_add(report.xp);
+        self.xp = self
+            .xp
+            .saturating_add(report.xp.saturating_sub(job.field.paid_xp));
         self.credits = self.credits.saturating_add(report.credits);
         self.reputation = self.reputation.saturating_add(report.reputation);
         let practice = self.practice.entry(role).or_default();
-        *practice = practice.saturating_add(report.practice);
+        *practice =
+            practice.saturating_add(report.practice.saturating_sub(job.field.paid_practice));
         self.report = Some(report);
     }
 }

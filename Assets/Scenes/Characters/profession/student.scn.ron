@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.student"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Student"), messages: ["Mara helped me start my portfolio. Look for her outside Learning House."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.student"),
     }),
   },
 )

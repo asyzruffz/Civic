@@ -49,5 +49,10 @@
       "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "districts.residents"),
     }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("workplaces-10"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.workplaces"),
+    }),
   },
 )

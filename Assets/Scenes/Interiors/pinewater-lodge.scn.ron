@@ -620,55 +620,56 @@
       "civic::scene::SceneRef": (key: "models.furniture.potted-plant"),
     }),
     4294967171: (components: {
-      "civic::scene::LocalId": ("radio-124"),
-      "civic::scene::Placement": (translation: (-7.4, 0.792, -3.75), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.radio"),
-    }),
-    4294967170: (components: {
       "civic::scene::LocalId": ("side-table-125"),
       "civic::scene::Placement": (translation: (2.6, 0.032, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.side-table"),
     }),
-    4294967169: (components: {
+    4294967170: (components: {
       "civic::scene::LocalId": ("side-table-126"),
       "civic::scene::Placement": (translation: (8.4, 0.032, 1.15), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.side-table"),
     }),
-    4294967168: (components: {
+    4294967169: (components: {
       "civic::scene::LocalId": ("table-127"),
       "civic::scene::Placement": (translation: (-0.6, 0.032, 6.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967167: (components: {
+    4294967168: (components: {
       "civic::scene::LocalId": ("table-128"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, -3.75), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967166: (components: {
+    4294967167: (components: {
       "civic::scene::LocalId": ("table-129"),
       "civic::scene::Placement": (translation: (-7.3, 0.032, 3.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967165: (components: {
+    4294967166: (components: {
       "civic::scene::LocalId": ("table-130"),
       "civic::scene::Placement": (translation: (-7.15, 0.032, -0.46), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table"),
     }),
-    4294967164: (components: {
+    4294967165: (components: {
       "civic::scene::LocalId": ("table-coffee-131"),
       "civic::scene::Placement": (translation: (5.5, 0.032, 6.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.table-coffee"),
     }),
-    4294967163: (components: {
+    4294967164: (components: {
       "civic::scene::LocalId": ("trashcan-132"),
       "civic::scene::Placement": (translation: (-8.9, 0.032, 0.75), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.trashcan"),
     }),
-    4294967162: (components: {
+    4294967163: (components: {
       "civic::scene::LocalId": ("exit-pinewater-lodge"),
       "civic::scene::Placement": (translation: (-4.5, 0.0, 6.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("doors.exit"),
       "civic::scene::Doorway": (pair: "pinewater-lodge", name: "Pinewater Lodge", exit: true),
+    }),
+    4294967162: (components: {
+      "civic::scene::LocalId": ("lodge-test-rig"),
+      "civic::scene::Placement": (translation: (-7.4, 0.79201, -3.75), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.lodge-test-rig"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.lodge-test-rig"),
     }),
   },
 )

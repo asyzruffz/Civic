@@ -1,5 +1,5 @@
 use super::GameData;
-use crate::{Assignment, valid_key};
+use crate::{Assignment, Task, valid_key};
 use std::collections::HashSet;
 
 impl GameData {
@@ -7,6 +7,7 @@ impl GameData {
         self.validate_rules()?;
         self.validate_places()?;
         self.validate_professions()?;
+        self.validate_items()?;
         self.validate_stories()
     }
 
@@ -80,10 +81,20 @@ impl GameData {
                 return Err(format!("rules: invalid or duplicate contact {}", c.key));
             }
         }
+        for npc in rules.contacts.iter().filter(|c| c.shared_site) {
+            if self
+                .site(&npc.key)
+                .is_none_or(|s| s.task == Task::Response || s.task == Task::Take)
+            {
+                return Err(format!("rules: invalid shared work site for {}", npc.name));
+            }
+        }
+        let mut sites = HashSet::new();
         for s in &rules.sites {
             if !valid_key(&s.key)
                 || s.key == rules.board
-                || !keys.insert(&s.key)
+                || !sites.insert(&s.key)
+                || (keys.contains(&s.key) && !self.contact(&s.key).is_some_and(|c| c.shared_site))
                 || [&s.key, &s.name, &s.instruction]
                     .iter()
                     .any(|v| v.trim().is_empty())
@@ -113,13 +124,28 @@ impl GameData {
             }
             if self.contact(&p.contact).is_none()
                 || !(1..=Assignment::max_stops(rules.balance.slots)).contains(&p.route.len())
-                || !(2..=255).contains(&p.decisions.len())
+                || (!self.uses_stations(*id)
+                    && (!(2..=255).contains(&p.decisions.len()) || p.inspect.trim().is_empty()))
                 || p.route.iter().any(|key| self.site(key).is_none())
                 || p.route.windows(2).any(|pair| pair[0] == pair[1])
             {
                 return Err(format!("professions: invalid contact or route for {id:?}"));
             }
-            if [&p.name, &p.job, &p.output, &p.kit, &p.inspect, &p.placement]
+            self.validate_route(id, &p.route, self.uses_stations(*id))?;
+            if let Some((supplier, route)) = &p.dispatch {
+                if !self.uses_stations(*id)
+                    || self.profile(*supplier).is_none()
+                    || route.len() != 2
+                    || self.site(&route[0]).is_none_or(|s| s.task != Task::Take)
+                    || self
+                        .site(route.last().unwrap())
+                        .is_none_or(|s| !s.task.manual() && s.task != Task::Hand)
+                {
+                    return Err(format!("Invalid dispatch for {id:?}"));
+                }
+                self.validate_route(id, route, true)?;
+            }
+            if [&p.name, &p.job, &p.output, &p.kit, &p.placement]
                 .iter()
                 .any(|s| s.trim().is_empty())
                 || p.decisions
@@ -129,6 +155,36 @@ impl GameData {
             {
                 return Err(format!("professions: missing text for {id:?}"));
             }
+        }
+        Ok(())
+    }
+
+    fn validate_route(
+        &self,
+        id: &crate::Profession,
+        route: &[String],
+        field: bool,
+    ) -> Result<(), String> {
+        let mut held = "";
+        for key in route {
+            let site = self
+                .site(key)
+                .ok_or_else(|| format!("Missing site {key}"))?;
+            if field != (site.task != Task::Response)
+                || site.needs != held
+                || (!site.produces.is_empty() && !valid_key(&site.produces))
+                || (site.task != Task::Response && site.result.trim().is_empty())
+                || (site.task == Task::Take && (!site.needs.is_empty() || site.produces.is_empty()))
+                || (site.task == Task::Hand && (site.needs.is_empty() || !site.produces.is_empty()))
+            {
+                return Err(format!(
+                    "professions: invalid activity or item transfer at {key} for {id:?}"
+                ));
+            }
+            held = &site.produces;
+        }
+        if !held.is_empty() {
+            return Err(format!("professions: {id:?} never delivers {held}"));
         }
         Ok(())
     }

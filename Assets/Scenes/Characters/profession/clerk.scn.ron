@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.clerk"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Clerk"), messages: ["I keep a copy of every council decision in the archives."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.records-clerk"),
     }),
   },
 )

@@ -17,10 +17,11 @@ pub(crate) enum Action {
     Back,
     Console,
     Submit,
+    Bag,
 }
 
 impl Action {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Forward,
         Self::Backward,
         Self::Left,
@@ -34,9 +35,10 @@ impl Action {
         Self::Back,
         Self::Console,
         Self::Submit,
+        Self::Bag,
     ];
 
-    pub const REBINDABLE: [Self; 10] = [
+    pub const REBINDABLE: [Self; 11] = [
         Self::Forward,
         Self::Backward,
         Self::Left,
@@ -47,6 +49,7 @@ impl Action {
         Self::Skills,
         Self::Journal,
         Self::Continue,
+        Self::Bag,
     ];
 
     pub fn label(self) -> &'static str {
@@ -60,6 +63,7 @@ impl Action {
             Self::Career => "Career",
             Self::Skills => "Skills",
             Self::Journal => "Quest journal",
+            Self::Bag => "Inventory",
             Self::Continue => "Continue dialogue",
             Self::Back => "Pause / Back",
             Self::Console => "Toggle console",
@@ -91,6 +95,7 @@ impl Default for KeyBindings {
                 vec![KeyCode::Escape],
                 vec![KeyCode::Backquote],
                 vec![KeyCode::Enter, KeyCode::NumpadEnter],
+                vec![KeyCode::KeyB],
             ],
         }
     }
@@ -102,9 +107,9 @@ fn load_keys<'de, D: Deserializer<'de>>(
     deserializer: D,
 ) -> Result<[Vec<KeyCode>; Action::ALL.len()], D::Error> {
     let mut rows = Vec::<Vec<KeyCode>>::deserialize(deserializer)?;
-    if rows.len() == 6 {
+    if matches!(rows.len(), 6 | 13) {
         let mut used: HashSet<_> = rows.iter().flatten().copied().collect();
-        for mut defaults in KeyBindings::default().keys.into_iter().skip(6) {
+        for mut defaults in KeyBindings::default().keys.into_iter().skip(rows.len()) {
             if defaults.iter().any(|key| used.contains(key)) {
                 let spare = [
                     KeyCode::F1,

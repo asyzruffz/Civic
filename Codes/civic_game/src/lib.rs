@@ -4,6 +4,7 @@ mod career;
 mod character;
 mod data;
 mod interaction;
+mod inventory;
 mod movement;
 mod quests;
 mod scene;
@@ -19,6 +20,7 @@ pub use data::{
     CareerBalance, CareerRules, Contact, GameData, GameDataPlugin, QualityBonus, QuestAnchor, Site,
 };
 pub use interaction::{Interactable, Interaction, nearest_interaction};
+pub use inventory::*;
 pub use movement::{
     MoveIntent, MovementPlugin, MovementResolution, MovementSettings, RunIntent, Velocity,
 };

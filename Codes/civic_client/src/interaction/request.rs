@@ -1,7 +1,6 @@
 use super::*;
 use crate::{
-    career::OpenBoard,
-    career::OpenVisit,
+    career::{OpenBoard, OpenVisit, WorkFocus},
     flow::Screen,
     input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
     session::Session,
@@ -23,11 +22,13 @@ pub(super) fn interact(
     keys: BoundKeys,
     blocked: Res<GameplayInputBlocked>,
     panels: Query<Entity, With<InteractionPanel>>,
+    work: Option<Res<WorkFocus>>,
     mut session: ResMut<Session>,
     mut pending: ResMut<PendingInteraction>,
     windows: Query<&Window, With<PrimaryWindow>>,
 ) {
-    if blocked.contains(InputBlocker::PauseMenu)
+    if work.is_some_and(|f| f.handled)
+        || blocked.contains(InputBlocker::PauseMenu)
         || blocked.contains(InputBlocker::Career)
         || blocked.contains(InputBlocker::Console)
         || blocked.contains(InputBlocker::Settings)

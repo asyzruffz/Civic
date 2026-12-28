@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.designer"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Designer"), messages: ["Try looking at a pattern from the other side of the room. The colours change."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "mentor.designer"),
     }),
   },
 )

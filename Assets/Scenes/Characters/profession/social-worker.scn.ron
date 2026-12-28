@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.social-worker"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Social Worker"), messages: ["We have a family lounge here and a second meeting space at Canalside Hall."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.outreach-adviser"),
     }),
   },
 )

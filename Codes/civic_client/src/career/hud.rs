@@ -30,7 +30,7 @@ pub(super) fn spawn(commands: &mut Commands, v: &View) {
     let objective = if let Some(job) = &c.job {
         format!(
             "{}   •   {} / {}",
-            v.data.name(job.destination(v.data)).unwrap(),
+            v.data.name(c.work_target(v.data).unwrap()).unwrap(),
             job.done,
             job.required
         )
@@ -60,6 +60,7 @@ pub(super) fn spawn(commands: &mut Commands, v: &View) {
             buttons: [
                 ("Career", Control::Page(Page::Paths), false),
                 ("Skills", Control::Page(Page::Skills), false),
+                ("Bag", Control::Page(Page::Bag), false),
                 ("Journal", Control::Page(Page::Journal), c.job.is_some()),
             ],
         },
@@ -104,17 +105,39 @@ pub(super) fn spawn_markers(
     }
     let career = &desk.career;
     let chosen = guide(&desk, &data);
+    let package_station = career
+        .inventory
+        .held()
+        .and_then(|item| item.kind.definition(&data))
+        .filter(|d| !d.contents.is_empty())
+        .map(|d| d.station.as_str());
     let next = career
-        .job
-        .as_ref()
-        .map(|j| j.destination(&data))
-        .or_else(|| chosen.map(|r| r.profile(&data).contact.as_str()));
+        .work_target(&data)
+        .or(package_station)
+        .or_else(|| chosen.map(|r| r.profile(&data).contact.as_str()))
+        .or_else(|| career.pickup(&data))
+        .or_else(|| {
+            data.uses_stations(career.active)
+                .then(|| career.active.profile(&data).route[0].as_str())
+        });
     for (entity, point, anchor) in &points {
         let key = point.dialogue.as_str();
-        let priority = next == Some(key);
+        let pennant = career.job.as_ref().is_some_and(|j| {
+            j.field.tool == Some(civic_game::Utility::Pennant)
+                && (j.field.assist.active || j.field.assist.linked)
+                && j.route(&data).last() == Some(&point.dialogue)
+        });
+        let alternate = career.job.as_ref().is_some_and(|j| {
+            j.field.tool == Some(civic_game::Utility::Adapter)
+                && j.done == 0
+                && j.role.profile(&data).backup == key
+        });
+        let priority = next == Some(key) || pennant || alternate;
         let board = key == data.rules.board;
         if !priority
-            && (next.is_some() || !(board || (anchor.is_some() && data.contact(key).is_some())))
+            && (career.job.is_some()
+                || chosen.is_some()
+                || !(board || (anchor.is_some() && data.contact(key).is_some())))
         {
             continue;
         }
@@ -149,8 +172,7 @@ pub(super) fn track(
     cameras: Query<(&Camera, &GlobalTransform), With<ControlledCamera>>,
     points: Query<(&Position, &InteractionPoint)>,
     doors: Query<(&Position, &Doorway)>,
-    session: Res<Session>,
-    data: Res<GameData>,
+    (session, data): (Res<Session>, Res<GameData>),
 ) {
     let (Ok((camera, transform)), Some(origin)) = (cameras.single(), session.position()) else {
         return;
@@ -158,9 +180,12 @@ pub(super) fn track(
     let Some(size) = camera.logical_viewport_size() else {
         return;
     };
-    let indoors = doors
-        .iter()
-        .any(|(pos, door)| door.exit && origin.distance(pos.0) <= Doorway::ROOM_RADIUS);
+    let inside = |at: Vec3| {
+        doors
+            .iter()
+            .find(|(p, d)| d.exit && at.distance(p.0) <= Doorway::ROOM_RADIUS)
+    };
+    let room = inside(origin);
     let nearest = points
         .iter()
         .filter(|(p, point)| {
@@ -174,14 +199,33 @@ pub(super) fn track(
             commands.entity(id).despawn();
             continue;
         };
-        if indoors && origin.distance(pos.0) > Doorway::ROOM_RADIUS {
+        let key = point.dialogue.as_str();
+        let contact = data.contact(key).is_some();
+        let destination = inside(pos.0);
+        let (at, name, via_door) = if let Some((exit, d)) = room
+            && destination.is_none_or(|(_, target)| target.pair != d.pair)
+        {
+            (exit.0, "Exit", true)
+        } else if room.is_none()
+            && let Some((_, target)) = destination
+            && let Some((entry, d)) = doors.iter().find(|(_, d)| !d.exit && d.pair == target.pair)
+        {
+            (entry.0, d.name.as_str(), true)
+        } else {
+            (pos.0, data.name(key).unwrap_or("Job board"), false)
+        };
+        let working = !contact
+            && data
+                .site(key)
+                .is_some_and(|s| s.task != civic_game::Task::Response);
+        if (via_door && !marker.priority)
+            || (working && !via_door && origin.distance(at) <= point.range)
+        {
             node.display = Display::None;
             marker.reachable = false;
             continue;
         }
-        let key = point.dialogue.as_str();
-        let contact = data.contact(key).is_some();
-        let world = pos.0 + Vec3::Y * if contact { 2.1 } else { 1.2 };
+        let world = at + Vec3::Y * if contact && !via_door { 2.1 } else { 1.2 };
         let Some(pixel) = camera.world_to_viewport(transform, world).ok().or_else(|| {
             let delta = world - origin;
             marker.priority.then(|| {
@@ -196,16 +240,21 @@ pub(super) fn track(
             continue;
         };
         position_marker(&mut node, pixel, size, marker.priority);
-        marker.reachable = nearest == Some(key);
-        let name = data.name(key).unwrap_or("Job board");
+        marker.reachable = if via_door {
+            origin.distance(at) <= Doorway::RANGE
+        } else {
+            nearest == Some(key)
+        };
         let label = if marker.reachable {
-            if contact {
+            if via_door {
+                name.to_string()
+            } else if contact {
                 format!("Talk to {name}")
             } else {
                 format!("Use {name}")
             }
         } else {
-            format!("{name}   {:.0} m", origin.distance(pos.0).ceil())
+            format!("{name}   {:.0} m", origin.distance(at).ceil())
         };
         for child in children.iter() {
             if let Ok(mut text) = labels.get_mut(child)

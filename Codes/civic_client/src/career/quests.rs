@@ -1,6 +1,6 @@
 use super::{briefing::results, desk::Control, view::View};
 use bevy::prelude::*;
-use civic_game::{Assignment, Outcome, Profession, Story};
+use civic_game::{Assignment, CareerAction, Outcome, Profession, Story};
 use civic_ui::{self as ui, GameplayIcon as Icon};
 
 pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
@@ -8,24 +8,125 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
     v.panel(parent, 49., |p| {
         if let Some(job) = &c.job {
             v.heading(p, Icon::Objective, "In progress");
-            v.body(p, title(v, job.role));
-            v.accent(
-                p,
-                format!(
-                    "{} / {} matched   •   {} turns left",
-                    job.done,
-                    Assignment::required(v.data, job.role),
-                    job.turns
-                ),
-            );
-            let key = job.destination(v.data);
+            if job.field.dispatch {
+                v.body(
+                    p,
+                    format!(
+                        "Delivery from {}",
+                        v.data.name(&job.route(v.data)[0]).unwrap()
+                    ),
+                );
+            } else {
+                v.body(p, title(v, job.role));
+            }
+            if v.data.uses_stations(job.role) {
+                v.accent(
+                    p,
+                    format!(
+                        "{}   •   {} / {} complete",
+                        if job.field.routine {
+                            "Personal practice"
+                        } else {
+                            "Assignment"
+                        },
+                        job.done,
+                        job.required
+                    ),
+                );
+                if let Some(item) = c.cargo() {
+                    v.body(
+                        p,
+                        format!(
+                            "{} #{}   •   {:?}   •   {} spaces",
+                            item.kind.name(v.data),
+                            item.id,
+                            item.location,
+                            item.spaces(v.data)
+                        ),
+                    );
+                    v.note(
+                        p,
+                        format!(
+                            "From {} to {}",
+                            v.data.name(&item.source).unwrap_or("station"),
+                            v.data.name(&item.destination).unwrap_or("recipient")
+                        ),
+                    );
+                }
+                if let Some(tool) = job.field.tool {
+                    v.note(
+                        p,
+                        format!(
+                            "{}   •   {}",
+                            job.role.profile(v.data).utility,
+                            tool.description()
+                        ),
+                    );
+                }
+                v.button(p, "Inventory", Control::Page(super::desk::Page::Bag), false);
+                v.note(
+                    p,
+                    format!(
+                        "Earned so far   •   {} XP   /   {} practice",
+                        job.field.paid_xp, job.field.paid_practice
+                    ),
+                );
+                if job.field.dispatch {
+                    v.note(
+                        p,
+                        format!(
+                            "{} in your custody   •   {} at the rack",
+                            c.dispatch_load().count(),
+                            c.waiting(job.role)
+                        ),
+                    );
+                }
+                if job.field.routine {
+                    v.button(
+                        p,
+                        if job.field.dispatch {
+                            "Return outstanding orders"
+                        } else {
+                            "Release personal case"
+                        },
+                        Control::Submit(CareerAction::Release),
+                        false,
+                    );
+                }
+            } else {
+                v.accent(
+                    p,
+                    format!(
+                        "{} / {} matched   •   {} turns left",
+                        job.done,
+                        Assignment::required(v.data, job.role),
+                        job.turns
+                    ),
+                );
+            }
+            let key = c.work_target(v.data).unwrap();
             v.accent(p, format!("Next stop   /   {}", v.data.name(key).unwrap()));
-            if let Some(site) = v.data.site(key) {
-                v.body(p, &site.instruction);
+            if let Some(site) = v.data.site(key).filter(|_| job.done < job.required) {
+                if let Some(item) = c.inventory.slot(civic_game::Location::Tray) {
+                    v.body(
+                        p,
+                        format!(
+                            "Collect {} from the tray before continuing.",
+                            item.kind.name(v.data)
+                        ),
+                    );
+                } else {
+                    v.body(p, &site.instruction);
+                }
             } else {
                 v.body(p, "Return to the requester to hand in your work.");
             }
             v.button(p, "Return to work", Control::Close, true);
+            for key in &job.route(v.data)[..job.done as usize] {
+                if let Some(site) = v.data.site(key).filter(|s| !s.result.is_empty()) {
+                    v.note(p, &site.result);
+                }
+            }
         } else if let Some(report) = &c.report {
             results(v, p, report);
         } else {
@@ -39,7 +140,10 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
                     first.name
                 ),
             );
-            v.note(p, format!("Match every request to earn {}.", first.output));
+            v.note(
+                p,
+                format!("Finish the assignment to earn {}.", first.output),
+            );
         }
         let mut heading = false;
         for role in v.data.professions() {

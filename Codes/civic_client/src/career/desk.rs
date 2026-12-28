@@ -14,6 +14,7 @@ pub(super) enum Page {
     Board,
     Preparation,
     Journal,
+    Bag,
     Field,
 }
 
@@ -27,11 +28,15 @@ pub(super) enum Control {
     Page(Page),
     Kit(Kit),
     Submit(CareerAction),
+    Inventory(super::bag::Choice),
 }
 
 #[derive(Resource)]
 pub(super) struct Desk {
     pub career: Career,
+    pub bag: super::bag::Selection,
+    pub stations: Vec<String>,
+    pub checked_at: Option<Vec3>,
     pub selected: Profession,
     pub guide: Option<Profession>,
     pub location: Option<String>,
@@ -49,6 +54,9 @@ impl Desk {
         Self {
             selected,
             career: Career::new(selected),
+            bag: default(),
+            stations: Vec::new(),
+            checked_at: None,
             guide: None,
             location: None,
             offers: Vec::new(),
@@ -83,6 +91,9 @@ impl Desk {
     pub(super) fn close(&mut self) {
         self.location = None;
         self.offers.clear();
+        self.bag = default();
+        self.stations.clear();
+        self.checked_at = None;
         self.page = Page::World;
         self.error = None;
     }
@@ -100,6 +111,9 @@ impl Desk {
             }
             _ => {}
         }
+        self.bag = default();
+        self.stations.clear();
+        self.checked_at = None;
         self.page = page;
     }
 

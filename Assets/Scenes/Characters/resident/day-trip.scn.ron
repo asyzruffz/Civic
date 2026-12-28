@@ -9,6 +9,7 @@
       "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("characters.resident.day-trip"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
+      "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Rambler"), messages: ["Test the light at Pinewater Lodge before heading to the lookout. The mount is beside the ridge path."]),
     }),
   },
 )

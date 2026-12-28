@@ -470,255 +470,214 @@
       "civic::scene::SceneRef": (key: "models.furniture.chair-desk"),
     }),
     4294967201: (components: {
-      "civic::scene::LocalId": ("computer-keyboard-94"),
-      "civic::scene::Placement": (translation: (3.6, 0.792, -10.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.computer-keyboard"),
-    }),
-    4294967200: (components: {
-      "civic::scene::LocalId": ("computer-mouse-95"),
-      "civic::scene::Placement": (translation: (3.96, 0.792, -10.73), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.computer-mouse"),
-    }),
-    4294967199: (components: {
-      "civic::scene::LocalId": ("computer-screen-96"),
-      "civic::scene::Placement": (translation: (3.6, 0.792, -11.03), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.computer-screen"),
-    }),
-    4294967198: (components: {
       "civic::scene::LocalId": ("desk-97"),
       "civic::scene::Placement": (translation: (3.6, 0.032, -10.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.desk"),
     }),
-    4294967197: (components: {
+    4294967200: (components: {
       "civic::scene::LocalId": ("kitchen-bar-98"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967196: (components: {
+    4294967199: (components: {
       "civic::scene::LocalId": ("kitchen-bar-99"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967195: (components: {
+    4294967198: (components: {
       "civic::scene::LocalId": ("kitchen-bar-100"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967194: (components: {
+    4294967197: (components: {
       "civic::scene::LocalId": ("kitchen-bar-101"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967193: (components: {
+    4294967196: (components: {
       "civic::scene::LocalId": ("kitchen-bar-102"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967192: (components: {
+    4294967195: (components: {
       "civic::scene::LocalId": ("kitchen-bar-103"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967191: (components: {
+    4294967194: (components: {
       "civic::scene::LocalId": ("kitchen-bar-104"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967190: (components: {
+    4294967193: (components: {
       "civic::scene::LocalId": ("kitchen-bar-105"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.kitchen-bar"),
     }),
-    4294967189: (components: {
+    4294967192: (components: {
       "civic::scene::LocalId": ("lamp-square-floor-106"),
       "civic::scene::Placement": (translation: (2.85, 0.032, -5.35), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.lamp-square-floor"),
     }),
-    4294967188: (components: {
-      "civic::scene::LocalId": ("plant-small2-107"),
-      "civic::scene::Placement": (translation: (3.08, 0.792, -10.97), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.furniture.plant-small2"),
-    }),
-    4294967187: (components: {
+    4294967191: (components: {
       "civic::scene::LocalId": ("speaker-108"),
       "civic::scene::Placement": (translation: (3.15, 0.18, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.speaker"),
     }),
-    4294967186: (components: {
+    4294967190: (components: {
       "civic::scene::LocalId": ("speaker-109"),
       "civic::scene::Placement": (translation: (7.85, 0.18, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.speaker"),
     }),
-    4294967185: (components: {
+    4294967189: (components: {
       "civic::scene::LocalId": ("stool-bar-110"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, 2.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.stool-bar"),
     }),
-    4294967184: (components: {
+    4294967188: (components: {
       "civic::scene::LocalId": ("stool-bar-111"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 2.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.stool-bar"),
     }),
-    4294967183: (components: {
+    4294967187: (components: {
       "civic::scene::LocalId": ("stool-bar-112"),
       "civic::scene::Placement": (translation: (-7.4, 0.032, 6.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.stool-bar"),
     }),
-    4294967182: (components: {
+    4294967186: (components: {
       "civic::scene::LocalId": ("stool-bar-113"),
       "civic::scene::Placement": (translation: (-3.6, 0.032, 6.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.furniture.stool-bar"),
     }),
-    4294967181: (components: {
+    4294967185: (components: {
       "civic::scene::LocalId": ("crop-melon-114"),
       "civic::scene::Placement": (translation: (-7.69, 0.972, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967180: (components: {
+    4294967184: (components: {
       "civic::scene::LocalId": ("crop-melon-115"),
       "civic::scene::Placement": (translation: (-7.11, 0.972, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967179: (components: {
+    4294967183: (components: {
       "civic::scene::LocalId": ("crop-melon-116"),
       "civic::scene::Placement": (translation: (-7.69, 0.972, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967178: (components: {
+    4294967182: (components: {
       "civic::scene::LocalId": ("crop-melon-117"),
       "civic::scene::Placement": (translation: (-7.11, 0.972, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967177: (components: {
-      "civic::scene::LocalId": ("crop-melon-118"),
-      "civic::scene::Placement": (translation: (-7.69, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
-    }),
-    4294967176: (components: {
-      "civic::scene::LocalId": ("crop-melon-119"),
-      "civic::scene::Placement": (translation: (-7.11, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
-    }),
-    4294967175: (components: {
-      "civic::scene::LocalId": ("crop-melon-120"),
-      "civic::scene::Placement": (translation: (-7.69, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
-    }),
-    4294967174: (components: {
-      "civic::scene::LocalId": ("crop-melon-121"),
-      "civic::scene::Placement": (translation: (-7.11, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
-    }),
-    4294967173: (components: {
+    4294967181: (components: {
       "civic::scene::LocalId": ("crop-melon-122"),
       "civic::scene::Placement": (translation: (-3.89, 0.972, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967172: (components: {
+    4294967180: (components: {
       "civic::scene::LocalId": ("crop-melon-123"),
       "civic::scene::Placement": (translation: (-3.31, 0.972, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967171: (components: {
+    4294967179: (components: {
       "civic::scene::LocalId": ("crop-melon-124"),
       "civic::scene::Placement": (translation: (-3.89, 0.972, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967170: (components: {
+    4294967178: (components: {
       "civic::scene::LocalId": ("crop-melon-125"),
       "civic::scene::Placement": (translation: (-3.31, 0.972, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967169: (components: {
-      "civic::scene::LocalId": ("crop-melon-126"),
-      "civic::scene::Placement": (translation: (-3.89, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
-    }),
-    4294967168: (components: {
-      "civic::scene::LocalId": ("crop-melon-127"),
-      "civic::scene::Placement": (translation: (-3.31, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
-    }),
-    4294967167: (components: {
+    4294967177: (components: {
       "civic::scene::LocalId": ("crop-melon-128"),
       "civic::scene::Placement": (translation: (-3.89, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967166: (components: {
+    4294967176: (components: {
       "civic::scene::LocalId": ("crop-melon-129"),
       "civic::scene::Placement": (translation: (-3.31, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-melon"),
     }),
-    4294967165: (components: {
+    4294967175: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-130"),
       "civic::scene::Placement": (translation: (-7.4, 0.972, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967164: (components: {
+    4294967174: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-131"),
       "civic::scene::Placement": (translation: (-7.4, 0.972, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967163: (components: {
-      "civic::scene::LocalId": ("crop-pumpkin-132"),
-      "civic::scene::Placement": (translation: (-7.4, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
-    }),
-    4294967162: (components: {
-      "civic::scene::LocalId": ("crop-pumpkin-133"),
-      "civic::scene::Placement": (translation: (-7.4, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
-    }),
-    4294967161: (components: {
+    4294967173: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-134"),
       "civic::scene::Placement": (translation: (-3.6, 0.972, -2.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967160: (components: {
+    4294967172: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-135"),
       "civic::scene::Placement": (translation: (-3.6, 0.972, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967159: (components: {
-      "civic::scene::LocalId": ("crop-pumpkin-136"),
-      "civic::scene::Placement": (translation: (-3.6, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
-    }),
-    4294967158: (components: {
+    4294967171: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-137"),
       "civic::scene::Placement": (translation: (-3.6, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967157: (components: {
+    4294967170: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-138"),
       "civic::scene::Placement": (translation: (-8.01, 0.74, -1.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.29825, 1.29825, 1.29825)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967156: (components: {
+    4294967169: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-139"),
       "civic::scene::Placement": (translation: (-8.01, 0.74, 9.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.29825, 1.29825, 1.29825)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967155: (components: {
+    4294967168: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-140"),
       "civic::scene::Placement": (translation: (-2.99, 0.74, -1.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.29825, 1.29825, 1.29825)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967154: (components: {
+    4294967167: (components: {
       "civic::scene::LocalId": ("crop-pumpkin-141"),
       "civic::scene::Placement": (translation: (-2.99, 0.74, 9.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.29825, 1.29825, 1.29825)),
       "civic::scene::SceneRef": (key: "models.nature.outdoors.crop-pumpkin"),
     }),
-    4294967153: (components: {
+    4294967166: (components: {
       "civic::scene::LocalId": ("exit-alder-arcade"),
       "civic::scene::Placement": (translation: (0.0, 0.0, 10.5), rotation_degrees: (0.0, 180.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("doors.exit"),
       "civic::scene::Doorway": (pair: "alder-arcade", name: "Alder Arcade", exit: true),
     }),
-    4294967152: (components: {
+    4294967165: (components: {
       "civic::scene::LocalId": ("event-planner-142"),
       "civic::scene::Placement": (translation: (5.5, 0.0, -9.5), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "characters.profession.event-planner"),
+    }),
+    4294967164: (components: {
+      "civic::scene::LocalId": ("booking-desk"),
+      "civic::scene::Placement": (translation: (3.6, 0.79201, -10.85), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.booking-desk"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.booking-desk"),
+    }),
+    4294967163: (components: {
+      "civic::scene::LocalId": ("pitch-model"),
+      "civic::scene::Placement": (translation: (-7.4, 0.972, 7.52), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.pitch-model"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.pitch-model"),
+    }),
+    4294967162: (components: {
+      "civic::scene::LocalId": ("queue-post"),
+      "civic::scene::Placement": (translation: (-3.6, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.queue-post"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.queue-post"),
+    }),
+    4294967161: (components: {
+      "civic::scene::LocalId": ("trial-scale"),
+      "civic::scene::Placement": (translation: (-7.4, 0.972, 0.48), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.stations.trial-scale"),
+      "civic::scene::InteractionPoint": (range: 2.6, dialogue: "work.trial-scale"),
     }),
   },
 )

@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.technician"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Technician"), messages: ["I keep the library terminals running. Noor looks after the visitor kiosks."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.kiosk-technician"),
     }),
   },
 )

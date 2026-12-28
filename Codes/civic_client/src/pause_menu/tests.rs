@@ -11,7 +11,7 @@ use bevy::prelude::*;
 #[test]
 fn escape_leaves_pause_open_while_settings_is_open() {
     let mut app = App::new();
-    app.insert_resource(State::new(Screen::Sandbox))
+    app.insert_resource(State::new(Screen::Gameplay))
         .insert_resource(SettingsMenu { open: true })
         .insert_resource(PauseMenu { open: true })
         .init_resource::<KeyBindings>()
@@ -45,7 +45,8 @@ fn escape_toggles_only_during_gameplay_and_blocks_input() {
         .press(KeyCode::Escape);
     app.update();
     assert!(!app.world().resource::<PauseMenu>().open);
-    app.world_mut().insert_resource(State::new(Screen::Sandbox));
+    app.world_mut()
+        .insert_resource(State::new(Screen::Gameplay));
     app.update();
     assert!(app.world().resource::<PauseMenu>().open);
     assert!(
@@ -85,7 +86,7 @@ fn open_menu_does_not_stop_the_simulation() {
     use std::time::Duration;
 
     let mut app = App::new();
-    app.insert_resource(State::new(Screen::Sandbox))
+    app.insert_resource(State::new(Screen::Gameplay))
         .insert_resource(Time::<Fixed>::from_seconds(0.1))
         .init_resource::<KeyBindings>()
         .init_resource::<ButtonInput<KeyCode>>()

@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.accountant"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Accountant"), messages: ["The vendors bring their books here after the last stall closes."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.accountant"),
     }),
   },
 )

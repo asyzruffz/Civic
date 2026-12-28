@@ -106,6 +106,7 @@ pub(super) fn render(
                 }
             }
             Page::Journal => quests::journal(&view, p),
+            Page::Bag => super::bag::show(&view, p),
             Page::World => unreachable!(),
         },
     );

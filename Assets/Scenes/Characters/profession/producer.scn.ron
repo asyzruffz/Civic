@@ -10,6 +10,7 @@
       "civic::scene::VisualKey": ("characters.profession.producer"),
       "civic::scene::SolidBox": (offset: (0.0, 0.905, 0.0), half_size: (0.38, 0.905, 0.35)),
       "civic::scene::SceneDialogue": (range: 2.2, speaker: Some("Producer"), messages: ["Quiet for a moment, please. We are recording the local news."]),
+      "civic::scene::InteractionPoint": (range: 2.25, dialogue: "work.producer"),
     }),
   },
 )

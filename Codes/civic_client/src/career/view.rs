@@ -44,6 +44,7 @@ impl View<'_> {
                 .and_then(|key| self.data.name(key))
                 .unwrap_or("Job directory"),
             Page::Journal => "Quest journal",
+            Page::Bag => "Inventory",
             Page::World => unreachable!(),
         };
         WindowHeading {
