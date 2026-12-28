@@ -1,21 +1,14 @@
 # Equipment and Buffs
 
-[Design overview](Overview.md) · [Work and Skills](WorkAndSkills.md) · [Economy](Economy.md)
-
-## Bag and custody
-
-[Everyday work](WorldWork.md) assumes a personal bag with finite space. The target preview lists what enters, leaves or stays in the bag and how much room the result needs. A held parcel still occupies its space. If the bag is full, use an eligible work surface or make room before collecting. A failed pickup leaves the object available. A station can hold unfinished work while its slot is reserved.
-
-- **Personal goods** can be stored, used or traded under the [exchange rules](Economy.md#player-exchange). Preview and confirm any personal materials a recipe will spend.
-- **Entrusted goods** show sender, allowed recipients or fixtures, condition, deadline and return point. They travel sealed where required. Hand them to an authorized NPC, station or consenting colleague. Transfer the same item and its remaining obligations together. Selling, splitting, discarding and private storage are disabled.
-- **On return or expiry**, move the outstanding item back to its provider or designated recovery shelf, freeing the holder's space. A spoiled order goes back for replacement against the original need. Reconnecting shows the current holder. Only one usable copy exists.
-- **Evidence and permissions** stay on the case or station. Carrying a signed envelope lets a Courier deliver it. The receiving professional controls access to the contents.
+[Design overview](Overview.md) · [Inventory](Inventory.md) · [Items by profession](ProfessionItems.md) · [Work and Skills](WorkAndSkills.md) · [Economy](Economy.md)
 
 ## Loadouts and equipment
 
-Each job shows which equipment the site supplies and what the worker can bring. Equipment goes in a slot such as primary tool or utility kit. Supplies occupy a separate limited allowance. Slot availability comes from the profession or job setup, so a recording kit and a field kit can use the same selection interface. An offer lists any required equipment. Starter jobs lend their requirements before the work begins.
+Equip a primary tool for the profession’s basic work and an optional utility for a particular advantage. The [profession kits](ProfessionItems.md) show examples. Use the same slots for everyday work and jobs. A supervised placement lends its required kit. The offer shows site equipment, compatible tools, consumable quantities and space needed for any mandatory pickup.
 
-Equipment can expose a fact, add an action, or change an action's time or supply cost. The item description states which actions and roles it affects. Upgrades create choices between speed, coverage, and flexibility. A portable recording kit can help a musician adapt to a different site, while a rehearsal kit can improve preparation for a known audience. Players keep owned tools between jobs. Only supplies explicitly spent by actions disappear from inventory, and the closeout screen shows what was used.
+Change loadouts between activities. During work, draw a carried item or use an offered workbench swap within the activity’s rules. A loan or company assignment returns to its issuer when released. Supplies use the [bag or a nearby work surface](Inventory.md#storage-and-work-surfaces). Each action shows which source pays its costs.
+
+Equipment can expose a fact, add an action, or change an action's time or supply cost. The item description states which actions and roles it affects. Upgrades create choices between speed, coverage, and flexibility. A portable recording kit can help a musician adapt to a different site, while a rehearsal kit can improve preparation for a known audience. Players keep owned tools between jobs. Show the supplies spent, materials installed and gear returned at closeout.
 
 Each character controls their own loadout and confirms their own item use. Company-owned equipment can be assigned for a stated job under the company's permissions and returns to the company when the assignment ends. Eligible items can be exchanged under [Economy](Economy.md). A colleague's gear can enable that colleague's actions and does not become another player's equipment.
 

@@ -42,7 +42,7 @@ The domain modules in `civic_game` follow these design responsibilities.
 | Modules | Design responsibilities |
 | --- | --- |
 | `career`, `skills` | [Progression](../Design/Progression.md) covers the profession graph, unlocks, practice, training and loadouts. The [Merebridge implementation](../Implementations/Runtime.md#careers-in-merebridge) uses `work` for the solo assignment rules. |
-| `inventory`, `effects` | [Equipment and buffs](../Design/EquipmentAndBuffs.md): ownership, supplies, eligibility, and temporary modifiers. |
+| `inventory`, `effects` | [Inventory](Inventory.md) covers item locations, custody and transfers. [Equipment and buffs](EquipmentAndBuffs.md) covers loadouts and temporary modifiers. |
 | `work`, `quests` | [Work and skills](../Design/WorkAndSkills.md) and [district quests](../Design/DistrictsAndQuests.md): validated actions, ordered resolution, outcomes, handoffs, and quest progress. |
 | `social`, `companies` | [Multiplayer](../Design/Multiplayer.md) and [companies](../Design/Companies.md): membership, accepted roles, permissions, and commitments. |
 | `economy`, `city` | [Economy](../Design/Economy.md) and [city simulation](../Design/CitySimulation.md): reservations, settlement rules, service coverage, and reviews. |

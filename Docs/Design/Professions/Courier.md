@@ -26,6 +26,6 @@ The placement asks the player to deliver supplies to two venues with conflicting
 - **Shortcut** lets a worker with an eligible load open a marked service passage, also useful to a Cook pushing a cart.
 - **Street Sense** reveals the next recipient stop and its alternate drop point, or a Dispatcher’s likely missed connection.
 
-**Quest · Before curtain.** The loan bag fits a bulky stage prop or two small scripts. Deliver all three before curtain by using a staffed relay or making two trips. A signed prop delivery alone enables a silent rehearsal. Undelivered scripts go back to the rack.
+**Quest · Before curtain.** The theater needs an oversized crated prop and two bulky protective script cases. The [bag](../Inventory.md#capacity) can take the prop with one case or both cases together. Deliver all three before curtain by using a staffed relay or making two trips. A signed prop delivery alone enables a silent rehearsal. Undelivered cases go back to the rack.
 
 **Team up with a [Dispatcher](Dispatcher.md).** Slide the prop onto the assigned transfer cart and obtain a custody scan. The Dispatcher can release that cart. Final credit goes to the worker who delivers the prop.

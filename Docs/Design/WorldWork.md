@@ -2,7 +2,7 @@
 
 [Design overview](Overview.md) · [All professions](Professions/Index.md) · [Progression](Progression.md#earning-progress-through-work) · [Quest objectives](DistrictsAndQuests.md#objectives-in-the-world)
 
-A Courier on the way to the theater spots two outbound parcels on the kitchen shelf. One fits in the bag. The stage door is open for another minute, but the library parcel can go into a locker at any time. Take the theater parcel, walk it through the service entrance and put it in the stage manager's hands. The crew unpacks the props, the shelf loses its parcel and the Courier earns progress. The whole trip works with an empty quest log.
+A Courier on the way to the theater spots two outbound parcels on the kitchen shelf. Only one fits in the remaining [bag space](Inventory.md#capacity). The stage door is open for another minute, but the library parcel can go into a locker at any time. Take the theater parcel, walk it through the service entrance and put it in the stage manager's hands. The crew unpacks the props, the shelf loses its parcel and the Courier earns progress. The whole trip works with an empty quest log.
 
 ## Finding and doing work
 
@@ -31,7 +31,7 @@ Every profession's [home station](Merebridge/README.md#workplaces) also offers a
 
 A claim covers the parcel, order, patient encounter or station slot used by the first successful action. Carry several compatible orders within bag capacity. Each has its own claim. Inspection leaves it open. The server checks reach, role, custody, target state and capacity together. Two workers reaching for the last parcel see one pickup and one refreshed shelf across [district copies](Multiplayer.md#worlds-and-shared-spaces). Other orders and stations remain usable. Direct help requires the holder's consent.
 
-Each exclusive claim shows its return point and expiry. Carry it across scene changes. On cancellation, timeout or disconnect beyond the [reconnect window](Multiplayer.md#leaving-and-reconnecting), return outstanding goods under the [bag rules](EquipmentAndBuffs.md#bag-and-custody) and reopen the unfinished portion. Keep accepted deliveries and completed steps. A replacement sees what remains. Only confirmed public contributions affect [district coverage](CitySimulation.md#opportunities-and-connected-districts).
+Each exclusive claim shows its return point and expiry. Carry it across scene changes. On cancellation, timeout or disconnect beyond the [reconnect window](Multiplayer.md#leaving-and-reconnecting), return outstanding goods under the [custody rules](Inventory.md#ownership-and-custody) and reopen the unfinished portion. Keep accepted deliveries and completed steps. A replacement sees what remains. Only confirmed public contributions affect [district coverage](CitySimulation.md#opportunities-and-connected-districts).
 
 ## Working across professions
 

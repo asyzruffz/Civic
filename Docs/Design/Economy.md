@@ -20,7 +20,7 @@ Group and public-project offers disclose how participants qualify for individual
 
 ## Player exchange
 
-Players can offer eligible equipment and supplies for sale on a world marketplace or trade directly. A listing shows the item, quantity, price, fees, and duration. A direct trade shows both players the complete exchange and requires each to confirm before it settles. The offered items and currency are reserved during confirmation, and both sides receive the agreed exchange together. Canceled, expired, or unavailable offers return their reserved property to its owner. Learned skills, career progress, and quest-specific handoffs remain with their owner or authorized scope.
+Apply the [inventory transfer rules](Inventory.md#ownership-and-custody) to each exchange. Players can offer eligible equipment and supplies for sale on a world marketplace or trade directly. A listing shows the item, quantity, price, fees, and duration. A direct trade shows both players the complete exchange and requires each to confirm before it settles. The offered items and currency are reserved during confirmation, and both sides receive the agreed exchange together. Canceled, expired, or unavailable offers return their reserved property to its owner. Learned skills, career progress, and quest-specific handoffs remain with their owner or authorized scope.
 
 The marketplace shows current offers and recent completed prices so players can make informed decisions. Company purchases and sales follow the firm's permissions and ledger. NPC work and city-funded services remain available as sources of earnings and basic supplies, including when few players are online.
 

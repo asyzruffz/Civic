@@ -25,7 +25,9 @@ The long-term game is an open-ended city and company simulation played through t
 | [Work in the city](WorldWork.md) | Repeatable activities, world interactions, shared targets and cooperation between professions |
 | [Work and Skills](WorkAndSkills.md) | Job resolution, work turns, action rules, outcomes, and profession handoffs |
 | [Progression](Progression.md) | Career branches, experience, unlocks, skills, and reputation |
-| [Equipment and Buffs](EquipmentAndBuffs.md) | Inventory, loadouts, supplies, and temporary effects |
+| [Inventory](Inventory.md) | Carry limits, stacking, storage, object interactions and custody |
+| [Items by profession](ProfessionItems.md) | Starter tools, optional utilities and world objects for each career |
+| [Equipment and Buffs](EquipmentAndBuffs.md) | Loadouts, tool eligibility and temporary effects |
 | [Economy](Economy.md) | Earnings, expenses, household and company funds, and recovery from shortfalls |
 | [Companies](Companies.md) | Business ownership, staffing, expenses as commitments, and joint contracts |
 | [World and Story](WorldAndStory.md) | The city, district identities, recurring characters, and the long-form story |

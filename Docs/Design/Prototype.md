@@ -16,7 +16,7 @@ Use the market to test a transferable Musician skill on an Actor job and an opti
 
 ## Everyday work playtest
 
-Run the [library supper example](WorldWork.md#one-counter-two-ways-to-play) first with an empty journal, then with the company contract. Include a full bag, two simultaneous pickup attempts, a jammed locker and a handover across a disconnect. Compare it with street music and a walk-in at City Hall. The three activities should be recognizable from their tools, movements and NPC reactions with quest tracking off.
+Run the [inventory capacity checks](Inventory.md#capacity-checks) with the starting equipment. Run the [library supper example](WorldWork.md#one-counter-two-ways-to-play) first with an empty journal, then with the company contract. Include a full bag, two simultaneous pickup attempts, a jammed locker and a handover across a disconnect. Compare it with street music and a walk-in at City Hall. The three activities should be recognizable from their tools, movements and NPC reactions with quest tracking off.
 
 ## Acceptance checks
 
