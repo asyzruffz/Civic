@@ -15,6 +15,7 @@ pub(crate) struct WorkFocus {
     pub site: Option<String>,
     pub active: bool,
     pub preview: Option<String>,
+    tap: Option<(String, f64)>,
 }
 
 pub(super) const KEYS: [(Action, Stroke); 4] = [
@@ -26,6 +27,7 @@ pub(super) const KEYS: [(Action, Stroke); 4] = [
 
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct WorkInput<'w, 's> {
+    time: Res<'w, Time>,
     keys: BoundKeys<'w>,
     movement: ResMut<'w, PlayerInput>,
     blocked: Res<'w, GameplayInputBlocked>,
@@ -43,12 +45,15 @@ pub(super) fn operate(
     points: Query<(&Position, &InteractionPoint, Has<SceneRef>)>,
 ) {
     let WorkInput {
+        time,
         keys,
         mut movement,
         blocked,
         interaction,
         windows,
     } = input;
+    let now = time.elapsed_secs_f64();
+    let tap = focus.tap.take().filter(|(_, start)| now - *start <= 0.35);
     let preview = focus.preview.take();
     *focus = WorkFocus::default();
     for mut camera in &mut cameras {
@@ -75,13 +80,12 @@ pub(super) fn operate(
         .iter()
         .filter(|(p, point, _)| origin.distance(p.0) <= point.range);
     // Continue doubles as a read-only station cycle outside conversations.
-    if !keys.pressed(Action::Interact) && movement.movement == Vec3::ZERO && career.job.is_none() {
+    if movement.movement == Vec3::ZERO && career.job.is_none() {
         let mut sites: Vec<_> = nearby
             .clone()
             .filter_map(|(_, p, _)| {
-                data.site(&p.dialogue)
-                    .filter(|s| s.task != Task::Response)
-                    .map(|s| &s.key)
+                (data.workstation(&p.dialogue) || data.locker_site(&p.dialogue).is_some())
+                    .then_some(&p.dialogue)
             })
             .collect();
         sites.sort();
@@ -94,15 +98,49 @@ pub(super) fn operate(
     }
     let Some((at, point, device)) = nearby.min_by_key(|(p, point, _)| {
         (
+            focus.preview.as_ref().is_some_and(|k| k != &point.dialogue),
             career.job.is_some()
                 && point.dialogue != target
-                && pickup != Some(&point.dialogue)
+                && data.locker_site(&point.dialogue).is_none()
                 && backup != Some(&point.dialogue),
             FloatOrd(origin.distance_squared(p.0)),
         )
     }) else {
         return;
     };
+    let key = &point.dialogue;
+    let interact = keys.pressed(Action::Interact);
+    if career.can_open_surface(&data, key) {
+        focus.site = Some(key.clone());
+        // A tap opens the device. A chord keeps the player in the physical work task.
+        let manual = career.job.is_some()
+            && target == key
+            && data.site(key).is_some_and(|s| s.task.manual())
+            && career.inventory.slot(civic_game::Location::Tray).is_none();
+        let pressed_at = tap
+            .as_ref()
+            .filter(|(k, _)| k == key)
+            .map(|(_, start)| *start);
+        if manual
+            && interact
+            && (keys.just_pressed(Action::Interact) || pressed_at.is_some())
+            && !KEYS.iter().any(|(action, _)| keys.just_pressed(*action))
+        {
+            focus.tap = Some((key.clone(), pressed_at.unwrap_or(now)));
+        }
+        if (!manual && keys.just_pressed(Action::Interact) && backup != Some(key))
+            || (manual && !interact && pressed_at.is_some())
+        {
+            focus.handled = true;
+            movement.movement = Vec3::ZERO;
+            if desk.pending.is_none() && interaction.0.is_none() {
+                desk.pending = Some(
+                    session.request(civic_protocol::SessionOperation::OpenStorage(key.clone())),
+                );
+            }
+            return;
+        }
+    }
     let Some(site) = data
         .site(&point.dialogue)
         .filter(|s| s.task != Task::Response)

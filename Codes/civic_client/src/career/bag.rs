@@ -1,6 +1,7 @@
 //! Inventory browsing is local. Only a confirmed operation requests a server change.
 use super::{
     desk::{Control, Desk},
+    slots,
     view::View,
 };
 use crate::session::Session;
@@ -10,17 +11,10 @@ use civic_game::{
 };
 use civic_ui::{GameplayIcon as Icon, career::grid};
 
-#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Tab {
-    #[default]
-    Bag,
-    Locker,
-    Station,
-}
-
 #[derive(Default)]
 pub(super) struct Selection {
-    tab: Tab,
+    inspect: bool,
+    shelf: usize,
     item: Option<ItemId>,
     amount: u8,
     pub preview: Option<(Action, u64)>,
@@ -28,7 +22,8 @@ pub(super) struct Selection {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Choice {
-    Tab(Tab),
+    Done,
+    Shelf(usize),
     Item(ItemId),
     Amount(u8),
     Preview(Action),
@@ -36,17 +31,23 @@ pub(super) enum Choice {
     Confirm,
 }
 
-fn locker(desk: &Desk, data: &civic_game::GameData) -> bool {
-    desk.stations.iter().any(|key| data.home_station(key))
+pub(super) fn locker(desk: &Desk, data: &civic_game::GameData) -> bool {
+    desk.storage
+        .as_deref()
+        .and_then(|key| data.locker_site(key))
+        .is_some()
 }
 
-fn available(desk: &Desk, data: &civic_game::GameData, action: Action) -> bool {
-    match action.access(&desk.career, data) {
-        Ok(civic_game::Access::Anywhere) => true,
-        Ok(civic_game::Access::Locker) => locker(desk, data),
-        Ok(civic_game::Access::Site(key)) => desk.stations.iter().any(|s| s == key),
-        Err(_) => false,
+impl Selection {
+    pub fn dismiss(&mut self) -> bool {
+        self.preview.take().is_some() || std::mem::take(&mut self.inspect)
     }
+}
+
+pub(super) fn available(desk: &Desk, data: &civic_game::GameData, action: Action) -> bool {
+    action
+        .access(&desk.career, data)
+        .is_ok_and(|access| access.allows(data, desk.storage.as_deref()))
 }
 
 pub(super) fn select(
@@ -56,16 +57,32 @@ pub(super) fn select(
     choice: Choice,
 ) {
     match choice {
-        Choice::Tab(Tab::Locker | Tab::Station) if !locker(desk, data) => return,
+        Choice::Item(id)
+            if desk
+                .career
+                .inventory
+                .get(id)
+                .is_none_or(|i| match i.location {
+                    Location::Bag | Location::Primary | Location::Utility => false,
+                    Location::Locker => !locker(desk, data),
+                    Location::Tray => !available(desk, data, Action::CollectTray),
+                    _ => true,
+                }) =>
+        {
+            return;
+        }
+        Choice::Shelf(index) if !locker(desk, data) || index >= slots::SHELVES => return,
         Choice::Preview(action) if !available(desk, data, action) => return,
         _ => {}
     }
     let menu = &mut desk.bag;
     let pending = menu.preview.take();
     match choice {
-        Choice::Tab(tab) => *menu = Selection { tab, ..default() },
+        Choice::Done => menu.inspect = false,
+        Choice::Shelf(shelf) => *menu = Selection { shelf, ..default() },
         Choice::Item(id) => {
             menu.item = Some(id);
+            menu.inspect = desk.storage.is_some();
             menu.amount = 1;
         }
         Choice::Amount(n) => menu.amount = n,
@@ -74,7 +91,15 @@ pub(super) fn select(
         Choice::Confirm => {
             if let Some((action, revision)) = pending {
                 menu.amount = 1;
-                desk.submit(session, CareerAction::Bag { revision, action });
+                menu.inspect = false;
+                if available(desk, data, action)
+                    && revision == desk.career.inventory.revision()
+                    && desk.career.preview_bag(data, action).is_ok()
+                {
+                    desk.submit(session, CareerAction::Bag { revision, action });
+                } else {
+                    desk.error = Some(civic_game::BagError::Stale.message());
+                }
             }
         }
     }
@@ -92,24 +117,23 @@ fn load(v: &View, stock: &Inventory, place: Location) -> String {
     )
 }
 
-fn option(v: &View, p: &mut ChildSpawnerCommands, label: impl Into<String>, action: Action) {
+pub(super) fn option(
+    v: &View,
+    p: &mut ChildSpawnerCommands,
+    label: impl Into<String>,
+    action: Action,
+) {
     if available(v.desk, v.data, action) {
         v.button(p, label, Control::Inventory(Choice::Preview(action)), false);
     }
 }
 
-fn quantity(v: &View, p: &mut ChildSpawnerCommands, max: u8) -> u8 {
+pub(super) fn quantity(v: &View, p: &mut ChildSpawnerCommands, max: u8) -> u8 {
     let n = v.desk.bag.amount.clamp(1, max);
     if max > 1 {
-        v.accent(p, format!("Quantity   {n} / {max}"));
-        p.spawn(grid(3)).with_children(|r| {
-            for (label, value) in [
-                ("- 1", n.saturating_sub(1).max(1)),
-                ("+ 1", (n + 1).min(max)),
-                ("All", max),
-            ] {
-                v.button(r, label, Control::Inventory(Choice::Amount(value)), false);
-            }
+        p.spawn(civic_ui::career::row()).with_children(|r| {
+            v.body(r, "Quantity");
+            v.quantity_picker(r, n, max, |value| Control::Inventory(Choice::Amount(value)));
         });
     }
     n
@@ -120,224 +144,111 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     let menu = &v.desk.bag;
     let mut items: Vec<_> = stock
         .items()
-        .filter(|i| match menu.tab {
-            Tab::Bag => matches!(
+        .filter(|i| {
+            matches!(
                 i.location,
                 Location::Bag | Location::Primary | Location::Utility
-            ),
-            Tab::Locker => i.location == Location::Locker,
-            Tab::Station => false,
+            )
         })
         .collect();
-    items.sort_by_key(|i| (!i.pinned, i.location == Location::Bag));
-    let selected = items
-        .iter()
-        .copied()
-        .find(|i| Some(i.id) == menu.item)
+    items.sort_by_key(|i| (!i.pinned, i.location != Location::Bag));
+    let selected = menu
+        .item
+        .and_then(|id| stock.get(id))
         .or_else(|| items.first().copied());
-    v.panel(parent, 48., |p| {
-        v.heading(p, Icon::Inventory, load(v, stock, Location::Bag));
-        let space = stock.space(v.data, Location::Bag);
-        p.spawn(civic_ui::progress(
-            v.assets,
-            1. - space.free() as f32 / Inventory::BAG as f32,
-        ));
+    let id = selected.map(|i| i.id);
+    let paired = v.desk.storage.is_some();
+    v.panel(parent, if paired { 50. } else { 58. }, |p| {
+        slots::equipment(v, p, id);
+        p.spawn(civic_ui::career::row()).with_children(|r| {
+            v.accent(r, load(v, stock, Location::Bag));
+            if items.iter().filter(|i| i.location == Location::Bag).count() > 1 {
+                v.sized_button(
+                    r,
+                    "Sort",
+                    Control::Inventory(Choice::Preview(Action::Sort)),
+                    false,
+                    px(74),
+                );
+            }
+        });
+        slots::storage(v, p, Location::Bag, &items, id, 0);
+    });
+    v.panel(parent, if paired { 50. } else { 42. }, |p| {
         if locker(v.desk, v.data) {
-            v.note(p, load(v, stock, Location::Locker));
-            p.spawn(grid(3)).with_children(|r| {
-                for (tab, title) in [
-                    (Tab::Bag, "Bag"),
-                    (Tab::Locker, "Locker"),
-                    (Tab::Station, "Station"),
-                ] {
-                    v.button(
-                        r,
-                        title,
-                        Control::Inventory(Choice::Tab(tab)),
-                        menu.tab == tab,
-                    );
+            v.heading(p, Icon::Inventory, "Personal locker");
+            v.accent(p, load(v, stock, Location::Locker));
+            p.spawn(civic_ui::career::row()).with_children(|r| {
+                v.body(r, "Shelf");
+                for index in 0..slots::SHELVES {
+                    r.spawn((
+                        civic_ui::pagination_item(
+                            v.assets,
+                            (index + 1).to_string(),
+                            index,
+                            index == menu.shelf,
+                        ),
+                        bevy::input_focus::tab_navigation::TabIndex(0),
+                        Control::Inventory(Choice::Shelf(index)),
+                    ));
                 }
             });
+            let stored = stock
+                .items()
+                .filter(|i| i.location == Location::Locker)
+                .collect::<Vec<_>>();
+            slots::storage(v, p, Location::Locker, &stored, id, menu.shelf);
+        } else if let Some(key) = v.desk.storage.as_deref() {
+            super::station::show(v, p, key);
+        } else {
+            inspector(v, p, selected);
         }
-        list(v, p, &items, selected);
     });
-    v.panel(parent, 52., |p| inspector(v, p, selected));
 }
 
-fn list(v: &View, p: &mut ChildSpawnerCommands, items: &[&Item], selected: Option<&Item>) {
-    let stock = &v.career.inventory;
+// Keep both inventories in place while the player reviews a transfer.
+pub(super) fn dialog(v: &View, commands: &mut Commands) -> Option<Entity> {
     let menu = &v.desk.bag;
-    if menu.tab == Tab::Station {
-        let role = v.career.active.profile(v.data);
-        let Some(station) = v
-            .desk
-            .stations
-            .iter()
-            .find(|s| v.data.home_station(s))
-            .and_then(|key| v.data.name(key))
-        else {
-            v.note(
-                p,
-                "Choose a profession with a home station to access supplies.",
-            );
-            return;
-        };
-        v.accent(p, format!("{}   /   {station}", role.name));
-        v.body(
-            p,
-            "Locker transfers, supplies and recycling are available here.",
-        );
-        if !stock.issued(v.career.active) && v.data.uses_stations(v.career.active) {
-            v.note(
-                p,
-                format!(
-                    "Free personal set   •   {} + {} + 10 {} to locker",
-                    role.kit, role.utility, role.supply
-                ),
-            );
-            option(v, p, "Claim personal set", Action::Claim);
-        }
-        if !role.supply.is_empty() {
-            v.note(p, format!("{}   •   1 credit each", role.supply));
-            let n = quantity(v, p, Inventory::STACK);
-            option(v, p, format!("Buy {n} for bag"), Action::Buy(n));
-        }
-        for (index, d) in v
-            .data
-            .rules
-            .items
-            .iter()
-            .enumerate()
-            .filter(|(_, d)| !d.contents.is_empty() && v.desk.stations.contains(&d.station))
-        {
-            v.note(
-                p,
-                format!("{}   •   {}", v.data.name(&d.station).unwrap(), recipe(d)),
-            );
-            option(v, p, format!("Pack {}", d.name), Action::Pack(index as u16));
-        }
-    } else {
-        for item in items {
-            let marker = if item.pinned { "* " } else { "" };
-            let suffix = match item.location {
-                Location::Primary => "Primary".into(),
-                Location::Utility => "Utility".into(),
-                _ if Some(item.id) == stock.held().map(|i| i.id) => "Held".into(),
-                _ if item.reserved > 0 => "Reserved".into(),
-                _ => format!("{} sp", item.spaces(v.data)),
-            };
-            v.button(
-                p,
-                format!(
-                    "{marker}{}   ×{}   /   {suffix}",
-                    item.kind.name(v.data),
-                    item.quantity
-                ),
-                Control::Inventory(Choice::Item(item.id)),
-                selected.is_some_and(|s| s.id == item.id),
-            );
-        }
-        if items.is_empty() {
-            v.body(
-                p,
-                "Empty. Visit a home station to claim your personal set from the Station tab.",
-            );
-        }
-        if menu.tab == Tab::Bag && items.len() > 1 {
-            option(v, p, "Sort by type", Action::Sort);
-        }
+    if v.desk.storage.is_none() || (!menu.inspect && menu.preview.is_none()) {
+        return None;
     }
+    Some(super::review::modal(v, commands, |p| {
+        inspector(v, p, menu.item.and_then(|id| v.career.inventory.get(id)));
+        if menu.preview.is_none() {
+            v.link(p, "Done", Control::Inventory(Choice::Done));
+        }
+    }))
 }
 
 fn inspector(v: &View, p: &mut ChildSpawnerCommands, selected: Option<&Item>) {
     let stock = &v.career.inventory;
     let menu = &v.desk.bag;
     if let Some((action, revision)) = menu.preview {
-        if revision != stock.revision() {
+        if revision != stock.revision() || !available(v.desk, v.data, action) {
             v.note(p, civic_game::BagError::Stale.message());
-            v.button(p, "Back", Control::Inventory(Choice::Cancel), false);
-            return;
+            v.link(p, "Cancel", Control::Inventory(Choice::Cancel));
+        } else {
+            preview(v, p, action);
         }
-        preview(v, p, action);
-        return;
-    }
-    if let Some(item) = selected {
+    } else if let Some(item) = selected {
         details(v, p, item);
+        if item.location == Location::Tray {
+            option(v, p, "Collect from tray", Action::CollectTray);
+        }
     } else {
         v.heading(p, Icon::Tools, "Equipment");
-        for (slot, title) in [
-            (Location::Primary, "Primary"),
-            (Location::Utility, "Utility"),
-        ] {
-            v.body(
-                p,
-                format!(
-                    "{title}   /   {}",
-                    stock.slot(slot).map_or("Empty", |i| i.kind.name(v.data))
-                ),
-            );
-        }
-        v.note(p, "Basic work includes a loan tool. Use the equipped utility at its matching work step. Stow bulky items before operating equipment.");
-    }
-    if let Some(job) = &v.career.job
-        && v.desk.stations.iter().any(|key| {
-            Some(key.as_str()) == v.career.work_target(v.data)
-                || (job.field.dispatch && key == &job.route(v.data)[0])
-        })
-    {
-        v.accent(
-            p,
-            format!(
-                "Work   /   {}",
-                v.data.name(v.career.work_target(v.data).unwrap()).unwrap()
-            ),
-        );
-        if let Some(item) = stock.slot(Location::Tray) {
-            option(
-                v,
-                p,
-                format!("Collect {}", item.kind.name(v.data)),
-                Action::CollectTray,
-            );
-        } else if let Some(site) = job.station(v.data).filter(|s| s.task.manual()) {
-            v.note(
-                p,
-                format!(
-                    "Site stock included. Offer one {} from the bag for an extra correction.",
-                    job.role.profile(v.data).supply
-                ),
-            );
-            if !site.produces.is_empty() {
-                option(
-                    v,
-                    p,
-                    if stock.using_tray() {
-                        "Send output to bag"
-                    } else {
-                        "Leave output on tray"
-                    },
-                    Action::OutputTray,
-                );
-            }
-        }
-        if job.field.dispatch {
-            let waiting = v.career.waiting(job.role);
-            v.body(
-                p,
-                format!(
-                    "{} in custody   •   {waiting} waiting at the rack",
-                    v.career.dispatch_load().count()
-                ),
-            );
-            if waiting > 0 && menu.tab == Tab::Bag && available(v.desk, v.data, Action::Load(1)) {
-                let n = quantity(v, p, waiting.min(6) as u8);
-                option(v, p, format!("Collect {n} more at rack"), Action::Load(n));
-            }
+        let role = v.career.active.profile(v.data);
+        v.accent(p, role.name.to_uppercase());
+        v.body(p, &role.kit);
+        if let Some(tool) = role.effect {
+            v.heading(p, Icon::Effect, "Active preparation");
+            v.accent(p, &role.utility);
+            v.body(p, tool.description());
         }
     }
 }
 
-fn recipe(d: &civic_game::ItemDefinition) -> String {
+pub(super) fn recipe(d: &civic_game::ItemDefinition) -> String {
     d.contents
         .iter()
         .map(|(key, n)| format!("{n} {key}"))
@@ -354,19 +265,28 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
         Owner::Loan => "Site loan",
         Owner::Entrusted(_) => "Entrusted",
     };
-    v.heading(
+    v.item_heading(p, slots::icon(v.data, item), item.kind.name(v.data));
+    let kind = match item.kind {
+        Kind::Primary(_) => "Primary tool",
+        Kind::Utility(_) => "Utility",
+        Kind::Goods(_) if item.quantity > 1 => "Stack",
+        Kind::Goods(_) => item.condition(v.data),
+    };
+    v.note(
         p,
-        Icon::Inventory,
-        format!("{}   #{}", item.kind.name(v.data), id),
+        format!("{owner}   /   {kind}   /   #{id}").to_uppercase(),
     );
-    v.accent(
-        p,
-        format!(
-            "{owner}   •   {}   •   {} spaces stowed",
-            item.condition(v.data),
-            item.spaces(v.data)
-        ),
-    );
+    let spaces = item.spaces(v.data);
+    let unit = if spaces == 1 { "space" } else { "spaces" };
+    let status = match item.location {
+        Location::Utility | Location::Primary => "Equipped",
+        Location::Locker => "In locker",
+        _ if stock.held().is_some_and(|x| x.id == id) => "Held",
+        _ if item.reserved > 0 => "Reserved",
+        _ if item.pinned => "Pinned",
+        _ => "In bag",
+    };
+    v.accent(p, format!("{status}   •   {spaces} {unit} when stored"));
     if let Owner::Entrusted(role) = item.owner
         && let Some((sender, _)) = &role.profile(v.data).dispatch
     {
@@ -400,7 +320,9 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
                     .effect
                     .map_or("Optional equipment", |tool| tool.description())
             };
-            v.body(p, format!("{}   •   {effect}", role.profile(v.data).name));
+            v.heading(p, Icon::Effect, "Active preparation");
+            v.body(p, effect);
+            v.note(p, format!("{} equipment", role.profile(v.data).name));
             if v.career.job.is_none() && item.owner == Owner::Personal {
                 if matches!(item.location, Location::Primary | Location::Utility) {
                     option(v, p, "Stow in bag", Action::Stow(id));
@@ -429,10 +351,7 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
         }
     }
     if item.reserved > 0 {
-        v.note(
-            p,
-            "One unit reserved at the workstation. Finish the step to spend it.",
-        );
+        v.note(p, "1 reserved at the workstation");
         option(v, p, "Retrieve from surface", Action::Retrieve(id));
         return;
     }
@@ -486,8 +405,14 @@ fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
     let label = match action {
         Claim => "Issue personal set to locker".into(),
         Buy(n) => format!("Buy {n} units for {n} credits"),
-        Deposit(_, n) => format!("Bag → Locker   ×{n}"),
-        Withdraw(_, n) => format!("Locker → Bag   ×{n}"),
+        Deposit(id, n) => format!(
+            "{} ×{n}   •   Bag → Locker",
+            v.career.inventory.get(id).unwrap().kind.name(v.data)
+        ),
+        Withdraw(id, n) => format!(
+            "{} ×{n}   •   Locker → Bag",
+            v.career.inventory.get(id).unwrap().kind.name(v.data)
+        ),
         Equip(_) => "Equip tool".into(),
         Stow(_) => "Return tool to bag".into(),
         Draw(_) => "Change held item".into(),
@@ -512,7 +437,8 @@ fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
     v.heading(p, Icon::Inventory, label);
     if let Ok(access) = action.access(v.career, v.data) {
         match access {
-            civic_game::Access::Locker => v.note(p, "Requires a staffed home station."),
+            civic_game::Access::Locker => v.note(p, "Personal locker"),
+            civic_game::Access::Home => v.note(p, "Home workstation"),
             civic_game::Access::Site(key) => v.note(
                 p,
                 format!("Requires {}", v.data.name(key).unwrap_or("workstation")),
@@ -523,8 +449,17 @@ fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
     match v.career.preview_bag(v.data, action) {
         Ok((stock, credits)) => {
             v.accent(p, "After confirmation");
+            if let Buy(n) = action {
+                v.note(
+                    p,
+                    format!(
+                        "Personal funds   •   {} − {n} credits   /   To bag",
+                        v.career.credits
+                    ),
+                );
+            }
             v.body(p, load(v, &stock, Location::Bag));
-            if locker(v.desk, v.data) {
+            if locker(v.desk, v.data) || action == Claim {
                 v.body(p, load(v, &stock, Location::Locker));
             }
             if credits != v.career.credits {
@@ -534,5 +469,5 @@ fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
         }
         Err(e) => v.body(p, e.message()),
     }
-    v.button(p, "Back", Control::Inventory(Choice::Cancel), false);
+    v.link(p, "Cancel", Control::Inventory(Choice::Cancel));
 }

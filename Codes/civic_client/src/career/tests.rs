@@ -244,7 +244,7 @@ fn foundation_stands_alone_and_locked_cards_have_no_preview_or_action() {
     assert!(
         !foundation
             .iter()
-            .any(|s| s == "Locked" || s.contains("Esc"))
+            .any(|s| s == "Locked" || s == "Close" || s.contains("Esc"))
     );
     for tier in 1..=3 {
         click(&mut app, Control::Tier(tier));
@@ -299,7 +299,7 @@ fn tracked_story_guides_the_board_and_only_earned_professions_are_revealed() {
             .any(|s| s.contains("Actor") || s.contains("Cook"))
     );
     click(&mut app, Control::Tier(0));
-    assert!(!labels(&mut app).iter().any(|s| s.contains("Musician")));
+    assert!(!labels(&mut app).iter().any(|s| s == "Musician"));
     press(&mut app, KeyCode::KeyJ);
     click(&mut app, Control::Track(Story(0)));
     press(&mut app, KeyCode::Escape);
@@ -450,7 +450,7 @@ fn replacement_pack_drives_board_text_and_rewards() {
     let text = labels(&mut app);
     for expected in [
         "Pilot",
-        "Speak to Captain",
+        "Captain",
         "17 XP",
         "24 credits",
         "6 practice",
@@ -589,7 +589,7 @@ fn stock_follows_confirmed_pickup_and_release() {
 
 #[test]
 fn bag_shortcut_blocks_movement_and_station_preview_is_read_only() {
-    use super::bag::{Choice, Tab};
+    use super::bag::Choice;
     use civic_game::BagAction;
     let data = GameData::load(&AssetRoot::new(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -604,12 +604,31 @@ fn bag_shortcut_blocks_movement_and_station_preview_is_read_only() {
             .iter()
             .any(|s| s == "Locker" || s == "Station" || s.contains("/ 84"))
     );
-    app.world_mut().resource_mut::<Desk>().stations = vec!["work.loan-cart".into()];
+    app.world_mut().resource_mut::<Desk>().storage = Some("locker.work.loan-cart".into());
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .reset_all();
     app.update();
-    click(&mut app, Control::Inventory(Choice::Tab(Tab::Station)));
+    assert!(labels(&mut app).iter().any(|s| s == "Personal locker"));
+    for shelf in 0..super::slots::SHELVES {
+        click(&mut app, Control::Inventory(Choice::Shelf(shelf)));
+        let world = app.world_mut();
+        let mut cells = world.query::<&super::slots::Cell>();
+        for (place, count) in [
+            (civic_game::Location::Bag, 12),
+            (civic_game::Location::Locker, super::slots::SHELF),
+        ] {
+            assert_eq!(
+                cells
+                    .iter(world)
+                    .filter(|c| c.zone == super::slots::Zone::Slot(place))
+                    .count(),
+                count
+            );
+        }
+    }
+    app.world_mut().resource_mut::<Desk>().storage = Some("work.loan-cart".into());
+    app.update();
     click(
         &mut app,
         Control::Inventory(Choice::Preview(BagAction::Claim)),
@@ -637,4 +656,331 @@ fn bag_shortcut_blocks_movement_and_station_preview_is_read_only() {
             .iter()
             .any(|s| s == "Locker" || s == "Station" || s.contains("/ 84"))
     );
+}
+
+fn packed_bag(data: &GameData) -> Desk {
+    use civic_game::{BagAction, Kind, Stroke};
+    let mut desk = Desk::new(data);
+    let c = &mut desk.career;
+    let change = |c: &mut Career, action| {
+        c.apply(
+            data,
+            CareerAction::Bag {
+                revision: c.inventory.revision(),
+                action,
+            },
+            0,
+            0,
+        )
+        .unwrap();
+    };
+    change(c, BagAction::Claim);
+    for item in c.inventory.items().cloned().collect::<Vec<_>>() {
+        let action = match item.kind {
+            Kind::Goods(_) => BagAction::Withdraw(item.id, 7),
+            _ => BagAction::Equip(item.id),
+        };
+        change(c, action);
+    }
+    let now = civic_game::now_seconds();
+    c.apply(data, CareerAction::Practice, now, 0).unwrap();
+    c.apply(
+        data,
+        CareerAction::Operate {
+            step: 0,
+            input: Stroke::Use,
+        },
+        now,
+        0,
+    )
+    .unwrap();
+    desk
+}
+
+#[test]
+fn bag_cells_count_spaces_and_share_the_cargo_selection() {
+    use super::slots::Cell;
+    use civic_game::{Inventory, Location};
+    let root = AssetRoot::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Assets"));
+    let data = GameData::load(&root).unwrap();
+    let desk = packed_bag(&data);
+    let cargo = desk.career.cargo().unwrap();
+    let id = cargo.id;
+    let name = cargo.kind.name(&data).to_owned();
+    let mut app = with_renderer(fixture_for(data));
+    app.insert_resource(desk);
+    assert_eq!(press(&mut app, KeyCode::KeyB), Page::Bag);
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &Cell)>();
+    let bag = query
+        .iter(world)
+        .filter(|(_, c)| c.zone == super::slots::Zone::Slot(Location::Bag))
+        .collect::<Vec<_>>();
+    assert_eq!(bag.len(), usize::from(Inventory::BAG));
+    assert_eq!(bag.iter().filter(|(_, c)| c.item.is_none()).count(), 7);
+    let mut parts = bag
+        .iter()
+        .filter(|(_, c)| c.item == Some(id))
+        .map(|(entity, c)| (c.part, *entity))
+        .collect::<Vec<_>>();
+    parts.sort();
+    assert_eq!(
+        parts.iter().map(|(n, _)| *n).collect::<Vec<_>>(),
+        [1, 2, 3, 4]
+    );
+    for (part, entity) in &parts {
+        assert_eq!(
+            world
+                .get::<bevy::input_focus::tab_navigation::TabIndex>(*entity)
+                .is_some(),
+            *part == 1
+        );
+    }
+    world.resource_mut::<ButtonInput<KeyCode>>().reset_all();
+    world.trigger(Activate { entity: parts[3].1 });
+    app.update();
+    let text = labels(&mut app);
+    assert!(text.iter().any(|s| s.contains(&name)), "{text:?}");
+    assert!(text.iter().any(|s| s == "×7"));
+    assert!(app.world().resource::<Desk>().pending.is_none());
+}
+
+#[test]
+fn back_restores_the_previous_view_and_never_reopens_storage() {
+    let mut app = render_fixture();
+    press(&mut app, KeyCode::KeyC);
+    click(&mut app, Control::Page(Page::Skills));
+    assert!(
+        labels(&mut app)
+            .iter()
+            .any(|label| label == "Back to career")
+    );
+    assert_eq!(press(&mut app, KeyCode::Escape), Page::Paths);
+    let mut desk = app.world_mut().resource_mut::<Desk>();
+    desk.navigate(Page::Bag);
+    desk.storage = Some("locker.work.loan-cart".into());
+    desk.follow(Page::Journal);
+    desk.back();
+    assert_eq!(desk.page, Page::World);
+    assert!(desk.storage.is_none());
+}
+
+#[test]
+fn pointer_drops_preview_whole_stacks_or_one_work_unit_without_mutating_stock() {
+    use super::{
+        bag::Choice,
+        drag,
+        slots::{Cell, Zone},
+    };
+    use bevy::picking::{
+        backend::HitData,
+        events::Pointer,
+        pointer::{Location as PointerLocation, PointerId},
+    };
+    use civic_game::{BagAction, Location};
+    let data = GameData::load(&AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../Assets"
+    )))
+    .unwrap();
+    let mut desk = packed_bag(&data);
+    desk.navigate(Page::Bag);
+    let stock = desk.career.inventory.clone();
+    let stack = stock.slot(Location::Bag).unwrap().id;
+    let spare = stock.slot(Location::Locker).unwrap().id;
+    let mut app = with_renderer(fixture_for(data));
+    app.insert_resource(desk)
+        .add_observer(drag::begin)
+        .add_observer(drag::drop_item);
+    let bag = Zone::Slot(Location::Bag);
+    let locker = Zone::Slot(Location::Locker);
+    for (key, source, destination, id, action) in [
+        (
+            "locker.work.loan-cart",
+            bag,
+            locker,
+            stack,
+            BagAction::Deposit(stack, 7),
+        ),
+        (
+            "locker.work.loan-cart",
+            locker,
+            bag,
+            spare,
+            BagAction::Withdraw(spare, 3),
+        ),
+        (
+            "work.sorting-mat",
+            bag,
+            Zone::Input,
+            stack,
+            BagAction::Offer(stack),
+        ),
+    ] {
+        app.world_mut().resource_mut::<Desk>().storage = Some(key.into());
+        app.update();
+        let world = app.world_mut();
+        let mut cells = world.query::<(Entity, &Cell)>();
+        let from = cells
+            .iter(world)
+            .find(|(_, c)| c.zone == source && c.item == Some(id))
+            .unwrap()
+            .0;
+        let to = cells
+            .iter(world)
+            .find(|(_, c)| c.zone == destination && c.item.is_none())
+            .unwrap()
+            .0;
+        let pointer = Pointer::new(
+            PointerId::Mouse,
+            PointerLocation {
+                target: bevy::camera::NormalizedRenderTarget::Image(
+                    Handle::<Image>::default().into(),
+                ),
+                position: Vec2::ZERO,
+            },
+        );
+        let hit = HitData::new(Entity::PLACEHOLDER, 0., None, None);
+        let button = PointerButton::Primary;
+        world.trigger(PointerDragStart {
+            entity: from,
+            pointer: pointer.clone(),
+            button,
+            hit: hit.clone(),
+        });
+        world.flush();
+        assert!(world.get::<Outline>(to).is_some());
+        world.trigger(PointerDragDrop {
+            entity: to,
+            pointer,
+            button,
+            dropped: from,
+            hit,
+        });
+        app.update();
+        let desk = app.world().resource::<Desk>();
+        assert_eq!(desk.bag.preview, Some((action, stock.revision())));
+        assert!(desk.pending.is_none());
+        assert_eq!(desk.career.inventory, stock);
+        assert_eq!(
+            drag::quick(desk, app.world().resource::<GameData>(), id),
+            Some(Choice::Preview(action))
+        );
+        click(&mut app, Control::Inventory(Choice::Cancel));
+    }
+}
+
+#[test]
+fn map_and_contacts_keep_one_navigation_bar_and_track_real_entities() {
+    let mut app = render_fixture();
+    let door = app
+        .world_mut()
+        .spawn((
+            civic_game::Position(Vec3::ZERO),
+            civic_game::Doorway {
+                name: "Learning House".into(),
+                pair: "school".into(),
+                exit: false,
+            },
+        ))
+        .id();
+    assert_eq!(press(&mut app, KeyCode::KeyM), Page::Map);
+    let texts = labels(&mut app);
+    assert_eq!(texts.iter().filter(|s| s.as_str() == "Map").count(), 1);
+    assert!(!texts.iter().any(|s| s == "Close"));
+    click(&mut app, Control::TrackPlace(Some(door)));
+    assert!(!app.world().resource::<Desk>().open());
+    assert!(labels(&mut app).iter().any(|s| s == "Learning House"));
+    click(&mut app, Control::Shortcut(Page::Community));
+    assert!(labels(&mut app).iter().any(|s| s == "Contacts"));
+}
+
+#[test]
+fn all_inventory_cells_share_one_scale_at_each_window_size() {
+    use civic_ui::career::SlotSize;
+    let mut app = with_renderer(fixture_for(
+        GameData::load(&AssetRoot::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../Assets"
+        )))
+        .unwrap(),
+    ));
+    app.world_mut()
+        .resource_scope(|world, mut desk: Mut<Desk>| {
+            *desk = packed_bag(world.resource::<GameData>());
+            desk.navigate(Page::Bag);
+            desk.storage = Some("locker.work.loan-cart".into());
+        });
+    for (w, h) in [(960, 640), (1440, 900)] {
+        let world = app.world_mut();
+        world
+            .query::<&mut Window>()
+            .single_mut(world)
+            .unwrap()
+            .resolution = (w, h).into();
+        app.update();
+        let world = app.world_mut();
+        let mut count = 0;
+        let size = SlotSize::for_window(w as f32, h as f32);
+        for (cell, metrics, children) in world
+            .query::<(&super::slots::Cell, &SlotSize, &Children)>()
+            .iter(world)
+        {
+            count += 1;
+            assert_eq!(*metrics, size);
+            let frame = children[0];
+            assert_eq!(world.get::<Node>(frame).unwrap().width, px(size.width()));
+            if cell.item.is_some() {
+                let icon = world.get::<Children>(frame).unwrap()[0];
+                assert_eq!(world.get::<Node>(icon).unwrap().width, px(size.icon()));
+            }
+        }
+        assert_eq!(count, 3 + 12 + 21);
+    }
+}
+
+#[test]
+fn releasing_work_previews_custody_and_can_be_canceled_without_a_request() {
+    let data = GameData::load(&AssetRoot::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../Assets"
+    )))
+    .unwrap();
+    let mut desk = packed_bag(&data);
+    let item = desk.career.cargo().unwrap();
+    let name = item.kind.name(&data).to_owned();
+    let id = item.id;
+    desk.navigate(Page::Journal);
+    let mut app = with_renderer(fixture_for(data));
+    app.insert_resource(desk);
+    app.update();
+    click(&mut app, Control::Review(CareerAction::Release));
+    assert!(
+        labels(&mut app)
+            .iter()
+            .any(|s| s.contains(&name) && s.contains("Returned"))
+    );
+    assert_eq!(press(&mut app, KeyCode::Escape), Page::Journal);
+    let desk = app.world().resource::<Desk>();
+    assert!(desk.review.is_none() && desk.pending.is_none());
+    assert_eq!(desk.career.cargo().unwrap().id, id);
+}
+
+#[test]
+fn reviewing_skills_keeps_the_offer_and_selected_kit() {
+    let mut app = render_fixture();
+    app.world_mut()
+        .resource_scope(|world, mut desk: Mut<Desk>| {
+            let data = world.resource::<GameData>();
+            desk.location = Some(STUDENT.profile(data).contact.clone());
+            desk.show_offers(data, vec![STUDENT]);
+        });
+    app.update();
+    click(&mut app, Control::Kit(Kit::Compact));
+    click(&mut app, Control::Page(Page::Preparation));
+    click(&mut app, Control::Back);
+    let desk = app.world().resource::<Desk>();
+    assert_eq!(desk.page, Page::Board);
+    assert_eq!(desk.selected, STUDENT);
+    assert_eq!(desk.kit, Kit::Compact);
 }

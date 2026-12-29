@@ -128,22 +128,12 @@ pub(super) fn slot(
             ..default()
         })
         .with_children(|slot| {
-            slot.spawn((
-                if equipped {
-                    Surface::Equipped
-                } else {
-                    Surface::Slot
-                }
-                .image(assets),
-                Node {
-                    width: px(104),
-                    height: px(106),
-                    justify_content: JustifyContent::Center,
-                    align_items: AlignItems::Center,
-                    ..default()
-                },
+            slot.spawn(ui::career::slot_frame(
+                assets,
+                equipped,
+                ui::career::SlotSize::default(),
             ))
-            .with_child(icon.image(assets, 38.));
+            .with_child(icon.image(assets, ui::career::SlotSize::default().icon()));
             slot.spawn(ui::text(name, assets.semibold.clone(), 14., ui::INK));
             slot.spawn(ui::text(detail, assets.regular.clone(), 12., ui::MUTED));
         });

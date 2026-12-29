@@ -1,4 +1,4 @@
-use crate::{GameData, Profession};
+use crate::{GameData, Profession, Task};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -74,6 +74,15 @@ impl Kind {
 impl GameData {
     pub fn item(&self, key: &str) -> Option<&ItemDefinition> {
         self.rules.items.iter().find(|d| d.key == key)
+    }
+
+    pub fn locker_site<'a>(&self, key: &'a str) -> Option<&'a str> {
+        key.strip_prefix("locker.")
+            .filter(|site| self.home_station(site))
+    }
+
+    pub fn workstation(&self, key: &str) -> bool {
+        self.site(key).is_some_and(|s| s.task != Task::Response) && self.contact(key).is_none()
     }
 
     pub fn home_station(&self, key: &str) -> bool {

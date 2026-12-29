@@ -67,8 +67,20 @@ pub enum BagAction {
 
 pub enum Access<'a> {
     Anywhere,
+    Home,
     Locker,
     Site(&'a str),
+}
+
+impl Access<'_> {
+    pub fn allows(&self, data: &GameData, key: Option<&str>) -> bool {
+        match self {
+            Self::Anywhere => true,
+            Self::Home => key.is_some_and(|s| data.home_station(s)),
+            Self::Locker => key.and_then(|s| data.locker_site(s)).is_some(),
+            Self::Site(site) => key == Some(*site),
+        }
+    }
 }
 
 impl BagAction {
@@ -78,7 +90,8 @@ impl BagAction {
         let job = || c.job.as_ref().ok_or(BagError::Incompatible);
         let package = |i: usize| data.rules.items.get(i).ok_or(BagError::Missing);
         Ok(match self {
-            Claim | Buy(_) | Deposit(..) | Withdraw(..) | Recycle(..) => Access::Locker,
+            Claim | Buy(_) | Recycle(..) => Access::Home,
+            Deposit(..) | Withdraw(..) => Access::Locker,
             Equip(id) if inv.get(id).is_some_and(|i| i.location == Location::Locker) => {
                 Access::Locker
             }
@@ -98,6 +111,14 @@ impl BagAction {
 }
 
 impl Career {
+    /// Some steps use a partner's work surface while their assignment is active.
+    pub fn can_open_surface(&self, data: &GameData, key: &str) -> bool {
+        data.locker_site(key).is_some()
+            || data.workstation(key)
+            || (self.work_target(data) == Some(key)
+                && data.site(key).is_some_and(|s| s.task.manual()))
+    }
+
     /// Compute the exact post-transfer state for a preview or a server commit.
     pub fn preview_bag(
         &self,

@@ -111,7 +111,7 @@ impl UiAssets {
         .chain(self.art.values())
     }
 
-    pub(crate) fn artwork(&self, key: &str) -> Handle<Image> {
+    pub fn artwork(&self, key: &str) -> Handle<Image> {
         self.art.get(key).cloned().unwrap_or_default()
     }
 }

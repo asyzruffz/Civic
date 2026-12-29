@@ -18,10 +18,11 @@ pub(crate) enum Action {
     Console,
     Submit,
     Bag,
+    Map,
 }
 
 impl Action {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Forward,
         Self::Backward,
         Self::Left,
@@ -36,9 +37,10 @@ impl Action {
         Self::Console,
         Self::Submit,
         Self::Bag,
+        Self::Map,
     ];
 
-    pub const REBINDABLE: [Self; 11] = [
+    pub const REBINDABLE: [Self; 12] = [
         Self::Forward,
         Self::Backward,
         Self::Left,
@@ -50,6 +52,7 @@ impl Action {
         Self::Journal,
         Self::Continue,
         Self::Bag,
+        Self::Map,
     ];
 
     pub fn label(self) -> &'static str {
@@ -64,6 +67,7 @@ impl Action {
             Self::Skills => "Skills",
             Self::Journal => "Quest journal",
             Self::Bag => "Inventory",
+            Self::Map => "Map",
             Self::Continue => "Continue dialogue",
             Self::Back => "Pause / Back",
             Self::Console => "Toggle console",
@@ -96,6 +100,7 @@ impl Default for KeyBindings {
                 vec![KeyCode::Backquote],
                 vec![KeyCode::Enter, KeyCode::NumpadEnter],
                 vec![KeyCode::KeyB],
+                vec![KeyCode::KeyM],
             ],
         }
     }
@@ -107,7 +112,7 @@ fn load_keys<'de, D: Deserializer<'de>>(
     deserializer: D,
 ) -> Result<[Vec<KeyCode>; Action::ALL.len()], D::Error> {
     let mut rows = Vec::<Vec<KeyCode>>::deserialize(deserializer)?;
-    if matches!(rows.len(), 6 | 13) {
+    if matches!(rows.len(), 6 | 13 | 14) {
         let mut used: HashSet<_> = rows.iter().flatten().copied().collect();
         for mut defaults in KeyBindings::default().keys.into_iter().skip(rows.len()) {
             if defaults.iter().any(|key| used.contains(key)) {
@@ -175,6 +180,21 @@ impl KeyBindings {
         }
         *self.keys_mut(action) = vec![key];
         Ok(())
+    }
+
+    pub fn swap_candidate(&self, action: Action, key: KeyCode) -> Option<Self> {
+        if reserved(key) || !Action::REBINDABLE.contains(&action) {
+            return None;
+        }
+        let other = Action::REBINDABLE
+            .into_iter()
+            .find(|a| *a != action && self.keys(*a).contains(&key))?;
+        let mut candidate = self.clone();
+        let old = self.keys(action)[0];
+        candidate.keys_mut(other).retain(|k| *k != key);
+        candidate.keys_mut(other).push(old);
+        *candidate.keys_mut(action) = vec![key];
+        candidate.valid().then_some(candidate)
     }
 
     pub fn valid(&self) -> bool {

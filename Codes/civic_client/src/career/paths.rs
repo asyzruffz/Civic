@@ -12,22 +12,16 @@ use civic_ui::{
 
 pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     let tier = v.desk.selected.profile(v.data).stage;
-    if tier == 0 {
-        v.panel(parent, 1., |p| {
-            tabs(v, p, tier);
-            profession(v, p);
-        });
-        return;
-    }
-    v.panel(parent, 53., |p| {
+    v.panel(parent, 57., |p| {
         tabs(v, p, tier);
-        p.spawn(grid(3)).with_children(|cards| {
-            for role in tier_roles(v.data, tier) {
-                card(v, cards, role);
-            }
-        });
+        p.spawn(grid(if tier == 0 { 1 } else { 3 }))
+            .with_children(|cards| {
+                for role in tier_roles(v.data, tier) {
+                    card(v, cards, role);
+                }
+            });
     });
-    v.panel(parent, 47., |p| {
+    v.panel(parent, 43., |p| {
         if v.career.unlocked(v.desk.selected) {
             profession(v, p);
         } else {
@@ -42,19 +36,29 @@ fn tabs(v: &View, p: &mut ChildSpawnerCommands, tier: u8) {
         .professions()
         .filter(|&r| v.career.unlocked(r))
         .count();
-    v.heading(
+    v.heading(p, v.icon(v.data.rules.starter), "Your career path");
+    v.note(
         p,
-        v.icon(v.data.rules.starter),
-        format!("Career paths    {count} / {}", v.data.professions().len()),
+        format!(
+            "{}   /   {count} of {} professions unlocked",
+            tier_name(tier).to_uppercase(),
+            v.data.professions().len()
+        ),
     );
-    p.spawn(grid(if v.compact && tier != 0 { 2 } else { 4 }))
+    p.spawn(grid(if v.compact { 2 } else { 4 }))
         .with_children(|r| {
             for (index, _) in v.data.rules.thresholds.iter().enumerate() {
                 let index = index as u8;
                 if tier_roles(v.data, index).next().is_none() {
                     continue;
                 }
-                v.button(r, tier_name(index), Control::Tier(index), tier == index);
+                v.segment(
+                    r,
+                    tier_name(index),
+                    index as usize,
+                    tier == index,
+                    Control::Tier(index),
+                );
             }
         });
 }
@@ -73,14 +77,11 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
     let xp = role.threshold(v.data);
     v.heading(p, Icon::Journal, tier_name(stage));
     v.accent(p, "Undiscovered professions");
-    v.body(
-        p,
-        "Complete a supervised placement with a Full result to reveal a profession here.",
-    );
+    v.body(p, "Supervised placement   •   Full result required");
     v.accent(p, format!("{} / {xp} career XP", v.career.xp));
     p.spawn(ui::progress(v.assets, v.career.xp as f32 / xp as f32));
     if tier_roles(v.data, stage).any(|r| v.career.eligible(v.data, r).is_ok()) {
-        v.body(p, "Visit a mentor to start a supervised placement.");
+        v.body(p, "Available mentors");
         for candidate in tier_roles(v.data, stage)
             .filter(|&r| !v.career.unlocked(r) && v.career.eligible(v.data, r).is_ok())
         {
@@ -96,7 +97,7 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
         v.note(
             p,
             format!(
-                "Complete {} and earn enough career XP to find new placements.",
+                "Prerequisite   /   {}",
                 v.data.rules.starter.profile(v.data).placement
             ),
         );
@@ -104,7 +105,7 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
         v.note(
             p,
             format!(
-                "Earn enough career XP and unlock a connected profession in Stage {}.",
+                "Prerequisite   /   Connected Stage {} profession",
                 stage - 1
             ),
         );
@@ -164,15 +165,15 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
     let role = v.desk.selected;
     let profile = role.profile(v.data);
     let current = role == c.active;
-    v.accent(
+    v.heading(p, v.icon(role), profile.name.as_str());
+    v.note(
         p,
         if current {
-            "Current profession"
+            "CURRENT PROFESSION"
         } else {
-            "Unlocked profession"
+            "COMPLETED PLACEMENT"
         },
     );
-    v.heading(p, v.icon(role), profile.name.as_str());
     v.body(
         p,
         format!("{}   •   {}", profile.job.as_str(), profile.output.as_str()),
@@ -200,17 +201,16 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
             );
         }
     });
-    if !current {
-        if c.job.is_none() {
-            v.button(
-                p,
-                format!("Find {}", v.data.name(&profile.contact).unwrap()),
-                Control::Guide(role),
-                true,
-            );
-        } else {
-            v.note(p, "Finish your assignment before switching professions.");
-        }
+    if current && c.job.is_none() {
+        v.button(
+            p,
+            "Review skills",
+            Control::Page(super::desk::Page::Skills),
+            false,
+        );
+    }
+    if !current && c.job.is_some() {
+        v.note(p, "Finish your assignment before switching professions.");
     }
 
     if role == v.data.rules.starter {
@@ -220,16 +220,23 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
             v.note(
                 p,
                 format!(
-                    "Talk to {} and finish with a Full result to earn {}.",
+                    "{}   •   Full reward   /   {}",
                     v.data.name(&profile.contact).unwrap(),
                     profile.output
                 ),
             );
         } else {
             v.accent(p, format!("{} earned", profile.output));
-            v.note(p, "Talk to residents to discover new placements.");
         }
     } else {
         links(v, p, role);
+    }
+    if c.job.is_none() {
+        v.button(
+            p,
+            format!("Find {}", v.data.name(&profile.contact).unwrap()),
+            Control::Guide(role),
+            true,
+        );
     }
 }

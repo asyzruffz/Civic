@@ -16,11 +16,19 @@ pub(super) enum Page {
     Journal,
     Bag,
     Field,
+    Map,
+    Community,
 }
 
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Control {
     Close,
+    Back,
+    Shortcut(Page),
+    Place(Entity),
+    TrackPlace(Option<Entity>),
+    Review(CareerAction),
+    CancelReview,
     Select(Profession),
     Tier(u8),
     Track(Story),
@@ -35,13 +43,17 @@ pub(super) enum Control {
 pub(super) struct Desk {
     pub career: Career,
     pub bag: super::bag::Selection,
-    pub stations: Vec<String>,
+    pub storage: Option<String>,
+    pub review: Option<CareerAction>,
+    pub place: Option<Entity>,
+    pub destination: Option<Entity>,
     pub checked_at: Option<Vec3>,
     pub selected: Profession,
     pub guide: Option<Profession>,
     pub location: Option<String>,
     pub offers: Vec<Profession>,
     pub page: Page,
+    trail: Vec<(Page, Profession)>,
     pub kit: Kit,
     pub tracked: Option<Story>,
     pub error: Option<String>,
@@ -55,12 +67,16 @@ impl Desk {
             selected,
             career: Career::new(selected),
             bag: default(),
-            stations: Vec::new(),
+            storage: None,
+            review: None,
+            place: None,
+            destination: None,
             checked_at: None,
             guide: None,
             location: None,
             offers: Vec::new(),
             page: Page::default(),
+            trail: Vec::new(),
             kit: Kit::default(),
             tracked: None,
             error: None,
@@ -89,16 +105,61 @@ impl Desk {
     }
 
     pub(super) fn close(&mut self) {
+        self.trail.clear();
         self.location = None;
+        self.place = None;
         self.offers.clear();
         self.bag = default();
-        self.stations.clear();
+        self.storage = None;
+        self.review = None;
         self.checked_at = None;
         self.page = Page::World;
         self.error = None;
     }
 
+    pub(super) fn back_label(&self) -> Option<&'static str> {
+        self.trail.last().map(|(page, _)| match page {
+            Page::Board => "Back to offer",
+            Page::Journal => "Back to journal",
+            Page::Paths => "Back to career",
+            Page::Skills => "Back to skills",
+            _ => "Back",
+        })
+    }
+
+    pub(super) fn follow(&mut self, page: Page) {
+        if self.open() && self.storage.is_none() {
+            self.trail.push((self.page, self.selected));
+        }
+        self.show(page);
+    }
+
+    pub(super) fn back(&mut self) {
+        if self.review.take().is_some() || (self.page == Page::Bag && self.bag.dismiss()) {
+            self.error = None;
+        } else if let Some((page, role)) = self.trail.pop() {
+            self.show(page);
+            self.selected = role;
+        } else {
+            self.close();
+        }
+    }
+
+    pub(super) fn shortcut(&mut self, page: Page) {
+        match (self.page, page) {
+            (here, next) if here == next => self.close(),
+            (Page::Board, Page::Skills) => self.follow(Page::Preparation),
+            (Page::Preparation, Page::Skills) => self.back(),
+            _ => self.navigate(page),
+        }
+    }
+
     pub(super) fn navigate(&mut self, page: Page) {
+        self.trail.clear();
+        self.show(page);
+    }
+
+    fn show(&mut self, page: Page) {
         self.error = None;
         match page {
             Page::Paths => self.selected = self.career.active,
@@ -112,7 +173,8 @@ impl Desk {
             _ => {}
         }
         self.bag = default();
-        self.stations.clear();
+        self.storage = None;
+        self.review = None;
         self.checked_at = None;
         self.page = page;
     }

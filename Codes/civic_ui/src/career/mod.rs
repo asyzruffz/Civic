@@ -2,11 +2,13 @@
 //! The application supplies the control components and handles activation.
 mod cards;
 mod markers;
+mod slots;
 mod window;
-pub use window::*;
 
 pub use cards::*;
 pub use markers::*;
+pub use slots::{SlotSize, career_badge, slot_frame};
+pub use window::*;
 
 use crate::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
 use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
@@ -14,6 +16,7 @@ use bevy::{input_focus::tab_navigation::TabIndex, prelude::*};
 pub struct CareerUi<'a> {
     pub assets: &'a UiAssets,
     pub height: f32,
+    pub slots: SlotSize,
 }
 
 pub fn column(gap: f32) -> Node {
@@ -64,9 +67,21 @@ impl CareerUi<'_> {
     }
 
     pub fn heading(&self, p: &mut ChildSpawnerCommands, symbol: Icon, label: impl Into<String>) {
-        p.spawn(row()).with_children(|r| {
-            r.spawn(symbol.image(self.assets, 26.));
-            r.spawn(ui::text(label, self.assets.bold.clone(), 21., ui::INK));
+        p.spawn(Node {
+            flex_wrap: FlexWrap::NoWrap,
+            column_gap: px(10),
+            ..row()
+        })
+        .with_children(|r| {
+            r.spawn(symbol.image(self.assets, 24.));
+            r.spawn((
+                ui::text(label, self.assets.bold.clone(), 19., ui::INK),
+                Node {
+                    flex_grow: 1.,
+                    min_width: px(0),
+                    ..default()
+                },
+            ));
         });
     }
 
@@ -128,22 +143,97 @@ impl CareerUi<'_> {
                 viewport
                     .spawn(Node {
                         padding: UiRect::all(px(8)),
-                        ..column(14.)
+                        ..column(12.)
                     })
                     .with_children(draw);
             });
         });
     }
 
-    pub fn header(&self) -> impl Bundle {
-        (
-            Surface::Hud.image(self.assets),
-            Node {
-                padding: UiRect::axes(px(36), px(18)),
-                justify_content: JustifyContent::SpaceBetween,
-                ..row()
-            },
-        )
+    pub fn link(
+        &self,
+        p: &mut ChildSpawnerCommands,
+        title: impl Into<String>,
+        action: impl Component,
+    ) {
+        p.spawn((ui::text_link(self.assets, title), TabIndex(0), action))
+            .insert(Node {
+                align_self: AlignSelf::FlexStart,
+                ..default()
+            });
+    }
+
+    pub fn choice(
+        &self,
+        p: &mut ChildSpawnerCommands,
+        title: impl Into<String>,
+        detail: impl Into<String>,
+        action: impl Component,
+        selected: bool,
+    ) {
+        let mut item = p.spawn((
+            ui::list_item(self.assets, title, detail),
+            bevy::ui_widgets::Button,
+            TabIndex(0),
+            action,
+        ));
+        if selected {
+            item.insert((
+                BackgroundColor(Color::srgba(0.12, 0.55, 0.43, 0.14)),
+                Outline {
+                    width: px(2),
+                    offset: px(-2),
+                    color: ui::TEAL,
+                },
+            ));
+        }
+    }
+
+    pub fn segment(
+        &self,
+        p: &mut ChildSpawnerCommands,
+        label: impl Into<String>,
+        index: usize,
+        active: bool,
+        action: impl Component,
+    ) {
+        p.spawn((
+            ui::navigation_item(self.assets, label, index, active),
+            TabIndex(0),
+            action,
+        ))
+        .insert(Node {
+            min_height: px(42),
+            min_width: px(0),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            padding: UiRect::horizontal(px(8)),
+            border_radius: BorderRadius::all(px(12)),
+            ..default()
+        });
+    }
+
+    pub fn item_heading(
+        &self,
+        p: &mut ChildSpawnerCommands,
+        symbol: Icon,
+        label: impl Into<String>,
+    ) {
+        p.spawn(Node {
+            flex_wrap: FlexWrap::NoWrap,
+            ..row()
+        })
+        .with_children(|r| {
+            r.spawn(symbol.image(self.assets, self.slots.icon()));
+            r.spawn((
+                ui::text(label, self.assets.bold.clone(), 19., ui::INK),
+                Node {
+                    flex_grow: 1.,
+                    min_width: px(0),
+                    ..default()
+                },
+            ));
+        });
     }
 
     pub fn hud(&self) -> impl Bundle {
@@ -152,9 +242,9 @@ impl CareerUi<'_> {
             Node {
                 position_type: PositionType::Absolute,
                 left: px(12),
-                top: px(10),
+                top: px(4),
                 align_items: AlignItems::Center,
-                padding: UiRect::axes(px(30), px(20)),
+                padding: UiRect::axes(px(28), px(16)),
                 column_gap: px(10),
                 ..default()
             },

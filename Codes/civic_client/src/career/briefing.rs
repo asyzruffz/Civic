@@ -11,13 +11,6 @@ use civic_ui::{self as ui, GameplayIcon as Icon};
 /// The same personal case and settlement terms appear at acceptance and during work.
 pub(super) fn brief(v: &View, p: &mut ChildSpawnerCommands, role: Profession) {
     let log = &v.career.quests;
-    v.note(
-        p,
-        format!(
-            "Personal request   /   {}",
-            v.data.contact(&role.profile(v.data).contact).unwrap().name
-        ),
-    );
     for story in log.advances(v.data, role) {
         let step = log.handoffs(story).len() + 1;
         let brief = story.brief(v.data);
@@ -106,7 +99,7 @@ pub(super) fn results(v: &View, parent: &mut ChildSpawnerCommands, report: &Repo
                     if role == v.data.rules.starter {
                         "First placement complete!"
                     } else {
-                        "Profession unlocked! You can switch back to it at any time."
+                        "Profession unlocked"
                     },
                 );
             }
@@ -114,9 +107,9 @@ pub(super) fn results(v: &View, parent: &mut ChildSpawnerCommands, report: &Repo
             v.body(
                 p,
                 if report.placement {
-                    "Try the placement again for a Full result. Your XP carries over."
+                    "Placement incomplete   •   XP retained"
                 } else {
-                    "Speak with the requester to try again."
+                    "Follow-up available"
                 },
             );
         }
@@ -166,10 +159,9 @@ pub(super) fn results(v: &View, parent: &mut ChildSpawnerCommands, report: &Repo
                 );
             }
         }
-        v.note(
-            p,
-            "Visit your home station for practice or ask a resident for an assignment.",
-        );
+        if let Some(name) = v.data.name(&profile.contact) {
+            v.link(p, format!("Find {name}"), Control::Guide(role));
+        }
         p.spawn(grid(2)).with_children(|r| {
             v.button(r, "Career path", Control::Page(Page::Paths), true);
             v.button(r, "Skills", Control::Page(Page::Skills), false);

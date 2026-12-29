@@ -5,12 +5,7 @@ use bevy::input_focus::tab_navigation::TabGroup;
 pub struct Countdown(pub u64);
 
 pub struct WindowHeading<'a, C> {
-    pub title: &'a str,
-    pub subtitle: Option<String>,
-    pub balance: Option<String>,
-    pub deadline: Option<u64>,
-    pub back: Option<C>,
-    pub close: C,
+    pub back: Option<(&'a str, C)>,
     pub error: Option<&'a str>,
 }
 
@@ -41,10 +36,10 @@ impl CareerUi<'_> {
                         JustifyContent::Center
                     },
                     align_items: AlignItems::Center,
-                    padding: if docked {
-                        UiRect::right(px(12))
-                    } else {
-                        default()
+                    padding: UiRect {
+                        top: px(93),
+                        right: if docked { px(12) } else { px(0) },
+                        ..default()
                     },
                     ..default()
                 },
@@ -63,36 +58,8 @@ impl CareerUi<'_> {
                         ..column(8.)
                     })
                     .with_children(|main| {
-                        main.spawn(self.header()).with_children(|r| {
-                            r.spawn(ui::text(
-                                heading.title,
-                                self.assets.bold.clone(),
-                                20.,
-                                ui::INK,
-                            ));
-                            if let Some(text) = heading.subtitle {
-                                self.accent(r, text);
-                            }
-                            if let Some(text) = heading.balance {
-                                self.body(r, text);
-                            }
-                            if let Some(end) = heading.deadline {
-                                r.spawn((
-                                    ui::text("", self.assets.bold.clone(), 15., ui::TEAL),
-                                    Countdown(end),
-                                ));
-                            }
-                            if let Some(action) = heading.back {
-                                self.sized_button(r, "Back to offer", action, false, px(150));
-                            } else {
-                                self.sized_button(r, "Close", heading.close, false, px(96));
-                            }
-                        });
                         if let Some(error) = heading.error {
-                            main.spawn((
-                                ui::text(error, self.assets.semibold.clone(), 16., ui::WHITE),
-                                BackgroundColor(ui::TEAL),
-                            ));
+                            main.spawn(ui::alert(self.assets, "Action unavailable", error, true));
                         }
                         main.spawn(Node {
                             flex_wrap: FlexWrap::NoWrap,
@@ -100,6 +67,17 @@ impl CareerUi<'_> {
                             ..row()
                         })
                         .with_children(draw);
+                        if let Some((label, action)) = heading.back {
+                            main.spawn((ui::text_link(self.assets, label), TabIndex(0), action))
+                                .insert((
+                                    TextColor(ui::WHITE),
+                                    Node {
+                                        align_self: AlignSelf::FlexStart,
+                                        margin: UiRect::left(px(24)),
+                                        ..default()
+                                    },
+                                ));
+                        }
                     })
                     .id();
             });
@@ -134,28 +112,13 @@ impl CareerUi<'_> {
             ..row()
         })
         .with_children(|r| {
-            let surface = if equipped.is_some() {
-                Surface::Equipped
-            } else {
-                Surface::Slot
-            };
-            r.spawn((
-                surface.image(self.assets),
-                Node {
-                    flex_shrink: 0.,
-                    width: px(62.4),
-                    height: px(63.6),
-                    align_items: AlignItems::Center,
-                    justify_content: JustifyContent::Center,
-                    ..default()
-                },
-            ))
-            .with_child(
-                equipped
-                    .as_ref()
-                    .map_or(Icon::Effect, |(icon, _)| icon.clone())
-                    .image(self.assets, 32.),
-            );
+            r.spawn(slot_frame(self.assets, equipped.is_some(), self.slots))
+                .with_child(
+                    equipped
+                        .as_ref()
+                        .map_or(Icon::Effect, |(icon, _)| icon.clone())
+                        .image(self.assets, self.slots.icon()),
+                );
             if let Some((_, label)) = equipped {
                 r.spawn(Node {
                     flex_grow: 1.,

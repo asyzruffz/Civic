@@ -35,13 +35,13 @@ Paths below are relative to the sample project's `Assets` directory. Use the [pr
 
 ## Work equipment
 
-[Equipment definitions](../../Assets/3D/merebridge/equipment.py) build 62 workstations and 32 portable items from colored cuboids. Each has a [model scene](../../Assets/Scenes/Models/work). Indoor devices use the top of a scaled Kenney desk, counter or table. Outdoor stands supply their own collision boxes. Pickup scenes link the item as `stock`. The client hides that copy after a confirmed pickup. It shows drawn goods in hand, bulky work cargo on the back and reserved supplies and outputs at the workstation. Loose labels, forms, portions and fasteners each have a separate scene, as do the script case and supply trunk.
+[Equipment definitions](../../Assets/3D/merebridge/equipment.py) build 62 workstations, a shared teal locker model for 24 home counters and 32 portable items from colored cuboids. Each has a [model scene](../../Assets/Scenes/Models/work). Indoor devices use the top of a scaled Kenney desk, counter or table. Outdoor stands supply their own collision boxes. Pickup scenes link the item as `stock`. The client hides that copy after a confirmed pickup. It shows drawn goods in hand, bulky work cargo on the back and reserved supplies and outputs at the workstation. Loose labels, forms, portions and fasteners each have a separate scene, as do the script case and supply trunk.
 
 Gold marks the goal, blue the movable piece, red an obstacle or surplus, and mint a finished step. [Text cues](../../Codes/civic_client/src/career/guidance.rs) show tile numbers, control bindings, values and receipt differences. The close-up uses the board’s axes, preserving the player’s orbit when they step away.
 
 ## Gameplay artwork
 
-Keep labels, quantities and behavior in [UI nodes](UI.md#gameplay-artwork). The transparent artwork supplies the frame, highlights, shadows and symbols. The vector sources are [dialogue](../../Assets/UI/art/dialogue.mjs), [system pieces](../../Assets/UI/art/systems.mjs) and [pictograms](../../Assets/UI/art/icons.mjs). They share a [palette](../../Assets/UI/art/render.mjs) and [drawing helpers](../../Assets/UI/art/shapes.mjs).
+Keep labels, quantities and behavior in [UI nodes](UI.md#gameplay-artwork). The transparent artwork supplies the frame, highlights, shadows and symbols. The vector sources are [dialogue](../../Assets/UI/art/dialogue.mjs), [system pieces](../../Assets/UI/art/systems.mjs), [pictograms](../../Assets/UI/art/icons.mjs) and [inventory icons](../../Assets/UI/art/inventory.mjs). They share a [palette](../../Assets/UI/art/render.mjs) and [drawing helpers](../../Assets/UI/art/shapes.mjs).
 
 Run the commands from the repository root. Choose the one for the resource you are producing.
 
@@ -50,6 +50,7 @@ Run the commands from the repository root. Choose the one for the resource you a
 | Widget surfaces | `python Assets/UI/generate-neumorphic.py` |
 | Widget icons on Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File Assets/UI/generate-assets.ps1` |
 | Gameplay PNGs at twice the logical size | `node Assets/UI/art/render.mjs` |
+| Inventory icons only | `node Assets/UI/art/render.mjs --inventory` |
 | Editable SVGs alongside the PNGs | `node Assets/UI/art/render.mjs --svg` |
 
 The PNG renderer uses Inkscape. It accepts a custom executable through `INKSCAPE` and otherwise checks the standard Windows installation and the system path.
@@ -121,3 +122,7 @@ The import scripts read from a separate source collection. Each kit contains `Li
 | Road Block Kit | 317 | Modular roads, paths, and bridges. |
 
 Look under `Models/GLB format/` in each kit. Furniture Kit and Nature Kit use `Models/GLTF format/`. Animated Characters Protagonists also supplies clips in `Animations/GLB format/` and textures in `Skins/`.
+
+### City map
+
+The map uses the geometry of the [Merebridge plan](../Design/Merebridge/World.svg). Export the contents of the `world` group through the water tower circle into an SVG with `viewBox="-144 -104 344 208"`. Render at 1376 × 832 with Inkscape to [atlas.png](../../Assets/UI/gameplay/atlas.png). The client projects X and Z positions from the scene into that rectangle. Indoor positions use the paired street entrance.

@@ -1,4 +1,5 @@
 //! Resolve interactions against the same character position, content and clock as work.
+use super::storage::OpenStorage;
 use bevy::prelude::*;
 use civic_game::{
     Access, AreaObstacle, Career, CareerAction, Character, Facing, GameData, Interactable,
@@ -6,7 +7,7 @@ use civic_game::{
 };
 use civic_protocol::SessionResult;
 
-fn reachable(
+pub(super) fn reachable(
     pos: &Position,
     at: &Position,
     target: &Interactable,
@@ -30,31 +31,9 @@ fn nearby<'a>(
     )
 }
 
-pub(crate) fn nearby_stations(
-    data: Res<GameData>,
-    players: Query<&Position, With<Character>>,
-    obstacles: Query<&AreaObstacle>,
-    targets: Query<(&Position, &Interactable)>,
-) -> SessionResult {
-    let Ok(pos) = players.single() else {
-        return SessionResult::Rejected("Character unavailable.".into());
-    };
-    SessionResult::NearbyStations(
-        targets
-            .iter()
-            .filter_map(|(at, target)| {
-                let Interaction::Quest(key) = &target.interaction else {
-                    return None;
-                };
-                (data.site(key).is_some() && reachable(pos, at, target, &obstacles))
-                    .then(|| key.clone())
-            })
-            .collect(),
-    )
-}
-
 pub(crate) fn execute(
     In(action): In<CareerAction>,
+    opened: Query<&OpenStorage, With<Character>>,
     data: Res<GameData>,
     mut players: Query<(&Position, &mut Career, &mut Facing), With<Character>>,
     obstacles: Query<&AreaObstacle>,
@@ -74,12 +53,9 @@ pub(crate) fn execute(
                     let Interaction::Quest(key) = &target.interaction else {
                         return false;
                     };
-                    let allowed = match access {
-                        Access::Locker => data.home_station(key),
-                        Access::Site(site) => site == key,
-                        Access::Anywhere => true,
-                    };
-                    allowed && reachable(pos, at, target, &obstacles)
+                    opened.single().is_ok_and(|o| o.0 == *key)
+                        && access.allows(&data, Some(key))
+                        && reachable(pos, at, target, &obstacles)
                 })
             {
                 return SessionResult::Rejected(match access {
@@ -87,7 +63,8 @@ pub(crate) fn execute(
                         "Visit {} for this transfer.",
                         data.name(key).unwrap_or("the station")
                     ),
-                    _ => "Visit a staffed home station to use storage.".into(),
+                    Access::Locker => "Open the personal locker to transfer items.".into(),
+                    _ => "Use a staffed home workstation.".into(),
                 });
             }
             None

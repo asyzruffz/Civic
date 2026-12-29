@@ -50,8 +50,8 @@ pub(super) fn handle_requests(world: &mut World) {
             }
         }
         let result = match command.operation {
-            SessionOperation::NearbyStations => world
-                .run_system_cached(career::nearby_stations)
+            SessionOperation::OpenStorage(key) => world
+                .run_system_cached_with(career::open_storage, key)
                 .expect("station access system"),
             SessionOperation::Career(action) => world
                 .run_system_cached_with(career::execute, action)

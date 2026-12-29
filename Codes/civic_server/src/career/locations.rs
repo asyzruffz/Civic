@@ -15,6 +15,13 @@ pub(crate) fn check_locations(world: &mut World) -> Result<(), String> {
     for point in points.iter(world) {
         *counts.entry(point.dialogue.as_str()).or_insert(0) += 1;
     }
+    for key in counts.keys().filter(|key| key.starts_with("locker.")) {
+        if data.locker_site(key).is_none() || counts[key] != 1 {
+            return Err(format!(
+                "Expected one locker at a valid home station for {key}"
+            ));
+        }
+    }
     for key in data
         .rules
         .contacts

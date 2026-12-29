@@ -140,5 +140,6 @@ impl GameData {
         self.contact(key)
             .map(|c| c.name.as_str())
             .or_else(|| self.site(key).map(|s| s.name.as_str()))
+            .or_else(|| self.locker_site(key).map(|_| "Personal locker"))
     }
 }

@@ -2,7 +2,7 @@ use super::layout::{
     action, actions_row, heading, muted, primary_action, row, screen_row, section, text,
 };
 use bevy::prelude::*;
-use civic_ui::{self as ui, GameplayIcon as Icon, GameplaySurface as Surface, UiAssets};
+use civic_ui::{self as ui, GameplayIcon as Icon, UiAssets};
 
 pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
     parent.spawn(screen_row()).with_children(|screen| {
@@ -29,17 +29,8 @@ pub fn spawn(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
                             ..default()
                         })
                         .with_children(|step| {
-                            step.spawn((
-                                Surface::Career.image(assets),
-                                Node {
-                                    width: px(88),
-                                    height: px(90),
-                                    align_items: AlignItems::Center,
-                                    justify_content: JustifyContent::Center,
-                                    ..default()
-                                },
-                            ))
-                            .with_child(icon.image(assets, 34.));
+                            step.spawn(ui::career::career_badge(assets))
+                                .with_child(icon.image(assets, 34.));
                             step.spawn(ui::text(name, assets.semibold.clone(), 15., ui::INK));
                             step.spawn(ui::text(state, assets.regular.clone(), 12., ui::MUTED));
                         });

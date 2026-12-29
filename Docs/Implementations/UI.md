@@ -146,36 +146,30 @@ The nameplate measures the speaker label and wraps beside Skip. The frame fills 
 
 ### Composing game systems
 
-The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The [client career feature](../../Codes/civic_client/src/career/) supplies the visible page, text and actions. Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
+The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The game and showcase share [slot frames and career badges](../../Codes/civic_ui/src/career/slots.rs). The [player interface guide](../Design/Interface.md) describes screen decisions and return paths. The [inventory grid](../../Codes/civic_client/src/career/slots.rs) draws one cell per occupied space. Each item has one keyboard stop per shelf. Every cell for that item opens the same details. The [client career feature](../../Codes/civic_client/src/career/) supplies the visible page, text and actions. Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
 
 | Composition | Pieces | Layout |
 | --- | --- | --- |
-| Equipment | `Slot`, `Equipped`, `Counter` | Layer the item icon, equipped mark and count. Use a 104 × 106 slot. |
+| Equipment | `Slot`, `Equipped`, `Counter` | Layer the item icon, equipped mark and count. Use the viewport’s shared slot width and the original 104 × 106 frame proportions. |
 | Career path | `Career` | Center a profession icon in the 88 × 90 node. Place its label below. |
 | District and map | `Hud`, `Marker` | Stretch the rail to fit the location or clock. Center the icon above the tip of the 64 × 80 marker. |
 | Offers and outcomes | `Panel`, `Reward` | Pair objectives and deadlines with live terms. Use a 72 × 88 reward piece. |
 | Journal and chat | `Journal`, `Message` | Leave room for the bookmark, page corner and speech bubble tail. |
 | Company, party and trade | `Member`, `Ready`, `Slot` | Overlay the 32 × 32 readiness mark on the 76 × 80 member disc. Put trade icons between item slots. |
 
-A slot combines a fixed-size surface with a centered child. All sizes here are in logical pixels.
+Calculate `SlotSize::for_window` once per layout. At 960 × 640 each frame is 48 logical pixels wide with a 23 pixel icon. At 1440 × 900 these sizes are 72 and 35. Use the same values for equipment, supplies, bag, locker, workstation, drag preview, item details and skill slots.
 
 ```rust
 use bevy::prelude::*;
-use civic_ui::{GameplayIcon, GameplaySurface, UiAssets};
+use civic_ui::{GameplayIcon, UiAssets, career::{SlotSize, slot_frame}};
 
-fn equipped_slot(parent: &mut ChildSpawnerCommands, assets: &UiAssets) {
-    parent.spawn((
-        GameplaySurface::Equipped.image(assets),
-        Node {
-            width: px(104),
-            height: px(106),
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            ..default()
-        },
-    )).with_child(GameplayIcon::Microphone.image(assets, 40.0));
+fn equipped_slot(parent: &mut ChildSpawnerCommands, assets: &UiAssets, size: SlotSize) {
+    parent.spawn(slot_frame(assets, true, size))
+        .with_child(GameplayIcon::Microphone.image(assets, size.icon()));
 }
 ```
+
+The walking HUD stays above the two paper panels. Its selected shortcut has a tinted background and underline. Nested pages carry a return link. A confirmation overlays the current page so both loads remain visible during a transfer.
 
 ## Appearance and resources
 

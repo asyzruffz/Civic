@@ -10,6 +10,12 @@
       "civic::scene::VisualKey": ("models.work.stations.intake-tray"),
     }),
     4294967293: (components: {
+      "civic::scene::LocalId": ("locker"),
+      "civic::scene::Placement": (translation: (0.83, 0.045, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.work.locker"),
+      "civic::scene::InteractionPoint": (range: 2.35, dialogue: "locker.work.intake-tray"),
+    }),
+    4294967292: (components: {
       "civic::scene::LocalId": ("stock"),
       "civic::scene::Placement": (translation: (0.0, 0.15, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SceneRef": (key: "models.work.items.slip"),

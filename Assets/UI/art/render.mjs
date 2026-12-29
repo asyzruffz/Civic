@@ -7,6 +7,7 @@ import { dirname } from 'node:path';
 import { dialogue } from './dialogue.mjs';
 import { systems } from './systems.mjs';
 import { icons } from './icons.mjs';
+import { inventory } from './inventory.mjs';
 
 const windows = 'C:/Program Files/Inkscape/bin/inkscape.com';
 const inkscape = process.env.INKSCAPE || (existsSync(windows) ? windows : 'inkscape');
@@ -43,6 +44,9 @@ function draw(name, w, h, body) {
     if (result.error || result.status !== 0) throw result.error || new Error(result.stderr);
 }
 
-dialogue(draw);
-systems(draw);
-icons(draw);
+if (!process.argv.includes('--inventory')) {
+    dialogue(draw);
+    systems(draw);
+    icons(draw);
+}
+inventory(draw);

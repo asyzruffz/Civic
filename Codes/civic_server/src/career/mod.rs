@@ -1,11 +1,13 @@
 mod locations;
 mod requests;
+mod storage;
 
 use bevy::prelude::*;
 use civic_game::{Career, Character, GameData};
 pub(crate) use locations::check_locations;
 use requests::expire;
-pub(crate) use requests::{execute, interact, nearby_stations};
+pub(crate) use requests::{execute, interact};
+pub(crate) use storage::open_storage;
 
 pub(crate) struct CareerPlugin;
 

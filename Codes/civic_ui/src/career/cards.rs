@@ -20,9 +20,9 @@ pub fn card<C: Component>(
     };
     let known = action.is_some();
     let fill = if active {
-        ui::TEAL
+        Color::srgba(0.09, 0.46, 0.43, 0.12)
     } else {
-        Color::srgb(0.91, 0.89, 0.84)
+        Color::NONE
     };
     let mut card = grid.spawn((
         BackgroundColor(fill),
@@ -30,7 +30,7 @@ pub fn card<C: Component>(
             min_width: px(0),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
-            padding: UiRect::axes(px(6), px(12)),
+            padding: UiRect::axes(px(4), px(6)),
             border_radius: BorderRadius::all(px(14)),
             ..column(4.)
         },
@@ -39,19 +39,9 @@ pub fn card<C: Component>(
         card.insert((Button, Hovered::default(), TabIndex(0), action));
     }
     card.with_children(|card| {
-        card.spawn((
-            Surface::Career.image(v.assets),
-            Node {
-                width: px(66),
-                height: px(67.5),
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                ..default()
-            },
-        ))
-        .with_children(|badge| {
+        card.spawn(career_badge(v.assets)).with_children(|badge| {
             if known {
-                badge.spawn(symbol.image(v.assets, 28.));
+                badge.spawn(symbol.image(v.assets, 34.));
             } else {
                 badge.spawn(ui::text("?", v.assets.bold.clone(), 26., ui::MUTED));
             }
@@ -65,15 +55,15 @@ pub fn card<C: Component>(
                 label,
                 v.assets.bold.clone(),
                 14.,
-                if active { ui::WHITE } else { ui::INK },
+                if active { ui::TEAL } else { ui::INK },
             ),
             TextLayout::new(Justify::Center, LineBreak::WordOrCharacter),
         ));
         card.spawn(ui::text(
-            if current { "Current" } else { "Unlocked" },
+            if current { "Current" } else { "Completed" },
             v.assets.medium.clone(),
             12.,
-            if active { ui::WHITE } else { ui::TEAL },
+            ui::MUTED,
         ));
     });
 }

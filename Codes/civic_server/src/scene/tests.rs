@@ -1,4 +1,5 @@
 use super::{venue::SessionRoot, *};
+use crate::career::open_storage;
 use bevy::asset::{
     AssetPlugin,
     io::{
@@ -654,12 +655,20 @@ fn verify_work_sites(world: &mut World, player: Entity) {
         run(world, CareerAction::Begin(cook, civic_game::Kit::Loan)),
         SessionResult::Rejected(_)
     ));
-    let access = world
-        .run_system_cached(crate::career::nearby_stations)
-        .unwrap();
-    assert!(
-        matches!(access, SessionResult::NearbyStations(keys) if keys.iter().any(|s|s=="work.loan-cart"))
-    );
+    let open = |world: &mut World, key: &str| {
+        world
+            .run_system_cached_with(open_storage, key.to_owned())
+            .unwrap()
+    };
+    assert!(matches!(
+        open(world, "work.pantry"),
+        SessionResult::Rejected(_)
+    ));
+    assert!(matches!(run(world, request), SessionResult::Rejected(_)));
+    assert!(matches!(
+        open(world, "work.loan-cart"),
+        SessionResult::Storage { .. }
+    ));
     world.entity_mut(player).insert(Career::new(starter));
     assert!(matches!(run(world, request), SessionResult::Career(_)));
     assert_eq!(
@@ -672,6 +681,66 @@ fn verify_work_sites(world: &mut World, player: Entity) {
         3
     );
     assert!(matches!(run(world, request), SessionResult::Rejected(_)));
+    let inv = &world.get::<Career>(player).unwrap().inventory;
+    let withdrawal = CareerAction::Bag {
+        revision: inv.revision(),
+        action: civic_game::BagAction::Withdraw(inv.items().next().unwrap().id, 1),
+    };
+    assert!(matches!(run(world, withdrawal), SessionResult::Rejected(_)));
+    let lockers = world
+        .query::<(&Interactable, &Position)>()
+        .iter(world)
+        .filter_map(|(target, at)| {
+            let GameInteraction::Quest(key) = &target.interaction else {
+                return None;
+            };
+            world.resource::<GameData>().locker_site(key)?;
+            Some((key.clone(), at.0, target.range))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(lockers.len(), 24);
+    let mut failed = Vec::new();
+    for (key, pos, range) in lockers {
+        let parent = world
+            .query::<(&Interactable, &Position)>()
+            .iter(world)
+            .find(|(t, _)| {
+                matches!(
+                    &t.interaction,
+                    GameInteraction::Quest(k) if Some(k.as_str()) == key.strip_prefix("locker."))
+            })
+            .unwrap()
+            .1
+            .0;
+        let feet = (-11..=11)
+            .flat_map(|x| (-11..=11).map(move |z| (x, z)))
+            .map(|(x, z)| {
+                Vec3::new(
+                    pos.x + x as f32 * 0.2,
+                    (pos.y - 0.85).round(),
+                    pos.z + z as f32 * 0.2,
+                )
+            })
+            .find(|p| {
+                p.distance(pos) <= range
+                    && p.distance(pos) < p.distance(parent)
+                    && !solids
+                        .iter()
+                        .any(|s| s.blocks(*p, radius) || s.separates(*p, pos))
+            });
+        let Some(feet) = feet else {
+            failed.push(key);
+            continue;
+        };
+        world.entity_mut(player).insert(Position(feet));
+        assert!(
+            matches!(open(world, &key), SessionResult::Storage { .. }),
+            "{key}"
+        );
+    }
+    assert!(failed.is_empty(), "no clear approach to {failed:?}");
+    assert!(matches!(run(world, withdrawal), SessionResult::Career(_)));
+    world.entity_mut(player).insert(Position(cart.unwrap()));
     assert!(matches!(
         run(world, CareerAction::Practice),
         SessionResult::Career(_)

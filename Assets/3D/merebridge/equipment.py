@@ -206,6 +206,22 @@ def fittings(key, parts, tint):
             add(x,.28,-.34,.065,.07,.024,PAPER)
 
 
+def locker():
+    # A lockbox mounted on the edge of a home counter.
+    pieces = [part(0,.30,0,.48,.60,.53,INK),
+              part(0,.01,0,.56,.06,.57,INK),
+              part(0,.60,0,.5,.04,.55,MINT)]
+    for side in (-1,1):
+        pieces += [part(0,.31,side*.27,.415,.49,.035,"228579"),
+                   part(.12,.295,side*.305,.065,.12,.05,GOLD),
+                   part(-.055,.435,side*.294,.18,.067,.022,PAPER)]
+        for y in (.135,.18):
+            pieces.append(part(-.05,y,side*.295,.20,.02,.018,INK))
+    scene = model("locker", pieces)
+    scene.box([0,.30,0],[.50,.62,.59])
+    return scene
+
+
 def station(key, task, index, street):
     tint = COLORS[index%len(COLORS)]
     parts = [part(0,.055,0,1.13,.11,.78,INK),part(0,.12,0,1.08,.045,.74,tint)]

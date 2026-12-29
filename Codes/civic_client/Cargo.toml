@@ -6,6 +6,7 @@ edition.workspace = true
 [dependencies]
 bevy = { workspace = true, features = [
     "ui",
+    "bevy_audio",
     "png",
     "3d",
     "bevy_gltf",

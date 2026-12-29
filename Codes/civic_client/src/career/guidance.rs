@@ -155,7 +155,17 @@ pub(super) fn hint(
         lines.push(last.line.clone());
     }
     let cycle = keys.label(Action::Continue);
-    if let Some(site) = focus.preview.as_ref().and_then(|key| data.site(key)) {
+    if focus
+        .site
+        .as_deref()
+        .and_then(|key| data.locker_site(key))
+        .is_some()
+    {
+        lines.push(format!(
+            "[{}] Personal locker",
+            keys.label(Action::Interact)
+        ));
+    } else if let Some(site) = focus.preview.as_ref().and_then(|key| data.site(key)) {
         if let Some(role) = data.professions().find(|r| {
             let p = r.profile(&data);
             p.route.contains(&site.key)
@@ -198,7 +208,7 @@ pub(super) fn hint(
             && let Some(item) = career.inventory.slot(civic_game::Location::Tray)
         {
             lines.push(format!(
-                "[{e}] Collect {} from tray   •   {} spaces",
+                "Output tray   •   {}   •   {} spaces",
                 item.kind.name(&data),
                 item.spaces(&data)
             ));
@@ -211,7 +221,9 @@ pub(super) fn hint(
                 lines.push(format!("[{e}] Print a test slip here with the adapter"));
             } else {
                 lines.push(site.instruction.clone());
-                lines.push(guidance(site.task, &job.field, &keys));
+                if site.task.manual() || !career.can_open_surface(&data, &site.key) {
+                    lines.push(guidance(site.task, &job.field, &keys));
+                }
                 if let Some(hint) = super::utility::hint(job, &data, &keys) {
                     lines.push(hint);
                 }
@@ -245,11 +257,10 @@ pub(super) fn hint(
                 "Site stock"
             };
             lines.push(format!(
-                "{cost}   •   {destination}   •   {}   •   Bag {}/12 → {}/12   •   [{}] Inventory",
+                "{cost}   •   {destination}   •   {}   •   Bag {}/12 → {}/12",
                 output.map_or("Hand off", |d| &d.name),
                 12 - space.free(),
-                12 - space.free() - input + size,
-                keys.label(Action::Bag)
+                12 - space.free() - input + size
             ));
         } else if focus.active {
             let profile = career.active.profile(&data);
@@ -275,42 +286,18 @@ pub(super) fn hint(
                 format!("Personal practice   •   {} {source}", profile.kit)
             };
             lines.push(format!(
-                "[{e}]   {}   •   {activity}   •   {} min   •   {} XP",
+                "{}   •   {activity}   •   {} min   •   {} XP",
                 profile.name,
                 data.rules.window_seconds / 60,
                 FieldWork::RESULT_XP
             ));
             lines.push(format!("{}   •   [{cycle}] Details", site.instruction));
         } else if job.is_none() {
-            lines.push(format!(
-                "[{e}]   Inspect {}   •   [{cycle}] Details",
-                site.name
-            ));
+            lines.push(format!("{}   •   [{cycle}] Details", site.name));
         }
-        if data.home_station(&site.key) && job.is_none() {
-            let key = keys.label(Action::Bag);
-            if let Some(package) = career
-                .inventory
-                .held()
-                .and_then(|i| i.kind.definition(&data))
-                .filter(|d| !d.contents.is_empty() && d.station == site.key)
-            {
-                lines.push(format!("[{key}] Select {} to unpack here", package.name));
-            } else {
-                lines.push(format!("[{key}] Inventory and locker"));
-            }
+        if career.can_open_surface(&data, &site.key) {
+            lines.push(format!("[{e}] Open {}", site.name));
         }
-    }
-    if let Some(item) = career.inventory.held().or_else(|| career.cargo())
-        && lines.is_empty()
-    {
-        lines.push(format!(
-            "{:?}   •   {} #{}   •   [{}] Inventory",
-            item.location,
-            item.kind.name(&data),
-            item.id,
-            keys.label(Action::Bag)
-        ));
     }
     if lines.is_empty() || desk.open() || blocked.is_blocked() {
         for (id, _) in &labels {

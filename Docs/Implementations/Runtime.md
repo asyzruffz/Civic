@@ -2,7 +2,7 @@
 
 [Implementation guides](README.md) · [Project configuration](Assets.md#asset-root) · [Gameplay console](Debug-console.md) · [Rust architecture](RustRationale.md)
 
-A session begins when you choose **Play** and ends when you return to the title or quit. Each session creates a character, starts a local server and loads the selected project's starting scene. Career progress, quest history and live changes to the world belong to that session. Your control settings persist across sessions.
+A session begins when you choose **Play** and ends when you return to the title or quit. Each session creates a character, starts a local server and loads the selected project's starting scene. Career progress, quest history and live changes to the world belong to that session. Control bindings and presentation preferences persist across sessions.
 
 ## Launch and packaging
 
@@ -31,7 +31,7 @@ Place `civic` and `civic_headless` in the same directory. Supply the project thr
 | **Title** | The title image comes from the project. The executable supplies the package version. **About** shows the [application details](../../Codes/civic_client/src/app_info.rs) and opens website, support, privacy and terms links in the default browser. **Quit** exits. |
 | **Loading** | The client waits for the presentation assets, a ready server and a matching scene. If loading fails, read the message and choose **Retry** or **Back**. |
 | **Sandbox** | You can move, talk, take assignments and follow quest markers. The server checks interactions against your character's position. |
-| **Pause** | **Resume** returns to play. **Settings** opens over the menu. **Return to Menu** ends the session and stops the server. **Quit** exits the application. |
+| **Pause** | **Resume** returns to play. **Settings** opens over the menu. **Return to title** ends the session and stops the server. **Quit** exits the application. |
 
 **The server clock keeps running while a menu or the console is open.** If a job reaches its deadline, the server settles it using the work already completed.
 
@@ -46,10 +46,11 @@ The default controls apply to every project. The starting location, people, rout
 | Middle-mouse drag | Orbit the camera horizontally around your character. |
 | **E** | Use the indicated object, talk, enter a door or take a nearby work action. Hold at a manual station for a close-up. |
 | **Space** | Continue a conversation or cycle nearby work previews. |
-| **B** | Open **Inventory** to inspect the bag and equipment. Nearby workplaces add local actions. |
+| **B** | Inspect the bag and equipment. |
 | **C** | Open **Career** to inspect paths and find mentors. |
 | **K** | Open **Skills** to review and equip skills or locate a trainer. |
 | **J** | Open **Journal** to see your objective, reports, history and personal quests. |
+| **M** | Open the city map and track a venue or outdoor work site. |
 | **Escape** | Go back, close the active panel or open the pause menu. |
 | **Backquote** | Toggle the [gameplay console](Debug-console.md). |
 | **Enter** or **Numpad Enter** | Submit a console command. |
@@ -58,7 +59,9 @@ The pause menu, settings and console block movement and camera controls. The cli
 
 ### Personal controls
 
-Open **Settings** from the title or pause menu. The dialog has General, Control, Graphics, Visual and Audio tabs. Choose **Control**, select an action and press a replacement key. **Pause / Back** cancels capture. The client rejects reserved keys and conflicts.
+Open **Settings** from the title or pause menu. **General** controls nearby markers and distances. **Camera** controls orbit sensitivity and distance. **Accessibility** adjusts world prompt size and marker contrast. **Audio** sets the master volume and mute state. The assignment clock keeps running while paused.
+
+In **Controls**, select an action and press a replacement key. If another editable action uses it, **Swap keys** exchanges the bindings. **Cancel** or **Pause / Back** keeps the original controls. Reserved keys stay assigned to their system actions.
 
 Use **Reset** for one action or **Reset all** for the complete default set, including both Shift keys. Changes take effect immediately. If writing `settings.json` fails, you can keep using the new bindings for the session.
 
@@ -74,25 +77,27 @@ Follow the central walkway east across the narrow footbridge. Continue through E
 
 1. Follow the marker to **Mara**. Press **E** and continue to the end of the conversation. **Skip** returns you to the street.
 2. Choose **Restock the welcome kit**, review the kit and start the placement. The marker points to the Learning House entrance. Press **E** at the door.
-3. Find the **Loan cart** and press **E** to take the satchel. Check the empty cart and the satchel at your side.
+3. Find the **Loan cart** and press **E**, then take the satchel from the cart. Check the empty cart and the satchel at your side.
 4. At the **Sorting mat**, hold **E** and tap **W A S D** to slide the blue piece onto the gold slot. Avoid the red obstruction. The numbered tiles run left to right in three rows.
 5. Hand the packed microphone kit to the **Student** with **E**. The student signs the loan and you earn 10 XP. Follow the marker outside to Mara and hand in the placement for the Learning Portfolio and the balance of your reward.
 
 ### Inventory and equipment
 
-Press **B** to see the [inventory](../Design/Inventory.md). The bag holds 12 spaces. Small, standard, bulky and oversized goods use 1, 2, 4 and 8 spaces. Matching loose supplies stack in tens. The shared personal locker holds 84 spaces across profession changes. The server shows **Locker** and **Station** only within reach of a staffed home station. Visit the first station on any [profession route](#find-a-professions-first-station) to transfer goods, buy supplies or recycle personal goods. Each operation shows its final load before confirmation.
+Press **B** to see the [inventory](../Design/Inventory.md). The bag shows 12 spaces in a four-column grid. Select any numbered part of a large item to inspect it and its actions. The supply shortcut above the grid selects a matching stack in the bag. Only the primary tool and utility have separate equipment slots. Small, standard, bulky and oversized goods use 1, 2, 4 and 8 spaces. Matching loose supplies stack in tens. The shared personal locker holds 84 spaces across profession changes, arranged on four shelves of 21. Each [home workstation](#find-a-professions-first-station) has a teal personal locker attached to the counter. Press **E** at the locker or workstation to open that object beside your bag. Between activities, use **Space** to cycle overlapping targets.
 
-1. Between jobs, walk up to the **Loan cart** in Learning House. Open **B → Station → Claim personal set → Confirm**. Once per active profession, the locker receives a free primary tool, utility and ten matching supplies.
-2. In **Locker**, select each tool and choose **Equip**. Confirm each transfer. Equipped tools use separate slots. Switching professions stows incompatible personal tools together, requiring two spaces for a primary and one for a utility. An assignment lends a missing primary until closeout.
+Drag a stack between grids or **Shift-click** it to preview a whole-stack transfer. Select it with a click, secondary click or keyboard to choose a quantity and action. Teal outlines identify compatible destinations during a drag. Both final loads appear before confirmation. **Esc** dismisses a preview, then item details, then the inventory.
+
+1. Between jobs, walk up to the **Loan cart** in Learning House. Press **E** and choose **Claim personal set → Confirm**. Once per active profession, the locker receives a free primary tool, utility and ten matching supplies.
+2. Close the workstation and press **E** at its teal locker. Drag each tool to its matching equipment slot or select **Equip**. Confirm each transfer. Equipped tools use separate slots. Switching professions stows incompatible personal tools together, requiring two spaces for a primary and one for a utility. An assignment lends a missing primary until closeout.
 3. Withdraw supplies to the bag. **Pin** puts a favorite first. **Draw** keeps its space occupied. Use **Free hands** to lower a bulky or oversized item before operating a device. **Split** needs a free space and **Merge** fills matching partial stacks.
-4. At a manual station, use included site stock or select a matching stack and choose **Offer one**. The surface reserves the unit and its return space. Retrieve it before finishing or complete the step to spend it. A spent personal supply allows one extra correction. [Utilities](#use-a-profession-utility) change the actions available at their matching steps. Extra supplies cost one credit each.
-5. For a manual step that produces a physical item, choose **Leave output on tray** to hold the result at that station. Make room and press **E** there to collect it. The journal tracks the item number, current location and next recipient. Release or expiry returns unused reservations and loans.
+4. At a manual station, tap **E**. Use included site stock, drag a matching stack to the supply input, or select **Offer one**. The surface reserves the unit and its return space. Retrieve it before finishing or complete the step to spend it. A spent personal supply allows one extra correction. [Utilities](#use-a-profession-utility) change the actions available at their matching steps. Extra supplies cost one credit each.
+5. For a manual step that produces a physical item, choose **Leave output on tray** to hold the result at that station. Make room, press **E** at the device and drag the output to the bag or choose **Collect**. The journal tracks the item number, current location and next recipient. Release or expiry returns unused reservations and loans.
 
-Between activities, open **Station** at the **Script stand** to seal two labels and five forms into a protected script case. At the **Outbound shelf**, pack four labels and six fasteners into a supply trunk. Open either at its own station to recover the contents. A case and a trunk together fill the bag. The server checks the final load before changing any goods or credits.
+Between activities, press **E** at the **Script stand** to seal two labels and five forms into a protected script case. At the **Outbound shelf**, pack four labels and six fasteners into a supply trunk. Open either at its own station to recover the contents. A case and a trunk together fill the bag. The server checks the final load before changing any goods or credits.
 
 ### Work at a station
 
-Follow the [work design](../Design/WorldWork.md) in a personal case. Approach the first station for your active profession and press **E** to start with your equipped primary or a loan kit. Between activities, use **Space** while standing still to cycle nearby station descriptions. If you are carrying something, the same item travels with you through doors. **J** shows the next stop, work completed and credit earned. You can release a personal case there to return its materials.
+Follow the [work design](../Design/WorldWork.md) in a personal case. Approach the first station for your active profession and press **E**, then choose **Start practice** with your equipped primary or a loan kit. Between activities, use **Space** while standing still to cycle nearby station descriptions. If you are carrying something, the same item travels with you through doors. **J** shows the next stop, work completed and credit earned. You can release a personal case there to return its materials.
 
 For manual work, hold **E** to bring the station into close view. Tap a direction for each movement. Release **E** to walk away and return to the same arrangement within the five-minute window.
 
@@ -107,7 +112,7 @@ For manual work, hold **E** to bring the station into close view. Tap a directio
 
 Useful preparation earns 1 practice in an unlocked profession. Delivering a result earns 10 career XP and 2 practice, plus 1 practice for quality. Repeating the same preparation after releasing a case preserves the original credit. Personal cases settle immediately. A formal placement or repeat job comes from a requester. Return there to settle the difference and collect pay, reputation and story handoffs. The notice board lists requesters.
 
-A formal **Cook** delivery supplies the **Outgoing rack** at the Co-op Kitchen. Once the assignment settles, switch to **Courier** and use the rack to take one sealed meal. With more meals waiting, use **B → Bag** at the rack to choose how many more to collect. Each sealed meal occupies two spaces. Fit each tag separately at Eastbank Library’s **Library locker**. Releasing the delivery or letting it expire returns only the outstanding meals to the rack. Orders belong to the current session.
+A formal **Cook** delivery supplies the **Outgoing rack** at the Co-op Kitchen. Once the assignment settles, switch to **Courier** and use the rack to take one sealed meal. With more meals waiting, press **E** at the rack to choose how many more to collect. Each sealed meal occupies two spaces. Fit each tag separately at Eastbank Library’s **Library locker**. Releasing the delivery or letting it expire returns only the outstanding meals to the rack. Orders belong to the current session.
 
 The **Loan** kit allows one mistake for quality. **Master** allows two. **Compact** pays 15 extra credits for a Full result and starts with zero corrections. A blocked move, out-of-range adjustment, incorrect cue or attempt to file or fit a mismatched part counts as a mistake.
 
@@ -210,7 +215,7 @@ For **An encore at Alder**, deliver the Musician's **Audience Notice**. The seco
 
 ## Simulation and presentation
 
-The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v16 carries movement samples, character state, scene snapshots, interactions and career requests including individual workstation inputs and inventory requests. An inventory request carries the revision shown at confirmation. The server checks distance, walls, active step and item custody before applying each change. The server owns character position and facing, progression, rewards and the session clock.
+The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v17 carries movement samples, character state, scene snapshots, interactions and career requests including individual workstation inputs and inventory requests. An open request identifies one world object. The server checks its reach and line of sight before sending the inventory. Each local transfer checks that same object again. An inventory request carries the revision shown at confirmation. The server checks distance, walls, active step and item custody before applying each change. The server owns character position and facing, progression, rewards and the session clock.
 
 1. **Startup.** The client passes a session key and the selected project to the local server and connects over Lightyear loopback. The server expands the starting scene, checks its interactions and selects a clear spawn. The client checks the shared content fingerprint, generated choices and initial scene snapshot before entering play.
 2. **Input.** In `PreUpdate`, `ControlSystems` orders device sampling, camera rotation and conversion to camera-relative movement. The server validates direction samples, retains them for fixed updates and expires stale input.

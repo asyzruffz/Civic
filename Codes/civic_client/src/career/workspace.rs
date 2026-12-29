@@ -104,15 +104,15 @@ fn decisions(v: &View, card: &mut ChildSpawnerCommands, job: &Assignment, key: &
     let profile = job.role.profile(v.data);
     let outcome = job.outcome();
     if key == profile.contact {
-        v.accent(card, "Report to the requester");
-        v.body(
-            card,
-            if outcome == Outcome::Full {
-                "All objectives met. Hand in your work to collect your rewards."
-            } else {
-                "You can turn in the current result or return to work to continue working."
-            },
-        );
+        v.accent(card, v.data.name(key).unwrap_or("Requester"));
+        card.spawn(ui::career::row()).with_child(ui::badge(
+            v.assets,
+            format!("{outcome:?}"),
+            ui::TEAL,
+        ));
+        if outcome != Outcome::Full {
+            v.link(card, "Return to work", Control::Close);
+        }
     } else if let Some(cue) = job.cue {
         v.accent(
             card,
@@ -123,26 +123,15 @@ fn decisions(v: &View, card: &mut ChildSpawnerCommands, job: &Assignment, key: &
             } else if job.paired(v.data) {
                 "Two compatible requests"
             } else {
-                "Choose a response"
+                "Response"
             },
         );
         v.body(card, profile.decisions[cue as usize].0.as_str());
         for (i, (_, title)) in profile.decisions.iter().enumerate() {
             action(v, card, job, Move::Respond(i as u8), title, false);
         }
-        v.note(
-            card,
-            "A match advances the job. A miss spends the turns and keeps this cue.",
-        );
     } else {
-        v.accent(card, "Matched! A new cue is hidden.");
-        v.body(
-            card,
-            format!(
-                "Inspect to reveal the next cue for {}.",
-                profile.target.definition(v.data).label.as_str()
-            ),
-        );
+        v.accent(card, profile.target.definition(v.data).label.as_str());
         action(v, card, job, Move::Inspect, profile.inspect.as_str(), true);
         if !job.inspected && outcome == Outcome::Deferred && v.career.learning_available(job.role) {
             v.note(
@@ -155,7 +144,10 @@ fn decisions(v: &View, card: &mut ChildSpawnerCommands, job: &Assignment, key: &
         }
         if job.turns >= 3 {
             v.accent(card, profile.target.definition(v.data).shortcut.as_str());
-            v.note(card, "Skip inspection and predict the change. A match saves 1 turn. A miss reveals the cue and costs 3 turns.");
+            v.note(
+                card,
+                "Prediction   •   Match saves 1 turn   /   Miss costs 3 turns",
+            );
             for (i, (_, title)) in profile.decisions.iter().enumerate() {
                 if job.previous != Some(i as u8) {
                     action(v, card, job, Move::Anticipate(i as u8), title, false);
@@ -201,10 +193,7 @@ fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
             ),
         );
     }
-    v.note(
-        p,
-        "The deadline settles the earned result. Only Full unlocks a placement.",
-    );
+    v.note(p, "Automatic settlement at deadline");
     v.accent(p, format!("{}   /   {}", job.kit.label(), profile.kit));
     if v.data.uses_stations(job.role) {
         v.note(
@@ -219,7 +208,7 @@ fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
                 }
             ),
         );
-        v.button(p, "Quest journal", Control::Page(Page::Journal), false);
+        v.link(p, "Quest journal", Control::Page(Page::Journal));
         return;
     }
     if job.quality {
@@ -235,17 +224,14 @@ fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
         );
         action(v, p, job, Move::Polish, "Polish", false);
     }
-    v.button(p, "Quest journal", Control::Page(Page::Journal), false);
+    v.link(p, "Quest journal", Control::Page(Page::Journal));
     equipped(v, p, job);
 }
 
 fn equipped(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
     v.heading(p, Icon::Effect, "Equipped skills");
     if v.career.toolkit.equipped.is_empty() {
-        v.note(
-            p,
-            "Earn practice to learn skills, then equip them before your next job.",
-        );
+        v.note(p, "No skills equipped");
     }
     for &skill in &v.career.toolkit.equipped {
         v.note(p, skill.effect(v.data).description());

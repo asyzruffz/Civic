@@ -25,11 +25,12 @@ impl Desk {
     }
 }
 
-pub(super) const SHORTCUTS: [(Action, Page); 4] = [
+pub(super) const SHORTCUTS: [(Action, Page); 5] = [
     (Action::Career, Page::Paths),
     (Action::Skills, Page::Skills),
     (Action::Journal, Page::Journal),
     (Action::Bag, Page::Bag),
+    (Action::Map, Page::Map),
 ];
 
 pub(super) fn open_board(
@@ -65,8 +66,8 @@ pub(super) fn activate(
     controls: Query<&Control>,
     mut desk: ResMut<Desk>,
     mut session: ResMut<Session>,
-    blocked: Res<GameplayInputBlocked>,
-    interaction: Res<PendingInteraction>,
+    (blocked, interaction): (Res<GameplayInputBlocked>, Res<PendingInteraction>),
+    keys: Res<ButtonInput<KeyCode>>,
 ) {
     let Ok(&control) = controls.get(event.entity) else {
         return;
@@ -79,11 +80,22 @@ pub(super) fn activate(
     }
     desk.error = None;
     match control {
+        Control::Shortcut(page) => desk.shortcut(page),
+        Control::Place(place) => desk.place = Some(place),
+        Control::TrackPlace(place) => {
+            desk.destination = place;
+            desk.guide = None;
+            desk.close();
+        }
+        Control::Review(action) => desk.review = Some(action),
+        Control::CancelReview => desk.review = None,
         Control::Guide(role) => {
+            desk.destination = None;
             desk.guide = Some(role);
             desk.close();
         }
         Control::Track(story) => {
+            desk.destination = None;
             desk.guide = None;
             desk.tracked = (desk.tracked != Some(story)).then_some(story);
         }
@@ -99,11 +111,30 @@ pub(super) fn activate(
             desk.selected = role;
             desk.kit = Kit::Loan;
         }
-        Control::Page(page) => desk.navigate(page),
+        Control::Page(page) => desk.follow(page),
+        Control::Back => desk.back(),
         Control::Kit(kit) => desk.kit = kit,
-        Control::Inventory(choice) => super::bag::select(&mut desk, &mut session, &data, choice),
-        Control::Submit(action) => desk.submit(&mut session, action),
-        Control::Close => desk.close(),
+        Control::Inventory(choice) => {
+            let choice = if let super::bag::Choice::Item(id) = choice
+                && keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight])
+            {
+                super::drag::quick(&desk, &data, id).unwrap_or(choice)
+            } else {
+                choice
+            };
+            super::bag::select(&mut desk, &mut session, &data, choice);
+        }
+        Control::Submit(action) => {
+            desk.review = None;
+            desk.submit(&mut session, action);
+        }
+        Control::Close => {
+            if desk.career.job.is_some() {
+                desk.guide = None;
+                desk.destination = None;
+            }
+            desk.close()
+        }
     }
 }
 
@@ -118,25 +149,13 @@ pub(super) fn keyboard(
         && (desk.open() || (!blocked.is_blocked() && interaction.0.is_none()))
     {
         if desk.open() && keys.just_pressed(Action::Back) {
-            if desk.page == Page::Preparation {
-                desk.navigate(Page::Board);
-            } else {
-                desk.close();
-            }
+            desk.back();
         } else if desk.pending.is_none()
             && let Some((_, page)) = SHORTCUTS
                 .into_iter()
                 .find(|(action, _)| keys.just_pressed(*action))
         {
-            if desk.page == page {
-                desk.close();
-            } else if page == Page::Skills && desk.page == Page::Board {
-                desk.navigate(Page::Preparation);
-            } else if page == Page::Skills && desk.page == Page::Preparation {
-                desk.navigate(Page::Board);
-            } else {
-                desk.navigate(page);
-            }
+            desk.shortcut(page);
         }
     }
     if blocked.contains(InputBlocker::Career) != desk.open() {
@@ -151,8 +170,11 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
         };
         desk.pending = None;
         match reply.result {
-            SessionResult::NearbyStations(sites) if desk.page == Page::Bag => {
-                desk.stations = sites;
+            SessionResult::Storage { key, career } if !desk.open() => {
+                desk.career = *career;
+                desk.navigate(Page::Bag);
+                desk.storage = Some(key);
+                desk.checked_at = session.position();
             }
             SessionResult::Career(career) => {
                 let started = desk.career.job.is_none() && career.job.is_some();
@@ -164,7 +186,11 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
                     .zip(career.job.as_ref())
                     .is_some_and(|(a, b)| a.done != b.done || (b.turns == 0 && a.turns > 0));
                 desk.career = *career;
+                if ended {
+                    desk.review = None;
+                }
                 if started || moved {
+                    desk.destination = None;
                     desk.guide = None;
                     desk.close();
                 } else if ended && desk.page == Page::Field {
@@ -177,15 +203,8 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
             _ => {}
         }
     }
-    if desk.page == Page::Bag
-        && let Some(position) = session.position()
-        && desk.checked_at != Some(position)
-    {
-        desk.checked_at = Some(position);
-        desk.stations.clear();
-        desk.bag = default();
-        desk.pending = Some(session.request(SessionOperation::NearbyStations));
-        return;
+    if desk.storage.is_some() && session.position() != desk.checked_at {
+        desk.close();
     }
     if desk
         .career

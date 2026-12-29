@@ -11,10 +11,6 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     let role = v.desk.selected;
     v.panel(parent, 57., |p| {
         v.heading(p, Icon::Journal, "Skill collection");
-        v.body(
-            p,
-            "Learn through practice. Equip between jobs. Each skill works once per assignment.",
-        );
         let mut skills = v
             .data
             .professions()
@@ -29,10 +25,7 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
             )
         });
         if skills.is_empty() {
-            v.note(
-                p,
-                "Basic actions are ready. Gain practice in an unlocked profession to learn skills.",
-            );
+            v.note(p, "No skills learned");
         }
         for skill in skills {
             p.spawn(panel(v.assets)).with_children(|card| {
@@ -57,18 +50,17 @@ fn toolkit(v: &View, p: &mut ChildSpawnerCommands) {
         v.heading(p, Icon::Inventory, "Placement toolkit");
     }
     if c.job.is_some() {
-        v.accent(p, "Finish your assignment to change or train skills.");
-        v.button(p, "Quest journal", Control::Page(Page::Journal), true);
-    } else if v.desk.page == Page::Preparation {
-        v.body(p, "Review this offer’s targets before accepting. Equipped skills carry over between professions.");
+        v.accent(p, "Loadout locked during work");
+        v.link(p, "Quest journal", Control::Page(Page::Journal));
     }
     v.note(
         p,
-        format!(
-            "{} / {slots} slots filled. Basic actions are always available.",
-            c.toolkit.equipped.len()
-        ),
+        format!("{} / {slots} slots filled", c.toolkit.equipped.len()),
     );
+    p.spawn(civic_ui::progress(
+        v.assets,
+        c.toolkit.equipped.len() as f32 / slots.max(1) as f32,
+    ));
     for i in 0..slots {
         let skill = c.toolkit.equipped.get(i);
         v.slot(
@@ -115,27 +107,45 @@ fn skill_card(v: &View, card: &mut ChildSpawnerCommands, skill: Skill) {
     if skill.compatible(v.data, role) {
         v.accent(card, format!("Compatible  •  {target}"));
     } else {
-        v.note(card, format!("Inactive here. Needs {target}."));
+        v.note(card, format!("Inactive   •   {target} only"));
     }
-    if c.job.is_some() {
-        return;
-    }
-    if !c.learned(v.data, skill) {
+    let equipped = c.toolkit.equipped.contains(&skill);
+    if equipped {
+        let label = if !skill.compatible(v.data, role) {
+            "Equipped   •   Inactive"
+        } else if field {
+            "Equipped   •   Passive"
+        } else if c.job.as_ref().is_some_and(|j| j.used.contains(&skill)) {
+            "Spent"
+        } else {
+            "Equipped   •   1 use"
+        };
+        card.spawn(civic_ui::career::row())
+            .with_child(civic_ui::badge(v.assets, label, civic_ui::TEAL));
+    } else if !c.learned(v.data, skill) {
         v.note(
             card,
-            format!("Learn at {} practice.", skill.required(v.data)),
+            format!(
+                "{} / {} practice",
+                c.practice(skill.source),
+                skill.required(v.data)
+            ),
         );
-    } else if c.toolkit.equipped.contains(&skill) {
-        v.note(card, "Equipped");
-    } else if c.toolkit.equipped.len() == slots {
-        v.note(card, "Remove a skill to free a slot.");
-    } else {
-        v.button(
-            card,
-            "Equip",
-            Control::Submit(CareerAction::Equip(skill)),
-            skill.compatible(v.data, role),
-        );
+        card.spawn(civic_ui::progress(
+            v.assets,
+            c.practice(skill.source) as f32 / skill.required(v.data).max(1) as f32,
+        ));
+    } else if c.job.is_none() {
+        if c.toolkit.equipped.len() == slots {
+            v.note(card, "Toolkit full");
+        } else {
+            v.button(
+                card,
+                "Equip",
+                Control::Submit(CareerAction::Equip(skill)),
+                skill.compatible(v.data, role),
+            );
+        }
     }
     if c.toolkit.upgraded.contains(&skill) {
         v.accent(
@@ -146,17 +156,17 @@ fn skill_card(v: &View, card: &mut ChildSpawnerCommands, skill: Skill) {
                 "Rank II   •   Free action"
             },
         );
-    } else if c.learned(v.data, skill) {
+    } else if c.learned(v.data, skill) && c.job.is_none() {
         v.note(
             card,
             if field {
                 format!(
-                    "Train at {} practice for one extra correction.",
+                    "Rank II   •   {} practice   /   +1 correction",
                     skill.training_requirement(v.data)
                 )
             } else {
                 format!(
-                    "Rank I costs 1 turn. Train at {} practice for a free action.",
+                    "Rank II   •   {} practice   /   Free action",
                     skill.training_requirement(v.data)
                 )
             },

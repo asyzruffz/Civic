@@ -1,16 +1,22 @@
+mod atlas;
 mod bag;
 mod board;
 mod briefing;
 mod controls;
 mod desk;
+mod drag;
 mod field;
 mod guidance;
 mod hud;
 mod layout;
 mod loadout;
+mod navigation;
 mod paths;
 mod props;
 mod quests;
+mod review;
+mod slots;
+mod station;
 #[cfg(test)]
 mod tests;
 mod utility;
@@ -46,6 +52,11 @@ impl Plugin for CareerPlugin {
             .add_observer(open_board)
             .add_observer(open_visit)
             .add_observer(activate)
+            .add_observer(drag::begin)
+            .add_observer(drag::follow)
+            .add_observer(drag::drop_item)
+            .add_observer(drag::finish)
+            .add_observer(drag::cancel)
             .add_systems(OnExit(Screen::Gameplay), cleanup)
             .add_systems(
                 PreUpdate,
@@ -61,9 +72,12 @@ impl Plugin for CareerPlugin {
                     wardrobe::dress_player,
                     guidance::hint,
                     props::display,
+                    atlas::arrival,
                     layout::render,
                     hud::spawn_markers,
                     hud::track,
+                    hud::accessibility,
+                    layout::pause_clock,
                     layout::countdown,
                     layout::reveal_control,
                 )

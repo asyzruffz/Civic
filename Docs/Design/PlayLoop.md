@@ -22,6 +22,8 @@ Offers show their start window, expected duration, deadline, and any overlap wit
 
 ## Feedback and accessibility
 
+The [player interface](Interface.md) defines where each action starts, the information shown together during a decision and the return path to the world.
+
 The job workspace keeps the next deadline, primary objectives, and action preview in view. A log records changes and identifies which action, timed event, or earlier handoff caused them. The neighborhood map shows confirmed changes through labels and icons. Statuses always have a text label and a non-color cue. Performance choices use the same deliberate inputs as other work, with audience cues available as text as well as sound.
 
 Character progress, active commitments, company records, and shared city changes persist online. Reconnecting restores an eligible work session and its current state within the stated reconnect window. Routine results settle as they happen. Contract settlement adds the remaining rewards and handoffs once at closeout. The game shows the current status of commitments and published city changes on return.

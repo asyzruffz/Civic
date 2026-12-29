@@ -4,7 +4,7 @@ import json
 import math
 import re
 
-from equipment import item, station, part
+from equipment import item, locker, station, part
 from jobs import JOBS, DISPATCH
 from scenes import ASSETS, Scene, catalog, models, scenes, slug
 
@@ -29,6 +29,7 @@ def install(root, floors):
     for name,color in [("ready","56e1ad"),("goal","ffbb32"),("piece","41c9ff"),
                        ("blocked","ed503e"),("empty","3c465f")]:
         catalog["work."+name] = dict(behavior="cuboids",primitives=[part(0,0,0,1,1,1,color)])
+    cabinet = locker()
     street = Scene("districts.workplaces")
     root.link(street.key)
     definitions, routes, pieces = [], [], set()
@@ -57,6 +58,10 @@ def install(root, floors):
                     floor = floors[i-1]
                     pos = bench(floor,x,z)
                 device = station(key, task, number, outside)
+                if len(keys) == 1 and route is not DISPATCH:
+                    left = {"booking-desk","field-radio","outbound-shelf","instrument-case","parts-bin"}
+                    device.link(cabinet.key, [-.83 if key in left else .83,.045,0], name="locker")
+                    device.items["locker"]["InteractionPoint"] = f'(range: 2.35, dialogue: "locker.{name}")'
                 floor.link(device.key,pos,name=key)
                 floor.items[key]["InteractionPoint"] = point
                 if task == "Take" and route is not DISPATCH:
