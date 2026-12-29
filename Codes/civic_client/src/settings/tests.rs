@@ -118,9 +118,7 @@ fn settings_buttons_switch_pages_and_back_closes_dialog() {
     assert_eq!(pages.len(), CATEGORIES.len());
     for (page, node, children) in pages {
         assert_eq!(node.display == Display::Flex, page.0 == 4);
-        if page.0 != 1 {
-            assert!(children.is_none_or(Children::is_empty));
-        }
+        assert!(children.is_some_and(|items| !items.is_empty()));
     }
     let mut back_query = app
         .world_mut()
@@ -316,4 +314,58 @@ fn control_button_captures_key_and_persists_it() {
     );
     fs::remove_file(&path).unwrap();
     fs::remove_dir(path.parent().unwrap()).unwrap();
+}
+
+#[test]
+fn conflicting_shortcuts_can_be_swapped_without_overwriting_reserved_keys() {
+    let keys = KeyBindings::default();
+    let swap = keys.swap_candidate(Action::Bag, KeyCode::KeyM).unwrap();
+    assert_eq!(keys.label(Action::Bag), "B");
+    assert_eq!(swap.label(Action::Bag), "M");
+    assert_eq!(swap.label(Action::Map), "B");
+    assert!(keys.swap_candidate(Action::Map, KeyCode::Escape).is_none());
+}
+
+#[test]
+fn preferences_apply_to_camera_and_persist_when_settings_close() {
+    use crate::camera::{ControlledCamera, OrbitCamera};
+    use bevy::ui_widgets::SliderValue;
+    let path = env::temp_dir().join(format!("civic-preferences-{}.json", process::id()));
+    let mut app = App::new();
+    app.insert_resource(SettingsMenu { open: true })
+        .insert_resource(storage::SettingsStorage::at(path.clone()))
+        .init_resource::<storage::GameSettings>()
+        .insert_resource(UiAssets::default())
+        .add_systems(Startup, setup)
+        .add_systems(Update, (preferences::update, preferences::apply).chain());
+    let camera = app
+        .world_mut()
+        .spawn((ControlledCamera, OrbitCamera::new(Entity::PLACEHOLDER)))
+        .id();
+    app.update();
+    let world = app.world_mut();
+    let zoom = world
+        .query::<(Entity, &preferences::Level)>()
+        .iter(world)
+        .find(|(_, v)| matches!(v, preferences::Level::Zoom))
+        .unwrap()
+        .0;
+    world.entity_mut(zoom).insert(SliderValue(1.));
+    for (kind, mut toggle) in world
+        .query::<(&preferences::Toggle, &mut civic_ui::Checked)>()
+        .iter_mut(world)
+    {
+        if matches!(kind, preferences::Toggle::Large) {
+            toggle.0 = true;
+        }
+    }
+    app.update();
+    assert_eq!(
+        app.world().get::<OrbitCamera>(camera).unwrap().distance,
+        16.
+    );
+    app.world_mut().resource_mut::<SettingsMenu>().open = false;
+    app.update();
+    assert!(storage::read(&path).unwrap().preferences.large_prompts);
+    fs::remove_file(path).unwrap();
 }

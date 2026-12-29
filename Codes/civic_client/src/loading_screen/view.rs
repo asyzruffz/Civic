@@ -1,6 +1,6 @@
 use crate::{
     assets::{AssetStatus, ClientAssets, retry_loading},
-    flow::Screen,
+    flow::{Screen, destination},
     input::{Action, BoundKeys},
     scene::{ClientScene, retry},
     session::Session,
@@ -11,7 +11,7 @@ use bevy::{
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_game::SceneCatalog;
+use civic_game::{GameData, SceneCatalog};
 use civic_ui::{self as ui, UiAssets};
 
 #[derive(Component)]
@@ -20,7 +20,13 @@ pub(super) struct LoadingEntity;
 #[derive(Component)]
 pub(super) struct LoadingMessage;
 
-pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
+#[derive(Component)]
+pub(super) enum LoadingStep {
+    Busy,
+    Retry,
+}
+
+pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>, data: Option<Res<GameData>>) {
     commands.spawn((LoadingEntity, Camera2d));
     commands
         .spawn((
@@ -43,6 +49,17 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
             })
             .with_children(|wrapper| {
                 wrapper.spawn(ui::panel(&assets)).with_children(|panel| {
+                    panel.spawn(ui::career::row()).with_children(|row| {
+                        row.spawn((ui::spinner(), LoadingStep::Busy));
+                        if let Some(data) = data.as_deref() {
+                            row.spawn(ui::text(
+                                destination(data),
+                                assets.bold.clone(),
+                                22.,
+                                ui::INK,
+                            ));
+                        }
+                    });
                     panel.spawn((
                         ui::text("Loading the area…", assets.regular.clone(), 16.0, ui::INK),
                         LoadingMessage,
@@ -52,7 +69,8 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                         },
                     ));
                     panel.spawn((
-                        ui::button(&assets, "Retry loading", ui::ButtonStyle::Secondary),
+                        ui::button(&assets, "Retry loading", ui::ButtonStyle::Primary),
+                        LoadingStep::Retry,
                         TabIndex(0),
                         observe(
                             |_: On<Activate>,
@@ -74,7 +92,7 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                         ),
                     ));
                     panel.spawn((
-                        ui::button(&assets, "Back to title", ui::ButtonStyle::Secondary),
+                        ui::text_link(&assets, "Back to Menu"),
                         TabIndex(0),
                         observe(|_: On<Activate>, mut next: ResMut<NextState<Screen>>| {
                             next.set(Screen::Title)
@@ -92,10 +110,24 @@ pub(super) fn update(
     mut messages: Query<&mut Text, With<LoadingMessage>>,
     mut next: ResMut<NextState<Screen>>,
     keys: BoundKeys,
+    mut steps: Query<(&LoadingStep, &mut Node)>,
 ) {
     if keys.just_pressed(Action::Back) {
         next.set(Screen::Title);
         return;
+    }
+    let failed = session.error.is_some()
+        || scene.error.is_some()
+        || matches!(*status, AssetStatus::Failed(_));
+    for (step, mut node) in &mut steps {
+        let mode = if matches!(step, LoadingStep::Retry) == failed {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != mode {
+            node.display = mode;
+        }
     }
     if let Some(error) = &session.error {
         for mut text in &mut messages {

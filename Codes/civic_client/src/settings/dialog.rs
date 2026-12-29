@@ -8,7 +8,11 @@ use bevy::{
 };
 use civic_ui::{self as ui, DialogInitialFocus, DialogState, UiAssets};
 
-pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
+pub(super) fn setup(
+    mut commands: Commands,
+    assets: Res<UiAssets>,
+    settings: Option<Res<GameSettings>>,
+) {
     commands
         .spawn((ui::dialog(), SettingsDialog))
         .insert(GlobalZIndex(110))
@@ -75,6 +79,18 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                                 ));
                                 if index == 1 {
                                     page.with_children(|page| controls::setup(page, &assets));
+                                } else {
+                                    page.with_children(|page| {
+                                        preferences::draw(
+                                            page,
+                                            &assets,
+                                            index,
+                                            settings
+                                                .as_ref()
+                                                .map(|s| s.preferences)
+                                                .unwrap_or_default(),
+                                        )
+                                    });
                                 }
                             }
                         });
@@ -86,7 +102,7 @@ pub(super) fn setup(mut commands: Commands, assets: Res<UiAssets>) {
                         })
                         .with_children(|actions| {
                             actions.spawn((
-                                ui::button(&assets, "Back", ui::ButtonStyle::Secondary),
+                                ui::text_link(&assets, "Back"),
                                 SettingsBack,
                                 TabIndex(0),
                                 observe(|_: On<Activate>, mut settings: ResMut<SettingsMenu>| {

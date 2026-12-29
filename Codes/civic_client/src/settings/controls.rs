@@ -14,6 +14,7 @@ use civic_ui::{self as ui, UiAssets};
 pub(super) struct RebindState {
     pub pending: Option<Action>,
     message: String,
+    candidate: Option<KeyBindings>,
 }
 
 #[derive(Component)]
@@ -24,6 +25,12 @@ pub(super) struct ResetButton(pub Action);
 
 #[derive(Component)]
 pub(super) struct BindingMessage;
+
+#[derive(Component)]
+pub(super) enum BindingChoice {
+    Swap,
+    Cancel,
+}
 
 #[derive(Component)]
 pub(super) struct ControlScroll;
@@ -101,12 +108,7 @@ pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
             ))
             .with_children(|footer| {
                 footer.spawn((
-                    ui::text(
-                        "Choose an action to change its key.",
-                        assets.regular.clone(),
-                        12.0,
-                        ui::INK,
-                    ),
+                    ui::text("", assets.regular.clone(), 12.0, ui::INK),
                     Node {
                         flex_grow: 1.0,
                         min_width: px(0),
@@ -114,6 +116,37 @@ pub(super) fn setup(page: &mut ChildSpawnerCommands, assets: &UiAssets) {
                         ..default()
                     },
                     BindingMessage,
+                ));
+                footer.spawn((
+                    ui::text_link(assets, "Swap keys"),
+                    BindingChoice::Swap,
+                    TabIndex(0),
+                    observe(
+                        |_: On<Activate>,
+                         mut state: ResMut<RebindState>,
+                         mut bindings: ResMut<KeyBindings>,
+                         mut settings: ResMut<GameSettings>,
+                         storage: Res<SettingsStorage>| {
+                            if state.pending.is_some()
+                                && let Some(candidate) = state.candidate.take()
+                            {
+                                *bindings = candidate;
+                                state.pending = None;
+                                state.message = save_message(
+                                    &storage,
+                                    &mut settings,
+                                    &bindings,
+                                    "Keys swapped",
+                                );
+                            }
+                        },
+                    ),
+                ));
+                footer.spawn((
+                    ui::text_link(assets, "Cancel"),
+                    BindingChoice::Cancel,
+                    TabIndex(0),
+                    observe(|_: On<Activate>, mut state: ResMut<RebindState>| *state = default()),
                 ));
                 footer.spawn((
                     ui::button(assets, "Reset all", ui::ButtonStyle::Secondary),
@@ -167,14 +200,11 @@ fn binding_row(list: &mut ChildSpawnerCommands, assets: &UiAssets, action: Actio
                 observe(
                     |event: On<Activate>,
                      buttons: Query<&BindingButton>,
-                     bindings: Res<KeyBindings>,
                      mut state: ResMut<RebindState>| {
                         if let Ok(button) = buttons.get(event.entity) {
                             state.pending = Some(button.0);
-                            state.message = format!(
-                                "Press a key, or {} to cancel.",
-                                bindings.label(Action::Back)
-                            );
+                            state.candidate = None;
+                            state.message.clear();
                         }
                     },
                 ),
@@ -253,16 +283,17 @@ pub(super) fn capture(
     let Some(key) = keys.get_just_pressed().copied().min() else {
         return;
     };
+    if state.candidate.is_some() && matches!(key, KeyCode::Enter | KeyCode::Space) {
+        return;
+    }
     match bindings.bind(action, key) {
         Ok(()) => {
             state.pending = None;
             state.message = save_message(&storage, &mut settings, &bindings, "Control saved.");
         }
         Err(message) => {
-            state.message = format!(
-                "{message} Choose another key or press {}.",
-                bindings.label(Action::Back)
-            )
+            state.message = message;
+            state.candidate = bindings.swap_candidate(action, key);
         }
     }
 }
@@ -271,9 +302,19 @@ pub(super) fn sync(
     bindings: Res<KeyBindings>,
     state: Res<RebindState>,
     buttons: Query<(&BindingButton, &Children)>,
+    mut choices: Query<(&BindingChoice, &mut Node)>,
     mut texts: Query<&mut Text, Without<BindingMessage>>,
     mut messages: Query<&mut Text, With<BindingMessage>>,
 ) {
+    for (choice, mut node) in &mut choices {
+        node.display = if state.pending.is_some()
+            && (matches!(choice, BindingChoice::Cancel) || state.candidate.is_some())
+        {
+            Display::Flex
+        } else {
+            Display::None
+        };
+    }
     for (button, children) in &buttons {
         let label = if state.pending == Some(button.0) {
             "Press a key...".into()
@@ -289,11 +330,7 @@ pub(super) fn sync(
         }
     }
     for mut text in &mut messages {
-        let message = if state.message.is_empty() {
-            "Choose an action to change its key."
-        } else {
-            &state.message
-        };
+        let message = state.message.as_str();
         if text.0 != message {
             text.0 = message.to_owned();
         }

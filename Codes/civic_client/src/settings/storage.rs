@@ -1,5 +1,5 @@
 //! Portable storage for client settings.
-use crate::input::KeyBindings;
+use crate::{input::KeyBindings, settings::preferences::Preferences};
 use bevy::{log::warn, prelude::Resource};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, from_slice as json_from_slice, to_vec_pretty as json_to_vec_pretty};
@@ -11,7 +11,8 @@ use std::{
 
 #[derive(Resource, Default, Serialize, Deserialize)]
 #[serde(default)]
-pub(super) struct GameSettings {
+pub(crate) struct GameSettings {
+    pub preferences: Preferences,
     pub controls: KeyBindings,
     #[serde(flatten)]
     pub(super) other: BTreeMap<String, Value>,

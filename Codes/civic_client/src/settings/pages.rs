@@ -4,7 +4,8 @@ use super::*;
 use bevy::prelude::*;
 use civic_ui::GroupSelection;
 
-pub(super) const CATEGORIES: [&str; 5] = ["General", "Control", "Graphics", "Visual", "Audio"];
+pub(super) const CATEGORIES: [&str; 5] =
+    ["General", "Controls", "Visual", "Accessibility", "Audio"];
 
 pub(super) fn sync_pages(
     tabs: Query<&GroupSelection, (With<SettingsTabs>, Changed<GroupSelection>)>,
@@ -15,7 +16,7 @@ pub(super) fn sync_pages(
         return;
     };
     if selection.0 != 1 {
-        rebinding.pending = None;
+        *rebinding = default();
     }
     for (page, mut node) in &mut pages {
         node.display = if page.0 == selection.0 {

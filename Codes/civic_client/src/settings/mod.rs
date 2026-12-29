@@ -3,6 +3,7 @@ mod dialog;
 mod input;
 mod menu_state;
 mod pages;
+mod preferences;
 mod storage;
 #[cfg(test)]
 mod tests;
@@ -10,6 +11,7 @@ mod tests;
 use bevy::{input::InputSystems, ui::UiSystems};
 pub(crate) use input::open;
 pub(crate) use menu_state::{SettingsBackInput, SettingsMenu};
+pub(crate) use storage::GameSettings;
 
 use crate::{console::ConsoleToggle, input::ControlSystems};
 use bevy::prelude::*;
@@ -30,6 +32,7 @@ impl Plugin for SettingsPlugin {
             .init_resource::<SettingsMenu>()
             .init_resource::<controls::RebindState>()
             .add_systems(Startup, setup)
+            .add_systems(Update, (preferences::update, preferences::apply).chain())
             .add_systems(
                 PreUpdate,
                 (close_on_back, controls::capture, block_input)
