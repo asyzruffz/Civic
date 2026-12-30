@@ -1,0 +1,4 @@
+interface:
+  display_name: "Civic Collider Fitting"
+  short_description: "Fit 3D scene colliders and review them from four angles"
+  default_prompt: "Use $civic-fix-colliders to fit this model's collision boxes and verify the result in Civic Editor."
