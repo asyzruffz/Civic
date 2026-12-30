@@ -1,4 +1,4 @@
-use crate::{GameData, Size, valid_key};
+use crate::{GameData, valid_key};
 use std::collections::HashSet;
 
 impl GameData {
@@ -10,7 +10,10 @@ impl GameData {
                 || !keys.insert(&def.key)
                 || def.name.trim().is_empty()
                 || !valid_key(&def.model)
-                || (def.loose && (def.size != Size::Small || def.sealed))
+                || (def.loose && def.sealed)
+                || def
+                    .stack_limit
+                    .is_some_and(|limit| limit == 0 || (!def.loose && limit != 1))
                 || (!def.contents.is_empty() && (!def.sealed || !self.home_station(&def.station)))
                 || def.contents.iter().any(|(k, n)| {
                     !ingredients.insert(k) || *n == 0 || self.item(k).is_none_or(|i| !i.loose)

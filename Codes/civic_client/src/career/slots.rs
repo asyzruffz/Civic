@@ -1,5 +1,4 @@
-//! Physical cells in the bag and locker. Only the first cell of an item
-//! participates in Tab navigation, but any of its cells selects the item.
+//! Each stored item or stack has one cell and one keyboard stop.
 use super::{bag::Choice, desk::Control, view::View};
 use bevy::{input_focus::tab_navigation::TabIndex, prelude::*, ui_widgets::Button};
 use civic_game::{GameData, Inventory, Item, ItemId, Kind, Location};
@@ -21,8 +20,26 @@ pub(super) enum Zone {
 #[derive(Component)]
 pub(super) struct Cell {
     pub zone: Zone,
+    pub index: Option<u16>,
     pub item: Option<ItemId>,
-    pub part: u16,
+}
+
+pub(super) fn drop_label(
+    before: &Inventory,
+    after: &Inventory,
+    location: Location,
+    index: u16,
+) -> String {
+    let Some(old) = before.at(location, index) else {
+        return "Move".into();
+    };
+    if let Some(target) = after.at(location, index)
+        && target.id == old.id
+    {
+        format!("Merge ×{}", target.quantity - old.quantity)
+    } else {
+        "Swap".into()
+    }
 }
 
 pub(super) fn icon(data: &GameData, item: &Item) -> Icon {
@@ -33,7 +50,12 @@ pub(super) fn icon(data: &GameData, item: &Item) -> Icon {
     }
 }
 
-fn badge(p: &mut ChildSpawnerCommands, v: &View, text: impl Into<String>, top: bool) {
+pub(super) fn badge(
+    p: &mut ChildSpawnerCommands,
+    v: &View,
+    text: impl Into<String>,
+    top: bool,
+) -> Entity {
     p.spawn((
         Pickable::IGNORE,
         ui::text(
@@ -52,7 +74,8 @@ fn badge(p: &mut ChildSpawnerCommands, v: &View, text: impl Into<String>, top: b
             padding: UiRect::axes(px(4), px(1)),
             ..default()
         },
-    ));
+    ))
+    .id()
 }
 
 impl Cell {
@@ -61,15 +84,28 @@ impl Cell {
         parent: &mut ChildSpawnerCommands,
         v: &View,
         selected: Option<ItemId>,
-        first_visible: bool,
     ) {
         let width = v.slots.width();
         let inventory = &v.career.inventory;
         let entry = self.item.and_then(|id| inventory.get(id));
         let equipped = matches!(self.zone, Zone::Slot(Location::Primary | Location::Utility));
         let input = self.zone == Zone::Input;
-        let part = self.part;
         let active = self.item.is_some() && self.item == selected;
+        let destination = if let (Some(moving), Zone::Slot(location), Some(index)) =
+            (v.desk.bag.moving, self.zone, self.index)
+        {
+            if let Some(action) = moving.action(inventory, v.data, location, index)
+                && super::bag::available(v.desk, v.data, action)
+                && let Ok((after, _)) = v.career.preview_bag(v.data, action)
+            {
+                let verb = drop_label(inventory, &after, location, index);
+                Some((action, verb))
+            } else {
+                None
+            }
+        } else {
+            None
+        };
         let mut slot = parent.spawn((
             self,
             v.slots,
@@ -83,25 +119,43 @@ impl Cell {
                 ..default()
             },
         ));
-        if let Some(item) = entry {
+        if let Some((action, label)) = destination {
+            let title = if let Some(item) = entry {
+                format!(
+                    "{label}   •   {} ×{}",
+                    item.kind.name(v.data),
+                    item.quantity
+                )
+            } else {
+                label
+            };
+            slot.insert((
+                Button,
+                TabIndex(0),
+                Control::Inventory(Choice::Preview(action)),
+                ui::Tooltip::new(title),
+                Outline {
+                    width: px(2),
+                    offset: px(-2),
+                    color: ui::TEAL,
+                },
+            ));
+        } else if v.desk.bag.moving.is_some() {
+            if active {
+                slot.insert(BackgroundColor(Color::srgba(0.10, 0.48, 0.44, 0.24)));
+            }
+        } else if let Some(item) = entry {
             slot.insert((
                 Button,
                 Control::Inventory(Choice::Item(item.id)),
                 ui::Tooltip::new(format!(
-                    "{}   ×{}   /   {} {}",
+                    "{}   •   {} / {}",
                     item.kind.name(v.data),
                     item.quantity,
-                    item.spaces(v.data),
-                    if item.spaces(v.data) == 1 {
-                        "space"
-                    } else {
-                        "spaces"
-                    }
+                    item.stack_limit(v.data),
                 )),
+                TabIndex(0),
             ));
-            if part == 1 || first_visible {
-                slot.insert(TabIndex(0));
-            }
             if active {
                 slot.insert(BackgroundColor(Color::srgba(0.10, 0.48, 0.44, 0.24)));
             }
@@ -137,17 +191,18 @@ impl Cell {
                             },
                         ));
                     }
-                    if part == 1 {
-                        if item.reserved != 0 {
-                            badge(p, v, "Res.", true);
-                        } else if inventory.held().is_some_and(|i| i.id == item.id) {
-                            badge(p, v, "Held", true);
-                        }
+                    if item.reserved != 0 {
+                        badge(p, v, "Res.", true);
+                    } else if inventory.held().is_some_and(|i| i.id == item.id) {
+                        badge(p, v, "Held", true);
                     }
                     if item.quantity > 1 {
-                        badge(p, v, format!("×{}", item.quantity), false);
-                    } else if !equipped && item.spaces(v.data) > 1 {
-                        badge(p, v, format!("{part}/{}", item.spaces(v.data)), false);
+                        let count = badge(p, v, format!("×{}", item.quantity), false);
+                        if item.can_split(v.data) && v.desk.bag.moving.is_none() {
+                            p.commands()
+                                .entity(count)
+                                .insert((Pickable::default(), super::drag::StackHandle));
+                        }
                     }
                 });
         });
@@ -183,15 +238,15 @@ pub(super) fn equipment(v: &View, p: &mut ChildSpawnerCommands, selected: Option
                 // The shortcut points to a real stack, never an extra storage location.
                 let item = entry.map(|i| i.id);
                 Cell {
+                    index: None,
                     zone: if place == Location::Bag {
                         Zone::Shortcut
                     } else {
                         Zone::Slot(place)
                     },
                     item,
-                    part: 1,
                 }
-                .draw(col, v, selected, true);
+                .draw(col, v, selected);
                 col.spawn((
                     ui::text(
                         entry.map_or("Empty", |i| i.kind.name(v.data)),
@@ -211,7 +266,6 @@ pub(super) fn storage(
     v: &View,
     p: &mut ChildSpawnerCommands,
     place: Location,
-    items: &[&Item],
     selected: Option<ItemId>,
     shelf: usize,
 ) {
@@ -222,21 +276,6 @@ pub(super) fn storage(
     } else {
         (4, 0, usize::from(Inventory::BAG))
     };
-    let packed = items
-        .iter()
-        .filter(|i| i.location == place)
-        .flat_map(|item| {
-            (1..=item.spaces(v.data)).map(move |part| Cell {
-                zone: Zone::Slot(place),
-                item: Some(item.id),
-                part,
-            })
-        })
-        .chain(std::iter::repeat_with(|| Cell {
-            zone: Zone::Slot(place),
-            item: None,
-            part: 0,
-        }));
     p.spawn(Node {
         align_self: AlignSelf::Center,
         max_width: px(f32::from(columns) * (width + 19.)),
@@ -245,8 +284,14 @@ pub(super) fn storage(
         ..grid(columns)
     })
     .with_children(|r| {
-        for (index, cell) in packed.skip(skip).take(count).enumerate() {
-            cell.draw(r, v, selected, index == 0);
+        for index in skip..skip + count {
+            let index = index as u16;
+            Cell {
+                zone: Zone::Slot(place),
+                index: Some(index),
+                item: v.career.inventory.at(place, index).map(|i| i.id),
+            }
+            .draw(r, v, selected);
         }
     });
 }

@@ -14,7 +14,7 @@ impl Inventory {
             if matches!(i.location, Location::Primary | Location::Utility)
                 && matches!(i.kind, Kind::Primary(r) | Kind::Utility(r) if r != role)
             {
-                i.location = Location::Bag;
+                i.relocate(Location::Bag);
             }
         }
         next.check(data)?;
@@ -45,7 +45,7 @@ impl Inventory {
         if rack.source != job.route(data)[0] || rack.destination != job.route(data)[1] {
             return Err(BagError::Incompatible);
         }
-        rack.location = Location::Bag;
+        rack.relocate(Location::Bag);
         rack.deadline = Some(job.deadline);
         Ok(rack.id)
     }
@@ -58,7 +58,7 @@ impl Inventory {
                 Owner::Personal => true,
                 Owner::Entrusted(courier) => {
                     if i.location != Location::Rack(courier) {
-                        i.location = Location::Rack(courier);
+                        i.relocate(Location::Rack(courier));
                         i.pinned = false;
                         i.deadline = None;
                     }
@@ -122,11 +122,11 @@ impl Inventory {
             output.source = site.key.clone();
             output.destination = job.destination(data).into();
             if tray && site.task.manual() {
-                output.location = Location::Tray;
+                output.relocate(Location::Tray);
                 output.pinned = false;
             }
-            self.held =
-                (output.location == Location::Bag && output.spaces(data) <= 2).then_some(id);
+            self.held = (output.location == Location::Bag && !output.kind.size(data).two_handed())
+                .then_some(id);
             job.field.cargo = Some(id);
         } else if let Some(id) = input {
             let receiver = data.professions().find(|p| {
@@ -141,7 +141,7 @@ impl Inventory {
             {
                 let (_, route) = role.profile(data).dispatch.as_ref().unwrap();
                 let item = self.entry(id)?;
-                item.location = Location::Rack(role);
+                item.relocate(Location::Rack(role));
                 item.owner = Owner::Entrusted(role);
                 item.source = route[0].clone();
                 item.destination = route[1].clone();
@@ -244,7 +244,8 @@ impl Career {
         }
         if let Some(held) = self.inventory.held()
             && site.task != Task::Meet
-            && (Some(held.id) != job.field.cargo || (site.task.manual() && held.spaces(data) >= 4))
+            && (Some(held.id) != job.field.cargo
+                || (site.task.manual() && held.kind.size(data).two_handed()))
         {
             return Err(BagError::Hands.into());
         }

@@ -133,13 +133,17 @@ fn every_profession_can_finish_with_personal_tools_and_a_confirmed_supply() {
     for role in data().professions() {
         let mut c = Career::new(role);
         change(&mut c, BagAction::Claim);
-        let kit: Vec<_> = c.inventory.items().cloned().collect();
-        for item in kit {
-            match item.kind {
-                Kind::Primary(_) | Kind::Utility(_) => change(&mut c, BagAction::Equip(item.id)),
-                Kind::Goods(_) => change(&mut c, BagAction::Withdraw(item.id, 1)),
-            }
+        let tools: Vec<_> = c
+            .inventory
+            .items()
+            .filter(|item| matches!(item.kind, Kind::Primary(_) | Kind::Utility(_)))
+            .map(|item| item.id)
+            .collect();
+        for id in tools {
+            change(&mut c, BagAction::Equip(id));
         }
+        let source = c.inventory.slot(Location::Locker).unwrap().id;
+        change(&mut c, BagAction::Withdraw(source, 1));
         let supply = c.inventory.slot(Location::Bag).unwrap().id;
         c.apply(data(), Practice, 0, 0).unwrap();
         assert_eq!(c.job.as_ref().unwrap().field.extra, 0);
@@ -170,7 +174,14 @@ fn every_profession_can_finish_with_personal_tools_and_a_confirmed_supply() {
         for slot in [Location::Primary, Location::Utility] {
             assert_eq!(c.inventory.slot(slot).unwrap().owner, Owner::Personal);
         }
-        assert_eq!(c.inventory.slot(Location::Locker).unwrap().quantity, 9);
+        assert_eq!(
+            c.inventory
+                .items()
+                .filter(|i| i.location == Location::Locker)
+                .map(|i| i.quantity)
+                .sum::<u8>(),
+            civic_game::Inventory::STARTER_SUPPLIES - 1
+        );
         assert_eq!(c.inventory.space(data(), Location::Bag).free(), 12);
     }
 }
@@ -287,7 +298,7 @@ fn two_lunches_stay_identifiable_across_cook_courier_release_and_expiry() {
         };
         c.apply(data(), action, 0, 0).unwrap();
         assert_eq!(c.waiting(courier), 0);
-        assert_eq!(c.inventory.space(data(), Location::Bag).used, 4);
+        assert_eq!(c.inventory.space(data(), Location::Bag).used, 2);
         assert!(c.apply(data(), action, 0, 0).is_err());
         if retry == 0 {
             c.apply(data(), Release, 0, 0).unwrap();

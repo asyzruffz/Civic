@@ -1,6 +1,7 @@
-//! Inventory browsing is local. Only a confirmed operation requests a server change.
+//! Whole moves within a grid submit immediately. Portions and transfers use a preview.
 use super::{
     desk::{Control, Desk},
+    placement::{self, Moving},
     slots,
     view::View,
 };
@@ -14,6 +15,7 @@ use civic_ui::{GameplayIcon as Icon, career::grid};
 #[derive(Default)]
 pub(super) struct Selection {
     inspect: bool,
+    pub moving: Option<Moving>,
     shelf: usize,
     item: Option<ItemId>,
     amount: u8,
@@ -25,6 +27,10 @@ pub(super) enum Choice {
     Done,
     Shelf(usize),
     Item(ItemId),
+    Move(ItemId),
+    Split(ItemId, u8),
+    Portion(u8),
+    StopMoving,
     Amount(u8),
     Preview(Action),
     Cancel,
@@ -40,7 +46,9 @@ pub(super) fn locker(desk: &Desk, data: &civic_game::GameData) -> bool {
 
 impl Selection {
     pub fn dismiss(&mut self) -> bool {
-        self.preview.take().is_some() || std::mem::take(&mut self.inspect)
+        self.preview.take().is_some()
+            || self.moving.take().is_some()
+            || std::mem::take(&mut self.inspect)
     }
 }
 
@@ -57,7 +65,7 @@ pub(super) fn select(
     choice: Choice,
 ) {
     match choice {
-        Choice::Item(id)
+        Choice::Item(id) | Choice::Move(id) | Choice::Split(id, _)
             if desk
                 .career
                 .inventory
@@ -79,8 +87,61 @@ pub(super) fn select(
     let pending = menu.preview.take();
     match choice {
         Choice::Done => menu.inspect = false,
+        Choice::Shelf(shelf) if menu.moving.is_some() => menu.shelf = shelf,
         Choice::Shelf(shelf) => *menu = Selection { shelf, ..default() },
+        Choice::Move(id) | Choice::Split(id, _) => {
+            menu.inspect = false;
+            menu.item = Some(id);
+            menu.moving = Some(Moving {
+                id,
+                revision: desk.career.inventory.revision(),
+                quantity: if let Choice::Split(_, n) = choice {
+                    Some(n)
+                } else {
+                    None
+                },
+            });
+        }
+        Choice::Portion(n) => {
+            menu.preview = pending;
+            if let Some((Action::Place { quantity, .. }, _)) = &mut menu.preview {
+                *quantity = Some(n);
+            }
+        }
+        Choice::StopMoving => menu.moving = None,
+        Choice::Preview(
+            action @ Action::Place {
+                id,
+                location,
+                index,
+                quantity,
+            },
+        ) => {
+            let stock = &desk.career.inventory;
+            let revision = stock.revision();
+            if menu
+                .moving
+                .take()
+                .is_some_and(|expected| (expected.id, expected.revision) != (id, revision))
+            {
+                desk.error = Some(civic_game::BagError::Stale.message());
+                return;
+            }
+            if quantity.is_none() && stock.get(id).is_some_and(|i| i.location == location) {
+                match desk.career.preview_bag(data, action) {
+                    Ok((after, _)) => {
+                        menu.item = after.at(location, index).map(|i| i.id);
+                        menu.amount = 1;
+                        desk.submit(session, CareerAction::Bag { revision, action });
+                    }
+                    Err(reason) => desk.error = Some(reason.message()),
+                }
+            } else {
+                menu.preview = Some((action, revision));
+            }
+        }
         Choice::Item(id) => {
+            menu.moving = None;
             menu.item = Some(id);
             menu.inspect = desk.storage.is_some();
             menu.amount = 1;
@@ -105,16 +166,9 @@ pub(super) fn select(
     }
 }
 
-fn load(v: &View, stock: &Inventory, place: Location) -> String {
+pub(super) fn load(v: &View, stock: &Inventory, place: Location) -> String {
     let s = stock.space(v.data, place);
-    format!(
-        "{:?}  {} / {}    •    {} reserved    •    {} free",
-        place,
-        s.used,
-        s.limit,
-        s.reserved,
-        s.free()
-    )
+    format!("{place:?}  {} / {}", s.used + s.reserved, s.limit)
 }
 
 pub(super) fn option(
@@ -142,37 +196,49 @@ pub(super) fn quantity(v: &View, p: &mut ChildSpawnerCommands, max: u8) -> u8 {
 pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     let stock = &v.career.inventory;
     let menu = &v.desk.bag;
-    let mut items: Vec<_> = stock
-        .items()
-        .filter(|i| {
-            matches!(
-                i.location,
-                Location::Bag | Location::Primary | Location::Utility
-            )
-        })
-        .collect();
-    items.sort_by_key(|i| (!i.pinned, i.location != Location::Bag));
     let selected = menu
         .item
         .and_then(|id| stock.get(id))
-        .or_else(|| items.first().copied());
+        .filter(|i| i.location != Location::Locker || locker(v.desk, v.data))
+        .or_else(|| {
+            stock
+                .items()
+                .filter(|i| i.location == Location::Bag)
+                .min_by_key(|i| i.slot_index)
+        })
+        .or_else(|| stock.slot(Location::Primary))
+        .or_else(|| stock.slot(Location::Utility));
     let id = selected.map(|i| i.id);
     let paired = v.desk.storage.is_some();
     v.panel(parent, if paired { 50. } else { 58. }, |p| {
         slots::equipment(v, p, id);
         p.spawn(civic_ui::career::row()).with_children(|r| {
-            v.accent(r, load(v, stock, Location::Bag));
-            if items.iter().filter(|i| i.location == Location::Bag).count() > 1 {
-                v.sized_button(
-                    r,
-                    "Sort",
-                    Control::Inventory(Choice::Preview(Action::Sort)),
-                    false,
-                    px(74),
-                );
+            if let Some(moving) = menu.moving
+                && let Some(item) = stock.get(moving.id)
+            {
+                let name = item.kind.name(v.data);
+                let title = moving
+                    .quantity
+                    .map_or_else(|| name.to_owned(), |n| format!("{name} ×{n}"));
+                v.item_heading(r, slots::icon(v.data, item), title);
+                v.link(r, "Cancel move", Control::Inventory(Choice::StopMoving));
+            } else {
+                v.accent(r, load(v, stock, Location::Bag));
+                if stock
+                    .items()
+                    .any(|i| i.location == Location::Bag && i.slot_index != Some(0))
+                {
+                    v.sized_button(
+                        r,
+                        "Sort",
+                        Control::Inventory(Choice::Preview(Action::Sort)),
+                        false,
+                        px(74),
+                    );
+                }
             }
         });
-        slots::storage(v, p, Location::Bag, &items, id, 0);
+        slots::storage(v, p, Location::Bag, id, 0);
     });
     v.panel(parent, if paired { 50. } else { 42. }, |p| {
         if locker(v.desk, v.data) {
@@ -193,11 +259,7 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
                     ));
                 }
             });
-            let stored = stock
-                .items()
-                .filter(|i| i.location == Location::Locker)
-                .collect::<Vec<_>>();
-            slots::storage(v, p, Location::Locker, &stored, id, menu.shelf);
+            slots::storage(v, p, Location::Locker, id, menu.shelf);
         } else if let Some(key) = v.desk.storage.as_deref() {
             super::station::show(v, p, key);
         } else {
@@ -276,8 +338,6 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
         p,
         format!("{owner}   /   {kind}   /   #{id}").to_uppercase(),
     );
-    let spaces = item.spaces(v.data);
-    let unit = if spaces == 1 { "space" } else { "spaces" };
     let status = match item.location {
         Location::Utility | Location::Primary => "Equipped",
         Location::Locker => "In locker",
@@ -286,7 +346,20 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
         _ if item.pinned => "Pinned",
         _ => "In bag",
     };
-    v.accent(p, format!("{status}   •   {spaces} {unit} when stored"));
+    v.accent(
+        p,
+        format!(
+            "{status}   •   {} / {}",
+            item.quantity,
+            item.stack_limit(v.data)
+        ),
+    );
+    if item.slot_index.is_some() && item.reserved == 0 {
+        if v.desk.bag.moving.is_some() {
+            return;
+        }
+        v.link(p, "Move", Control::Inventory(Choice::Move(id)));
+    }
     if let Owner::Entrusted(role) = item.owner
         && let Some((sender, _)) = &role.profile(v.data).dispatch
     {
@@ -332,7 +405,7 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
             }
         }
         Kind::Goods(_) => {
-            if item.spaces(v.data) >= 4 {
+            if item.kind.size(v.data).two_handed() {
                 v.note(p, "Uses both hands while raised.");
             }
             if let Some(d) = item
@@ -351,7 +424,6 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
         }
     }
     if item.reserved > 0 {
-        v.note(p, "1 reserved at the workstation");
         option(v, p, "Retrieve from surface", Action::Retrieve(id));
         return;
     }
@@ -380,7 +452,7 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
                 option(v, r, "Store", Action::Deposit(id, n));
                 if item.kind.definition(v.data).is_some_and(|d| d.loose) {
                     if n < item.quantity {
-                        option(v, r, "Split", Action::Split(id, n));
+                        v.button(r, "Split", Control::Inventory(Choice::Split(id, n)), false);
                     }
                     option(v, r, "Merge", Action::Merge(id));
                     if v.career.job.as_ref().is_some_and(|j| {
@@ -396,6 +468,9 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
             }
         });
     } else if item.location == Location::Locker {
+        if n < item.quantity && item.can_split(v.data) {
+            v.button(p, "Split", Control::Inventory(Choice::Split(id, n)), false);
+        }
         option(v, p, "Withdraw to bag", Action::Withdraw(id, n));
     }
 }
@@ -403,6 +478,7 @@ fn details(v: &View, p: &mut ChildSpawnerCommands, item: &Item) {
 fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
     use Action::*;
     let label = match action {
+        Place { .. } => return placement::preview(v, p, action),
         Claim => "Issue personal set to locker".into(),
         Buy(n) => format!("Buy {n} units for {n} credits"),
         Deposit(id, n) => format!(
@@ -448,7 +524,6 @@ fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
     }
     match v.career.preview_bag(v.data, action) {
         Ok((stock, credits)) => {
-            v.accent(p, "After confirmation");
             if let Buy(n) = action {
                 v.note(
                     p,

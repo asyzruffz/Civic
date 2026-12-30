@@ -63,6 +63,13 @@ pub enum BagAction {
     Load(u8),
     CollectTray,
     OutputTray,
+    Place {
+        id: ItemId,
+        location: Location,
+        index: u16,
+        /// An exact portion. None requests a whole move, swap or maximum merge.
+        quantity: Option<u8>,
+    },
 }
 
 pub enum Access<'a> {
@@ -92,6 +99,14 @@ impl BagAction {
         Ok(match self {
             Claim | Buy(_) | Recycle(..) => Access::Home,
             Deposit(..) | Withdraw(..) => Access::Locker,
+            Place { id, location, .. } => {
+                let source = inv.get(id).ok_or(BagError::Missing)?;
+                match (source.location, location) {
+                    (Location::Tray, Location::Bag) => Access::Site(&source.source),
+                    (Location::Locker, _) | (_, Location::Locker) => Access::Locker,
+                    _ => Access::Anywhere,
+                }
+            }
             Equip(id) if inv.get(id).is_some_and(|i| i.location == Location::Locker) => {
                 Access::Locker
             }
@@ -133,6 +148,32 @@ impl Career {
         let profile = role.profile(data);
         let mut credits = self.credits;
         let item = |id| self.inventory.get(id).ok_or(Missing);
+        // Returning gear or a tray output uses the original access and custody checks.
+        let mut arrival = None;
+        let action = if let Place {
+            id,
+            location,
+            index,
+            quantity,
+        } = action
+            && !matches!(item(id)?.location, Bag | Locker)
+        {
+            if quantity.is_some()
+                || location != Bag
+                || index >= Inventory::BAG
+                || inv.at(Bag, index).is_some()
+            {
+                return Err(Incompatible);
+            }
+            arrival = Some((id, index));
+            match item(id)?.location {
+                Primary | Utility => Stow(id),
+                Tray if self.job.as_ref().and_then(|j| j.field.cargo) == Some(id) => CollectTray,
+                _ => return Err(Incompatible),
+            }
+        } else {
+            action
+        };
         if self.job.is_some() && matches!(action, Claim | Equip(_) | Stow(_) | Pack(_) | Unpack(_))
         {
             return Err(Busy);
@@ -144,10 +185,14 @@ impl Career {
                 }
                 inv.create(Kind::Primary(role), Locker, Owner::Personal);
                 inv.create(Kind::Utility(role), Locker, Owner::Personal);
-                inv.add_supply(data, &profile.supply, Inventory::STACK, Locker)?;
+                inv.add_supply(data, &profile.supply, Inventory::STARTER_SUPPLIES, Locker)?;
             }
             Buy(n) => {
-                if n == 0 || n > Inventory::STACK {
+                if n == 0
+                    || data
+                        .item(&profile.supply)
+                        .is_none_or(|d| n > d.stack_limit())
+                {
                     return Err(Quantity);
                 }
                 credits = credits.checked_sub(u32::from(n)).ok_or(Funds)?;
@@ -163,7 +208,7 @@ impl Career {
                     return Err(Incompatible);
                 }
                 let mut part = inv.take(id, n)?;
-                part.location = to;
+                part.relocate(to);
                 part.pinned = false;
                 inv.put(data, part)?;
             }
@@ -178,9 +223,11 @@ impl Career {
                     _ => return Err(Incompatible),
                 };
                 if let Some(old) = inv.slot(slot).map(|i| i.id) {
-                    inv.entry(old)?.location = source.location;
+                    let replaced = inv.entry(old)?;
+                    replaced.location = source.location;
+                    replaced.slot_index = source.slot_index;
                 }
-                inv.entry(id)?.location = slot;
+                inv.entry(id)?.relocate(slot);
                 inv.entry(id)?.pinned = false;
             }
             Stow(id) => {
@@ -188,7 +235,7 @@ impl Career {
                 if !matches!(gear.location, Primary | Utility) || gear.owner != Owner::Personal {
                     return Err(Incompatible);
                 }
-                gear.location = Bag;
+                gear.relocate(Bag);
             }
             Draw(id) => {
                 let entry = item(id)?;
@@ -215,7 +262,13 @@ impl Career {
                 }
                 entry.pinned = !entry.pinned;
             }
-            Sort => inv.items.sort_by_key(|i| (!i.pinned, i.kind.clone(), i.id)),
+            Sort => inv.sort_bag(),
+            Place {
+                id,
+                location,
+                index,
+                quantity,
+            } => inv.place(data, id, location, index, quantity)?,
             Split(id, _) | Merge(id) => {
                 let old = item(id)?;
                 if old.location != Bag
@@ -333,8 +386,11 @@ impl Career {
                 if output.location != Tray {
                     return Err(Incompatible);
                 }
-                output.location = Bag;
+                output.relocate(Bag);
             }
+        }
+        if let Some((id, index)) = arrival {
+            inv.entry(id)?.slot_index = Some(index);
         }
         inv.check(data)?;
         inv.changed();

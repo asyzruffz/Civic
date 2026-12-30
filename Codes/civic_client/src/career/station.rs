@@ -44,11 +44,11 @@ fn sockets(v: &View, p: &mut ChildSpawnerCommands, key: &str) {
             })
             .with_children(|col| {
                 Cell {
+                    index: None,
                     zone,
                     item: item.map(|i| i.id),
-                    part: 1,
                 }
-                .draw(col, v, None, true);
+                .draw(col, v, None);
                 v.accent(col, title);
                 if let Some(item) = item {
                     v.note(col, item.kind.name(v.data));
@@ -125,8 +125,11 @@ pub(super) fn show(v: &View, p: &mut ChildSpawnerCommands, key: &str) {
                     c.dispatch_load().count()
                 ),
             );
-            if waiting > 0 {
-                let n = quantity(v, p, waiting.min(6) as u8);
+            let free = stock.space(v.data, Location::Bag).free();
+            if waiting > 0 && free == 0 {
+                v.note(p, "Free a bag slot to collect another order.");
+            } else if waiting > 0 {
+                let n = quantity(v, p, waiting.min(u32::from(free)) as u8);
                 option(v, p, format!("Collect {n} from rack"), Action::Load(n));
             }
         }
@@ -166,15 +169,18 @@ pub(super) fn show(v: &View, p: &mut ChildSpawnerCommands, key: &str) {
             v.note(
                 p,
                 format!(
-                    "{} + {} + 10 {}   •   To personal locker",
-                    role.kit, role.utility, role.supply
+                    "{} + {} + {} {}   •   To personal locker",
+                    role.kit,
+                    role.utility,
+                    Inventory::STARTER_SUPPLIES,
+                    role.supply
                 ),
             );
             option(v, p, "Claim personal set", Action::Claim);
         }
-        if !role.supply.is_empty() {
+        if let Some(supply) = v.data.item(&role.supply) {
             v.accent(p, format!("{}   •   1 credit each", role.supply));
-            let n = quantity(v, p, Inventory::STACK);
+            let n = quantity(v, p, supply.stack_limit());
             v.note(p, format!("Personal funds   •   {} credits", c.credits));
             if c.credits < u32::from(n) {
                 v.accent(p, format!("Short by {} credits", u32::from(n) - c.credits));

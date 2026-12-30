@@ -1,6 +1,6 @@
 # Civic UI
 
-[Implementation guides](README.md) · [Game runtime](Runtime.md) · [Artwork production](Art.md#gameplay-artwork) · [UI architecture](RustRationale.md#ui-library)
+[Implementation guides](README.md) · [Game runtime](Runtime.md) · [Artwork production](Art.md#gameplay-artwork) · [UI architecture](../Design/GameArchitecture.md#workspace-and-dependencies)
 
 Use `civic_ui` to build Bevy screens from bundles, state components and events. The library draws the controls, tracks interaction and publishes events. The host supplies labels, decides which actions are available and applies the result. For example, a dialogue panel signals that a player pressed Continue. The client decides whether to show the next line or open the resident's job offers.
 
@@ -146,7 +146,7 @@ The nameplate measures the speaker label and wraps beside Skip. The frame fills 
 
 ### Composing game systems
 
-The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The game and showcase share [slot frames and career badges](../../Codes/civic_ui/src/career/slots.rs). The [player interface guide](../Design/Interface.md) describes screen decisions and return paths. The [inventory grid](../../Codes/civic_client/src/career/slots.rs) draws one cell per occupied space. Each item has one keyboard stop per shelf. Every cell for that item opens the same details. The [client career feature](../../Codes/civic_client/src/career/) supplies the visible page, text and actions. Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
+The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The game and showcase share [slot frames and career badges](../../Codes/civic_ui/src/career/slots.rs). The [player interface guide](../Design/Interface.md) describes screen decisions and return paths. The [inventory grid](../../Codes/civic_client/src/career/slots.rs) draws one cell per slot. Each item or stack has one keyboard stop. Its tooltip and details show the quantity and per-slot limit. The [client career feature](../../Codes/civic_client/src/career/) supplies the visible page, text and actions. Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
 
 | Composition | Pieces | Layout |
 | --- | --- | --- |

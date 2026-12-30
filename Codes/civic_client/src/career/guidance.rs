@@ -181,10 +181,6 @@ pub(super) fn hint(
             lines.push(site.instruction.clone());
             lines.push(format!("Result   •   {}", site.result));
             if let Some(goods) = data.item(&site.produces) {
-                let free = career
-                    .inventory
-                    .space(&data, civic_game::Location::Bag)
-                    .free();
                 let kind = if goods.sealed { "Sealed" } else { "Ready" };
                 let source = if profile
                     .dispatch
@@ -195,11 +191,7 @@ pub(super) fn hint(
                 } else {
                     "Station"
                 };
-                lines.push(format!(
-                    "{source}   •   {}   •   {kind}   •   {} spaces   •   {free} free",
-                    goods.name,
-                    goods.size.spaces()
-                ));
+                lines.push(format!("{source}   •   {}   •   {kind}", goods.name));
             }
         }
     } else if let Some(site) = focus.site.as_ref().and_then(|key| data.site(key)) {
@@ -207,11 +199,7 @@ pub(super) fn hint(
         if focus.active
             && let Some(item) = career.inventory.slot(civic_game::Location::Tray)
         {
-            lines.push(format!(
-                "Output tray   •   {}   •   {} spaces",
-                item.kind.name(&data),
-                item.spaces(&data)
-            ));
+            lines.push(format!("Output tray   •   {}", item.kind.name(&data)));
         } else if focus.active
             && let Some(job) = job
         {
@@ -232,18 +220,19 @@ pub(super) fn hint(
                 && job.field.assist.linked
                 && job.done + 1 == job.required;
             let space = career.inventory.space(&data, civic_game::Location::Bag);
-            let returned = career
-                .inventory
-                .items()
-                .find(|i| !recovered && i.reserved > 0 && i.available() == 0)
-                .map_or(0, |i| i.spaces(&data));
-            let input = career.cargo().map_or(0, |i| i.spaces(&data)) + returned;
+            let spent_stack = !recovered
+                && career
+                    .inventory
+                    .items()
+                    .any(|i| i.reserved > 0 && i.available() == 0);
+            let input = u16::from(
+                career
+                    .cargo()
+                    .is_some_and(|i| i.location == civic_game::Location::Bag),
+            ) + u16::from(spent_stack);
             let output = data.item(&site.produces);
-            let size = if career.inventory.using_tray() {
-                0
-            } else {
-                output.map_or(0, |d| d.size.spaces())
-            };
+            let added = u16::from(!career.inventory.using_tray() && output.is_some());
+            let used = space.used + space.reserved;
             let destination = if career.inventory.using_tray() {
                 "Tray"
             } else {
@@ -257,10 +246,10 @@ pub(super) fn hint(
                 "Site stock"
             };
             lines.push(format!(
-                "{cost}   •   {destination}   •   {}   •   Bag {}/12 → {}/12",
+                "{cost}   •   {destination}   •   {}   •   Bag {used}/{limit} → {after}/{limit}",
                 output.map_or("Hand off", |d| &d.name),
-                12 - space.free(),
-                12 - space.free() - input + size
+                limit = space.limit,
+                after = used - input + added
             ));
         } else if focus.active {
             let profile = career.active.profile(&data);
@@ -269,8 +258,7 @@ pub(super) fn hint(
                     lines.push(scan);
                 }
                 format!(
-                    "Collect order   •   {} spaces   •   {} waiting",
-                    data.item(&site.produces).map_or(0, |d| d.size.spaces()),
+                    "Collect order   •   {} waiting",
                     career.waiting(career.active)
                 )
             } else {

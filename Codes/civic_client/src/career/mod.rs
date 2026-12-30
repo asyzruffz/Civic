@@ -12,6 +12,7 @@ mod layout;
 mod loadout;
 mod navigation;
 mod paths;
+mod placement;
 mod props;
 mod quests;
 mod review;
@@ -54,6 +55,8 @@ impl Plugin for CareerPlugin {
             .add_observer(activate)
             .add_observer(drag::begin)
             .add_observer(drag::follow)
+            .add_observer(drag::enter)
+            .add_observer(drag::leave)
             .add_observer(drag::drop_item)
             .add_observer(drag::finish)
             .add_observer(drag::cancel)
@@ -74,6 +77,7 @@ impl Plugin for CareerPlugin {
                     props::display,
                     atlas::arrival,
                     layout::render,
+                    drag::hover_counts,
                     hud::spawn_markers,
                     hud::track,
                     hud::accessibility,

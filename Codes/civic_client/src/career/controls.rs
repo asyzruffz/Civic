@@ -185,6 +185,19 @@ pub(super) fn receive(mut desk: ResMut<Desk>, mut session: ResMut<Session>) {
                     .as_ref()
                     .zip(career.job.as_ref())
                     .is_some_and(|(a, b)| a.done != b.done || (b.turns == 0 && a.turns > 0));
+                if desk
+                    .bag
+                    .moving
+                    .is_some_and(|moving| moving.revision != career.inventory.revision())
+                    || desk
+                        .bag
+                        .preview
+                        .is_some_and(|(_, revision)| revision != career.inventory.revision())
+                {
+                    desk.bag.moving = None;
+                    desk.bag.preview = None;
+                    desk.error = Some(civic_game::BagError::Stale.message());
+                }
                 desk.career = *career;
                 if ended {
                     desk.review = None;

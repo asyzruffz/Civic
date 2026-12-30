@@ -114,13 +114,7 @@ pub(super) fn dialog(v: &View, commands: &mut Commands, action: CareerAction) ->
                     };
                     v.body(p, format!("{}   •   {change}", item.kind.name(v.data)));
                 }
-                v.note(
-                    p,
-                    format!(
-                        "Bag   •   {} free after confirmation",
-                        after.inventory.space(v.data, Location::Bag).free()
-                    ),
-                );
+                v.note(p, super::bag::load(v, &after.inventory, Location::Bag));
                 v.button(p, confirm, Control::Submit(action), true);
             }
             Err(error) => v.body(p, error.reason()),

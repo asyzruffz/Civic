@@ -177,6 +177,19 @@ mod tooltip_tests {
             Visibility::Inherited
         );
 
+        let drag = app.world_mut().spawn(SuppressTooltips).id();
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(bubble).unwrap(),
+            Visibility::Hidden
+        );
+        app.world_mut().despawn(drag);
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(bubble).unwrap(),
+            Visibility::Inherited
+        );
+
         app.world_mut().get_mut::<Tooltip>(target).unwrap().message = "Updated".into();
         app.update();
         assert_eq!(app.world().get::<Text>(label).unwrap().0, "Updated");

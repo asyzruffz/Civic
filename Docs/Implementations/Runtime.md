@@ -1,6 +1,6 @@
 # Game runtime
 
-[Implementation guides](README.md) · [Project configuration](Assets.md#asset-root) · [Gameplay console](Debug-console.md) · [Rust architecture](RustRationale.md)
+[Implementation guides](README.md) · [Project configuration](Assets.md#asset-root) · [Gameplay console](Debug-console.md) · [Rust architecture](../Design/GameArchitecture.md)
 
 A session begins when you choose **Play** and ends when you return to the title or quit. Each session creates a character, starts a local server and loads the selected project's starting scene. Career progress, quest history and live changes to the world belong to that session. Control bindings and presentation preferences persist across sessions.
 
@@ -83,17 +83,21 @@ Follow the central walkway east across the narrow footbridge. Continue through E
 
 ### Inventory and equipment
 
-Press **B** to see the [inventory](../Design/Inventory.md). The bag shows 12 spaces in a four-column grid. Select any numbered part of a large item to inspect it and its actions. The supply shortcut above the grid selects a matching stack in the bag. Only the primary tool and utility have separate equipment slots. Small, standard, bulky and oversized goods use 1, 2, 4 and 8 spaces. Matching loose supplies stack in tens. The shared personal locker holds 84 spaces across profession changes, arranged on four shelves of 21. Each [home workstation](#find-a-professions-first-station) has a teal personal locker attached to the counter. Press **E** at the locker or workstation to open that object beside your bag. Between activities, use **Space** to cycle overlapping targets.
+Press **B** to see the [inventory](../Design/Inventory.md). The bag shows 12 slots in a four-column grid. Select an item to see its quantity and [stack limit](../Design/Inventory.md#stack-limits). Each stack or individual item has one icon. The supply shortcut selects an existing stack in the bag. The primary tool and utility have separate equipment slots. The shared personal locker holds 84 slots across four shelves of 21. Each [home workstation](#find-a-professions-first-station) has a teal personal locker attached to the counter. Press **E** at the locker or workstation to open that object beside your bag. Between activities, use **Space** to cycle overlapping targets.
 
-Drag a stack between grids or **Shift-click** it to preview a whole-stack transfer. Select it with a click, secondary click or keyboard to choose a quantity and action. Teal outlines identify compatible destinations during a drag. Both final loads appear before confirmation. **Esc** dismisses a preview, then item details, then the inventory.
+Drag a stack to an empty slot to move it or onto another item to swap them. Matching stacks merge up to their limit and leave the rest in the original slot. Select **Move** to choose a destination by keyboard or on another locker shelf. **Sort** puts pinned items first and keeps reserved slots in place.
+
+Drag the count badge or **Shift-drag** to split a stack. Drop it onto an empty slot or a matching partial stack. Adjust the amount in the preview and confirm. With the keyboard, select a quantity, choose **Split**, then pick a destination. Both methods work within the bag or locker and between them.
+
+Drag between the bag and locker to preview an exact placement. **Shift-click** previews a whole-stack transfer with automatic stacking. Select it with a click, secondary click or keyboard to choose a quantity and action. Teal outlines identify compatible destinations during a drag. Both final loads appear before confirmation. **Esc** dismisses a preview, then item details, then the inventory.
 
 1. Between jobs, walk up to the **Loan cart** in Learning House. Press **E** and choose **Claim personal set → Confirm**. Once per active profession, the locker receives a free primary tool, utility and ten matching supplies.
-2. Close the workstation and press **E** at its teal locker. Drag each tool to its matching equipment slot or select **Equip**. Confirm each transfer. Equipped tools use separate slots. Switching professions stows incompatible personal tools together, requiring two spaces for a primary and one for a utility. An assignment lends a missing primary until closeout.
-3. Withdraw supplies to the bag. **Pin** puts a favorite first. **Draw** keeps its space occupied. Use **Free hands** to lower a bulky or oversized item before operating a device. **Split** needs a free space and **Merge** fills matching partial stacks.
+2. Close the workstation and press **E** at its teal locker. Drag each tool to its matching equipment slot or select **Equip**. Confirm each transfer. Equipped tools use separate slots. Switching professions stows incompatible personal tools together, using one bag slot per tool. An assignment lends a missing primary until closeout.
+3. Withdraw supplies to the bag. **Pin** marks a favorite for sorting. **Draw** keeps its slot occupied. Use **Free hands** to lower a bulky or oversized item before operating a device. A separate stack needs an empty destination slot. **Merge** fills matching partial stacks.
 4. At a manual station, tap **E**. Use included site stock, drag a matching stack to the supply input, or select **Offer one**. The surface reserves the unit and its return space. Retrieve it before finishing or complete the step to spend it. A spent personal supply allows one extra correction. [Utilities](#use-a-profession-utility) change the actions available at their matching steps. Extra supplies cost one credit each.
 5. For a manual step that produces a physical item, choose **Leave output on tray** to hold the result at that station. Make room, press **E** at the device and drag the output to the bag or choose **Collect**. The journal tracks the item number, current location and next recipient. Release or expiry returns unused reservations and loans.
 
-Between activities, press **E** at the **Script stand** to seal two labels and five forms into a protected script case. At the **Outbound shelf**, pack four labels and six fasteners into a supply trunk. Open either at its own station to recover the contents. A case and a trunk together fill the bag. The server checks the final load before changing any goods or credits.
+Between activities, press **E** at the **Script stand** to seal two labels and five forms into a protected script case. At the **Outbound shelf**, pack four labels and six fasteners into a supply trunk. Open either at its own station to recover the contents. A case and a trunk together use two slots. Opening a package frees one slot and fills any matching partial stacks first. The server checks the final load before changing any goods or credits.
 
 ### Work at a station
 
@@ -112,7 +116,7 @@ For manual work, hold **E** to bring the station into close view. Tap a directio
 
 Useful preparation earns 1 practice in an unlocked profession. Delivering a result earns 10 career XP and 2 practice, plus 1 practice for quality. Repeating the same preparation after releasing a case preserves the original credit. Personal cases settle immediately. A formal placement or repeat job comes from a requester. Return there to settle the difference and collect pay, reputation and story handoffs. The notice board lists requesters.
 
-A formal **Cook** delivery supplies the **Outgoing rack** at the Co-op Kitchen. Once the assignment settles, switch to **Courier** and use the rack to take one sealed meal. With more meals waiting, press **E** at the rack to choose how many more to collect. Each sealed meal occupies two spaces. Fit each tag separately at Eastbank Library’s **Library locker**. Releasing the delivery or letting it expire returns only the outstanding meals to the rack. Orders belong to the current session.
+A formal **Cook** delivery supplies the **Outgoing rack** at the Co-op Kitchen. Once the assignment settles, switch to **Courier** and use the rack to take one sealed meal. With more meals waiting, press **E** at the rack to choose how many more to collect. Each sealed meal occupies one slot. The pickup selector allows up to the number of free slots or waiting orders, whichever is smaller. Fit each tag separately at Eastbank Library’s **Library locker**. Releasing the delivery or letting it expire returns only the outstanding meals to the rack. Orders belong to the current session.
 
 The **Loan** kit allows one mistake for quality. **Master** allows two. **Compact** pays 15 extra credits for a Full result and starts with zero corrections. A blocked move, out-of-range adjustment, incorrect cue or attempt to file or fit a mismatched part counts as a mistake.
 
@@ -215,7 +219,7 @@ For **An encore at Alder**, deliver the Musician's **Audience Notice**. The seco
 
 ## Simulation and presentation
 
-The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v17 carries movement samples, character state, scene snapshots, interactions and career requests including individual workstation inputs and inventory requests. An open request identifies one world object. The server checks its reach and line of sight before sending the inventory. Each local transfer checks that same object again. An inventory request carries the revision shown at confirmation. The server checks distance, walls, active step and item custody before applying each change. The server owns character position and facing, progression, rewards and the session clock.
+The client and server share the [scene catalog](Assets.md#shared-scene-assets) and gameplay rules. Protocol v19 carries movement samples, character state, scene snapshots, interactions and career requests including individual workstation inputs and inventory requests. An open request identifies one world object. The server checks its reach and line of sight before sending the inventory. Each local transfer checks that same object again. An inventory request carries the revision seen by the player. A placement specifies the item ID, destination inventory, slot index and optional exact quantity. The server returns the resulting slot positions with the inventory. The server checks distance, walls, active step and item custody before applying each change. The server owns character position and facing, progression, rewards and the session clock.
 
 1. **Startup.** The client passes a session key and the selected project to the local server and connects over Lightyear loopback. The server expands the starting scene, checks its interactions and selects a clear spawn. The client checks the shared content fingerprint, generated choices and initial scene snapshot before entering play.
 2. **Input.** In `PreUpdate`, `ControlSystems` orders device sampling, camera rotation and conversion to camera-relative movement. The server validates direction samples, retains them for fixed updates and expires stale input.
@@ -227,7 +231,7 @@ The client and server share the [scene catalog](Assets.md#shared-scene-assets) a
 
 ## Verification
 
-Run these checks from the repository root. The workspace suite uses [dedicated projects](RustRationale.md#verification-strategy) for predictable results. Run the editor validator against the project you plan to ship.
+Run these checks from the repository root. The workspace suite uses [dedicated projects](../../Codes/fixtures/) for predictable results. Run the editor validator against the project you plan to ship.
 
 ```sh
 cargo fmt --manifest-path Codes/Cargo.toml --all -- --check

@@ -2,28 +2,68 @@
 use super::{
     bag::{self, Choice},
     desk::{CareerRoot, Desk, Page},
+    placement::Moving,
     slots::{self, Cell, Zone},
 };
 use crate::session::Session;
-use bevy::prelude::*;
+use bevy::{ecs::system::SystemParam, picking::hover::Hovered, prelude::*};
 use civic_game::{BagAction as Action, GameData, ItemId, Kind, Location};
 use civic_ui::UiAssets;
 
 #[derive(Component)]
 pub(super) struct Ghost;
 
-fn transfer(desk: &Desk, data: &GameData, source: &Cell, target: Zone) -> Option<Action> {
+#[derive(Component)]
+#[require(Hovered)]
+pub(super) struct StackHandle;
+
+#[derive(SystemParam)]
+pub(super) struct DragInput<'w, 's> {
+    keys: Res<'w, ButtonInput<KeyCode>>,
+    handles: Query<'w, 's, (), With<StackHandle>>,
+}
+
+type CountHoverChanged = (With<StackHandle>, Changed<Hovered>);
+
+pub(super) fn hover_counts(mut counts: Query<(&Hovered, &mut BackgroundColor), CountHoverChanged>) {
+    for (hovered, mut color) in &mut counts {
+        color.0 = if hovered.get() {
+            civic_ui::TEAL
+        } else {
+            civic_ui::INK
+        };
+    }
+}
+
+#[derive(Component)]
+pub(super) struct DropTarget {
+    source: Entity,
+    action: Action,
+    revision: u64,
+    label: String,
+}
+
+#[derive(Component)]
+pub(super) struct DropLabel(Option<u8>);
+
+fn transfer(
+    desk: &Desk,
+    data: &GameData,
+    source: &Cell,
+    target: &Cell,
+    moving: Moving,
+) -> Option<Action> {
     use Location::*;
-    let item = desk.career.inventory.get(source.item?)?;
-    let id = item.id;
-    let action = match (source.zone, target) {
-        (Zone::Input, Zone::Slot(Bag)) => Action::Retrieve(id),
-        (Zone::Slot(Tray), Zone::Slot(Bag)) => Action::CollectTray,
-        (Zone::Slot(Primary | Utility), Zone::Slot(Bag)) => Action::Stow(id),
-        (Zone::Slot(Locker), Zone::Slot(Bag)) => Action::Withdraw(id, item.quantity),
-        (Zone::Slot(Bag) | Zone::Shortcut, Zone::Slot(Locker)) => {
-            Action::Deposit(id, item.quantity)
+    let id = moving.id;
+    let item = desk.career.inventory.get(id)?;
+    let action = match (source.zone, target.zone) {
+        (Zone::Input, Zone::Slot(Bag)) if target.item == Some(id) => Action::Retrieve(id),
+        (Zone::Slot(_) | Zone::Shortcut, Zone::Slot(location @ (Bag | Locker)))
+            if target.item != Some(id) =>
+        {
+            moving.action(&desk.career.inventory, data, location, target.index?)?
         }
+        _ if moving.quantity.is_some() => return None,
         (Zone::Slot(Bag) | Zone::Shortcut, Zone::Input) => Action::Offer(id),
         (Zone::Slot(Bag | Locker), Zone::Slot(Primary))
             if matches!(item.kind, Kind::Primary(_)) =>
@@ -62,8 +102,13 @@ pub(super) fn begin(
     desk: Res<Desk>,
     data: Res<GameData>,
     assets: Res<UiAssets>,
+    input: DragInput,
 ) {
-    if event.button != PointerButton::Primary || desk.pending.is_some() || desk.page != Page::Bag {
+    if event.button != PointerButton::Primary
+        || desk.pending.is_some()
+        || desk.page != Page::Bag
+        || desk.bag.moving.is_some()
+    {
         return;
     }
     let Ok((_, source, size)) = cells.get(event.entity) else {
@@ -72,21 +117,57 @@ pub(super) fn begin(
     let Some(item) = source.item.and_then(|id| desk.career.inventory.get(id)) else {
         return;
     };
+    let origin = event.original_event_target();
+    let split = (input
+        .keys
+        .any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight])
+        || input.handles.contains(origin))
+        && source.zone != Zone::Input
+        && item.can_split(&data);
+    let moving = Moving {
+        id: item.id,
+        revision: desk.career.inventory.revision(),
+        quantity: split.then_some(item.quantity / 2),
+    };
     for (entity, target, _) in &cells {
-        if transfer(&desk, &data, source, target.zone)
-            .is_some_and(|a| desk.career.preview_bag(&data, a).is_ok())
-        {
-            commands.entity(entity).insert(Outline {
+        let Some(action) = transfer(&desk, &data, source, target, moving) else {
+            continue;
+        };
+        let Ok((after, _)) = desk.career.preview_bag(&data, action) else {
+            continue;
+        };
+        let before = &desk.career.inventory;
+        let label = match action {
+            Action::Place {
+                quantity: Some(n), ..
+            } => format!("×{n}"),
+            Action::Place {
+                location, index, ..
+            } => slots::drop_label(before, &after, location, index),
+            Action::Equip(_) => "Equip".into(),
+            Action::Offer(_) => "Offer ×1".into(),
+            Action::Retrieve(_) => "Retrieve".into(),
+            _ => continue,
+        };
+        commands.entity(entity).insert((
+            DropTarget {
+                source: origin,
+                action,
+                revision: moving.revision,
+                label,
+            },
+            Outline {
                 width: px(2),
                 offset: px(-2),
                 color: civic_ui::TEAL,
-            });
-        }
+            },
+        ));
     }
-    let at = event.pointer.position;
+    let at = ghost_position(event.pointer.position, size.width());
     commands
         .spawn((
             Ghost,
+            civic_ui::SuppressTooltips,
             *size,
             CareerRoot,
             Pickable::IGNORE,
@@ -94,8 +175,8 @@ pub(super) fn begin(
             BackgroundColor(civic_ui::WHITE),
             Node {
                 position_type: PositionType::Absolute,
-                left: px(at.x - size.width() * 0.5),
-                top: px(at.y - size.width() * 0.5),
+                left: px(at.x),
+                top: px(at.y),
                 border_radius: BorderRadius::all(px(12)),
                 width: px(size.width()),
                 height: px(size.width()),
@@ -107,7 +188,75 @@ pub(super) fn begin(
         .with_child((
             slots::icon(&data, item).image(&assets, size.icon()),
             Pickable::IGNORE,
+        ))
+        .with_child((
+            DropLabel(moving.quantity),
+            Pickable::IGNORE,
+            civic_ui::text(
+                moving
+                    .quantity
+                    .map_or_else(String::new, |n| format!("×{n}")),
+                assets.semibold.clone(),
+                13.,
+                civic_ui::WHITE,
+            ),
+            BackgroundColor(civic_ui::INK),
+            TextLayout::justify(Justify::Center),
+            Node {
+                position_type: PositionType::Absolute,
+                display: if split { Display::Flex } else { Display::None },
+                width: if split { Val::Auto } else { px(90) },
+                right: if split { px(0) } else { Val::Auto },
+                bottom: if split { px(1) } else { percent(105) },
+                border_radius: BorderRadius::MAX,
+                padding: if split {
+                    UiRect::axes(px(4), px(1))
+                } else {
+                    UiRect::vertical(px(5))
+                },
+                ..default()
+            },
         ));
+}
+
+pub(super) fn enter(
+    event: On<PointerDragEnter>,
+    mut targets: Query<(&DropTarget, &mut Outline)>,
+    mut label: Query<(&mut Text, &mut Node), With<DropLabel>>,
+) {
+    if let Ok((target, mut outline)) = targets.get_mut(event.entity)
+        && target.source == event.dragged
+        && let Ok((mut text, mut node)) = label.single_mut()
+    {
+        outline.width = px(5);
+        outline.offset = px(-5);
+        text.0.clone_from(&target.label);
+        node.display = Display::Flex;
+    }
+}
+
+pub(super) fn leave(
+    event: On<PointerDragLeave>,
+    mut targets: Query<(&DropTarget, &mut Outline)>,
+    mut label: Query<(&DropLabel, &mut Text, &mut Node)>,
+) {
+    if let Ok((target, mut outline)) = targets.get_mut(event.entity)
+        && target.source == event.dragged
+        && let Ok((count, mut text, mut node)) = label.single_mut()
+    {
+        outline.width = px(2);
+        outline.offset = px(-2);
+        if let Some(n) = count.0 {
+            text.0 = format!("×{n}");
+        } else {
+            node.display = Display::None;
+        }
+    }
+}
+
+// Leave the target icon and its count visible beneath the pointer.
+fn ghost_position(pointer: Vec2, width: f32) -> Vec2 {
+    pointer - Vec2::new(width * 0.5, width * 1.65)
 }
 
 pub(super) fn follow(
@@ -115,40 +264,55 @@ pub(super) fn follow(
     mut ghosts: Query<(&mut Node, &civic_ui::career::SlotSize), With<Ghost>>,
 ) {
     if let Ok((mut node, size)) = ghosts.single_mut() {
-        node.left = px(event.pointer.position.x - size.width() * 0.5);
-        node.top = px(event.pointer.position.y - size.width() * 0.5);
+        let at = ghost_position(event.pointer.position, size.width());
+        node.left = px(at.x);
+        node.top = px(at.y);
     }
 }
 
 pub(super) fn drop_item(
     event: On<PointerDragDrop>,
-    cells: Query<&Cell>,
+    targets: Query<&DropTarget>,
     mut desk: ResMut<Desk>,
     data: Res<GameData>,
     mut session: ResMut<Session>,
 ) {
-    if event.button != PointerButton::Primary || desk.pending.is_some() || desk.page != Page::Bag {
+    if event.button != PointerButton::Primary
+        || desk.pending.is_some()
+        || desk.page != Page::Bag
+        || desk.bag.moving.is_some()
+    {
         return;
     }
-    let (Ok(source), Ok(target)) = (cells.get(event.dropped), cells.get(event.entity)) else {
+    let Ok(target) = targets.get(event.entity) else {
         return;
     };
-    if let Some(action) = transfer(&desk, &data, source, target.zone) {
-        desk.error = None;
-        bag::select(&mut desk, &mut session, &data, Choice::Preview(action));
+    if target.source != event.dropped {
+        return;
     }
+    if target.revision != desk.career.inventory.revision() {
+        desk.error = Some(civic_game::BagError::Stale.message());
+        return;
+    }
+    desk.error = None;
+    bag::select(
+        &mut desk,
+        &mut session,
+        &data,
+        Choice::Preview(target.action),
+    );
 }
 
 fn clear(
     commands: &mut Commands,
     ghosts: &Query<Entity, With<Ghost>>,
-    cells: &Query<Entity, (With<Cell>, With<Outline>)>,
+    cells: &Query<Entity, With<DropTarget>>,
 ) {
     for id in ghosts {
         commands.entity(id).try_despawn();
     }
     for id in cells {
-        commands.entity(id).remove::<Outline>();
+        commands.entity(id).remove::<(Outline, DropTarget)>();
     }
 }
 
@@ -156,7 +320,7 @@ pub(super) fn finish(
     _: On<PointerDragEnd>,
     mut commands: Commands,
     ghosts: Query<Entity, With<Ghost>>,
-    cells: Query<Entity, (With<Cell>, With<Outline>)>,
+    cells: Query<Entity, With<DropTarget>>,
 ) {
     clear(&mut commands, &ghosts, &cells);
 }
@@ -165,7 +329,7 @@ pub(super) fn cancel(
     _: On<PointerCancel>,
     mut commands: Commands,
     ghosts: Query<Entity, With<Ghost>>,
-    cells: Query<Entity, (With<Cell>, With<Outline>)>,
+    cells: Query<Entity, With<DropTarget>>,
 ) {
     clear(&mut commands, &ghosts, &cells);
 }

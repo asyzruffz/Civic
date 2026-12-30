@@ -196,15 +196,7 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
             }
             if let Some(item) = c.cargo() {
                 v.item_heading(p, super::slots::icon(v.data, item), item.kind.name(v.data));
-                v.note(
-                    p,
-                    format!(
-                        "#{}   •   {:?}   •   {} spaces",
-                        item.id,
-                        item.location,
-                        item.spaces(v.data)
-                    ),
-                );
+                v.note(p, format!("#{}   •   {:?}", item.id, item.location,));
                 v.body(
                     p,
                     format!(

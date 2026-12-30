@@ -30,6 +30,8 @@ pub struct Item {
     pub quantity: u8,
     pub owner: Owner,
     pub location: Location,
+    /// Zero-based position within the bag or the entire locker, across shelves.
+    pub slot_index: Option<u16>,
     pub deadline: Option<u64>,
     pub source: String,
     pub destination: String,
@@ -39,8 +41,16 @@ pub struct Item {
 }
 
 impl Item {
-    pub fn spaces(&self, data: &GameData) -> u16 {
-        self.kind.size(data).spaces()
+    pub fn stack_limit(&self, data: &GameData) -> u8 {
+        self.kind.definition(data).map_or(1, |d| d.stack_limit())
+    }
+
+    pub fn can_split(&self, data: &GameData) -> bool {
+        self.owner == Owner::Personal
+            && self.slot_index.is_some()
+            && self.reserved == 0
+            && self.quantity > 1
+            && self.kind.definition(data).is_some_and(|item| item.loose)
     }
 
     pub fn available(&self) -> u8 {
@@ -55,13 +65,17 @@ impl Item {
         }
     }
 
-    fn matches(&self, other: &Self) -> bool {
+    pub(super) fn relocate(&mut self, location: Location) {
+        self.location = location;
+        self.slot_index = None;
+    }
+
+    pub(super) fn matches(&self, other: &Self) -> bool {
         self.kind == other.kind
             && self.owner == other.owner
             && self.deadline == other.deadline
             && self.source == other.source
             && self.destination == other.destination
-            && self.location == other.location
     }
 }
 
@@ -91,7 +105,7 @@ pub struct Inventory {
 impl Inventory {
     pub const BAG: u16 = 12;
     pub const LOCKER: u16 = 84;
-    pub const STACK: u8 = 10;
+    pub const STARTER_SUPPLIES: u8 = 10;
 
     pub fn items(&self) -> impl Iterator<Item = &Item> {
         self.items.iter()
@@ -121,7 +135,7 @@ impl Inventory {
         self.items.iter().find(|i| i.location == location)
     }
 
-    pub fn space(&self, data: &GameData, place: Location) -> Space {
+    pub fn space(&self, _data: &GameData, place: Location) -> Space {
         let mut space = Space {
             used: 0,
             reserved: 0,
@@ -133,15 +147,15 @@ impl Inventory {
         };
         for item in self.items().filter(|i| i.location == place) {
             if item.available() == 0 {
-                space.reserved += item.spaces(data)
+                space.reserved += 1;
             } else {
-                space.used += item.spaces(data)
+                space.used += 1;
             }
         }
         space
     }
 
-    pub(super) fn check(&self, data: &GameData) -> Result<(), BagError> {
+    pub(super) fn check(&mut self, data: &GameData) -> Result<(), BagError> {
         for place in [Location::Bag, Location::Locker] {
             let space = self.space(data, place);
             if space.used + space.reserved > space.limit {
@@ -150,6 +164,7 @@ impl Inventory {
                     space.used + space.reserved - space.limit,
                 ));
             }
+            self.fill_slots(place, space.limit)?;
         }
         Ok(())
     }
@@ -179,6 +194,7 @@ impl Inventory {
             id: self.next_id,
             kind,
             quantity: 1,
+            slot_index: None,
             location,
             owner,
             deadline: None,
@@ -191,10 +207,14 @@ impl Inventory {
     }
 
     pub(super) fn put(&mut self, data: &GameData, mut item: Item) -> Result<(), BagError> {
+        let limit = item.stack_limit(data);
+        if limit == 0 || item.quantity == 0 {
+            return Err(BagError::Quantity);
+        }
         if item.kind.definition(data).is_some_and(|d| d.loose) {
             for stack in &mut self.items {
-                if stack.matches(&item) {
-                    let moved = item.quantity.min(Self::STACK - stack.quantity);
+                if stack.location == item.location && stack.matches(&item) {
+                    let moved = item.quantity.min(limit - stack.quantity);
                     stack.quantity += moved;
                     item.quantity -= moved;
                     if item.quantity == 0 {
@@ -205,13 +225,13 @@ impl Inventory {
         } else if item.quantity != 1 {
             return Err(BagError::Quantity);
         }
-        while item.quantity > Self::STACK {
+        while item.quantity > limit {
             let mut chunk = item.clone();
-            chunk.quantity = Self::STACK;
+            chunk.quantity = limit;
             self.next_id += 1;
             chunk.id = self.next_id;
             self.items.push(chunk);
-            item.quantity -= Self::STACK;
+            item.quantity -= limit;
         }
         self.items.push(item);
         Ok(())
@@ -248,6 +268,7 @@ impl Inventory {
         let mut part = item.clone();
         self.next_id += 1;
         part.id = self.next_id;
+        part.slot_index = None;
         part.quantity = n;
         part.pinned = false;
         Ok(part)

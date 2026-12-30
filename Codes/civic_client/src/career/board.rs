@@ -145,21 +145,16 @@ fn terms(v: &View, p: &mut ChildSpawnerCommands) {
                 } else {
                     "equipped"
                 };
-                let peak = profile
+                let pickup = profile
                     .route
                     .iter()
-                    .filter_map(|key| v.data.item(&v.data.site(key)?.produces))
-                    .map(|d| d.size.spaces())
-                    .max()
-                    .unwrap_or(0);
-                let free = preview
-                    .inventory
-                    .space(v.data, civic_game::Location::Bag)
-                    .free();
-                v.note(
-                    p,
-                    format!("{} {gear}   •   {free} free / {peak} needed", profile.kit),
-                );
+                    .any(|key| v.data.site(key).is_some_and(|s| !s.produces.is_empty()));
+                let space = if pickup {
+                    "   •   Needs 1 bag space"
+                } else {
+                    ""
+                };
+                v.note(p, format!("{} {gear}{space}", profile.kit));
             }
             Err(error) => v.note(p, error.reason()),
         }

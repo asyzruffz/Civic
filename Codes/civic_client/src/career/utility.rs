@@ -19,7 +19,7 @@ pub(super) fn scan(career: &civic_game::Career, data: &GameData) -> Option<Strin
     let destination = data.site(&item.destination)?;
     let compatible = item.kind.definition(data)?.key == destination.needs;
     let free = career.inventory.space(data, Location::Bag).free();
-    let count = u32::from(free / item.spaces(data)).min(career.waiting(role));
+    let count = u32::from(free).min(career.waiting(role));
     let fit = if compatible {
         "matches"
     } else {

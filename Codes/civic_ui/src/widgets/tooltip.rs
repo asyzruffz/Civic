@@ -10,6 +10,10 @@ use bevy::{
 };
 use std::collections::HashSet;
 
+/// Attach to a drag preview that supplies its own feedback while visible.
+#[derive(Component)]
+pub struct SuppressTooltips;
+
 /// Displays a short message near this UI node on hover or keyboard focus.
 /// The bubble flips and shifts to fit the target camera's viewport.
 ///
@@ -120,6 +124,7 @@ pub(crate) fn prepare_tooltips(
 pub(crate) fn sync_tooltips(
     focus: Option<Res<InputFocus>>,
     keys: Res<ButtonInput<KeyCode>>,
+    suppressors: Query<(), With<SuppressTooltips>>,
     targets: Query<(Entity, &Hovered, Option<&Children>), With<Tooltip>>,
     descendants: Query<&Children>,
     mut bubbles: Query<&mut Visibility, With<TooltipBubble>>,
@@ -144,11 +149,12 @@ pub(crate) fn sync_tooltips(
         if let Some(children) = children {
             for child in children.iter() {
                 if let Ok(mut visibility) = bubbles.get_mut(child) {
-                    let desired = if is_active && !dismissed.contains(&entity) {
-                        Visibility::Inherited
-                    } else {
-                        Visibility::Hidden
-                    };
+                    let desired =
+                        if suppressors.is_empty() && is_active && !dismissed.contains(&entity) {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        };
                     if *visibility != desired {
                         *visibility = desired;
                     }

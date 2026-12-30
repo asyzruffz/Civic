@@ -24,7 +24,7 @@ pub const TICK_DURATION: Duration = Duration::from_nanos(1_000_000_000 / 64);
 
 /// Only increment when the interpretation of the protocol changes incompatibly
 /// compared to the previous minor version.
-pub const PROTOCOL_VERSION: u32 = 17;
+pub const PROTOCOL_VERSION: u32 = 19;
 
 /// Registers the shared message types after Lightyear's client or server plugins.
 pub struct CivicProtocolPlugin;

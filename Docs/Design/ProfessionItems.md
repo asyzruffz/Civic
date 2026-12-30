@@ -1,8 +1,8 @@
 # Items by profession
 
-[Inventory rules and sizes](Inventory.md#capacity) · [Career graph](Professions/Index.md) · [Workplaces](Merebridge/README.md#workplaces)
+[Inventory and stack limits](Inventory.md#capacity) · [Career graph](Professions/Index.md) · [Workplaces](Merebridge/README.md#workplaces)
 
-Each row gives a starter kit, an optional utility and an example of what the worker carries or uses on site. The two equipped pieces stay outside the bag. Stowed primary tools are standard size and stowed utilities are small. A named tool such as the Grid simulator is the portable controller for its workplace equipment. The starter route uses the primary tool and site stock. Utilities offer another way to work.
+Each row gives a starter kit, an optional utility and an example of what the worker carries or uses on site. The two equipped pieces stay outside the bag. Each stowed tool or utility takes one slot. Physical size describes handling in the world. Loose supplies follow their [per-item limits](Inventory.md#stack-limits). A named tool such as the Grid simulator is the portable controller for its workplace equipment. The starter route uses the primary tool and site stock. Utilities offer another way to work.
 
 ## Learning and public services
 

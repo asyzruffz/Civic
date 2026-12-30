@@ -1,6 +1,7 @@
 //! Session inventory. Commands are evaluated on a copy before committing the final load.
 mod catalog;
 mod custody;
+mod grid;
 mod storage;
 #[cfg(test)]
 mod tests;

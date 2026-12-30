@@ -58,7 +58,7 @@ pub(super) fn display(
     let packed = desk
         .career
         .cargo()
-        .filter(|i| i.location == civic_game::Location::Bag && i.spaces(&data) >= 4);
+        .filter(|i| i.location == civic_game::Location::Bag && i.kind.size(&data).two_handed());
     if let Some(item) = held.or(packed)
         && let Some(def) = item.kind.definition(&data)
         && let Ok(player) = actors.single()
@@ -69,7 +69,7 @@ pub(super) fn display(
             &def.model,
             if held.is_none() {
                 Vec3::new(0., 0.85, -0.44)
-            } else if item.spaces(&data) >= 4 {
+            } else if def.size.two_handed() {
                 Vec3::new(0., 0.78, 0.58)
             } else {
                 Vec3::new(0.48, 0.78, 0.43)

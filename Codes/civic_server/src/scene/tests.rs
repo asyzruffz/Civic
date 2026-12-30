@@ -686,7 +686,27 @@ fn verify_work_sites(world: &mut World, player: Entity) {
         revision: inv.revision(),
         action: civic_game::BagAction::Withdraw(inv.items().next().unwrap().id, 1),
     };
+    let place = CareerAction::Bag {
+        revision: inv.revision(),
+        action: civic_game::BagAction::Place {
+            quantity: None,
+            id: inv.items().next().unwrap().id,
+            location: civic_game::Location::Bag,
+            index: 11,
+        },
+    };
+    let split = CareerAction::Bag {
+        revision: inv.revision(),
+        action: civic_game::BagAction::Place {
+            id: inv.at(civic_game::Location::Locker, 2).unwrap().id,
+            location: civic_game::Location::Bag,
+            index: 9,
+            quantity: Some(3),
+        },
+    };
+    assert!(matches!(run(world, split), SessionResult::Rejected(_)));
     assert!(matches!(run(world, withdrawal), SessionResult::Rejected(_)));
+    assert!(matches!(run(world, place), SessionResult::Rejected(_)));
     let lockers = world
         .query::<(&Interactable, &Position)>()
         .iter(world)
@@ -739,7 +759,16 @@ fn verify_work_sites(world: &mut World, player: Entity) {
         );
     }
     assert!(failed.is_empty(), "no clear approach to {failed:?}");
-    assert!(matches!(run(world, withdrawal), SessionResult::Career(_)));
+    assert!(matches!(run(world, place), SessionResult::Career(_)));
+    assert!(
+        world
+            .get::<Career>(player)
+            .unwrap()
+            .inventory
+            .at(civic_game::Location::Bag, 11)
+            .is_some()
+    );
+    assert!(matches!(run(world, withdrawal), SessionResult::Rejected(_)));
     world.entity_mut(player).insert(Position(cart.unwrap()));
     assert!(matches!(
         run(world, CareerAction::Practice),

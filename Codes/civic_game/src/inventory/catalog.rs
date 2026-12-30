@@ -10,13 +10,8 @@ pub enum Size {
 }
 
 impl Size {
-    pub fn spaces(self) -> u16 {
-        match self {
-            Self::Small => 1,
-            Self::Standard => 2,
-            Self::Bulky => 4,
-            Self::Oversized => 8,
-        }
+    pub fn two_handed(self) -> bool {
+        matches!(self, Self::Bulky | Self::Oversized)
     }
 }
 
@@ -30,12 +25,24 @@ pub struct ItemDefinition {
     #[serde(default)]
     pub loose: bool,
     #[serde(default)]
+    pub stack_limit: Option<u8>,
+    #[serde(default)]
     pub sealed: bool,
     /// An optional personal packing recipe. Only loose supplies can be enclosed.
     #[serde(default)]
     pub contents: Vec<(String, u8)>,
     #[serde(default)]
     pub station: String,
+}
+
+impl ItemDefinition {
+    pub fn stack_limit(&self) -> u8 {
+        if self.loose {
+            self.stack_limit.unwrap_or(10)
+        } else {
+            1
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
