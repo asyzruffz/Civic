@@ -1,15 +1,15 @@
-use super::{
-    briefing::brief,
-    desk::{Control, Page},
-    view::View,
+use super::{CareerView as View, selection};
+use crate::{
+    atlas::Places,
+    panels::{Control, Page},
+    quests::{self, brief},
 };
 use bevy::prelude::*;
 use civic_game::{Assignment, CareerAction, Kit, Outcome, Rank};
-use civic_ui::GameplayIcon as Icon;
-use civic_ui::career::grid;
+use civic_ui::{GameplayIcon as Icon, career::grid};
 
-pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands, places: &super::atlas::Places) {
-    if v.desk.location.is_some() && v.desk.offers.len() == 1 {
+pub(crate) fn show(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) {
+    if v.browse.location.is_some() && v.browse.offers.len() == 1 {
         v.panel(parent, 56., |p| overview(v, p, places));
         v.panel(parent, 44., |p| terms(v, p));
         return;
@@ -17,7 +17,7 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands, places: &super::
     v.panel(parent, 43., |p| {
         v.heading(p, Icon::Offer, "Open assignments");
         let mut section = None;
-        for &role in &v.desk.offers {
+        for &role in &v.browse.offers {
             let placement = v.career.delivered(role) == 0;
             if section != Some(placement) {
                 v.accent(
@@ -44,8 +44,8 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands, places: &super::
                     "Placement"
                 },
                 title,
-                Control::Select(role),
-                role == v.desk.selected,
+                selection::Choice::Select(role),
+                role == v.browse.selected,
             );
         }
     });
@@ -55,8 +55,8 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands, places: &super::
     });
 }
 
-fn overview(v: &View, p: &mut ChildSpawnerCommands, places: &super::atlas::Places) {
-    let role = v.desk.selected;
+fn overview(v: &View, p: &mut ChildSpawnerCommands, places: &Places) {
+    let role = v.browse.selected;
     let profile = role.profile(v.data);
     let c = v.career;
     let placement = c.delivered(role) == 0;
@@ -103,10 +103,10 @@ fn overview(v: &View, p: &mut ChildSpawnerCommands, places: &super::atlas::Place
 }
 
 fn terms(v: &View, p: &mut ChildSpawnerCommands) {
-    let role = v.desk.selected;
+    let role = v.browse.selected;
     let profile = role.profile(v.data);
     let c = v.career;
-    let kit = v.desk.kit;
+    let kit = v.browse.kit;
     let placement = c.delivered(role) == 0;
     let npc = v.data.contact(&profile.contact).unwrap();
     v.heading(p, Icon::Deadline, "Offer details");
@@ -195,8 +195,13 @@ fn terms(v: &View, p: &mut ChildSpawnerCommands) {
             );
         });
     }
-    if v.desk.location.as_deref() != Some(profile.contact.as_str()) {
-        v.button(p, format!("Find {}", npc.name), Control::Guide(role), true);
+    if v.browse.location.as_deref() != Some(profile.contact.as_str()) {
+        v.button(
+            p,
+            format!("Find {}", npc.name),
+            quests::Choice::Guide(role),
+            true,
+        );
         return;
     }
     if c.active != role && c.unlocked(role) {
@@ -236,7 +241,7 @@ fn terms(v: &View, p: &mut ChildSpawnerCommands) {
                     option.label(),
                     option as usize,
                     kit == option,
-                    Control::Kit(option),
+                    selection::Choice::Kit(option),
                 );
             }
         }

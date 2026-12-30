@@ -12,9 +12,9 @@ use crate::flow::Screen;
 use bevy::prelude::*;
 use lifecycle::*;
 
-pub(crate) struct SandboxPlugin;
+pub(crate) struct SessionScenePlugin;
 
-impl Plugin for SandboxPlugin {
+impl Plugin for SessionScenePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ClientScene>()
             .add_systems(OnEnter(Screen::Loading), load)

@@ -1,5 +1,5 @@
 //! A split and its destination travel together in one revisioned placement.
-use super::{bag::Choice, desk::Control, slots, view::View};
+use super::{BagView as View, selection::Choice, slots};
 use bevy::prelude::*;
 use civic_game::{BagAction as Action, GameData, Inventory, Item, ItemId, Location};
 use civic_ui::{
@@ -124,9 +124,7 @@ pub(super) fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
                     ..row()
                 })
                 .with_children(|r| {
-                    v.quantity_picker(r, n, limit, |value| {
-                        Control::Inventory(Choice::Portion(value))
-                    });
+                    v.quantity_picker(r, n, limit, Choice::Portion);
                 });
             }
             if !across {
@@ -152,9 +150,9 @@ pub(super) fn preview(v: &View, p: &mut ChildSpawnerCommands, action: Action) {
             } else {
                 format!("{verb} ×{n}")
             };
-            v.button(p, label, Control::Inventory(Choice::Confirm), true);
+            v.button(p, label, Choice::Confirm, true);
         }
         Err(e) => v.body(p, e.message()),
     }
-    v.link(p, "Cancel", Control::Inventory(Choice::Cancel));
+    v.link(p, "Cancel", Choice::Cancel);
 }

@@ -1,11 +1,14 @@
 //! Translate pointer and keyboard gestures into the same revisioned transfer preview.
 use super::{
-    bag::{self, Choice},
-    desk::{CareerRoot, Desk, Page},
+    StorageAccess, bag,
     placement::Moving,
+    selection::{self, Choice, Selection},
     slots::{self, Cell, Zone},
 };
-use crate::session::Session;
+use crate::{
+    panels::{Page, PanelNavigation, PanelRoot},
+    session::{GameplayState, Session},
+};
 use bevy::{ecs::system::SystemParam, picking::hover::Hovered, prelude::*};
 use civic_game::{BagAction as Action, GameData, ItemId, Kind, Location};
 use civic_ui::UiAssets;
@@ -47,7 +50,8 @@ pub(super) struct DropTarget {
 pub(super) struct DropLabel(Option<u8>);
 
 fn transfer(
-    desk: &Desk,
+    state: &GameplayState,
+    storage: &StorageAccess,
     data: &GameData,
     source: &Cell,
     target: &Cell,
@@ -55,13 +59,13 @@ fn transfer(
 ) -> Option<Action> {
     use Location::*;
     let id = moving.id;
-    let item = desk.career.inventory.get(id)?;
+    let item = state.career.inventory.get(id)?;
     let action = match (source.zone, target.zone) {
         (Zone::Input, Zone::Slot(Bag)) if target.item == Some(id) => Action::Retrieve(id),
         (Zone::Slot(_) | Zone::Shortcut, Zone::Slot(location @ (Bag | Locker)))
             if target.item != Some(id) =>
         {
-            moving.action(&desk.career.inventory, data, location, target.index?)?
+            moving.action(&state.career.inventory, data, location, target.index?)?
         }
         _ if moving.quantity.is_some() => return None,
         (Zone::Slot(Bag) | Zone::Shortcut, Zone::Input) => Action::Offer(id),
@@ -77,13 +81,18 @@ fn transfer(
         }
         _ => return None,
     };
-    bag::available(desk, data, action).then_some(action)
+    selection::available(state, storage, data, action).then_some(action)
 }
 
-pub(super) fn quick(desk: &Desk, data: &GameData, id: ItemId) -> Option<Choice> {
-    let item = desk.career.inventory.get(id)?;
+pub(super) fn quick(
+    state: &GameplayState,
+    storage: &StorageAccess,
+    data: &GameData,
+    id: ItemId,
+) -> Option<Choice> {
+    let item = state.career.inventory.get(id)?;
     let action = match item.location {
-        Location::Bag if bag::locker(desk, data) => Action::Deposit(id, item.quantity),
+        Location::Bag if bag::locker(storage, data) => Action::Deposit(id, item.quantity),
         Location::Bag if item.reserved > 0 => Action::Retrieve(id),
         Location::Bag if matches!(item.kind, Kind::Goods(_)) => Action::Offer(id),
         Location::Bag => Action::Equip(id),
@@ -92,29 +101,29 @@ pub(super) fn quick(desk: &Desk, data: &GameData, id: ItemId) -> Option<Choice> 
         Location::Tray => Action::CollectTray,
         _ => return None,
     };
-    bag::available(desk, data, action).then_some(Choice::Preview(action))
+    selection::available(state, storage, data, action).then_some(Choice::Preview(action))
 }
 
 pub(super) fn begin(
     event: On<PointerDragStart>,
     mut commands: Commands,
     cells: Query<(Entity, &Cell, &civic_ui::career::SlotSize)>,
-    desk: Res<Desk>,
-    data: Res<GameData>,
-    assets: Res<UiAssets>,
+    (panel_navigation, menu, state): (Res<PanelNavigation>, Res<Selection>, Res<GameplayState>),
+    storage: Res<StorageAccess>,
+    (data, assets): (Res<GameData>, Res<UiAssets>),
     input: DragInput,
 ) {
     if event.button != PointerButton::Primary
-        || desk.pending.is_some()
-        || desk.page != Page::Bag
-        || desk.bag.moving.is_some()
+        || state.pending.is_some()
+        || panel_navigation.page != Page::Bag
+        || menu.moving.is_some()
     {
         return;
     }
     let Ok((_, source, size)) = cells.get(event.entity) else {
         return;
     };
-    let Some(item) = source.item.and_then(|id| desk.career.inventory.get(id)) else {
+    let Some(item) = source.item.and_then(|id| state.career.inventory.get(id)) else {
         return;
     };
     let origin = event.original_event_target();
@@ -126,17 +135,17 @@ pub(super) fn begin(
         && item.can_split(&data);
     let moving = Moving {
         id: item.id,
-        revision: desk.career.inventory.revision(),
+        revision: state.career.inventory.revision(),
         quantity: split.then_some(item.quantity / 2),
     };
     for (entity, target, _) in &cells {
-        let Some(action) = transfer(&desk, &data, source, target, moving) else {
+        let Some(action) = transfer(&state, &storage, &data, source, target, moving) else {
             continue;
         };
-        let Ok((after, _)) = desk.career.preview_bag(&data, action) else {
+        let Ok((after, _)) = state.career.preview_bag(&data, action) else {
             continue;
         };
-        let before = &desk.career.inventory;
+        let before = &state.career.inventory;
         let label = match action {
             Action::Place {
                 quantity: Some(n), ..
@@ -169,7 +178,7 @@ pub(super) fn begin(
             Ghost,
             civic_ui::SuppressTooltips,
             *size,
-            CareerRoot,
+            PanelRoot,
             Pickable::IGNORE,
             GlobalZIndex(150),
             BackgroundColor(civic_ui::WHITE),
@@ -273,14 +282,15 @@ pub(super) fn follow(
 pub(super) fn drop_item(
     event: On<PointerDragDrop>,
     targets: Query<&DropTarget>,
-    mut desk: ResMut<Desk>,
+    (panel_navigation, mut state): (Res<PanelNavigation>, ResMut<GameplayState>),
+    (mut menu, storage): (ResMut<Selection>, Res<StorageAccess>),
     data: Res<GameData>,
     mut session: ResMut<Session>,
 ) {
     if event.button != PointerButton::Primary
-        || desk.pending.is_some()
-        || desk.page != Page::Bag
-        || desk.bag.moving.is_some()
+        || state.pending.is_some()
+        || panel_navigation.page != Page::Bag
+        || menu.moving.is_some()
     {
         return;
     }
@@ -290,13 +300,15 @@ pub(super) fn drop_item(
     if target.source != event.dropped {
         return;
     }
-    if target.revision != desk.career.inventory.revision() {
-        desk.error = Some(civic_game::BagError::Stale.message());
+    if target.revision != state.career.inventory.revision() {
+        state.error = Some(civic_game::BagError::Stale.message());
         return;
     }
-    desk.error = None;
-    bag::select(
-        &mut desk,
+    state.error = None;
+    selection::select(
+        &mut menu,
+        &mut state,
+        &storage,
         &mut session,
         &data,
         Choice::Preview(target.action),

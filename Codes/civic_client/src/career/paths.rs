@@ -1,17 +1,17 @@
-use super::{
-    desk::{Control, tier_roles},
-    view::View,
+use super::{CareerView as View, selection, visits::tier_roles};
+use crate::{
+    panels::{Control, Page},
+    quests,
 };
 use bevy::prelude::*;
 use civic_game::{Profession, Rank};
-use civic_ui::career::grid;
 use civic_ui::{
     self as ui, GameplayIcon as Icon,
-    career::{CareerCard, card as career_card},
+    career::{CareerCard, card as career_card, grid},
 };
 
-pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
-    let tier = v.desk.selected.profile(v.data).stage;
+pub(crate) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
+    let tier = v.browse.selected.profile(v.data).stage;
     v.panel(parent, 57., |p| {
         tabs(v, p, tier);
         p.spawn(grid(if tier == 0 { 1 } else { 3 }))
@@ -22,7 +22,7 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
             });
     });
     v.panel(parent, 43., |p| {
-        if v.career.unlocked(v.desk.selected) {
+        if v.career.unlocked(v.browse.selected) {
             profession(v, p);
         } else {
             discovery(v, p);
@@ -57,7 +57,7 @@ fn tabs(v: &View, p: &mut ChildSpawnerCommands, tier: u8) {
                     tier_name(index),
                     index as usize,
                     tier == index,
-                    Control::Tier(index),
+                    selection::Choice::Tier(index),
                 );
             }
         });
@@ -72,7 +72,7 @@ fn tier_name(stage: u8) -> String {
 }
 
 fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
-    let role = v.desk.selected;
+    let role = v.browse.selected;
     let stage = role.profile(v.data).stage;
     let xp = role.threshold(v.data);
     v.heading(p, Icon::Journal, tier_name(stage));
@@ -89,7 +89,7 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
             v.button(
                 p,
                 format!("Find {mentor}"),
-                Control::Guide(candidate),
+                quests::Choice::Guide(candidate),
                 false,
             );
         }
@@ -114,7 +114,7 @@ fn discovery(v: &View, p: &mut ChildSpawnerCommands) {
 
 fn card(v: &View, grid: &mut ChildSpawnerCommands, role: Profession) {
     let known = v.career.unlocked(role);
-    let active = known && v.desk.selected == role;
+    let active = known && v.browse.selected == role;
     career_card(
         &v.ui,
         grid,
@@ -123,7 +123,7 @@ fn card(v: &View, grid: &mut ChildSpawnerCommands, role: Profession) {
             label: role.profile(v.data).name.as_str(),
             icon: v.icon(role),
             current: role == v.career.active,
-            action: Control::Select(role),
+            action: selection::Choice::Select(role),
         }),
     );
 }
@@ -144,7 +144,7 @@ fn links(v: &View, p: &mut ChildSpawnerCommands, role: Profession) {
                 v.button(
                     r,
                     other.profile(v.data).name.as_str(),
-                    Control::Select(other),
+                    selection::Choice::Select(other),
                     false,
                 );
             }
@@ -162,7 +162,7 @@ fn links(v: &View, p: &mut ChildSpawnerCommands, role: Profession) {
 
 fn profession(v: &View, p: &mut ChildSpawnerCommands) {
     let c = v.career;
-    let role = v.desk.selected;
+    let role = v.browse.selected;
     let profile = role.profile(v.data);
     let current = role == c.active;
     v.heading(p, v.icon(role), profile.name.as_str());
@@ -202,12 +202,7 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
         }
     });
     if current && c.job.is_none() {
-        v.button(
-            p,
-            "Review skills",
-            Control::Page(super::desk::Page::Skills),
-            false,
-        );
+        v.button(p, "Review skills", Control::Page(Page::Skills), false);
     }
     if !current && c.job.is_some() {
         v.note(p, "Finish your assignment before switching professions.");
@@ -235,7 +230,7 @@ fn profession(v: &View, p: &mut ChildSpawnerCommands) {
         v.button(
             p,
             format!("Find {}", v.data.name(&profile.contact).unwrap()),
-            Control::Guide(role),
+            quests::Choice::Guide(role),
             true,
         );
     }

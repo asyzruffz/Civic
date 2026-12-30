@@ -1,9 +1,10 @@
 use super::*;
 use crate::{
-    career::{OpenBoard, OpenVisit, WorkFocus},
+    career::{OpenBoard, OpenVisit},
     flow::Screen,
     input::{Action, BoundKeys, GameplayInputBlocked, InputBlocker},
     session::Session,
+    work::WorkFocus,
 };
 use bevy::{input_focus::InputFocus, prelude::*, ui_widgets::observe, window::PrimaryWindow};
 use civic_game::GameData;

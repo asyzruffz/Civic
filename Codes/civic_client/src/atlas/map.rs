@@ -1,6 +1,11 @@
 //! World destinations come from the live scene, including the separate indoor floors.
-use super::{desk::Control, view::View};
-use crate::{flow::destination, session::Session};
+use super::actions::{self, MapSelection};
+use crate::{
+    flow::destination,
+    panels::View,
+    quests::{self, Tracking},
+    session::Session,
+};
 use bevy::{
     ecs::system::SystemParam, input_focus::tab_navigation::TabIndex, math::FloatOrd, prelude::*,
     ui_widgets::Button,
@@ -9,7 +14,7 @@ use civic_game::{Doorway, GameData, InteractionPoint, Position};
 use civic_ui::{self as ui, GameplayIcon as Icon, career::row};
 
 #[derive(SystemParam)]
-pub(super) struct Places<'w, 's> {
+pub(crate) struct Places<'w, 's> {
     doors: Query<'w, 's, (Entity, &'static Position, &'static Doorway)>,
     points: Query<'w, 's, (Entity, &'static Position, &'static InteractionPoint)>,
     session: Option<Res<'w, Session>>,
@@ -58,8 +63,11 @@ impl Places<'_, '_> {
 }
 
 /// Arriving inside the selected building returns the marker to the current job.
-pub(super) fn arrival(places: Places, mut desk: ResMut<super::desk::Desk>) {
-    let Some(target) = desk.destination else {
+pub(super) fn arrival(places: Places, tracking: Option<ResMut<Tracking>>) {
+    let Some(mut tracking) = tracking else {
+        return;
+    };
+    let Some(target) = tracking.destination() else {
         return;
     };
     let Some(feet) = places.session.as_ref().and_then(|s| s.position()) else {
@@ -73,7 +81,7 @@ pub(super) fn arrival(places: Places, mut desk: ResMut<super::desk::Desk>) {
         places.points.get(target).is_err()
     };
     if arrived {
-        desk.destination = None;
+        tracking.clear_waypoint();
     }
 }
 
@@ -107,7 +115,13 @@ fn pin(at: Vec3, size: f32) -> Node {
     }
 }
 
-pub(super) fn map(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) {
+pub(crate) fn map(
+    v: &View,
+    parent: &mut ChildSpawnerCommands,
+    places: &Places,
+    tracking: &Tracking,
+    selection: &MapSelection,
+) {
     let feet = places.session.as_ref().and_then(|s| s.position());
     let here = feet.map(|p| places.outside(p));
     let mut sites: Vec<_> = places
@@ -121,14 +135,13 @@ pub(super) fn map(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) 
         (p.0.x >= 106. && places.indoors(p.0).is_none()).then_some((e, p.0, site.name.as_str()))
     }));
     sites.sort_by_key(|(_, p, name)| (FloatOrd(here.map_or(0., |h| h.distance(*p))), *name));
-    let objective = v
-        .desk
-        .guide
+    let objective = tracking
+        .guide()
         .map(|r| r.profile(v.data).contact.as_str())
         .or_else(|| v.career.work_target(v.data))
         .or_else(|| {
-            v.desk
-                .suggested(v.data)
+            tracking
+                .suggested(v.career, v.data)
                 .map(|r| r.profile(v.data).contact.as_str())
         });
     let stop = objective
@@ -136,7 +149,7 @@ pub(super) fn map(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) 
         .map(|(_, pos, _)| places.outside(pos.0));
     let selected = sites
         .iter()
-        .find(|(e, _, _)| Some(*e) == v.desk.place.or(v.desk.destination))
+        .find(|(e, _, _)| Some(*e) == selection.0.or(tracking.destination()))
         .or_else(|| sites.iter().find(|(_, pos, _)| Some(*pos) == stop))
         .or_else(|| sites.first());
     v.panel(parent, 60., |p| {
@@ -166,7 +179,7 @@ pub(super) fn map(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) 
                 map.spawn((
                     Button,
                     TabIndex(0),
-                    Control::Place(*e),
+                    actions::Choice::Place(*e),
                     ui::Tooltip::new(*name),
                     pin(*pos, if selected { 22. } else { 13. }),
                     BorderColor::all(ui::WHITE),
@@ -244,7 +257,7 @@ pub(super) fn map(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) 
         {
             v.accent(p, format!("Objective   •   {label}"));
         }
-        let tracked = v.desk.destination == Some(target);
+        let tracked = tracking.destination() == Some(target);
         v.button(
             p,
             if tracked {
@@ -252,17 +265,23 @@ pub(super) fn map(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) 
             } else {
                 "Track location"
             },
-            Control::TrackPlace((!tracked).then_some(target)),
+            actions::Choice::TrackPlace((!tracked).then_some(target)),
             !tracked,
         );
         v.heading(p, Icon::Map, "Landmarks");
         for &(e, pos, name) in &sites {
-            v.choice(p, name, district(pos), Control::Place(e), e == target);
+            v.choice(
+                p,
+                name,
+                district(pos),
+                actions::Choice::Place(e),
+                e == target,
+            );
         }
     });
 }
 
-pub(super) fn people(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) {
+pub(crate) fn people(v: &View, parent: &mut ChildSpawnerCommands, places: &Places) {
     v.panel(parent, 55., |p| {
         v.heading(p, Icon::Chat, "Contacts");
         for role in v
@@ -295,7 +314,7 @@ pub(super) fn people(v: &View, parent: &mut ChildSpawnerCommands, places: &Place
                         &profile.placement
                     },
                 );
-                v.link(card, format!("Find {name}"), Control::Guide(role));
+                v.link(card, format!("Find {name}"), quests::Choice::Guide(role));
             });
         }
     });

@@ -1,3 +1,4 @@
+mod gameplay;
 mod lifecycle;
 mod requests;
 mod scenes;
@@ -6,6 +7,12 @@ mod state_sync;
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+pub(crate) use gameplay::reset_state;
+pub(crate) use gameplay::{
+    AssignmentChanged, GameplayReplies, GameplayState, StorageGranted, StorageRequested,
+    install as install_gameplay,
+};
 pub(crate) use state::Session;
 
 use crate::flow::Screen;

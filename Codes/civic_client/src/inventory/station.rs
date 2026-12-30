@@ -1,10 +1,11 @@
 //! Only the workstation the player opened contributes controls and stock.
 use super::{
-    bag::{available, option, quantity, recipe},
-    desk::Control,
+    BagView as View,
+    bag::{option, quantity, recipe},
+    selection::available,
     slots::{Cell, Zone},
-    view::View,
 };
+use crate::panels::Control;
 use bevy::prelude::*;
 use civic_game::{BagAction as Action, CareerAction, Inventory, Location, Stroke};
 use civic_ui::{GameplayIcon as Icon, career::grid};
@@ -116,7 +117,7 @@ pub(super) fn show(v: &View, p: &mut ChildSpawnerCommands, key: &str) {
                 );
             }
         }
-        if job.field.dispatch && available(v.desk, v.data, Action::Load(1)) {
+        if job.field.dispatch && available(v.state, v.storage, v.data, Action::Load(1)) {
             let waiting = c.waiting(job.role);
             v.accent(
                 p,

@@ -1,5 +1,10 @@
 //! A rebuilt spread has new entities. Preserve the reader’s place by action and column.
-use super::desk::{Control, Page};
+use crate::{
+    atlas, career,
+    inventory::Choice,
+    panels::{Control, Page},
+    quests,
+};
 use bevy::{
     ecs::system::SystemParam,
     input_focus::{FocusCause, InputFocus, tab_navigation::TabIndex},
@@ -8,11 +13,20 @@ use bevy::{
     ui_widgets::ScrollArea,
 };
 
+#[derive(Clone, Copy)]
+enum Target {
+    Panel(Control),
+    Inventory(Choice),
+    Career(career::Choice),
+    Quest(quests::Choice),
+    Atlas(atlas::Choice),
+}
+
 #[derive(Default)]
 pub(super) struct Bookmark {
     page: Page,
     panel: Option<Entity>,
-    action: Option<Control>,
+    action: Option<Target>,
     offsets: Vec<Vec2>,
 }
 
@@ -22,6 +36,10 @@ pub(super) struct Navigation<'w, 's> {
     children: Query<'w, 's, &'static Children>,
     focus: Res<'w, InputFocus>,
     controls: Query<'w, 's, &'static Control>,
+    choices: Query<'w, 's, &'static Choice>,
+    career: Query<'w, 's, &'static career::Choice>,
+    quests: Query<'w, 's, &'static quests::Choice>,
+    atlas: Query<'w, 's, &'static atlas::Choice>,
     scrolling: Query<'w, 's, &'static ScrollPosition, With<ScrollArea>>,
 }
 
@@ -31,11 +49,17 @@ impl Navigation<'_, '_> {
             *self.last = Bookmark::default();
             return;
         };
-        self.last.action = self
-            .focus
-            .get()
-            .and_then(|e| self.controls.get(e).ok())
-            .copied();
+        self.last.action = self.focus.get().and_then(|e| {
+            self.controls
+                .get(e)
+                .ok()
+                .copied()
+                .map(Target::Panel)
+                .or_else(|| self.choices.get(e).ok().copied().map(Target::Inventory))
+                .or_else(|| self.career.get(e).ok().copied().map(Target::Career))
+                .or_else(|| self.quests.get(e).ok().copied().map(Target::Quest))
+                .or_else(|| self.atlas.get(e).ok().copied().map(Target::Atlas))
+        });
         self.last.offsets = self
             .children
             .iter_descendants(panel)
@@ -64,7 +88,13 @@ impl Navigation<'_, '_> {
                     .iter_descendants(target)
                     .find(|id| {
                         world.get::<TabIndex>(*id).is_some()
-                            && world.get::<Control>(*id) == Some(&a)
+                            && match a {
+                                Target::Panel(c) => world.get::<Control>(*id) == Some(&c),
+                                Target::Inventory(c) => world.get::<Choice>(*id) == Some(&c),
+                                Target::Career(c) => world.get::<career::Choice>(*id) == Some(&c),
+                                Target::Quest(c) => world.get::<quests::Choice>(*id) == Some(&c),
+                                Target::Atlas(c) => world.get::<atlas::Choice>(*id) == Some(&c),
+                            }
                     })
             });
             world

@@ -1,60 +1,39 @@
 //! Preview consequences against the same rules used by the authority.
-use super::{desk::Control, view::View};
+use crate::panels::{Control, PanelNavigation, View, modal};
 use bevy::prelude::*;
 use civic_game::{CareerAction, Location};
 use civic_ui::GameplayIcon as Icon;
 
-pub(super) fn modal(
-    v: &View,
-    commands: &mut Commands,
-    draw: impl FnOnce(&mut ChildSpawnerCommands),
-) -> Entity {
-    let mut backdrop = commands.spawn((
-        super::desk::CareerRoot,
-        bevy::input_focus::tab_navigation::TabGroup::modal(),
-        GlobalZIndex(100),
-        BackgroundColor(Color::srgba(0.04, 0.09, 0.09, 0.52)),
-        Node {
-            position_type: PositionType::Absolute,
-            width: percent(100),
-            height: percent(100),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            ..default()
-        },
-    ));
-    backdrop.with_children(|layer| {
-        layer
-            .spawn((
-                civic_ui::GameplaySurface::Panel.image(v.assets),
-                Node {
-                    width: px(488),
-                    max_height: percent(96),
-                    padding: UiRect::all(px(42)),
-                    flex_direction: FlexDirection::Column,
-                    row_gap: px(10),
-                    ..default()
-                },
-            ))
-            .with_children(|card| {
-                card.spawn((
-                    bevy::ui_widgets::ScrollArea,
-                    Node {
-                        overflow: Overflow::scroll_y(),
-                        min_height: px(0),
-                        flex_direction: FlexDirection::Column,
-                        row_gap: px(10),
-                        ..default()
-                    },
-                ))
-                .with_children(|viewport| {
-                    viewport
-                        .spawn(civic_ui::career::column(10.))
-                        .with_children(draw);
-                });
-            });
-    });
-    backdrop.id()
+#[derive(Resource, Default)]
+pub(super) struct ReviewState {
+    action: Option<CareerAction>,
+    navigation: u64,
+}
+
+impl ReviewState {
+    pub fn open(&mut self, panel_navigation: &PanelNavigation, action: CareerAction) {
+        self.action = Some(action);
+        self.navigation = panel_navigation.revision();
+    }
+
+    pub fn current(&self, panel_navigation: &PanelNavigation) -> Option<CareerAction> {
+        (self.navigation == panel_navigation.revision())
+            .then_some(self.action)
+            .flatten()
+    }
+
+    pub fn clear(&mut self) {
+        self.action = None;
+    }
+}
+
+pub(super) fn assignment_changed(
+    event: On<crate::session::AssignmentChanged>,
+    mut review: ResMut<ReviewState>,
+) {
+    if event.ended {
+        review.clear();
+    }
 }
 
 pub(super) fn dialog(v: &View, commands: &mut Commands, action: CareerAction) -> Entity {
@@ -114,7 +93,10 @@ pub(super) fn dialog(v: &View, commands: &mut Commands, action: CareerAction) ->
                     };
                     v.body(p, format!("{}   •   {change}", item.kind.name(v.data)));
                 }
-                v.note(p, super::bag::load(v, &after.inventory, Location::Bag));
+                v.note(
+                    p,
+                    crate::inventory::load(v, &after.inventory, Location::Bag),
+                );
                 v.button(p, confirm, Control::Submit(action), true);
             }
             Err(error) => v.body(p, error.reason()),

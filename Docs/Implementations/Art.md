@@ -37,7 +37,7 @@ Paths below are relative to the sample project's `Assets` directory. Use the [pr
 
 [Equipment definitions](../../Assets/3D/merebridge/equipment.py) build 62 workstations, a shared teal locker model for 24 home counters and 32 portable items from colored cuboids. Each has a [model scene](../../Assets/Scenes/Models/work). Indoor devices use the top of a scaled Kenney desk, counter or table. Outdoor stands supply their own collision boxes. Pickup scenes link the item as `stock`. The client hides that copy after a confirmed pickup. It shows drawn goods in hand, bulky work cargo on the back and reserved supplies and outputs at the workstation. Loose labels, forms, portions and fasteners each have a separate scene, as do the script case and supply trunk.
 
-Gold marks the goal, blue the movable piece, red an obstacle or surplus, and mint a finished step. [Text cues](../../Codes/civic_client/src/career/guidance.rs) show tile numbers, control bindings, values and receipt differences. The close-up uses the board’s axes, preserving the player’s orbit when they step away.
+Gold marks the goal, blue the movable piece, red an obstacle or surplus, and mint a finished step. [Text cues](../../Codes/civic_client/src/work/guidance.rs) show tile numbers, control bindings, values and receipt differences. The close-up uses the board’s axes, preserving the player’s orbit when they step away.
 
 ## Gameplay artwork
 

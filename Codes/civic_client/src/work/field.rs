@@ -1,10 +1,9 @@
 //! In-world station controls. The server resolves each press against the
 //! current route and the authoritative character position.
-use super::desk::Desk;
 use crate::{
     input::{Action, BoundKeys, GameplayInputBlocked, PlayerInput},
     interaction::PendingInteraction,
-    session::Session,
+    session::{GameplayState, Session, StorageRequested},
 };
 use bevy::{math::FloatOrd, prelude::*, window::PrimaryWindow};
 use civic_game::{CareerAction, GameData, InteractionPoint, Position, SceneRef, Stroke, Task};
@@ -31,13 +30,14 @@ pub(super) struct WorkInput<'w, 's> {
     keys: BoundKeys<'w>,
     movement: ResMut<'w, PlayerInput>,
     blocked: Res<'w, GameplayInputBlocked>,
-    interaction: Res<'w, PendingInteraction>,
+    interaction: Option<Res<'w, PendingInteraction>>,
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
 }
 
 pub(super) fn operate(
     mut focus: ResMut<WorkFocus>,
-    mut desk: ResMut<Desk>,
+    mut state: ResMut<GameplayState>,
+    mut commands: Commands,
     mut session: ResMut<Session>,
     data: Res<GameData>,
     input: WorkInput,
@@ -62,10 +62,10 @@ pub(super) fn operate(
     let Some(origin) = session.position() else {
         return;
     };
-    if desk.open() || blocked.is_blocked() || !windows.single().is_ok_and(|w| w.focused) {
+    if blocked.is_blocked() || !windows.single().is_ok_and(|w| w.focused) {
         return;
     }
-    let career = &desk.career;
+    let career = &state.career;
     let pickup = career.pickup(&data).filter(|_| career.job.is_none());
     let backup = career
         .job
@@ -133,10 +133,15 @@ pub(super) fn operate(
         {
             focus.handled = true;
             movement.movement = Vec3::ZERO;
-            if desk.pending.is_none() && interaction.0.is_none() {
-                desk.pending = Some(
-                    session.request(civic_protocol::SessionOperation::OpenStorage(key.clone())),
-                );
+            if state.pending.is_none() && interaction.as_ref().is_none_or(|i| i.0.is_none()) {
+                let id =
+                    session.request(civic_protocol::SessionOperation::OpenStorage(key.clone()));
+                state.pending = Some(id);
+                commands.trigger(StorageRequested {
+                    id,
+                    key: key.clone(),
+                    position: origin,
+                });
             }
             return;
         }
@@ -172,7 +177,7 @@ pub(super) fn operate(
             camera.closeup = Some(at.0 + Vec3::Y * height);
         }
     }
-    if desk.pending.is_some() || interaction.0.is_some() {
+    if state.pending.is_some() || interaction.as_ref().is_some_and(|i| i.0.is_some()) {
         return;
     }
     let action = if career.inventory.slot(civic_game::Location::Tray).is_some() {
@@ -214,5 +219,5 @@ pub(super) fn operate(
     } else {
         return;
     };
-    desk.submit(&mut session, action);
+    state.submit(&mut session, action);
 }

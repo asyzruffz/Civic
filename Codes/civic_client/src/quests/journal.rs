@@ -1,9 +1,14 @@
-use super::{briefing::results, desk::Control, view::View};
+use super::{Tracking, briefing::results};
+use crate::{
+    inventory,
+    panels::{Control, Page, View},
+    quests::Choice,
+};
 use bevy::prelude::*;
 use civic_game::{Assignment, CareerAction, Outcome, Profession, Story};
 use civic_ui::{self as ui, GameplayIcon as Icon};
 
-pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
+pub(crate) fn journal(v: &View, parent: &mut ChildSpawnerCommands, tracking: &Tracking) {
     let c = v.career;
     v.panel(parent, 49., |p| {
         if let Some(job) = &c.job {
@@ -124,7 +129,7 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
             v.link(
                 p,
                 format!("Find {}", v.data.name(&first.contact).unwrap()),
-                Control::Guide(v.data.rules.starter),
+                Choice::Guide(v.data.rules.starter),
             );
         }
         let mut heading = false;
@@ -165,7 +170,7 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
                     && c.job.as_ref().is_none_or(|j| j.role != role)
                     && let Some(name) = v.data.name(&role.profile(v.data).contact)
                 {
-                    v.link(entry, format!("Find {name}"), Control::Guide(role));
+                    v.link(entry, format!("Find {name}"), Choice::Guide(role));
                 }
             });
         }
@@ -195,7 +200,7 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
                 }
             }
             if let Some(item) = c.cargo() {
-                v.item_heading(p, super::slots::icon(v.data, item), item.kind.name(v.data));
+                v.item_heading(p, inventory::icon(v.data, item), item.kind.name(v.data));
                 v.note(p, format!("#{}   •   {:?}", item.id, item.location,));
                 v.body(
                     p,
@@ -206,7 +211,7 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
                     ),
                 );
             }
-            v.link(p, "Bag", Control::Page(super::desk::Page::Bag));
+            v.link(p, "Bag", Control::Page(Page::Bag));
         }
         v.heading(p, Icon::Journal, "Personal quests");
         let mut stories: Vec<_> = v
@@ -230,13 +235,13 @@ pub(super) fn journal(v: &View, parent: &mut ChildSpawnerCommands) {
         }
         stories.sort_by_key(|&s| {
             (
-                v.desk.tracked_story(v.data) != Some(s),
+                tracking.tracked_story(v.career, v.data) != Some(s),
                 c.quests.next(v.data, s).next().is_none(),
             )
         });
         for story in stories {
             p.spawn(ui::panel(v.assets))
-                .with_children(|card| story_card(v, card, story));
+                .with_children(|card| story_card(v, card, story, tracking));
         }
     });
 }
@@ -249,7 +254,7 @@ fn title<'a>(v: &'a View, role: Profession) -> &'a str {
     }
 }
 
-fn story_card(v: &View, p: &mut ChildSpawnerCommands, story: Story) {
+fn story_card(v: &View, p: &mut ChildSpawnerCommands, story: Story, tracking: &Tracking) {
     let brief = story.brief(v.data);
     let log = &v.career.quests;
     let done = log.handoffs(story);
@@ -306,7 +311,7 @@ fn story_card(v: &View, p: &mut ChildSpawnerCommands, story: Story) {
             v.data.rules.story_bonus
         ),
     );
-    let tracked = v.desk.tracked_story(v.data) == Some(story);
+    let tracked = tracking.tracked_story(v.career, v.data) == Some(story);
     v.button(
         p,
         if tracked {
@@ -314,7 +319,7 @@ fn story_card(v: &View, p: &mut ChildSpawnerCommands, story: Story) {
         } else {
             "Track quest"
         },
-        Control::Track(story),
+        Choice::Track(story),
         !tracked,
     );
 }

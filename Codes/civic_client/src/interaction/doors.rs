@@ -1,8 +1,8 @@
 use crate::{
-    career::WorkFocus,
     flow::Screen,
     input::{Action, GameplayInputBlocked, KeyBindings},
     session::Session,
+    work::WorkFocus,
 };
 use bevy::{math::FloatOrd, prelude::*};
 use civic_game::{Doorway, Position};

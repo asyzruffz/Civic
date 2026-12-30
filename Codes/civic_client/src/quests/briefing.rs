@@ -1,15 +1,14 @@
 //! Terms at acceptance and during work, plus the final settlement.
-use super::{
-    desk::{Control, Page},
-    view::View,
+use crate::{
+    panels::{Control, Page, View},
+    quests::Choice,
 };
 use bevy::prelude::*;
 use civic_game::{Outcome, Profession, Rank, Report, Skill};
-use civic_ui::career::grid;
-use civic_ui::{self as ui, GameplayIcon as Icon};
+use civic_ui::{self as ui, GameplayIcon as Icon, career::grid};
 
 /// The same personal case and settlement terms appear at acceptance and during work.
-pub(super) fn brief(v: &View, p: &mut ChildSpawnerCommands, role: Profession) {
+pub(crate) fn brief(v: &View, p: &mut ChildSpawnerCommands, role: Profession) {
     let log = &v.career.quests;
     for story in log.advances(v.data, role) {
         let step = log.handoffs(story).len() + 1;
@@ -160,7 +159,7 @@ pub(super) fn results(v: &View, parent: &mut ChildSpawnerCommands, report: &Repo
             }
         }
         if let Some(name) = v.data.name(&profile.contact) {
-            v.link(p, format!("Find {name}"), Control::Guide(role));
+            v.link(p, format!("Find {name}"), Choice::Guide(role));
         }
         p.spawn(grid(2)).with_children(|r| {
             v.button(r, "Career path", Control::Page(Page::Paths), true);

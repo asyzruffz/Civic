@@ -81,6 +81,22 @@ impl Session {
         let index = self.replies.iter().position(|reply| reply.id == id)?;
         Some(self.replies.remove(index))
     }
+
+    #[cfg(test)]
+    pub(crate) fn inject_reply(&mut self, reply: SessionReply) {
+        self.replies.push(reply);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn inject_position(&mut self, position: Vec3) {
+        self.latest = Some(CharacterState {
+            entity: civic_protocol::NetworkEntityId(1),
+            position: position.to_array(),
+            velocity: [0.; 3],
+            facing: [0., 0., 1.],
+            running: false,
+        });
+    }
 }
 
 impl Drop for Session {

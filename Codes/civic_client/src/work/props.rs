@@ -1,5 +1,5 @@
 //! Render only confirmed custody and station state. A marker never owns the work.
-use super::desk::Desk;
+use crate::session::GameplayState;
 use crate::{character::LocallyControlled, flow::Screen};
 use bevy::prelude::*;
 use civic_game::{GameData, InteractionPoint, LocalId, Position, SceneRef, Task, VisualKey};
@@ -35,7 +35,7 @@ pub(super) struct WorkScene<'w, 's> {
 
 pub(super) fn display(
     mut commands: Commands,
-    desk: Res<Desk>,
+    state: Res<GameplayState>,
     data: Res<GameData>,
     scene: WorkScene,
     mut previous: Local<Option<civic_game::Career>>,
@@ -46,16 +46,16 @@ pub(super) fn display(
         mut stock,
         displays,
     } = scene;
-    let job = &desk.career.job;
-    if previous.as_ref() == Some(&desk.career) {
+    let job = &state.career.job;
+    if previous.as_ref() == Some(&state.career) {
         return;
     }
-    *previous = Some(desk.career.clone());
+    *previous = Some(state.career.clone());
     for id in &displays {
         commands.entity(id).try_despawn();
     }
-    let held = desk.career.inventory.held();
-    let packed = desk
+    let held = state.career.inventory.held();
+    let packed = state
         .career
         .cargo()
         .filter(|i| i.location == civic_game::Location::Bag && i.kind.size(&data).two_handed());
@@ -83,7 +83,7 @@ pub(super) fn display(
         else {
             continue;
         };
-        if let Some(tray) = desk.career.inventory.slot(civic_game::Location::Tray)
+        if let Some(tray) = state.career.inventory.slot(civic_game::Location::Tray)
             && tray.source == site.key
         {
             piece(
@@ -93,7 +93,7 @@ pub(super) fn display(
                 Vec3::Y * 0.42,
             );
         }
-        if let Some(stock) = desk.career.inventory.items().find(|i| i.reserved > 0)
+        if let Some(stock) = state.career.inventory.items().find(|i| i.reserved > 0)
             && job
                 .as_ref()
                 .is_some_and(|j| j.destination(&data) == site.key)
@@ -127,14 +127,14 @@ pub(super) fn display(
             for courier in data.professions() {
                 if let Some((_, route)) = &courier.profile(&data).dispatch
                     && site.key == route[0]
-                    && desk.career.waiting(courier) > 0
+                    && state.career.waiting(courier) > 0
                 {
                     piece(&mut commands, entity, &site.produces, Vec3::Y * 0.15);
                 }
             }
         }
         let delivered = job.is_none()
-            && desk.career.report.as_ref().is_some_and(|r| {
+            && state.career.report.as_ref().is_some_and(|r| {
                 r.outcome == civic_game::Outcome::Full && r.last_site.as_ref() == Some(&site.key)
             });
         if (finished || delivered)
@@ -145,7 +145,7 @@ pub(super) fn display(
                     .as_ref()
                     .is_some_and(|(supplier, _)| {
                         supplier.profile(&data).route.last() == Some(&site.key)
-                            && desk.career.waiting(p) > 0
+                            && state.career.waiting(p) > 0
                     })
             })
         {

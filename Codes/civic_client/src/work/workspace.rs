@@ -1,7 +1,6 @@
-use super::{
-    briefing::brief,
-    desk::{Control, Page},
-    view::View,
+use crate::{
+    panels::{Control, Page, View},
+    quests::brief,
 };
 use bevy::prelude::*;
 use civic_game::{Assignment, CareerAction, Move, Outcome};
@@ -38,15 +37,20 @@ fn action(
     }
 }
 
-pub(super) fn work(v: &View, parent: &mut ChildSpawnerCommands, job: &Assignment) {
+pub(crate) fn work(
+    v: &View,
+    parent: &mut ChildSpawnerCommands,
+    job: &Assignment,
+    location: Option<&str>,
+) {
     v.panel(parent, 1., |p| {
-        let Some(key) = v.desk.location.as_deref() else {
+        let Some(key) = location else {
             return;
         };
         objective(v, p, job, key);
         p.spawn(ui::panel(v.assets))
             .with_children(|card| decisions(v, card, job, key));
-        rewards(v, p, job);
+        rewards(v, p, job, key);
     });
 }
 
@@ -157,7 +161,7 @@ fn decisions(v: &View, card: &mut ChildSpawnerCommands, job: &Assignment, key: &
     }
 }
 
-fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
+fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment, location: &str) {
     let profile = job.role.profile(v.data);
     let outcome = job.outcome();
     v.heading(p, Icon::Reward, format!("{outcome:?} if handed in now"));
@@ -172,7 +176,7 @@ fn rewards(v: &View, p: &mut ChildSpawnerCommands, job: &Assignment) {
             reward.practice.saturating_sub(job.field.paid_practice)
         ),
     );
-    if v.desk.location.as_deref() == Some(&profile.contact) {
+    if location == profile.contact {
         action(
             v,
             p,

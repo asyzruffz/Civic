@@ -1,11 +1,9 @@
 //! Text equivalents for the physical devices and the last confirmed change.
-use super::{
-    desk::Desk,
-    field::{KEYS, WorkFocus},
-};
+use super::field::{KEYS, WorkFocus};
 use crate::{
     flow::Screen,
     input::{Action, GameplayInputBlocked, KeyBindings},
+    session::GameplayState,
 };
 use bevy::prelude::*;
 use civic_game::{FieldWork, GameData, Stroke, Task};
@@ -70,7 +68,7 @@ fn guidance(task: Task, work: &FieldWork, bindings: &KeyBindings) -> String {
 }
 
 #[derive(Component)]
-pub(super) struct Hint;
+pub(crate) struct Hint;
 
 #[derive(Default)]
 pub(super) struct Feedback {
@@ -81,7 +79,7 @@ pub(super) struct Feedback {
 
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct HintContext<'w> {
-    desk: Res<'w, Desk>,
+    state: Res<'w, GameplayState>,
     data: Res<'w, GameData>,
     focus: Res<'w, WorkFocus>,
     keys: Res<'w, KeyBindings>,
@@ -97,16 +95,16 @@ pub(super) fn hint(
     mut labels: Query<(Entity, &mut Text), With<Hint>>,
 ) {
     let HintContext {
-        desk,
+        state,
         data,
         focus,
         keys,
         blocked,
     } = context;
-    let career = &desk.career;
+    let career = &state.career;
     let now = time.elapsed_secs();
     let job = career.job.as_ref();
-    let state = job.map(|j| {
+    let observed = job.map(|j| {
         (
             j.destination(&data).to_owned(),
             j.done,
@@ -115,7 +113,7 @@ pub(super) fn hint(
             career.xp,
         )
     });
-    if state != last.previous {
+    if observed != last.previous {
         if let Some((key, step, errors, practice, xp)) = last.previous.take() {
             let another = job.is_some_and(|j| j.field.dispatch && career.xp > xp);
             let completed =
@@ -146,10 +144,10 @@ pub(super) fn hint(
                 last.until = now + 1.4;
             }
         }
-        last.previous = state;
+        last.previous = observed;
     }
     let mut lines = Vec::new();
-    if let Some(message) = &desk.error {
+    if let Some(message) = &state.error {
         lines.push(message.clone());
     } else if now < last.until && !last.line.is_empty() {
         lines.push(last.line.clone());
@@ -287,7 +285,7 @@ pub(super) fn hint(
             lines.push(format!("[{e}] Open {}", site.name));
         }
     }
-    if lines.is_empty() || desk.open() || blocked.is_blocked() {
+    if lines.is_empty() || blocked.is_blocked() {
         for (id, _) in &labels {
             commands.entity(id).despawn();
         }

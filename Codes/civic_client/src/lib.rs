@@ -3,19 +3,26 @@
 pub mod animation;
 mod app_info;
 pub mod assets;
+mod atlas;
 pub mod camera;
 mod career;
 pub mod character;
 mod console;
 mod flow;
+mod gameplay;
 pub mod input;
 mod interaction;
+mod interface;
+mod inventory;
 mod loading_screen;
+mod panels;
 mod pause_menu;
+mod quests;
 mod scene;
 mod session;
 mod settings;
 mod title_screen;
+mod work;
 
 pub use app_info::NAME;
 use bevy::prelude::*;
@@ -43,14 +50,14 @@ impl Plugin for CivicClientPlugin {
         ));
         app.add_plugins((
             GameDataPlugin,
-            career::CareerPlugin,
+            gameplay::GameplayPlugin,
             loading_screen::LoadingScreenPlugin,
             pause_menu::PauseMenuPlugin,
             settings::SettingsPlugin,
             title_screen::TitleScreenPlugin {
                 version: self.version,
             },
-            scene::SandboxPlugin,
+            scene::SessionScenePlugin,
             session::SessionPlugin,
         ));
     }

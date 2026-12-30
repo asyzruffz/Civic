@@ -1,92 +1,62 @@
-mod atlas;
-mod bag;
 mod board;
-mod briefing;
-mod controls;
-mod desk;
-mod drag;
-mod field;
-mod guidance;
-mod hud;
-mod layout;
 mod loadout;
-mod navigation;
 mod paths;
-mod placement;
-mod props;
-mod quests;
-mod review;
-mod slots;
-mod station;
+mod selection;
 #[cfg(test)]
 mod tests;
-mod utility;
 mod view;
+mod visits;
 mod wardrobe;
-mod workspace;
 
-use crate::{console::ConsoleToggle, flow::Screen, input::ControlSystems};
+pub(crate) use board::show as board;
+pub(crate) use loadout::show as loadout;
+pub(crate) use paths::show as paths;
+#[cfg(test)]
+pub(crate) use selection::activate;
+pub(crate) use selection::{Browse, Choice};
+pub(crate) use view::CareerView;
+pub(crate) use visits::{OpenBoard, OpenVisit};
+#[cfg(test)]
+pub(crate) use visits::{open_board, open_visit};
+
+use crate::{
+    assets::ClientAssets,
+    flow::Screen,
+    panels::{self, PanelSystems},
+    session::GameplayState,
+};
 use bevy::prelude::*;
-use civic_game::GameData;
-use controls::{activate, cleanup, keyboard, open_board, open_visit, receive};
-use desk::Desk;
-
-pub(crate) use controls::{OpenBoard, OpenVisit};
-pub(crate) use field::WorkFocus;
 
 pub(crate) struct CareerPlugin;
 
 impl Plugin for CareerPlugin {
     fn build(&self, app: &mut App) {
-        let Some(data) = app.world().get_resource::<GameData>() else {
-            return;
-        };
-        app.insert_resource(Desk::new(data))
-            .init_resource::<WorkFocus>()
+        panels::install(app);
+        if !app.world().contains_resource::<Browse>()
+            && let Some(data) = app.world().get_resource::<civic_game::GameData>()
+        {
+            app.insert_resource(Browse::new(data));
+        }
+        app.add_observer(visits::open_board)
+            .add_observer(visits::open_visit)
+            .add_observer(selection::activate)
+            .add_observer(selection::assignment_changed)
             .add_systems(
-                PreUpdate,
-                field::operate
-                    .after(ControlSystems::Sample)
-                    .before(ControlSystems::Camera)
-                    .run_if(in_state(Screen::Gameplay)),
+                Update,
+                selection::clear_closed.in_set(PanelSystems::Selection),
             )
-            .add_observer(open_board)
-            .add_observer(open_visit)
-            .add_observer(activate)
-            .add_observer(drag::begin)
-            .add_observer(drag::follow)
-            .add_observer(drag::enter)
-            .add_observer(drag::leave)
-            .add_observer(drag::drop_item)
-            .add_observer(drag::finish)
-            .add_observer(drag::cancel)
-            .add_systems(OnExit(Screen::Gameplay), cleanup)
             .add_systems(
-                PreUpdate,
-                keyboard
-                    .after(ConsoleToggle)
-                    .in_set(ControlSystems::UpdateBlocking)
-                    .run_if(in_state(Screen::Gameplay)),
+                OnExit(Screen::Gameplay),
+                |mut browse: ResMut<Browse>, data: Res<civic_game::GameData>| {
+                    *browse = Browse::new(&data)
+                },
             )
             .add_systems(
                 Update,
-                (
-                    receive,
-                    wardrobe::dress_player,
-                    guidance::hint,
-                    props::display,
-                    atlas::arrival,
-                    layout::render,
-                    drag::hover_counts,
-                    hud::spawn_markers,
-                    hud::track,
-                    hud::accessibility,
-                    layout::pause_clock,
-                    layout::countdown,
-                    layout::reveal_control,
-                )
-                    .chain()
-                    .run_if(in_state(Screen::Gameplay)),
+                wardrobe::dress_player
+                    .run_if(resource_exists::<ClientAssets>)
+                    .run_if(resource_exists::<GameplayState>)
+                    .in_set(PanelSystems::Wardrobe),
             );
     }
 }

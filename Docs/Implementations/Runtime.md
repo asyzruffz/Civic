@@ -85,6 +85,8 @@ Follow the central walkway east across the narrow footbridge. Continue through E
 
 Press **B** to see the [inventory](../Design/Inventory.md). The bag shows 12 slots in a four-column grid. Select an item to see its quantity and [stack limit](../Design/Inventory.md#stack-limits). Each stack or individual item has one icon. The supply shortcut selects an existing stack in the bag. The primary tool and utility have separate equipment slots. The shared personal locker holds 84 slots across four shelves of 21. Each [home workstation](#find-a-professions-first-station) has a teal personal locker attached to the counter. Press **E** at the locker or workstation to open that object beside your bag. Between activities, use **Space** to cycle overlapping targets.
 
+Storage closes when the player moves. A storage response opens the surface only if the player is at the request position when it arrives.
+
 Drag a stack to an empty slot to move it or onto another item to swap them. Matching stacks merge up to their limit and leave the rest in the original slot. Select **Move** to choose a destination by keyboard or on another locker shelf. **Sort** puts pinned items first and keeps reserved slots in place.
 
 Drag the count badge or **Shift-drag** to split a stack. Drop it onto an empty slot or a matching partial stack. Adjust the amount in the preview and confirm. With the keyboard, select a quantity, choose **Split**, then pick a destination. Both methods work within the bag or locker and between them.
@@ -211,7 +213,7 @@ At **10 practice** you reach Skilled and learn the first skill. At **30** you re
 
 ## Personal quests
 
-The [journal](../../Codes/civic_client/src/career/quests.rs) tracks [six stories](../../Assets/Data/stories.ron) in Merebridge. Choose **Track quest** to mark the next eligible requester and preselect the matching offer. If a later step requires more XP, you can work on another story in the meantime.
+The [journal](../../Codes/civic_client/src/quests/journal.rs) tracks [six stories](../../Assets/Data/stories.ron) in Merebridge. Choose **Track quest** to mark the next eligible requester and preselect the matching offer. If a later step requires more XP, you can work on another story in the meantime.
 
 A **handoff** is the output of a Full delivery. Both placements and repeat jobs count. The server accepts handoffs in story order. A shared handoff can advance several stories, and each completed story pays its bonus once. Partial and Deferred results leave a follow-up with the requester.
 

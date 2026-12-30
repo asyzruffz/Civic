@@ -1,17 +1,20 @@
-use super::{
-    desk::{CareerRoot, Control, Desk, Page},
-    view::{CareerPanel, View},
-};
+use super::layout::PanelContext;
 use crate::{
-    camera::ControlledCamera, input::GameplayInputBlocked, interaction::PendingInteraction,
+    atlas::Places,
+    camera::ControlledCamera,
+    input::GameplayInputBlocked,
+    interaction::PendingInteraction,
+    panels::{Control, Page, PanelRoot, View},
+    quests::Tracking,
     session::Session,
+    work::Hint,
 };
 use bevy::{
     math::FloatOrd,
     prelude::*,
     ui_widgets::{Activate, observe},
 };
-use civic_game::{Doorway, GameData, InteractionPoint, Position, Profession, QuestAnchor};
+use civic_game::{Career, Doorway, GameData, InteractionPoint, Position, Profession, QuestAnchor};
 use civic_protocol::SessionOperation;
 use civic_ui::{
     GameplayIcon as Icon,
@@ -25,48 +28,48 @@ pub(super) struct Marker {
     reachable: bool,
 }
 
-pub(super) fn spawn(commands: &mut Commands, v: &View, places: &super::atlas::Places) {
+pub(super) fn spawn(commands: &mut Commands, v: &View, places: &Places, tracking: &Tracking) {
     let c = v.career;
-    let mut objective = if let Some(name) = v.desk.destination.and_then(|e| places.name(v.data, e))
-    {
-        name.to_owned()
-    } else if let Some(role) = v.desk.guide {
-        format!(
-            "Talk to {}",
-            v.data.name(&role.profile(v.data).contact).unwrap()
-        )
-    } else if let Some(job) = &c.job {
-        format!(
-            "{}   •   {}/{}",
-            v.data.name(c.work_target(v.data).unwrap()).unwrap(),
-            job.done,
-            job.required
-        )
-    } else if let Some(role) = guide(v.desk, v.data) {
-        format!(
-            "Talk to {}",
-            v.data.name(&role.profile(v.data).contact).unwrap()
-        )
-    } else if let Some(story) = v.desk.tracked_story(v.data) {
-        format!(
-            "{}   •   {}/{}",
-            story.brief(v.data).title,
-            c.quests.handoffs(story).len(),
-            story.brief(v.data).steps.len()
-        )
-    } else {
-        format!(
-            "{:?}   •   {} practice",
-            c.rank(v.data, c.active),
-            c.practice(c.active)
-        )
-    };
+    let mut objective =
+        if let Some(name) = tracking.destination().and_then(|e| places.name(v.data, e)) {
+            name.to_owned()
+        } else if let Some(role) = tracking.guide() {
+            format!(
+                "Talk to {}",
+                v.data.name(&role.profile(v.data).contact).unwrap()
+            )
+        } else if let Some(job) = &c.job {
+            format!(
+                "{}   •   {}/{}",
+                v.data.name(c.work_target(v.data).unwrap()).unwrap(),
+                job.done,
+                job.required
+            )
+        } else if let Some(role) = guide(v.career, v.data, tracking) {
+            format!(
+                "Talk to {}",
+                v.data.name(&role.profile(v.data).contact).unwrap()
+            )
+        } else if let Some(story) = tracking.tracked_story(c, v.data) {
+            format!(
+                "{}   •   {}/{}",
+                story.brief(v.data).title,
+                c.quests.handoffs(story).len(),
+                story.brief(v.data).steps.len()
+            )
+        } else {
+            format!(
+                "{:?}   •   {} practice",
+                c.rank(v.data, c.active),
+                c.practice(c.active)
+            )
+        };
     if let Some(item) = c.inventory.held().or_else(|| c.cargo()) {
         objective = format!("{}   •   {}", item.kind.name(v.data), objective);
     }
     v.spawn_hud(
         commands,
-        CareerRoot,
+        PanelRoot,
         CareerHud {
             icon: v.icon(c.active),
             title: format!("{}   /   {} XP", c.active.profile(v.data).name, c.xp),
@@ -86,17 +89,18 @@ pub(super) fn spawn(commands: &mut Commands, v: &View, places: &super::atlas::Pl
                     label,
                     icon,
                     Control::Shortcut(page),
-                    v.desk.page == page
-                        || (page == Page::Skills && v.desk.page == Page::Preparation),
+                    v.panel_navigation.page == page
+                        || (page == Page::Skills && v.panel_navigation.page == Page::Preparation),
                 )
             }),
         },
     );
 }
 
-fn guide(desk: &Desk, data: &GameData) -> Option<Profession> {
-    desk.suggested(data)
-        .or_else(|| (desk.career.delivered(data.rules.starter) == 0).then_some(data.rules.starter))
+fn guide(career: &Career, data: &GameData, tracking: &Tracking) -> Option<Profession> {
+    tracking
+        .suggested(career, data)
+        .or_else(|| (career.delivered(data.rules.starter) == 0).then_some(data.rules.starter))
 }
 
 fn interact(
@@ -116,26 +120,28 @@ fn interact(
 
 pub(super) fn spawn_markers(
     mut commands: Commands,
-    panel: CareerPanel,
+    panel: PanelContext,
+    tracking: Res<Tracking>,
     points: Query<(Entity, &InteractionPoint, Option<&QuestAnchor>)>,
     markers: Query<&Marker>,
 ) {
-    let CareerPanel {
-        desk,
+    let PanelContext {
+        panel_navigation,
+        state,
         data,
         assets,
         blocked,
         interaction: pending,
     } = panel;
-    if desk.open() || blocked.is_blocked() || pending.0.is_some() {
+    if panel_navigation.open() || blocked.is_blocked() || pending.0.is_some() {
         return;
     }
-    let career = &desk.career;
-    let chosen = guide(&desk, &data);
-    if let Some(target) = desk.destination {
+    let career = &state.career;
+    let chosen = guide(career, &data, &tracking);
+    if let Some(target) = tracking.destination() {
         if !markers.iter().any(|m| m.target == target) {
             commands.spawn((
-                CareerRoot,
+                PanelRoot,
                 Marker {
                     target,
                     priority: true,
@@ -153,8 +159,8 @@ pub(super) fn spawn_markers(
         .and_then(|item| item.kind.definition(&data))
         .filter(|d| !d.contents.is_empty())
         .map(|d| d.station.as_str());
-    let next = desk
-        .guide
+    let next = tracking
+        .guide()
         .map(|r| r.profile(&data).contact.as_str())
         .or_else(|| career.work_target(&data))
         .or(package_station)
@@ -196,7 +202,7 @@ pub(super) fn spawn_markers(
             Icon::Objective
         };
         commands.spawn((
-            CareerRoot,
+            PanelRoot,
             Marker {
                 target: entity,
                 priority,
@@ -349,7 +355,7 @@ type PromptLabel<'a> = (
     Has<MarkerLabel>,
     Option<&'a ChildOf>,
 );
-type WorldPrompt = Or<(With<MarkerLabel>, With<super::guidance::Hint>)>;
+type WorldPrompt = Or<(With<MarkerLabel>, With<Hint>)>;
 
 pub(super) fn accessibility(
     settings: Option<Res<crate::settings::GameSettings>>,

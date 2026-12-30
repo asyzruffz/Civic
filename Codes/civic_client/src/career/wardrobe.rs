@@ -1,4 +1,4 @@
-use super::desk::Desk;
+use crate::session::GameplayState;
 use crate::{
     assets::ClientAssets,
     character::{CharacterSkin, LocallyControlled},
@@ -7,16 +7,16 @@ use bevy::prelude::*;
 
 pub(super) fn dress_player(
     mut commands: Commands,
-    desk: Res<Desk>,
+    state: Res<GameplayState>,
     assets: Res<ClientAssets>,
     players: Query<&Children, With<LocallyControlled>>,
     models: Query<Option<&CharacterSkin>, With<WorldAssetRoot>>,
 ) {
-    let role = desk
+    let role = state
         .career
         .job
         .as_ref()
-        .map_or(desk.career.active, |j| j.role);
+        .map_or(state.career.active, |j| j.role);
     let texture = assets.character.outfits.get(&role);
     for player in &players {
         for child in player.iter() {

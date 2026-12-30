@@ -1,5 +1,8 @@
 //! Each stored item or stack has one cell and one keyboard stop.
-use super::{bag::Choice, desk::Control, view::View};
+use super::{
+    BagView as View,
+    selection::{Choice, available},
+};
 use bevy::{input_focus::tab_navigation::TabIndex, prelude::*, ui_widgets::Button};
 use civic_game::{GameData, Inventory, Item, ItemId, Kind, Location};
 use civic_ui::{
@@ -42,7 +45,7 @@ pub(super) fn drop_label(
     }
 }
 
-pub(super) fn icon(data: &GameData, item: &Item) -> Icon {
+pub(crate) fn icon(data: &GameData, item: &Item) -> Icon {
     match &item.kind {
         Kind::Primary(role) => Icon::Named(role.profile(data).icon.clone()),
         Kind::Utility(_) => Icon::Tools,
@@ -92,10 +95,10 @@ impl Cell {
         let input = self.zone == Zone::Input;
         let active = self.item.is_some() && self.item == selected;
         let destination = if let (Some(moving), Zone::Slot(location), Some(index)) =
-            (v.desk.bag.moving, self.zone, self.index)
+            (v.bag.moving, self.zone, self.index)
         {
             if let Some(action) = moving.action(inventory, v.data, location, index)
-                && super::bag::available(v.desk, v.data, action)
+                && available(v.state, v.storage, v.data, action)
                 && let Ok((after, _)) = v.career.preview_bag(v.data, action)
             {
                 let verb = drop_label(inventory, &after, location, index);
@@ -132,7 +135,7 @@ impl Cell {
             slot.insert((
                 Button,
                 TabIndex(0),
-                Control::Inventory(Choice::Preview(action)),
+                Choice::Preview(action),
                 ui::Tooltip::new(title),
                 Outline {
                     width: px(2),
@@ -140,14 +143,14 @@ impl Cell {
                     color: ui::TEAL,
                 },
             ));
-        } else if v.desk.bag.moving.is_some() {
+        } else if v.bag.moving.is_some() {
             if active {
                 slot.insert(BackgroundColor(Color::srgba(0.10, 0.48, 0.44, 0.24)));
             }
         } else if let Some(item) = entry {
             slot.insert((
                 Button,
-                Control::Inventory(Choice::Item(item.id)),
+                Choice::Item(item.id),
                 ui::Tooltip::new(format!(
                     "{}   •   {} / {}",
                     item.kind.name(v.data),
@@ -198,7 +201,7 @@ impl Cell {
                     }
                     if item.quantity > 1 {
                         let count = badge(p, v, format!("×{}", item.quantity), false);
-                        if item.can_split(v.data) && v.desk.bag.moving.is_none() {
+                        if item.can_split(v.data) && v.bag.moving.is_none() {
                             p.commands()
                                 .entity(count)
                                 .insert((Pickable::default(), super::drag::StackHandle));

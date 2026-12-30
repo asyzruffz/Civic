@@ -1,3 +1,57 @@
+#[test]
+fn gameplay_features_share_state_when_installed_in_any_order() {
+    use crate::{
+        atlas::AtlasPlugin,
+        career::{CareerPlugin, OpenBoard},
+        interface::fixtures::standalone_fixture,
+        inventory::InventoryPlugin,
+        panels::PanelNavigation,
+        quests::{QuestsPlugin, Tracking},
+        session::{GameplayState, Session},
+        work::WorkPlugin,
+    };
+    use bevy::prelude::*;
+    use civic_game::{CareerAction, GameData, Kit, now_seconds};
+    use civic_protocol::{SessionReply, SessionResult};
+
+    let mut app = standalone_fixture();
+    app.add_plugins(WorkPlugin);
+    app.world_mut().resource_mut::<GameplayState>().error = Some("preserved".into());
+    app.add_plugins((InventoryPlugin, CareerPlugin, QuestsPlugin, AtlasPlugin));
+    assert_eq!(
+        app.world().resource::<GameplayState>().error.as_deref(),
+        Some("preserved")
+    );
+    app.world_mut().trigger(OpenBoard);
+    assert!(app.world().resource::<PanelNavigation>().open());
+    let role = app.world().resource::<GameData>().rules.starter;
+    app.world_mut().resource_mut::<Tracking>().guide_to(role);
+    let mut career = app.world().resource::<GameplayState>().career.clone();
+    career
+        .apply(
+            app.world().resource::<GameData>(),
+            CareerAction::Begin(role, Kit::Loan),
+            now_seconds(),
+            0,
+        )
+        .unwrap();
+    app.world_mut()
+        .resource_scope(|world, mut state: Mut<GameplayState>| {
+            state.submit(&mut world.resource_mut::<Session>(), CareerAction::View);
+        });
+    let id = app.world().resource::<GameplayState>().pending.unwrap();
+    app.world_mut()
+        .resource_mut::<Session>()
+        .inject_reply(SessionReply {
+            id,
+            result: SessionResult::Career(Box::new(career)),
+        });
+    app.update();
+    assert!(app.world().resource::<GameplayState>().career.job.is_some());
+    assert!(!app.world().resource::<PanelNavigation>().open());
+    assert!(app.world().resource::<Tracking>().guide().is_none());
+}
+
 mod scenes_tests {
     use super::super::Session;
     use super::super::scenes::*;

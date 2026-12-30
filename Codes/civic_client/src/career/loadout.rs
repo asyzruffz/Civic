@@ -1,14 +1,15 @@
-use super::{
-    desk::{Control, Page},
-    view::View,
+use super::CareerView as View;
+use crate::{
+    panels::{Control, Page},
+    quests,
 };
 use bevy::prelude::*;
 use civic_game::{CareerAction, Skill};
 use civic_ui::{GameplayIcon as Icon, panel};
 
-pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
+pub(crate) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
     let c = v.career;
-    let role = v.desk.selected;
+    let role = v.browse.selected;
     v.panel(parent, 57., |p| {
         v.heading(p, Icon::Journal, "Skill collection");
         let mut skills = v
@@ -38,7 +39,7 @@ pub(super) fn show(v: &View, parent: &mut ChildSpawnerCommands) {
 
 fn toolkit(v: &View, p: &mut ChildSpawnerCommands) {
     let c = v.career;
-    let role = v.desk.selected;
+    let role = v.browse.selected;
     let slots = v.data.rules.balance.slots;
     if c.unlocked(role) {
         v.heading(
@@ -75,7 +76,7 @@ fn toolkit(v: &View, p: &mut ChildSpawnerCommands) {
 
 fn skill_card(v: &View, card: &mut ChildSpawnerCommands, skill: Skill) {
     let c = v.career;
-    let role = v.desk.selected;
+    let role = v.browse.selected;
     let slots = v.data.rules.balance.slots;
     let training_cost = v.data.rules.balance.training_cost;
     v.accent(
@@ -172,11 +173,13 @@ fn skill_card(v: &View, card: &mut ChildSpawnerCommands, skill: Skill) {
             },
         );
         let mentor = &skill.source.profile(v.data).contact;
-        if v.desk.location.as_ref() != Some(mentor) || v.desk.page != Page::Preparation {
+        if v.browse.location.as_ref() != Some(mentor)
+            || v.panel_navigation.page != Page::Preparation
+        {
             v.button(
                 card,
                 format!("Train with {}", v.data.name(mentor).unwrap()),
-                Control::Guide(skill.source),
+                quests::Choice::Guide(skill.source),
                 false,
             );
         } else if c.can_train(v.data, skill).is_ok() {

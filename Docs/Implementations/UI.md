@@ -146,7 +146,9 @@ The nameplate measures the speaker label and wraps beside Skip. The frame fills 
 
 ### Composing game systems
 
-The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The game and showcase share [slot frames and career badges](../../Codes/civic_ui/src/career/slots.rs). The [player interface guide](../Design/Interface.md) describes screen decisions and return paths. The [inventory grid](../../Codes/civic_client/src/career/slots.rs) draws one cell per slot. Each item or stack has one keyboard stop. Its tooltip and details show the quantity and per-slot limit. The [client career feature](../../Codes/civic_client/src/career/) supplies the visible page, text and actions. Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
+The [career widgets](../../Codes/civic_ui/src/career/mod.rs) supply the HUD, markers, cards, skill slots, reward displays and window layouts. The game and showcase share [slot frames and career badges](../../Codes/civic_ui/src/career/slots.rs). The [player interface guide](../Design/Interface.md) describes screen decisions and return paths. The [inventory grid](../../Codes/civic_client/src/inventory/slots.rs) draws one cell per slot. Each item or stack has one keyboard stop. Its tooltip and details show the quantity and per-slot limit.
+
+The [client interface](../../Codes/civic_client/src/interface/mod.rs) routes shortcuts and server replies across the [gameplay features](../Design/GameArchitecture.md#feature-modules). Each feature builds its page using the [shared panel view](../../Codes/civic_client/src/panels/view.rs). Finishing a resident's conversation opens the offers or hand-in supplied by the server. Work at a destination appears in a docked panel.
 
 | Composition | Pieces | Layout |
 | --- | --- | --- |
