@@ -68,6 +68,31 @@ pub struct SceneRef {
     pub key: String,
 }
 
+/// Authoring intent for spatial checks, independent of physical collision.
+#[derive(Component, Reflect, Debug, Clone, PartialEq, Eq)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct LayoutGuide {
+    pub role: LayoutRole,
+    pub group: String,
+}
+
+#[derive(Reflect, Debug, Clone, Copy, PartialEq, Eq)]
+#[type_path = "civic::scene"]
+pub enum LayoutRole {
+    /// A unit volume above the origin. Local X is the longitudinal axis.
+    Reserve,
+    /// An alignment reference that permits all objects.
+    Reference,
+    /// This placement and descendants may occupy matching reserved volumes.
+    Permit,
+    /// Local Z follows the matching volume's long axis or its perpendicular.
+    Along,
+    Across,
+    /// A planning volume for an object without physical collision.
+    Footprint,
+}
+
 #[derive(Component, Reflect, Debug, Clone, Copy)]
 #[reflect(Component)]
 #[type_path = "civic::scene"]

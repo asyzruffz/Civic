@@ -12,7 +12,7 @@ From the repository root, run the editor with the [configured project](Assets.md
 cargo run --manifest-path Codes/Cargo.toml -p civic_editor
 ```
 
-The editor opens the startup scene. To work on a particular file, pass its path. For example, open the bus shelter in Merebridge with the following command.
+The editor opens maximized on the startup scene. Restore the window to resize it. To work on a particular file, pass its path. For example, open the bus shelter in Merebridge with the following command.
 
 ```sh
 cargo run --manifest-path Codes/Cargo.toml -p civic_editor -- Assets/Scenes/Models/street/bus-stop.scn.ron
@@ -29,6 +29,24 @@ Open the source scene under `Scenes/Models`. Select its local mesh and choose **
 Save the source and place the model by scene reference in a district or furnished room. The model’s boxes follow each instance. Use `OcclusionBounds` on the visual to control camera fading separately.
 
 **Review** (H) hides transform handles and markers and pauses object dragging. Toggle **Solids** in this mode for a wireframe overlay visible through the model. Teal identifies the selected box and orange identifies other boxes. Use **Frame** to fit the current projection.
+
+## Compose and review an area
+
+Open the parent that shows the whole space, including neighboring layers. Choose **Layout** (L) for a live check while positioning objects. **Next issue** selects and frames the next conflict from above. Red crosses mark conflicts, with red outlines on intersecting volumes. Use **Open source** on a linked entity to edit its owning scene. Reopen the parent to review the change in context.
+
+Use **Add component** to give a placement a layout role and a group name. These optional `LayoutGuide` components travel with the scene and have no physical effect on players. Create separate empty entities for volumes that need independent scale. A volume begins at the center of its base. Local X, Y and Z scale give its full length, height and width, respectively.
+
+| Role | Use |
+| --- | --- |
+| Reserve | Keep a blue volume free for an aisle, doorway, route or other clearance. |
+| Reference | Use a purple volume to align objects without reserving space. Its arrow follows local X. |
+| Along or Across | Place the origin inside a reference or reserve in the same group. Local Z follows the long axis or points across it. Green arrows show that direction. |
+| Permit | Allow the placement and descendants in reserves of the named group. They still collide with other objects in the check. |
+| Footprint | Add an amber planning volume to represent space beyond a physical collider or a visual without one. |
+
+Alignment allows either facing within five degrees and a centerline offset of up to five percent of the volume width. The checker reports missing and conflicting references. The [street plan](../../Assets/Scenes/Districts/street-plan.scn.ron) uses the group `road` for its lanes, vehicles and [crossings](../../Assets/Scenes/Models/street/zebra-crossing.scn.ron). For an interior, use a group such as `visitor` for an aisle and a separate `shelf` reference for a display row.
+
+The checker expands authored links and seeded placements, tests transformed 3D boxes including shear, and allows face contact within 0.001 units. It groups bare collider parts belonging to the same linked object. A warning can indicate intentional contact, such as a fitted canopy. Review the mesh from several angles for overhangs, support and details outside the boxes. Test actual walkability separately.
 
 ## Review and edit through the command line
 
@@ -71,6 +89,29 @@ Each `edit ID` targets a local entity. Open a linked source by key to edit its e
 Use `--add-collider` to create a separate box at the source placement. The other flags in that change target the new box. For example, `edit mesh --revision 3 --add-collider --rename leg --offset 0.15 0.18 0.15 --half-size 0.04 0.18 0.04` adds a leg. Use `--remove-box` to remove just the existing solid component.
 
 Run `validate` to check the active scene. Supply the latest `--revision` with `save`, `undo`, `redo` and `edit`, for example `save --revision 3`. Saving checks for external changes. A capture failure can follow a successful edit, so inspect the current state before retrying. `close` exits a clean session. JSON responses and images remain in the session directory. Existing integrations can also pass a JSON object as the command argument or use `-` to read one from stdin.
+
+### Compose from the command line
+
+Use `new KEY --revision N` for an unsaved scene in the project's scene directory. Use `open KEY` to edit an existing source. This example places furniture in a linked office, reserves the entrance and reviews the composition before saving.
+
+```powershell
+$state = & $editor send $session inspect | ConvertFrom-Json
+$room = & $editor send $session new demo.studio --revision $state.revision | ConvertFrom-Json
+$edit = & $editor send $session edit room --revision $room.revision --check-in demo.studio --place interiors.office `
+    --then 'aisle --new --guide reserve --group visitor --translation 0 0 2 --rotation-degrees 0 90 0 --scale 5 2 2' `
+    --then 'desk --place models.furniture.desk --translation 2.6 0.015 -1.5' `
+    --then 'laptop --place models.furniture.laptop --relative-to desk --translation 0 0.77 0' `
+    --then 'chair --place models.furniture.chair --relative-to desk --translation 0 0 1 --rotation-degrees 0 180 0' | ConvertFrom-Json
+& $editor send $session layout --center 0 0 0 --span 15
+& $editor send $session views --layout --center 2.6 0.62 -1 --span 4 --depth 3.5
+```
+
+- `layout` returns a top view, guides, conflict paths, world centers and the full issue count. Supply `--center X Y Z --span N` or `--focus PATH --span N` for nearby links, source keys and oriented volumes in an XZ square. Span also controls camera height. The cropped viewport depends on the window size.
+- `views --layout` compares clean views with planning overlays. Scoped sheets clip to the span in depth around the target. Use `--depth` to look through foreground clutter. Use `view --review false` to resume manual editing.
+- `--relative-to ID` applies an offset and rotation in a local anchor's orientation, ignoring its scale. The result is a one-time placement. Use `--move-by X Y Z` for a delta, `--link KEY` to replace a reference, `--delete` to remove a placement and `--guide none` to clear a guide.
+- `edit --check-in ROOT_KEY` checks the entire proposed batch against that root, including other uses of the edited source. A new conflict kind or path pair aborts the whole edit. Review existing warnings separately. The check compares pairs, so a deeper overlap between the same objects can keep the same warning.
+- `extract KEY ID... --revision N` groups local placements in a reusable linked scene. Open and save the child before saving the parent. Use `save --revision N --require-clear` to require a clean active layout.
+- Run `civic_editor --check-layout PATH` for a headless JSON report. It returns a failing status for any layout conflict. Use a scene file to select a composition, or the project folder to check startup. Standard `--validate` checks the library independently.
 
 ## Place and edit an object
 

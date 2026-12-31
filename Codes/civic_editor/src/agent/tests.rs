@@ -9,7 +9,7 @@ mod cli {
     use clap::Parser;
     use serde_json::{Value, json};
 
-    fn parse(args: &[&str]) -> Result<Value, String> {
+    pub(super) fn parse(args: &[&str]) -> Result<Value, String> {
         let args = Args::try_parse_from(
             ["civic_editor", "--send", "my session"]
                 .into_iter()
@@ -24,6 +24,30 @@ mod cli {
             panic!("expected request")
         };
         Ok(value)
+    }
+
+    #[test]
+    fn scoped_views_validate_the_target_and_depth() {
+        let layout = parse(&[
+            "layout",
+            "--focus",
+            "display/chair",
+            "--span",
+            "12",
+            "--depth",
+            "6",
+        ])
+        .unwrap();
+        assert_eq!(layout["focus"], "display/chair");
+        assert_eq!(layout["camera"]["depth"], 6.);
+        assert!(parse(&["layout", "--span", "4"]).is_err());
+        assert!(
+            parse(&[
+                "layout", "--center", "0", "0", "0", "--focus", "chair", "--span", "4"
+            ])
+            .is_err()
+        );
+        assert!(parse(&["layout", "--focus", "desk", "--span", "5", "--depth", "-1"]).is_err());
     }
 
     #[test]
@@ -88,6 +112,84 @@ mod cli {
         ])
         .unwrap()
     }
+}
+
+#[test]
+fn compose_align_review_and_extract_local_placements() {
+    let fixture = Fixture::new();
+    let mut lib = fixture.load();
+    let apply = |lib: &mut crate::document::Library, args: &[&str]| {
+        let mut args = args.to_vec();
+        let revision = lib.content_revision.to_string();
+        args.extend(["--revision", &revision]);
+        serde_json::from_value::<Request>(cli::parse(&args)?)
+            .unwrap()
+            .apply(
+                lib,
+                &mut View::default(),
+                &fixture.codec(),
+                &VisualCatalog::default(),
+            )
+    };
+    assert!(apply(&mut lib, &["new", "../escape"]).is_err());
+    apply(&mut lib, &["new", "showroom"]).unwrap();
+    apply(
+        &mut lib,
+        &[
+            "edit",
+            "aisle",
+            "--new",
+            "--guide",
+            "reserve",
+            "--group",
+            "visitor",
+            "--scale",
+            "14",
+            "2",
+            "2",
+            "--translation",
+            "4",
+            "0",
+            "3",
+            "--rotation-degrees",
+            "0",
+            "90",
+            "0",
+            "--then",
+            "chair --place props.stall --relative-to aisle --translation 0 0 3",
+        ],
+    )
+    .unwrap();
+    let report = crate::layout::Report::inspect(&lib, None).unwrap();
+    assert!(report.conflicts.is_empty());
+    let chair = lib.members.iter().find(|m| m.path == "chair").unwrap();
+    assert!(
+        chair
+            .pose
+            .translation()
+            .abs_diff_eq(bevy::prelude::Vec3::new(7., 0., 3.), 0.0001)
+    );
+    let bad = apply(
+        &mut lib,
+        &[
+            "edit",
+            "chair",
+            "--move-by",
+            "-3",
+            "0",
+            "0",
+            "--check-in",
+            "showroom",
+        ],
+    );
+    assert!(bad.unwrap_err().contains("obstruction"));
+    assert!(apply(&mut lib, &["edit", "chair", "--link", "showroom"]).is_err());
+    apply(&mut lib, &["extract", "seating", "chair"]).unwrap();
+    assert_eq!(lib.selected, "seating");
+    apply(&mut lib, &["edit", "seating", "--delete"]).unwrap();
+    assert_eq!(lib.members.len(), 1);
+    apply(&mut lib, &["undo"]).unwrap();
+    assert!(lib.members.iter().any(|m| m.path == "seating/chair"));
 }
 
 #[test]

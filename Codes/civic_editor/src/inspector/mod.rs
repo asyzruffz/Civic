@@ -8,8 +8,8 @@ pub use fields::Field;
 use crate::document::Result;
 use bevy::prelude::*;
 use civic_game::{
-    InteractionPoint, LocalId, Placement, PlayerSpawn, SceneDialogue, SceneDocument, SceneLanding,
-    SceneRef, Socket, SolidBox, VisualKey,
+    InteractionPoint, LayoutGuide, LocalId, Placement, PlayerSpawn, SceneDialogue, SceneDocument,
+    SceneLanding, SceneRef, Socket, SolidBox, VisualKey,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -28,6 +28,7 @@ pub enum Edit {
     Duplicate,
     Delete,
     New(Option<String>),
+    Guide(Option<LayoutGuide>),
     ToggleSpawn,
     ToggleBox,
     AddCollider,
@@ -116,6 +117,12 @@ impl Edit {
             }
             Self::Transform(pose) => {
                 entity.insert(pose);
+            }
+            Self::Guide(Some(guide)) => {
+                entity.insert(guide);
+            }
+            Self::Guide(None) => {
+                entity.remove::<LayoutGuide>();
             }
             Self::Delete => {
                 entity.despawn();

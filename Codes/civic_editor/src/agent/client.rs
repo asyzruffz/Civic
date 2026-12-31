@@ -1,5 +1,6 @@
 //! Short-lived command client. It needs neither a Bevy app nor a second window.
 use super::cli::{AgentCommand, Submission};
+use super::commands::CameraFrame;
 use bevy::asset::uuid::Uuid;
 use image::{RgbImage, imageops};
 use serde_json::{Value, json};
@@ -12,7 +13,11 @@ use std::{
 
 pub fn send(folder: &Path, command: AgentCommand) -> Result<(), String> {
     let result = match command.submission()? {
-        Submission::Views => views(folder)?,
+        Submission::Views {
+            camera,
+            focus,
+            layout,
+        } => views(folder, camera, focus, layout)?,
         Submission::Single(payload) => request(folder, payload)?,
     };
     println!("{result}");
@@ -47,7 +52,15 @@ fn request(folder: &Path, request: Value) -> Result<Value, String> {
     Ok(result)
 }
 
-fn views(folder: &Path) -> Result<Value, String> {
+fn views(
+    folder: &Path,
+    mut camera: Option<CameraFrame>,
+    focus: Option<String>,
+    layout: bool,
+) -> Result<Value, String> {
+    if let Some(frame) = &mut camera {
+        frame.depth.get_or_insert(frame.span);
+    }
     let mut sheet = RgbImage::new(4 * 360, 2 * 340);
     let mut images = json!({});
     let mut baseline = None;
@@ -61,7 +74,8 @@ fn views(folder: &Path) -> Result<Value, String> {
         for solids in [false, true] {
             let result = request(
                 folder,
-                json!({"op":"view","angle":angle,"review":true,"solids":solids}),
+                json!({"op":"view","angle":angle,"review":true,"solids":solids && !layout,
+                    "camera":camera,"focus":focus,"layout":solids && layout}),
             )?;
             let current = json!({"scene":result["scene"],"revision":result["revision"]});
             if baseline.as_ref().is_some_and(|old| old != &current) {
@@ -76,7 +90,13 @@ fn views(folder: &Path) -> Result<Value, String> {
             let x = column as u32 * 360 + (360 - thumb.width()) / 2;
             let y = u32::from(solids) * 340 + (340 - thumb.height()) / 2;
             imageops::replace(&mut sheet, &thumb, x.into(), y.into());
-            let suffix = if solids { "_solids" } else { "" };
+            let suffix = if !solids {
+                ""
+            } else if layout {
+                "_layout"
+            } else {
+                "_solids"
+            };
             images[format!("{name}{suffix}")] = json!(path);
         }
     }

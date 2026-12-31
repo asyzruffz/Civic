@@ -8,8 +8,8 @@ use crate::{
 use bevy::prelude::*;
 use civic_client::VisualCatalog;
 use civic_game::{
-    InteractionPoint, LocalId, Placement, PlayerSpawn, SceneDialogue, SceneLanding, SceneRef,
-    Socket, SolidBox, VisualKey,
+    InteractionPoint, LayoutGuide, LayoutRole, LocalId, Placement, PlayerSpawn, SceneDialogue,
+    SceneLanding, SceneRef, Socket, SolidBox, VisualKey,
 };
 
 impl Fonts {
@@ -34,10 +34,19 @@ impl Fonts {
         };
         let entity = lib.entity(member);
         let id = &entity.get::<LocalId>().unwrap().0;
+        let guide = entity.get::<LayoutGuide>();
         if member.source != lib.active {
             self.label(p, id, 18., TEXT);
             self.label(p, "LINKED ENTITY", 11., GOLD);
             self.label(p, &member.source, 14., MUTED);
+            if let Some(guide) = guide {
+                self.label(
+                    p,
+                    format!("Layout   {:?} · {}", guide.role, guide.group),
+                    13.,
+                    MINT,
+                );
+            }
             self.label(
                 p,
                 format!("World   {:.2}", member.pose.translation()),
@@ -101,6 +110,29 @@ impl Fonts {
             );
             self.vector(p, "Scale", Field::Scale, pose.scale);
         });
+        if let Some(guide) = guide {
+            self.card(
+                p,
+                &format!("Layout · {:?}", guide.role),
+                Some(Edit::Guide(None)),
+                |p| {
+                    self.field(p, "Group", Field::LayoutGroup, &guide.group);
+                    self.label(
+                        p,
+                        match guide.role {
+                            LayoutRole::Reserve | LayoutRole::Reference | LayoutRole::Footprint => {
+                                "Scale XYZ = length, height, width."
+                            }
+                            LayoutRole::Across => "Local Z points across the guide.",
+                            LayoutRole::Along => "Local Z follows the guide.",
+                            LayoutRole::Permit => "Allowed inside matching reserves.",
+                        },
+                        12.,
+                        MUTED,
+                    );
+                },
+            );
+        }
         if let Some(link) = entity.get::<SceneRef>() {
             self.card(p, "Scene reference", Some(Edit::RemoveLink), |p| {
                 self.input(p, Field::Link, link.key.clone(), 280.);
@@ -237,7 +269,20 @@ impl Fonts {
 
     fn add_component(&self, p: &mut ChildSpawnerCommands, entity: &EntityRef) {
         use Action::{Change, InspectorMenu as Choose};
+        let guided = entity.contains::<LayoutGuide>();
+        let layout = |role| {
+            Change(Edit::Guide(Some(LayoutGuide {
+                role,
+                group: "default".into(),
+            })))
+        };
         let choices = [
+            ("Reserved space", guided, layout(LayoutRole::Reserve)),
+            ("Alignment reference", guided, layout(LayoutRole::Reference)),
+            ("Align along", guided, layout(LayoutRole::Along)),
+            ("Align across", guided, layout(LayoutRole::Across)),
+            ("Allow in reserve", guided, layout(LayoutRole::Permit)),
+            ("Planning footprint", guided, layout(LayoutRole::Footprint)),
             (
                 "Visual",
                 entity.contains::<VisualKey>(),

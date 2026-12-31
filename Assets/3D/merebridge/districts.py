@@ -70,6 +70,38 @@ def shelters(source, district, blocks):
         district.link(key, [-64 if (x,z)==(-52,-46) else x,0,z])
 
 
+def street_plan(blocks):
+    """Keep lane clearances and independently placeable crossings in the road layer."""
+    plan = Scene("districts.street-plan")
+    crossing = Scene("models.street.zebra-crossing")
+    crossing.add("stripes", VisualKey='("street.zebra-crossing")', LayoutGuide='(role: Across, group: "road")')
+    # The bars run parallel to traffic. Pedestrians walk along local Z.
+    catalog["street.zebra-crossing"] = dict(behavior="cuboids", primitives=[
+        dict(size=[5.4,.014,.44], position=[0,.049,.85*i], color=[1,.95,.86])
+        for i in range(-4,5)])
+    road_names = iter(["north-bridge", "freight-bridge", "exchange-west", "market",
+                       "foundry", "exchange-east", "west", "market-spine", "exchange",
+                       "eastbank", "pinewater", "eastbank-central", "eastbank-north", "eastbank-south"])
+    for node in blocks:
+        w,h,d = node.get("scale", [1]*3)
+        if abs(h-.14)<.001 and d==8 and w>30:
+            x,_,z = node["translation"]
+            plan.add("road-"+next(road_names), [x,0,z], round(yaw(node)), [round(w),4,d],
+                     LayoutGuide='(role: Reserve, group: "road")')
+    stripes = [n for n in blocks if abs(max(n.get("scale",[1]*3))-7.7)<.001
+               and abs(min(n["scale"])-.02)<.001 and abs(n["scale"][0]+n["scale"][2]-8.14)<.001]
+    names = ["exchange", "market", "central", "station", "library", "eastbank", "lodge",
+             "pinewater", "depot", "foundry", "eastbank-south"]
+    assert len(stripes) == len(names)*7 and next(road_names, None) is None
+    for name, node in zip(names, stripes[3::7], strict=True):
+        x,_,z = node["translation"]
+        if (x,z) == (100,60):
+            z = 51  # Clear the Freight Bridge junction.
+        plan.link(crossing.key, [x,0,z], 90 if node["scale"][0]>7 else 0, name="crossing-"+name)
+    for node in stripes:
+        blocks.remove(node)
+
+
 def streets(source, district, blocks, number):
     if not blocks:
         return
@@ -79,6 +111,7 @@ def streets(source, district, blocks, number):
     district.link(scene.key)
     if number == 1:
         waterfront(scene)
+        street_plan(blocks)
     if number == 3:
         stage(scene)
     if number == 6:
@@ -129,6 +162,8 @@ def streets(source, district, blocks, number):
         ground.append(node)
     path = ASSETS / "3D/districts" / (prefix+"-ground.glb")
     scene.model(path, 1, architecture(source, ground, path))
+    if number == 1:
+        scene.link("districts.street-plan", name="street-plan")
     if arcade:
         model = Scene("models.street.arcade")
         path = ASSETS / "3D/street/arcade.glb"

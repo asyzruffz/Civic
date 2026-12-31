@@ -146,6 +146,15 @@ impl Library {
         codec: &Codec,
         change: impl FnOnce(&mut SceneDocument, &mut String) -> Result<()>,
     ) -> Result<()> {
+        self.edit_checked(codec, None, change)
+    }
+
+    pub fn edit_checked(
+        &mut self,
+        codec: &Codec,
+        check_in: Option<&str>,
+        change: impl FnOnce(&mut SceneDocument, &mut String) -> Result<()>,
+    ) -> Result<()> {
         let file = self.active().ok_or("Open a scene first")?;
         let mut doc = codec.parse(&file.current, &file.path)?;
         let mut selected = self.selected.clone();
@@ -156,7 +165,11 @@ impl Library {
         }
         // Read back newly allocated file keys, including duplicates and inserted links.
         let doc = codec.parse(&text, &file.path)?;
-        self.members = self.check(&doc)?;
+        let members = self.check(&doc)?;
+        if let Some(root) = check_in {
+            crate::layout::Report::guard(self, root, &doc)?;
+        }
+        self.members = members;
         let file = self.files.get_mut(&self.active).unwrap();
         file.undo.push(mem::replace(&mut file.current, text));
         if file.undo.len() > 100 {

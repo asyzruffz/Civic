@@ -584,5 +584,10 @@
       "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("models.districts.freight-canal-ground"),
     }),
+    4294967178: (components: {
+      "civic::scene::LocalId": ("street-plan"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "districts.street-plan"),
+    }),
   },
 )

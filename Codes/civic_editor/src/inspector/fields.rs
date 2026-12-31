@@ -2,13 +2,14 @@
 use crate::document::Result;
 use bevy::{ecs::component::Mutable, prelude::*};
 use civic_game::{
-    InteractionPoint, LocalId, Placement, SceneDialogue, SceneLanding, SceneRef, Socket, SolidBox,
-    VisualKey,
+    InteractionPoint, LayoutGuide, LocalId, Placement, SceneDialogue, SceneLanding, SceneRef,
+    Socket, SolidBox, VisualKey,
 };
 
 #[derive(Clone, Copy, Debug)]
 pub enum Field {
     Id,
+    LayoutGroup,
     Translation(usize),
     Rotation(usize),
     Scale(usize),
@@ -69,6 +70,7 @@ impl Field {
             Self::Link => {
                 entity.insert(SceneRef { key: value });
             }
+            Self::LayoutGroup => component::<LayoutGuide>(entity)?.group = value,
             Self::Socket => component::<Socket>(entity)?.kind = value,
             Self::InteractionRange => component::<InteractionPoint>(entity)?.range = number()?,
             Self::InteractionKey => component::<InteractionPoint>(entity)?.dialogue = value,

@@ -4,10 +4,13 @@ use crate::{
     panels::{FOOTER, HEADER, LEFT, RIGHT},
 };
 use bevy::{camera::ScalingMode, prelude::*};
-use civic_game::SolidBox;
-use std::f32::consts::FRAC_PI_2;
+use civic_game::{LayoutGuide, LayoutRole, SolidBox};
 
-pub fn setup(mut commands: Commands) {
+pub fn setup(
+    mut commands: Commands,
+    mut window: Single<&mut Window, With<bevy::window::PrimaryWindow>>,
+) {
+    window.set_maximized(true);
     commands.insert_resource(ClearColor(Color::srgb_u8(44, 51, 62)));
     commands.spawn((
         Camera3d::default(),
@@ -35,13 +38,25 @@ pub fn camera(
     mut camera: Single<(&mut Transform, &mut Projection), With<Camera3d>>,
 ) {
     if library.frame {
+        view.depth = None;
         let mut min = Vec3::splat(f32::MAX);
         let mut max = Vec3::splat(f32::MIN);
         for item in &library.members {
             let pos = item.pose.translation();
             min = min.min(pos);
             max = max.max(pos);
-            if let Some(shape) = library.entity(item).get::<SolidBox>() {
+            let entity = library.entity(item);
+            let volume = SolidBox {
+                offset: Vec3::Y * 0.5,
+                half_size: Vec3::splat(0.5),
+            };
+            let guide = entity.get::<LayoutGuide>().is_some_and(|g| {
+                matches!(
+                    g.role,
+                    LayoutRole::Reference | LayoutRole::Reserve | LayoutRole::Footprint
+                )
+            });
+            if let Some(shape) = entity.get::<SolidBox>().or(guide.then_some(&volume)) {
                 let solid = shape.obstacle(item.pose);
                 min = min.min(solid.center - solid.bounds());
                 max = max.max(solid.center + solid.bounds());
@@ -76,21 +91,25 @@ pub fn camera(
         view.drag = None;
         library.frame = false;
     }
-    let rotation = if view.top {
-        Quat::from_rotation_x(-FRAC_PI_2)
-    } else {
-        Quat::from_rotation_y(view.yaw) * Quat::from_rotation_x(-view.pitch)
-    };
+    let rotation = view.rotation();
     let (transform, projection) = &mut *camera;
     transform.rotation = rotation;
+    let distance = view
+        .depth
+        .map_or(100., |depth| (depth * 0.5 + 1.).max(100.));
     transform.translation = view.target
         + rotation
             * Vec3::new(
                 (RIGHT - LEFT) * 0.5 * view.span / window.height(),
                 (HEADER - FOOTER) * 0.5 * view.span / window.height(),
-                100.,
+                distance,
             );
     if let Projection::Orthographic(ortho) = projection.as_mut() {
         ortho.scale = view.span;
+        // A bounded slice lets a side view look inside a dense composition.
+        (ortho.near, ortho.far) = match view.depth {
+            Some(depth) => (distance - depth * 0.5, distance + depth * 0.5),
+            None => (0., 1000.),
+        };
     }
 }

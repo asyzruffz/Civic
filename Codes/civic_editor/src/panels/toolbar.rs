@@ -22,7 +22,7 @@ pub(super) fn build(
         base.spawn((Node{
             position_type:PositionType::Absolute, width:percent(100), height:px(52),padding:UiRect::horizontal(px(16)),..row()
         },BackgroundColor(BAR))).with_children(|p|{
-            fonts.header(p,&lib);
+            fonts.header(p,&lib,&view);
         });
         if !lib.confirm_close && lib.dialog.is_none() {
             base.spawn((Node{position_type:PositionType::Absolute,top:px(52),width:percent(100),height:px(HEADER-52.),column_gap:px(0),..row()},
@@ -40,7 +40,7 @@ pub(super) fn build(
 }
 
 impl Fonts {
-    fn header(&self, p: &mut ChildSpawnerCommands, lib: &Library) {
+    fn header(&self, p: &mut ChildSpawnerCommands, lib: &Library, view: &View) {
         p.spawn(Node {
             column_gap: px(3),
             ..row()
@@ -103,6 +103,10 @@ impl Fonts {
                     Action::Disabled
                 }
             };
+            self.button(p, "Layout", enabled(Action::Layout), view.layout);
+            if view.layout {
+                self.button(p, "Next issue", enabled(Action::NextIssue), false);
+            }
             self.button(p, "Validate", enabled(Action::Validate), false);
             self.button(p, "Save all", enabled(Action::SaveAll), false);
             self.button(

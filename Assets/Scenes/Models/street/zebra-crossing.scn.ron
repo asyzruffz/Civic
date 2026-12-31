@@ -1,0 +1,14 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "models.street.zebra-crossing", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("stripes"),
+      "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::VisualKey": ("street.zebra-crossing"),
+      "civic::scene::LayoutGuide": (role: Across, group: "road"),
+    }),
+  },
+)

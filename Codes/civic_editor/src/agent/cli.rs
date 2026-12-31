@@ -1,6 +1,9 @@
 //! Command-line forms of the editor's local mailbox requests.
-use super::commands::{CameraFrame, Change, Request};
-use clap::{ArgGroup, Parser, Subcommand};
+use super::{
+    commands::{CameraFrame, Request},
+    edits::{Change, GuideChoice},
+};
+use clap::{ArgGroup, Args, Parser, Subcommand};
 use serde_json::Value;
 use std::io;
 
@@ -13,25 +16,49 @@ pub enum AgentCommand {
     },
     /// Open a scene by its catalog key.
     Open { key: String },
+    /// Create an unsaved scene in the project scene directory.
+    New {
+        key: String,
+        #[arg(long)]
+        revision: u64,
+    },
+    /// Extract local placements into a new linked scene. Save the child before the parent.
+    Extract {
+        key: String,
+        #[arg(required = true)]
+        ids: Vec<String>,
+        #[arg(long)]
+        revision: u64,
+    },
     /// Show the active scene, revision, entities and rendered viewport.
     Inspect,
     /// Select an entity by its hierarchy path.
     Select { path: String },
     /// Measure a visual's mesh in its local coordinate system.
     Measure { path: String },
-    /// Capture front, side, top and angled views with and without solids.
-    Views,
+    /// Compare clean and annotated front, side, top and angled views.
+    Views {
+        #[command(flatten)]
+        area: Area,
+        /// Use layout guides and conflict markers for the overlay row.
+        #[arg(long)]
+        layout: bool,
+    },
+    /// Check the composed scene and capture a top view with layout guides.
+    Layout {
+        #[command(flatten)]
+        area: Area,
+    },
     /// Render a custom orthographic view.
     View {
         /// Camera angles in degrees.
         #[arg(long, value_names = ["YAW", "PITCH"], allow_negative_numbers = true)]
         angle: Option<Vec<f32>>,
-        /// World-space center. Omit center and span to fit the scene.
-        #[arg(long, value_names = ["X", "Y", "Z"], allow_negative_numbers = true, requires = "span")]
-        center: Option<Vec<f32>>,
-        /// Orthographic window height in world units.
-        #[arg(long, requires = "center")]
-        span: Option<f32>,
+        #[command(flatten)]
+        area: Area,
+        /// Display planning volumes, alignment directions and layout conflicts.
+        #[arg(long)]
+        layout: bool,
         /// Show solid boxes. Use false to hide them.
         #[arg(long, num_args = 0..=1, default_missing_value = "true")]
         solids: Option<bool>,
@@ -49,6 +76,9 @@ pub enum AgentCommand {
         revision: u64,
         #[command(flatten)]
         first: Box<EditArgs>,
+        /// Reject new conflicts in this root scene before committing the batch.
+        #[arg(long, value_name = "KEY")]
+        check_in: Option<String>,
         /// Repeat for each additional change, quoting the ID and its flags together.
         #[arg(long, value_name = "ID FLAGS", value_parser = additional_change)]
         then: Vec<EditArgs>,
@@ -69,6 +99,9 @@ pub enum AgentCommand {
     Save {
         #[arg(long)]
         revision: u64,
+        /// Refuse to save if the active composition has any layout issues.
+        #[arg(long)]
+        require_clear: bool,
     },
     /// Close the editor if all documents are clean.
     Close,
@@ -76,16 +109,82 @@ pub enum AgentCommand {
     Raw(Vec<String>),
 }
 
+#[derive(Args)]
+#[command(group(ArgGroup::new("target").args(["center","focus"])))]
+pub struct Area {
+    /// World-space center. Omit center and span to fit the scene.
+    #[arg(long, value_names = ["X", "Y", "Z"], allow_negative_numbers = true, requires = "span", conflicts_with = "focus")]
+    center: Option<Vec<f32>>,
+    /// Center on a composed entity path.
+    #[arg(long, value_name = "PATH", requires = "span")]
+    focus: Option<String>,
+    /// Orthographic window height in world units.
+    #[arg(long, requires = "target")]
+    span: Option<f32>,
+    /// Clip to this depth around the target. Scoped comparison sheets default to the span.
+    #[arg(long, requires = "span")]
+    depth: Option<f32>,
+}
+
+impl Area {
+    fn frame(self) -> Result<(Option<CameraFrame>, Option<String>), String> {
+        if self
+            .depth
+            .is_some_and(|depth| !(0.01..=100000.).contains(&depth))
+        {
+            return Err("Expected a finite depth between 0.01 and 100000".into());
+        }
+        let camera = match self.span {
+            Some(span) if span.is_finite() => Some(CameraFrame {
+                center: self
+                    .center
+                    .map(coordinates)
+                    .transpose()?
+                    .unwrap_or_default(),
+                span,
+                depth: self.depth,
+            }),
+            Some(_) => return Err("Provide a finite --span".into()),
+            None => None,
+        };
+        Ok((camera, self.focus))
+    }
+}
+
 #[derive(Clone, Parser)]
 #[command(name = "edit", group(
     ArgGroup::new("changes").required(true).multiple(true).args([
         "add_collider", "remove_box", "rename", "translation", "rotation_degrees",
-        "scale", "offset", "half_size",
+        "scale", "offset", "half_size", "place", "new", "link", "delete", "guide", "relative_to", "move_by",
     ])
 ))]
 pub struct EditArgs {
     /// Local entity ID in the active source.
     id: String,
+    /// Place a new linked scene with the given local ID.
+    #[arg(long, value_name = "KEY", conflicts_with_all = ["new", "link", "add_collider", "rename"])]
+    place: Option<String>,
+    /// Create an empty placement, for example a clearance volume.
+    #[arg(long, conflicts_with_all = ["add_collider", "rename"])]
+    new: bool,
+    /// Set the scene reference on an existing placement.
+    #[arg(long, value_name = "KEY")]
+    link: Option<String>,
+    /// Remove the local placement and all its components.
+    #[arg(long, conflicts_with_all = ["place", "new", "link", "guide", "add_collider", "rename", "translation", "rotation_degrees", "scale", "offset", "half_size", "remove_box"])]
+    delete: bool,
+    /// Assign an authoring role. Volume scale XYZ gives length, height and width.
+    #[arg(long, value_enum)]
+    guide: Option<GuideChoice>,
+    /// Match related guides by name. Defaults to "default".
+    #[arg(long, requires = "guide")]
+    group: Option<String>,
+    /// Set position and angles relative to this local entity's origin and orientation.
+    #[arg(long, value_name = "ID", conflicts_with = "delete")]
+    relative_to: Option<String>,
+    /// Move from the current position by this world-unit delta.
+    #[arg(long, value_names=["X","Y","Z"], allow_negative_numbers=true, conflicts_with_all=["delete","relative_to","translation","new","place"])]
+    move_by: Option<Vec<f32>>,
     /// Create a separate box at this entity's transform and edit that new box.
     #[arg(long)]
     add_collider: bool,
@@ -132,6 +231,14 @@ impl EditArgs {
     fn change(self) -> Result<Change, String> {
         Ok(Change {
             id: self.id,
+            place: self.place,
+            new: self.new,
+            link: self.link,
+            delete: self.delete,
+            guide: self.guide,
+            group: self.group,
+            relative_to: self.relative_to,
+            move_by: self.move_by.map(coordinates).transpose()?,
             add_collider: self.add_collider,
             remove_box: self.remove_box,
             rename: self.rename,
@@ -146,7 +253,11 @@ impl EditArgs {
 
 pub(super) enum Submission {
     Single(Value),
-    Views,
+    Views {
+        camera: Option<CameraFrame>,
+        focus: Option<String>,
+        layout: bool,
+    },
 }
 
 impl AgentCommand {
@@ -154,34 +265,40 @@ impl AgentCommand {
         let request = match self {
             Self::List { filter } => Request::List { filter },
             Self::Open { key } => Request::Open { key },
+            Self::New { key, revision } => Request::New { key, revision },
+            Self::Extract { key, ids, revision } => Request::Extract { key, ids, revision },
             Self::Inspect => Request::Inspect,
             Self::Measure { path } => Request::Measure { path },
             Self::Select { path } => Request::Select { path },
             Self::View {
                 angle,
-                center,
-                span,
+                area,
                 solids,
                 review,
-            } => Request::View {
-                angle: angle.map(coordinates).transpose()?,
-                camera: match (center, span) {
-                    (Some(center), Some(span)) if span.is_finite() => Some(CameraFrame {
-                        center: coordinates(center)?,
-                        span,
-                    }),
-                    (None, None) => None,
-                    _ => return Err("Provide both --center and a finite --span".into()),
-                },
-                solids,
-                review,
-            },
+                layout,
+            } => {
+                let (camera, focus) = area.frame()?;
+                Request::View {
+                    angle: angle.map(coordinates).transpose()?,
+                    camera,
+                    focus,
+                    solids,
+                    review,
+                    layout,
+                }
+            }
+            Self::Layout { area } => {
+                let (camera, focus) = area.frame()?;
+                Request::Layout { camera, focus }
+            }
             Self::Edit {
                 revision,
                 first,
+                check_in,
                 then,
             } => Request::Edit {
                 revision,
+                check_in,
                 changes: std::iter::once(*first)
                     .chain(then)
                     .map(EditArgs::change)
@@ -190,9 +307,22 @@ impl AgentCommand {
             Self::Undo { revision } => Request::Undo { revision },
             Self::Redo { revision } => Request::Redo { revision },
             Self::Validate => Request::Validate,
-            Self::Save { revision } => Request::Save { revision },
+            Self::Save {
+                revision,
+                require_clear,
+            } => Request::Save {
+                revision,
+                require_clear,
+            },
             Self::Close => Request::Close,
-            Self::Views => return Ok(Submission::Views),
+            Self::Views { area, layout } => {
+                let (camera, focus) = area.frame()?;
+                return Ok(Submission::Views {
+                    camera,
+                    focus,
+                    layout,
+                });
+            }
             Self::Raw(args) => {
                 let payload = match args.as_slice() {
                     [s] if s == "-" => {

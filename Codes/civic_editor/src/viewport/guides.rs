@@ -2,6 +2,7 @@ use super::View;
 use crate::{
     document::Library,
     gizmo::{self, Handles},
+    layout::Report,
 };
 use bevy::prelude::*;
 use civic_game::{
@@ -14,9 +15,34 @@ pub fn guides(
     view: Res<View>,
     library: Res<Library>,
     window: Single<&Window>,
+    mut layout: Local<Option<(u64, Report)>>,
 ) {
     let teal = Color::srgb(0.29, 0.97, 0.83);
-    if view.grid {
+    if view.layout {
+        let drag = view.drag.as_ref().map(|d| (d.path.as_str(), d.current));
+        if drag.is_some()
+            || layout
+                .as_ref()
+                .is_none_or(|(rev, _)| *rev != library.content_revision)
+        {
+            *layout = Report::inspect(&library, drag).ok().map(|report| {
+                (
+                    if drag.is_some() {
+                        u64::MAX
+                    } else {
+                        library.content_revision
+                    },
+                    report,
+                )
+            });
+        }
+        if let Some((_, report)) = layout.as_ref() {
+            draw_layout(&mut handles, report, &view);
+        }
+    } else if layout.is_some() {
+        *layout = None;
+    }
+    if view.grid && !view.review {
         let extent = (view.span * 2.).ceil().clamp(20., 180.) as i32;
         let center = view.target.floor();
         for n in -extent..=extent {
@@ -70,6 +96,9 @@ pub fn guides(
             && let Some(shape) = e.get::<SolidBox>()
         {
             let solid = shape.obstacle(pose);
+            if view.review && !view.in_slice(solid.center, solid.half_axes) {
+                continue;
+            }
             for axis in 0..3 {
                 let dir = solid.half_axes.col(axis);
                 for a in [-1., 1.] {
@@ -125,6 +154,61 @@ pub fn guides(
         {
             gizmos.sphere(Isometry3d::from_translation(pos), 0.16, teal);
             gizmos.arrow(pos, pose.transform_point(Vec3::Z * 0.8), teal);
+        }
+    }
+}
+
+fn draw_layout(handles: &mut Gizmos<Handles>, report: &Report, view: &View) {
+    use civic_game::LayoutRole;
+    let reserve = Color::srgb(0.21, 0.72, 1.);
+    let direction = Color::srgb(0.25, 1., 0.65);
+    let conflict = Color::srgb(1., 0.14, 0.24);
+    for guide in &report.guides {
+        let volume = guide.volume();
+        if !view.in_slice(volume.center, volume.half_axes) {
+            continue;
+        }
+        match guide.role {
+            LayoutRole::Along | LayoutRole::Across => {
+                let a = guide.pose.transform_point(-2. * Vec3::Z);
+                let b = guide.pose.transform_point(2. * Vec3::Z);
+                handles.arrow(a, b, direction);
+                handles.arrow(b, a, direction);
+            }
+            LayoutRole::Permit => {}
+            role => {
+                let color = match role {
+                    LayoutRole::Reserve => reserve,
+                    LayoutRole::Reference => Color::srgb(0.8, 0.58, 1.),
+                    _ => Color::srgb(1., 0.72, 0.24),
+                };
+                let volume = guide.pose.mul_transform(Transform::from_xyz(0., 0.5, 0.));
+                handles.cube(volume, color);
+                handles.arrow(
+                    guide.pose.translation(),
+                    guide.pose.transform_point(Vec3::X * 0.5),
+                    color,
+                );
+            }
+        }
+    }
+    for issue in &report.conflicts {
+        let p = issue.center;
+        if !view.in_slice(p, Mat3::ZERO) {
+            continue;
+        }
+        for x in [-0.65, 0.65] {
+            let v = Vec3::new(x, 0., 0.65);
+            handles.line(p - v, p + v, conflict);
+        }
+        for shape in &issue.shapes {
+            let matrix = Mat4::from_cols(
+                shape.half_axes.x_axis.extend(0.) * 2.,
+                shape.half_axes.y_axis.extend(0.) * 2.,
+                shape.half_axes.z_axis.extend(0.) * 2.,
+                shape.center.extend(1.),
+            );
+            handles.cube(GlobalTransform::from(matrix), conflict);
         }
     }
 }

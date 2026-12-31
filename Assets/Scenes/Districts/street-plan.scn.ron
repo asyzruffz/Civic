@@ -1,0 +1,133 @@
+(
+  resources: {},
+  entities: {
+    4294967295: (components: {
+      "civic::scene::SceneInfo": (key: "districts.street-plan", version: 1),
+    }),
+    4294967294: (components: {
+      "civic::scene::LocalId": ("road-north-bridge"),
+      "civic::scene::Placement": (translation: (-22.0, 0.0, -40.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (244.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("road-freight-bridge"),
+      "civic::scene::Placement": (translation: (-22.0, 0.0, 60.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (244.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("road-exchange-west"),
+      "civic::scene::Placement": (translation: (-108.0, 0.0, -88.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (72.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("road-market"),
+      "civic::scene::Placement": (translation: (-78.0, 0.0, 12.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (132.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("road-foundry"),
+      "civic::scene::Placement": (translation: (-78.0, 0.0, 92.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (132.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("road-exchange-east"),
+      "civic::scene::Placement": (translation: (-54.0, 0.0, -88.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (36.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("road-west"),
+      "civic::scene::Placement": (translation: (-124.0, 0.0, 0.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (208.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("road-market-spine"),
+      "civic::scene::Placement": (translation: (-72.0, 0.0, 0.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (208.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("road-exchange"),
+      "civic::scene::Placement": (translation: (-36.0, 0.0, -64.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (48.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("road-eastbank"),
+      "civic::scene::Placement": (translation: (60.0, 0.0, 0.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (208.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("road-pinewater"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 0.0), rotation_degrees: (0.0, -90.0, 0.0), scale: (208.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("road-eastbank-central"),
+      "civic::scene::Placement": (translation: (80.0, 0.0, 12.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (40.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("road-eastbank-north"),
+      "civic::scene::Placement": (translation: (80.0, 0.0, -78.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (40.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967281: (components: {
+      "civic::scene::LocalId": ("road-eastbank-south"),
+      "civic::scene::Placement": (translation: (80.0, 0.0, 90.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (40.0, 4.0, 8.0)),
+      "civic::scene::LayoutGuide": (role: Reserve, group: "road"),
+    }),
+    4294967280: (components: {
+      "civic::scene::LocalId": ("crossing-exchange"),
+      "civic::scene::Placement": (translation: (-51.0, 0.0, -40.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967279: (components: {
+      "civic::scene::LocalId": ("crossing-market"),
+      "civic::scene::Placement": (translation: (-72.0, 0.0, 0.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967278: (components: {
+      "civic::scene::LocalId": ("crossing-central"),
+      "civic::scene::Placement": (translation: (-72.0, 0.0, -54.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967277: (components: {
+      "civic::scene::LocalId": ("crossing-station"),
+      "civic::scene::Placement": (translation: (-36.0, 0.0, -48.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967276: (components: {
+      "civic::scene::LocalId": ("crossing-library"),
+      "civic::scene::Placement": (translation: (36.0, 0.0, -40.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967275: (components: {
+      "civic::scene::LocalId": ("crossing-eastbank"),
+      "civic::scene::Placement": (translation: (60.0, 0.0, 0.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967274: (components: {
+      "civic::scene::LocalId": ("crossing-lodge"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 0.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967273: (components: {
+      "civic::scene::LocalId": ("crossing-pinewater"),
+      "civic::scene::Placement": (translation: (100.0, 0.0, 51.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967272: (components: {
+      "civic::scene::LocalId": ("crossing-depot"),
+      "civic::scene::Placement": (translation: (-42.0, 0.0, 60.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967271: (components: {
+      "civic::scene::LocalId": ("crossing-foundry"),
+      "civic::scene::Placement": (translation: (-72.0, 0.0, 49.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+    4294967270: (components: {
+      "civic::scene::LocalId": ("crossing-eastbank-south"),
+      "civic::scene::Placement": (translation: (60.0, 0.0, 47.0), rotation_degrees: (0.0, 90.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SceneRef": (key: "models.street.zebra-crossing"),
+    }),
+  },
+)

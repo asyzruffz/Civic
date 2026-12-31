@@ -50,10 +50,10 @@ def residents(root):
     root.link(plaza.key)
     plaza.link("spawns.player-spawn", [-82,0,-9])
     for name,x,z in [("mara",-79,-9), ("alex",-34,-15), ("sam",-64,-7),
-                     ("lina",-60,-17), ("ren",-40,-24), ("noor",-76,0), ("tao",-61,9)]:
+                     ("lina",-60,-17), ("ren",-40,-24), ("noor",-78,4), ("tao",-61,5)]:
         plaza.link("characters."+name, [x,0,z])
-    for key,x,z,y in [("display",-79,-4,0), ("desk",-69,-9,0), ("aid",-65,-25,0),
-                      ("depot",-56,10,0), ("kitchen",-56,-13,0), ("stage",-29,-26,.8),
+    for key,x,z,y in [("display",-79,-4,0), ("desk",-65,-10,0), ("aid",-65,-25,0),
+                      ("depot",-53,5,0), ("kitchen",-56,-13,0), ("stage",-29,-26,.8),
                       ("board",-78,-15,0)]:
         interaction = "career.board" if key=="board" else "quest."+key
         plaza.add(key, [x,y,z], InteractionPoint=f'(range: 2.5, dialogue: "{interaction}")')
@@ -98,7 +98,10 @@ def build():
                 z = 34.8
             if model.startswith("N/tree") and x >= 106:
                 y -= .1
-            district.place(model, [x,y,z], angle, scale)
+            components = {}
+            if number == 1 and model.startswith("V/"):
+                components["LayoutGuide"] = '(role: Permit, group: "road")'
+            district.place(model, [x,y,z], angle, scale, **components)
             if "/building" in model and (x,z) != (-37,47):
                 venue(district, interiors, floors, count, model, x, z, angle, scale)
                 count += 1

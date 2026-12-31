@@ -5,6 +5,7 @@ mod document;
 mod generation;
 mod gizmo;
 mod inspector;
+mod layout;
 mod panels;
 mod project;
 #[cfg(test)]
@@ -21,7 +22,7 @@ use civic_game::{AssetManifest, AssetRoot, SceneSchemaPlugin};
 use clap::Parser;
 use std::path::Path;
 
-fn validate(root: &AssetRoot, path: &Path) -> Result<(), String> {
+fn validate(root: &AssetRoot, path: &Path, check_layout: bool) -> Result<(), String> {
     let mut app = App::new();
     app.insert_resource(root.clone()).add_plugins((
         MinimalPlugins,
@@ -44,6 +45,12 @@ fn validate(root: &AssetRoot, path: &Path) -> Result<(), String> {
         return Err(format!("No scenes in {}", path.display()));
     }
     let visuals = VisualCatalog::load(root.path())?;
+    if check_layout {
+        project::validate_scene(&library, &visuals, &library.active)?;
+        let report = layout::Report::inspect(&library, None)?;
+        println!("{}", report.summary(None));
+        return report.require_clear();
+    }
     for key in library.files.keys() {
         let count = project::validate_scene(&library, &visuals, key)?;
         println!("{key} ({count} placements)");
@@ -74,8 +81,8 @@ fn main() -> Result<(), String> {
             path = manifest.path("scenes")?;
         }
     }
-    if args.validate {
-        return validate(&root, &path);
+    if args.validate || args.check_layout {
+        return validate(&root, &path, args.check_layout);
     }
     let mut app = App::new();
     root.register_source(&mut app);

@@ -14,6 +14,10 @@ pub struct Args {
     #[arg(long, group = "mode")]
     pub validate: bool,
 
+    /// Check the selected scene or startup composition for layout conflicts and exit.
+    #[arg(long, group = "mode")]
+    pub check_layout: bool,
+
     /// Start the editor with a new directory for local agent commands.
     #[arg(long, group = "mode", value_name = "DIR")]
     pub agent: Option<PathBuf>,

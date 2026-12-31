@@ -44,14 +44,14 @@ class Scene:
         placement = f"(translation: {vec(pos)}, rotation_degrees: {vec((0, angle, 0))}, scale: {vec(scale)})"
         self.items[name] = dict(LocalId=f'("{name}")', Placement=placement, **components)
 
-    def link(self, key, pos=(0, 0, 0), angle=0, scale=(1, 1, 1), name=None):
+    def link(self, key, pos=(0, 0, 0), angle=0, scale=(1, 1, 1), name=None, **components):
         self.refs.append((key, pos, angle, scale))
         self.add(name or f"{key.split('.')[-1]}-{len(self.refs)}", pos, angle, scale,
-                 SceneRef=f'(key: "{key}")')
+                 SceneRef=f'(key: "{key}")', **components)
 
-    def place(self, model, pos, angle=0, scale=None):
+    def place(self, model, pos, angle=0, scale=None, **components):
         key, standard, _, _ = models[model]
-        self.link(key, pos, angle, np.array(scale)/standard if scale is not None else [1]*3)
+        self.link(key, pos, angle, np.array(scale)/standard if scale is not None else [1]*3, **components)
 
     def box(self, center, size, angle=0, name=None):
         self.boxes.append((center, size, angle))
@@ -73,8 +73,8 @@ class Scene:
     def save(self):
         pieces = self.key.split(".")
         file = SCENES / pieces[0].capitalize() / "/".join(pieces[1:])
-        # Imported props get an initial fit. The editor owns subsequent collider edits.
-        if self.imported_model and file.with_suffix(".scn.ron").exists():
+        # The editor owns subsequent collider and street plan edits.
+        if (self.imported_model or self.key in ("districts.street-plan", "models.street.zebra-crossing")) and file.with_suffix(".scn.ron").exists():
             return
         file.parent.mkdir(parents=True, exist_ok=True)
         lines = ["(", "  resources: {},", "  entities: {"]

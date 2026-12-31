@@ -1,12 +1,13 @@
+use super::edits::Change;
 use crate::{
     document::{Codec, Library, Result},
-    inspector::{Edit, Field},
+    layout::Report,
     project,
     viewport::View,
 };
 use bevy::prelude::*;
 use civic_client::VisualCatalog;
-use civic_game::{LocalId, Placement, SceneRef, SolidBox, VisualKey};
+use civic_game::{LayoutGuide, Placement, SceneRef, SolidBox, VisualKey};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -23,18 +24,35 @@ pub(super) enum Request {
     Open {
         key: String,
     },
+    New {
+        key: String,
+        revision: u64,
+    },
+    Extract {
+        key: String,
+        ids: Vec<String>,
+        revision: u64,
+    },
     Select {
         path: String,
+    },
+    Layout {
+        camera: Option<CameraFrame>,
+        focus: Option<String>,
     },
     View {
         angle: Option<[f32; 2]>,
         camera: Option<CameraFrame>,
+        focus: Option<String>,
+        #[serde(default)]
+        layout: bool,
         solids: Option<bool>,
         review: Option<bool>,
     },
     Edit {
         revision: u64,
         changes: Vec<Change>,
+        check_in: Option<String>,
     },
     Undo {
         revision: u64,
@@ -45,6 +63,8 @@ pub(super) enum Request {
     Validate,
     Save {
         revision: u64,
+        #[serde(default)]
+        require_clear: bool,
     },
     Close,
 }
@@ -54,62 +74,43 @@ pub(super) enum Request {
 pub(super) struct CameraFrame {
     pub(super) center: [f32; 3],
     pub(super) span: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) depth: Option<f32>,
 }
 
-#[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct Change {
-    pub(super) id: String,
-    #[serde(default)]
-    pub(super) add_collider: bool,
-    #[serde(default)]
-    pub(super) remove_box: bool,
-    pub(super) rename: Option<String>,
-    pub(super) translation: Option<[f32; 3]>,
-    pub(super) rotation_degrees: Option<[f32; 3]>,
-    pub(super) scale: Option<[f32; 3]>,
-    pub(super) offset: Option<[f32; 3]>,
-    pub(super) half_size: Option<[f32; 3]>,
-}
-
-impl Change {
-    fn apply(self, doc: &mut civic_game::SceneDocument, selection: &mut String) -> Result<()> {
-        *selection = self.id;
-        if self.remove_box {
-            if self.add_collider || self.half_size.is_some() || self.offset.is_some() {
-                return Err("Cannot add or resize a box during removal".into());
-            }
-            if !doc.entities.iter().any(|&id| {
-                doc.world
-                    .get::<LocalId>(id)
-                    .is_some_and(|v| v.0 == *selection)
-                    && doc.world.get::<SolidBox>(id).is_some()
-            }) {
-                return Err("Expected a local entity with a solid box".into());
-            }
-            Edit::ToggleBox.apply(doc, selection)?;
+fn frame(
+    lib: &Library,
+    view: &mut View,
+    camera: Option<CameraFrame>,
+    focus: Option<String>,
+) -> Result<Option<(Vec3, f32)>> {
+    let Some(camera) = camera else {
+        if focus.is_some() {
+            return Err("Expected a span for focus".into());
         }
-        if self.add_collider {
-            Edit::AddCollider.apply(doc, selection)?;
-        }
-        let mut fields = Vec::new();
-        let mut vector = |value: Option<[f32; 3]>, field: fn(usize) -> Field| {
-            if let Some(axes) = value {
-                for (i, v) in axes.into_iter().enumerate() {
-                    fields.push((field(i), v.to_string()));
-                }
-            }
-        };
-        vector(self.translation, Field::Translation);
-        vector(self.rotation_degrees, Field::Rotation);
-        vector(self.scale, Field::Scale);
-        vector(self.offset, Field::Offset);
-        vector(self.half_size, Field::Half);
-        if let Some(name) = self.rename {
-            fields.push((Field::Id, name));
-        }
-        Edit::Fields(fields).apply(doc, selection)
+        return Ok(None);
+    };
+    let center = match focus {
+        Some(path) => lib
+            .members
+            .iter()
+            .find(|m| m.path == path)
+            .ok_or_else(|| format!("Unknown entity {path}"))?
+            .pose
+            .translation(),
+        None => Vec3::from(camera.center),
+    };
+    if !(0.01..=100000.).contains(&camera.span)
+        || !center.is_finite()
+        || camera
+            .depth
+            .is_some_and(|depth| !(0.01..=100000.).contains(&depth))
+    {
+        return Err("Invalid camera center, span or depth".into());
     }
+    view.set_camera(center, camera.span);
+    view.depth = camera.depth;
+    Ok(Some((center, camera.span)))
 }
 
 impl Request {
@@ -122,9 +123,11 @@ impl Request {
     ) -> Result<Value> {
         match &self {
             Self::Edit { revision, .. }
+            | Self::New { revision, .. }
+            | Self::Extract { revision, .. }
             | Self::Undo { revision }
             | Self::Redo { revision }
-            | Self::Save { revision }
+            | Self::Save { revision, .. }
                 if *revision != lib.content_revision =>
             {
                 return Err("Scene changed. Inspect before editing again.".into());
@@ -154,6 +157,20 @@ impl Request {
                 result["measure"] = json!(path);
             }
             Self::Open { key } => lib.open(&key)?,
+            Self::New { key, .. } => {
+                let path = scene_path(lib, &key)?;
+                lib.create(codec, &path)?;
+            }
+            Self::Extract { key, ids, .. } => {
+                let path = scene_path(lib, &key)?;
+                let selection =
+                    std::mem::replace(&mut lib.extraction_selection, ids.into_iter().collect());
+                if let Err(e) = lib.extract(codec, &path) {
+                    lib.extraction_selection = selection;
+                    return Err(e);
+                }
+                result["extracted"] = json!(key);
+            }
             Self::Select { path } => {
                 if !lib.members.iter().any(|m| m.path == path) {
                     return Err(format!("Unknown entity {path}"));
@@ -161,9 +178,21 @@ impl Request {
                 lib.selected = path;
                 lib.scene_settings = false;
             }
+            Self::Layout { camera, focus } => {
+                let report = Report::inspect(lib, None)?;
+                let area = frame(lib, view, camera, focus)?;
+                result["layout"] = report.summary(area);
+                view.layout = true;
+                view.review = true;
+                view.solids = false;
+                view.angle(0., 90.);
+                lib.frame = area.is_none();
+            }
             Self::View {
                 angle,
                 camera,
+                focus,
+                layout,
                 solids,
                 review,
             } => {
@@ -172,16 +201,9 @@ impl Request {
                 }) {
                     return Err("Expected finite yaw and pitch between -90 and 90 degrees".into());
                 }
-                if let Some(frame) = camera {
-                    if !(0.01..=100000.).contains(&frame.span)
-                        || !Vec3::from(frame.center).is_finite()
-                    {
-                        return Err("Invalid camera center or span".into());
-                    }
-                    view.set_camera(frame.center.into(), frame.span);
-                } else {
-                    lib.frame = true;
-                }
+                let area = frame(lib, view, camera, focus)?;
+                view.layout = layout;
+                lib.frame = area.is_none();
                 if let Some([yaw, pitch]) = angle {
                     view.angle(yaw, pitch);
                 }
@@ -192,8 +214,10 @@ impl Request {
                     view.review = enabled;
                 }
             }
-            Self::Edit { changes, .. } => {
-                lib.edit(codec, |doc, selection| {
+            Self::Edit {
+                changes, check_in, ..
+            } => {
+                lib.edit_checked(codec, check_in.as_deref(), |doc, selection| {
                     for change in changes {
                         change.apply(doc, selection)?;
                     }
@@ -203,8 +227,11 @@ impl Request {
             }
             Self::Undo { .. } => lib.history(codec, false)?,
             Self::Redo { .. } => lib.history(codec, true)?,
-            Self::Save { .. } => {
+            Self::Save { require_clear, .. } => {
                 project::validate_scene(lib, visuals, &lib.active)?;
+                if require_clear {
+                    Report::inspect(lib, None)?.require_clear()?;
+                }
                 result["saved"] = json!(lib.save(codec)?);
             }
             Self::Validate => {
@@ -218,6 +245,17 @@ impl Request {
         }
         Ok(result)
     }
+}
+
+fn scene_path(lib: &Library, key: &str) -> Result<std::path::PathBuf> {
+    if !civic_game::valid_key(key)
+        || key.starts_with('.')
+        || key.ends_with('.')
+        || lib.folder.as_os_str().is_empty()
+    {
+        return Err("Expected a local scene key in an open project".into());
+    }
+    Ok(lib.folder.join(format!("{key}.scn.ron")))
 }
 
 pub(super) fn state(lib: &Library, mut result: Value) -> Value {
@@ -243,6 +281,10 @@ pub(super) fn state(lib: &Library, mut result: Value) -> Value {
                 }
                 if let Some(link) = e.get::<SceneRef>() {
                     item["link"] = json!(link.key);
+                }
+                if let Some(guide) = e.get::<LayoutGuide>() {
+                    item["guide"] = json!(format!("{:?}", guide.role).to_lowercase());
+                    item["group"] = json!(guide.group);
                 }
                 item
             })

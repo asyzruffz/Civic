@@ -3,6 +3,7 @@ mod capture;
 mod cli;
 mod client;
 mod commands;
+mod edits;
 mod mailbox;
 mod measure;
 #[cfg(test)]

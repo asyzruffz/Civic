@@ -56,6 +56,8 @@ pub enum Action {
     Grid,
     Solids,
     Review,
+    Layout,
+    NextIssue,
     Snap,
     Focus,
     Cancel,
@@ -106,6 +108,8 @@ pub fn shortcuts(
         Action::Focus
     } else if keys.just_pressed(KeyCode::KeyH) {
         Action::Review
+    } else if keys.just_pressed(KeyCode::KeyL) {
+        Action::Layout
     } else if keys.just_pressed(KeyCode::KeyR) {
         Action::Tool(Tool::Scale)
     } else if keys.just_pressed(KeyCode::KeyW) {
@@ -379,9 +383,45 @@ fn execute(
         Action::Top => view.top = !view.top,
         Action::Grid => view.grid = !view.grid,
         Action::Solids => view.solids = !view.solids,
+        Action::Layout | Action::NextIssue => {
+            view.cancel_drag();
+            if matches!(action, Action::Layout) && view.layout {
+                view.layout = false;
+                return Ok("Layout guides hidden".into());
+            }
+            let report = crate::layout::Report::inspect(lib, None)?;
+            view.layout = true;
+            let count = report.conflicts.len();
+            if matches!(action, Action::NextIssue) && count > 0 {
+                let index = view.issue % count;
+                let issue = &report.conflicts[index];
+                view.issue = index + 1;
+                lib.frame = false;
+                view.top = true;
+                view.set_camera(issue.center, 20.);
+                view.depth = Some(20.);
+                if lib.members.iter().any(|m| m.path == issue.path) {
+                    lib.selected.clone_from(&issue.path);
+                    lib.scene_settings = false;
+                }
+                return Ok(format!(
+                    "{}/{count} · {} · {} / {}",
+                    index + 1,
+                    issue.kind,
+                    issue.path,
+                    issue.other
+                ));
+            }
+            view.issue = 0;
+            return Ok(format!(
+                "{count} layout conflicts · {} guides",
+                report.guides.len()
+            ));
+        }
         Action::Review => {
             view.cancel_drag();
             view.review = !view.review;
+            view.depth = None;
         }
         Action::Snap => view.snap = !view.snap,
         Action::Frame => lib.frame = true,

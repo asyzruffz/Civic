@@ -94,6 +94,7 @@ impl SceneSchema {
             LocalId,
             Placement,
             SceneRef,
+            LayoutGuide,
             SolidBox,
             OcclusionBounds,
             Doorway,
@@ -324,6 +325,12 @@ impl Item {
             !b.offset.is_finite() || !b.half_size.is_finite() || b.half_size.min_element() <= 0.
         }) {
             return Err(error("invalid occlusion bounds"));
+        }
+        if entity
+            .get::<LayoutGuide>()
+            .is_some_and(|guide| !valid_key(&guide.group))
+        {
+            return Err(error("invalid layout group"));
         }
         let solid = entity.get::<SolidBox>().copied();
         if let Some(shape) = solid

@@ -33,17 +33,23 @@ fn attach_visual_data(obj: &mut EntityCommands, source: EntityRef) {
 pub fn sync(
     mut commands: Commands,
     library: Res<Library>,
-    mut last: Local<u64>,
+    mut last: Local<(u64, bool)>,
     mut objects: Query<(Entity, &Preview, &mut Transform)>,
     roots: Query<Entity, With<PreviewRoot>>,
     view: Res<View>,
 ) {
-    if *last != library.content_revision {
-        *last = library.content_revision;
+    let show_generated = (view.layout || view.review)
+        && library.generator.owner == library.active
+        && library.generator.preview.is_empty()
+        && !library.active.is_empty();
+    if *last != (library.content_revision, show_generated) {
+        *last = (library.content_revision, show_generated);
         for root in &roots {
             commands.entity(root).despawn();
         }
-        let Some(_) = library.active() else { return };
+        let Some(active) = library.active() else {
+            return;
+        };
         let root = commands
             .spawn((PreviewRoot, Transform::default(), Visibility::default()))
             .id();
@@ -111,14 +117,22 @@ pub fn sync(
             }
         }
         if library.generator.owner == library.active {
-            for placement in &library.generator.preview {
+            let lookup = |key: &str| library.files.get(key).map(|file| &file.doc);
+            let compiled = show_generated
+                .then(|| compile_scene_graph(&active.doc, lookup).ok())
+                .flatten();
+            let graph = compiled
+                .as_ref()
+                .map_or(&library.generator.preview_graph, |c| &c.results);
+            let placements = compiled
+                .as_ref()
+                .and_then(|c| c.results.get(&library.active))
+                .map_or(&library.generator.preview, |r| &r.placements);
+            for placement in placements {
                 let Some(file) = library.files.get(&placement.key) else {
                     continue;
                 };
-                let Ok(members) = file.doc.compose_generated(
-                    |key| library.files.get(key).map(|file| &file.doc),
-                    &library.generator.preview_graph,
-                ) else {
+                let Ok(members) = file.doc.compose_generated(lookup, graph) else {
                     continue;
                 };
                 let root = commands

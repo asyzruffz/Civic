@@ -8,7 +8,66 @@
       "civic::scene::LocalId": ("mesh"),
       "civic::scene::Placement": (translation: (0.0, 0.0, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::VisualKey": ("models.furniture.chair-cushion"),
-      "civic::scene::SolidBox": (offset: (0.0, 0.44083, 0.0), half_size: (0.19167, 0.44083, 0.19167)),
+    }),
+    4294967293: (components: {
+      "civic::scene::LocalId": ("seat"),
+      "civic::scene::Placement": (translation: (0.0, 0.41208, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.19167, 0.04792, 0.19167)),
+    }),
+    4294967292: (components: {
+      "civic::scene::LocalId": ("front-left-leg"),
+      "civic::scene::Placement": (translation: (-0.15333, 0.18208, 0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.03833, 0.18208, 0.03833)),
+    }),
+    4294967291: (components: {
+      "civic::scene::LocalId": ("rear-left-leg"),
+      "civic::scene::Placement": (translation: (-0.15333, 0.18208, -0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.03833, 0.18208, 0.03833)),
+    }),
+    4294967290: (components: {
+      "civic::scene::LocalId": ("front-right-leg"),
+      "civic::scene::Placement": (translation: (0.15333, 0.18208, 0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.03833, 0.18208, 0.03833)),
+    }),
+    4294967289: (components: {
+      "civic::scene::LocalId": ("rear-right-leg"),
+      "civic::scene::Placement": (translation: (0.15333, 0.18208, -0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.03833, 0.18208, 0.03833)),
+    }),
+    4294967288: (components: {
+      "civic::scene::LocalId": ("left-post"),
+      "civic::scene::Placement": (translation: (-0.15333, 0.67083, -0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.03833, 0.21083, 0.03833)),
+    }),
+    4294967287: (components: {
+      "civic::scene::LocalId": ("left-brace"),
+      "civic::scene::Placement": (translation: (-0.15333, 0.115, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.01917, 0.01917, 0.115)),
+    }),
+    4294967286: (components: {
+      "civic::scene::LocalId": ("right-post"),
+      "civic::scene::Placement": (translation: (0.15333, 0.67083, -0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.03833, 0.21083, 0.03833)),
+    }),
+    4294967285: (components: {
+      "civic::scene::LocalId": ("right-brace"),
+      "civic::scene::Placement": (translation: (0.15333, 0.115, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.01917, 0.01917, 0.115)),
+    }),
+    4294967284: (components: {
+      "civic::scene::LocalId": ("cross-brace"),
+      "civic::scene::Placement": (translation: (0.0, 0.115, 0.0), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.13417, 0.01917, 0.01917)),
+    }),
+    4294967283: (components: {
+      "civic::scene::LocalId": ("back-rail"),
+      "civic::scene::Placement": (translation: (0.0, 0.60375, -0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.115, 0.03833, 0.01917)),
+    }),
+    4294967282: (components: {
+      "civic::scene::LocalId": ("top-rail"),
+      "civic::scene::Placement": (translation: (0.0, 0.78583, -0.15333), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
+      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.115, 0.03833, 0.03833)),
     }),
   },
 )
