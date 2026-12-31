@@ -29,6 +29,8 @@ Read the measured vertex planes and height ranges. They include visual scale in 
 
 Approximate the shape with as few solid boxes as practical. Start with a simple fit, merge nearby boxes where the combined volume preserves gameplay, and add boxes only when they make a meaningful difference. Small decorative details and inaccessible surfaces may remain uncovered when this does not affect movement, interactions, support or other gameplay. Avoid filling usable openings or creating obstacles in walkable space. Check representative placements and approaches with the player dimensions, then review the approximation from multiple angles. Record any intentional gaps or simplified coverage.
 
+Fit the main gameplay-relevant body, such as building walls, separately from decorative protrusions. Whole-mesh bounds can include bushes, trim, mirrors or other small attachments, so do not extend a box across empty space merely to reach them. Inspect the visible wall footprint from above and from each side, measure the body separately where possible, and keep the approach to entrances and adjacent paths clear. Leave decorative protrusions uncovered when gameplay permits. Prefer another box when a single rectangular fit would obstruct meaningful empty space.
+
 Resize existing boxes first. Group changes with repeated `--then 'ID FLAGS'` arguments in one undo step. Adapt the IDs and measurements in this example to the actual model.
 
 ```powershell
