@@ -661,13 +661,13 @@ fn leaving_inspector_commits_fields_and_save_writes_them() {
     assert_eq!(fs::read_to_string(fixture.row()).unwrap(), saved);
 }
 
-struct Fixture {
+pub(crate) struct Fixture {
     root: PathBuf,
     app: App,
 }
 
 impl Fixture {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         static SEQ: AtomicU32 = AtomicU32::new(0);
         let root = env::temp_dir().join(format!(
             "civic-editor-{}-{}",
@@ -707,14 +707,14 @@ impl Fixture {
         self.root.join("Scenes/Locations/Market/row.scn.ron")
     }
 
-    fn codec(&self) -> Codec<'_> {
+    pub(crate) fn codec(&self) -> Codec<'_> {
         Codec {
             schema: self.app.world().resource(),
             server: self.app.world().resource(),
         }
     }
 
-    fn load(&self) -> Library {
+    pub(crate) fn load(&self) -> Library {
         let mut lib = Library::default();
         lib.load(&self.row(), &self.codec()).unwrap();
         lib

@@ -170,6 +170,7 @@ impl Fonts {
             self.button(p, "Frame", Action::Frame, false);
             self.button(p, "Grid", Action::Grid, view.grid);
             self.button(p, "Solids", Action::Solids, view.solids);
+            self.button(p, "Review", Action::Review, view.review);
             self.button(p, "Snap", Action::Snap, view.snap);
         });
         p.spawn(Node {

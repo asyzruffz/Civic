@@ -5,8 +5,8 @@ mod tests;
 mod visuals;
 
 pub(crate) use lifecycle::{ClientScene, retry};
-pub(crate) use visuals::{LoadingFootprints, visuals_ready};
-pub use visuals::{SceneVisualsPlugin, VisualCatalog};
+pub(crate) use visuals::LoadingFootprints;
+pub use visuals::{SceneVisualsPlugin, VisualCatalog, visuals_ready};
 
 use crate::flow::Screen;
 use bevy::prelude::*;

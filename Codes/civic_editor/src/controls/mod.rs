@@ -55,6 +55,7 @@ pub enum Action {
     Frame,
     Grid,
     Solids,
+    Review,
     Snap,
     Focus,
     Cancel,
@@ -103,6 +104,8 @@ pub fn shortcuts(
         Action::Change(Edit::Duplicate)
     } else if keys.just_pressed(KeyCode::KeyF) {
         Action::Focus
+    } else if keys.just_pressed(KeyCode::KeyH) {
+        Action::Review
     } else if keys.just_pressed(KeyCode::KeyR) {
         Action::Tool(Tool::Scale)
     } else if keys.just_pressed(KeyCode::KeyW) {
@@ -376,6 +379,10 @@ fn execute(
         Action::Top => view.top = !view.top,
         Action::Grid => view.grid = !view.grid,
         Action::Solids => view.solids = !view.solids,
+        Action::Review => {
+            view.cancel_drag();
+            view.review = !view.review;
+        }
         Action::Snap => view.snap = !view.snap,
         Action::Frame => lib.frame = true,
         Action::Focus => view.focus(lib),

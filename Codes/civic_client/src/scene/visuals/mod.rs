@@ -12,7 +12,7 @@ pub use catalog::VisualCatalog;
 use civic_game::AssetRoot;
 pub(crate) use proxies::LoadingFootprints;
 use proxies::{build_loading_proxies, ensure_scene_visibility};
-pub(crate) use readiness::visuals_ready;
+pub use readiness::visuals_ready;
 use render::build_visuals;
 
 use crate::character;

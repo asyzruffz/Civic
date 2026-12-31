@@ -25,9 +25,10 @@ mod title_screen;
 mod work;
 
 pub use app_info::NAME;
+pub use scene::{SceneVisualsPlugin, VisualCatalog, visuals_ready};
+
 use bevy::prelude::*;
 use civic_game::{CivicScenePlugin, GameDataPlugin, SimulationPlugin};
-pub use scene::{SceneVisualsPlugin, VisualCatalog};
 
 /// Client feature composition; the executable supplies engine and presentation resources.
 pub struct CivicClientPlugin {

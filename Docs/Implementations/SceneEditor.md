@@ -28,6 +28,50 @@ Open the source scene under `Scenes/Models`. Select its local mesh and choose **
 
 Save the source and place the model by scene reference in a district or furnished room. The model’s boxes follow each instance. Use `OcclusionBounds` on the visual to control camera fading separately.
 
+**Review** (H) hides transform handles and markers and pauses object dragging. Toggle **Solids** in this mode for a wireframe overlay visible through the model. Teal identifies the selected box and orange identifies other boxes. Use **Frame** to fit the current projection.
+
+## Review and edit through the command line
+
+Build the editor from the repository root. Start a visible session with a fresh local directory under an existing parent. Only enable this mode for a directory you control. Anyone with write access there can issue editor commands.
+
+```powershell
+cargo build --manifest-path Codes/Cargo.toml --locked -p civic_editor
+Codes/target/debug/civic_editor.exe --agent Codes/target/fit Assets/Scenes/Models/furniture/bench.scn.ron
+```
+
+In another shell at the repository root, run `send DIR COMMAND` or `--send DIR COMMAND`. The editor reads commands from the session directory and prints JSON responses. Use `--help` after any command to see its arguments.
+
+```powershell
+$editor = 'Codes/target/debug/civic_editor.exe'
+$session = 'Codes/target/fit'
+& $editor send $session --help
+& $editor send $session list --filter chair
+& $editor send $session open models.furniture.chair
+& $editor send $session measure mesh
+& $editor send $session views
+& $editor send $session select seat
+& $editor send $session view --angle -35 15 --review --solids
+```
+
+`views` returns a comparison PNG and the full resolution images. Columns show front, side, top and angled views. The first row shows the model and the second adds the boxes. `view --angle YAW PITCH` takes degrees and fits the scene unless you supply a camera frame such as `--center 0 0.45 0 --span 1.5`. Span is the orthographic height of the full window in world units. Use `--review false` to resume direct manipulation and `--solids false` to hide the overlay.
+
+`measure PATH` reads the rendered mesh vertices in the entity's local coordinates, including the model scale and offset. It returns XYZ limits and up to 64 distinct vertex coordinates per axis in `planes`. For meshes with at most 128 distinct vertex heights rounded to 0.001 units, each `levels` row gives `[y, min_x, min_z, max_x, max_z]` for vertices at that height. Check the images to distinguish connected surfaces from gaps between vertices.
+
+Inspect the returned `entities` and `revision` before editing. The following example changes the seat and a rail together, reviews the result and undoes both changes.
+
+```powershell
+$scene = & $editor send $session inspect | ConvertFrom-Json
+$changed = & $editor send $session edit seat --revision $scene.revision --half-size 0.19 0.05 0.19 --then 'back-rail --translation 0 0.6 -0.15' | ConvertFrom-Json
+& $editor send $session views
+& $editor send $session undo --revision $changed.revision
+```
+
+Each `edit ID` targets a local entity. Open a linked source by key to edit its entities. Supply three numbers per `--translation`, `--rotation-degrees`, `--scale`, `--offset` or `--half-size`. Omitted fields keep their values. Repeat `--then 'ID FLAGS'` to apply additional changes in order as one validated undo step. Each quoted change uses the same edit flags and shares the first change's revision.
+
+Use `--add-collider` to create a separate box at the source placement. The other flags in that change target the new box. For example, `edit mesh --revision 3 --add-collider --rename leg --offset 0.15 0.18 0.15 --half-size 0.04 0.18 0.04` adds a leg. Use `--remove-box` to remove just the existing solid component.
+
+Run `validate` to check the active scene. Supply the latest `--revision` with `save`, `undo`, `redo` and `edit`, for example `save --revision 3`. Saving checks for external changes. A capture failure can follow a successful edit, so inspect the current state before retrying. `close` exits a clean session. JSON responses and images remain in the session directory. Existing integrations can also pass a JSON object as the command argument or use `-` to read one from stdin.
+
 ## Place and edit an object
 
 1. Use **Open** or **Ctrl+O** to browse the library. To start a document, choose **New** or **Ctrl+N**, select a folder, enter a unique key and choose **Create**. The editor supplies the `.scn.ron` extension.

@@ -52,7 +52,7 @@ pub fn camera(
             max = min;
         }
         let size = max - min;
-        view.target = (min + max) * 0.5 + Vec3::Y * 0.35;
+        view.target = (min + max) * 0.5;
         let width = (window.width() - LEFT - RIGHT).max(100.);
         let height = (window.height() - HEADER - FOOTER).max(100.);
         let (sin, cos) = if view.top {
@@ -65,12 +65,14 @@ pub fn camera(
         let projected_height = if view.top {
             depth
         } else {
-            depth * view.pitch.sin() + size.y * view.pitch.cos()
+            depth * view.pitch.sin().abs() + size.y * view.pitch.cos().abs()
         };
-        view.span =
-            ((projected_width / width).max(projected_height / height) * window.height() * 1.10
-                + 2.)
-                .max(7.);
+        let fit = (projected_width / width).max(projected_height / height) * window.height();
+        view.span = if fit < 0.001 {
+            7.
+        } else {
+            (fit * 1.25).max(0.25)
+        };
         view.drag = None;
         library.frame = false;
     }

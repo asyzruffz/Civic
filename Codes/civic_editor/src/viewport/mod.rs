@@ -8,8 +8,8 @@ pub use guides::guides;
 pub use navigation::navigate;
 #[cfg(test)]
 pub(crate) use preview::GeneratedPreview;
-use preview::Preview;
 pub use preview::sync;
+pub(crate) use preview::{Preview, PreviewRoot};
 
 use crate::{
     document::Library,
@@ -20,6 +20,7 @@ use civic_game::Placement;
 
 #[derive(Resource)]
 pub struct View {
+    pub review: bool,
     pub grid: bool,
     pub solids: bool,
     pub snap: bool,
@@ -36,6 +37,7 @@ pub struct View {
 impl Default for View {
     fn default() -> Self {
         Self {
+            review: false,
             grid: false,
             solids: false,
             snap: false,
@@ -61,6 +63,25 @@ struct Drag {
 }
 
 impl View {
+    pub fn dragging(&self) -> bool {
+        self.drag.is_some()
+    }
+
+    pub fn angle(&mut self, yaw: f32, pitch: f32) {
+        if pitch == 90. && yaw == 0. {
+            self.top = true;
+            return;
+        }
+        self.top = false;
+        self.yaw = yaw.to_radians();
+        self.pitch = pitch.to_radians();
+    }
+
+    pub fn set_camera(&mut self, center: Vec3, span: f32) {
+        self.target = center;
+        self.span = span;
+    }
+
     pub fn cancel_drag(&mut self) {
         self.drag = None;
     }

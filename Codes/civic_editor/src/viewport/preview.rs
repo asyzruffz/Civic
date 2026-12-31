@@ -8,7 +8,7 @@ use std::{collections::HashMap, collections::HashSet};
 
 #[derive(Component)]
 pub struct Preview {
-    pub(super) path: String,
+    pub(crate) path: String,
     original: Placement,
 }
 

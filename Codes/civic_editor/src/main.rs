@@ -1,3 +1,5 @@
+mod agent;
+mod cli;
 mod controls;
 mod document;
 mod generation;
@@ -16,10 +18,8 @@ use bevy::{
 };
 use civic_client::{SceneVisualsPlugin, VisualCatalog};
 use civic_game::{AssetManifest, AssetRoot, SceneSchemaPlugin};
-use std::{
-    env,
-    path::{Path, PathBuf},
-};
+use clap::Parser;
+use std::path::Path;
 
 fn validate(root: &AssetRoot, path: &Path) -> Result<(), String> {
     let mut app = App::new();
@@ -55,17 +55,16 @@ fn validate(root: &AssetRoot, path: &Path) -> Result<(), String> {
 }
 
 fn main() -> Result<(), String> {
-    let mut args = env::args_os().skip(1).peekable();
-    let check = args.next_if(|arg| arg == "--validate").is_some();
+    let args = cli::Args::parse();
+    if let Some(cli::Command::Send { dir, command }) = args.command {
+        return agent::send(&dir, command);
+    }
     let mut root = AssetRoot::configured()?;
-    let path = match args.next().map(PathBuf::from) {
+    let path = match args.scene {
         None => root.manifest()?.path("scenes")?,
         Some(path) if path.is_absolute() || path.exists() => path,
         Some(path) => root.path().join(path),
     };
-    if args.next().is_some() {
-        return Err("Usage: civic_editor [--validate] [scene file or folder]".into());
-    }
     let mut path = path
         .canonicalize()
         .map_err(|e| format!("{}: {e}", path.display()))?;
@@ -75,7 +74,7 @@ fn main() -> Result<(), String> {
             path = manifest.path("scenes")?;
         }
     }
-    if check {
+    if args.validate {
         return validate(&root, &path);
     }
     let mut app = App::new();
@@ -117,7 +116,10 @@ fn main() -> Result<(), String> {
                 viewport::guides,
             )
                 .chain(),
-        )
-        .run();
+        );
+    if let Some(folder) = args.agent {
+        app.add_plugins(agent::AgentPlugin::new(folder)?);
+    }
+    app.run();
     Ok(())
 }

@@ -4,7 +4,19 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-bevy = { workspace = true, features = ["3d", "ui", "png", "bevy_feathers", "bevy_gltf", "bevy_gizmos_render"] }
+bevy = { workspace = true, features = [
+    "3d",
+    "ui",
+    "png",
+    "bevy_feathers",
+    "bevy_gltf",
+    "bevy_gizmos_render",
+] }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
+
 civic_client = { path = "../civic_client" }
 civic_game = { path = "../civic_game" }
 

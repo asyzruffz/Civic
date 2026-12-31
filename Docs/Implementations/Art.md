@@ -92,7 +92,7 @@ The [character sheets](../Design/Characters/README.md) show all 72 skins in the 
 
 ### Merebridge models
 
-Run the [scene builder](../../Assets/3D/merebridge/build.py) from the repository root with Python 3 and NumPy. It reads the committed Merebridge and Interiors GLBs. Regeneration overwrites generated models, model scenes, districts, interiors, the city root and environment visual definitions. Keep changes to generated content in the builder or source studies.
+Run the [scene builder](../../Assets/3D/merebridge/build.py) from the repository root with Python 3 and NumPy. It reads the committed Merebridge and Interiors GLBs. The importer creates each reusable kit model scene once with an initial collision fit. Edit those scenes in [Civic Editor](SceneEditor.md#review-and-edit-through-the-command-line). Rebuilding preserves existing kit model scene files while refreshing the GLBs and visual definitions. Review collider and occlusion bounds again if a model's geometry or visual scale changes. The builder regenerates district geometry scenes, districts, interiors and the city root from the builder and source studies.
 
 ```sh
 python -B Assets/3D/merebridge/build.py

@@ -66,7 +66,7 @@ pub fn guides(
                 .path
                 .strip_prefix(&library.selected)
                 .is_some_and(|s| s.starts_with('/'));
-        if (view.solids || selected)
+        if (view.solids || (selected && !view.review))
             && let Some(shape) = e.get::<SolidBox>()
         {
             let solid = shape.obstacle(pose);
@@ -77,18 +77,22 @@ pub fn guides(
                         let edge = solid.center
                             + solid.half_axes.col((axis + 1) % 3) * a
                             + solid.half_axes.col((axis + 2) % 3) * b;
-                        gizmos.line(
-                            edge - dir,
-                            edge + dir,
-                            if selected {
-                                teal
-                            } else {
-                                Color::srgb(1., 0.69, 0.26)
-                            },
-                        );
+                        let color = if selected {
+                            teal
+                        } else {
+                            Color::srgb(1., 0.69, 0.26)
+                        };
+                        if view.review {
+                            handles.line(edge - dir, edge + dir, color);
+                        } else {
+                            gizmos.line(edge - dir, edge + dir, color);
+                        }
                     }
                 }
             }
+        }
+        if view.review {
+            continue;
         }
         if view.solids
             && let Some(range) = e
@@ -115,7 +119,9 @@ pub fn guides(
         }
         if e.contains::<Socket>()
             || e.contains::<PlayerSpawn>()
-            || (!e.contains::<VisualKey>() && !e.contains::<SceneRef>())
+            || (!e.contains::<VisualKey>()
+                && !e.contains::<SceneRef>()
+                && !e.contains::<SolidBox>())
         {
             gizmos.sphere(Isometry3d::from_translation(pos), 0.16, teal);
             gizmos.arrow(pos, pose.transform_point(Vec3::Z * 0.8), teal);

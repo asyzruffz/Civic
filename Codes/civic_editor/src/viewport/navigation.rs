@@ -89,13 +89,16 @@ pub fn navigate(
     }
     let delta = movement.delta;
     if scroll.delta.y != 0. {
-        view.span = (view.span * (-scroll.delta.y.clamp(-5., 5.) * 0.12).exp()).clamp(1.5, 160.);
+        view.span = (view.span * (-scroll.delta.y.clamp(-5., 5.) * 0.12).exp()).clamp(0.05, 4096.);
     }
     if buttons.pressed(MouseButton::Right) && delta != Vec2::ZERO {
         view.yaw -= delta.x * 0.008;
         view.pitch = (view.pitch + delta.y * 0.008).clamp(0.18, 1.52);
     }
     let (cam, transform) = *camera;
+    if view.review && (press.is_some() || release.is_some()) {
+        return;
+    }
     let Ok(ray) = cam.viewport_to_world(transform, cursor) else {
         return;
     };

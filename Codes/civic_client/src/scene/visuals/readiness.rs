@@ -15,7 +15,7 @@ pub(super) enum VisualBuild {
 }
 
 /// Both the initial scene and later server placements must wait for their own models.
-pub(crate) fn visuals_ready(world: &World, root: Entity) -> Result<bool, String> {
+pub fn visuals_ready(world: &World, root: Entity) -> Result<bool, String> {
     let Some(catalog) = world.get_resource::<VisualCatalog>() else {
         return Ok(true);
     };

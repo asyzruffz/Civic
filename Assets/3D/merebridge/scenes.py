@@ -37,6 +37,7 @@ class Scene:
         self.refs = []
         self.boxes = []
         self.doors = []
+        self.imported_model = False
 
     def add(self, name, pos=(0, 0, 0), angle=0, scale=(1, 1, 1), **components):
         assert name not in self.items, (self.key, name)
@@ -72,6 +73,9 @@ class Scene:
     def save(self):
         pieces = self.key.split(".")
         file = SCENES / pieces[0].capitalize() / "/".join(pieces[1:])
+        # Imported props get an initial fit. The editor owns subsequent collider edits.
+        if self.imported_model and file.with_suffix(".scn.ron").exists():
+            return
         file.parent.mkdir(parents=True, exist_ok=True)
         lines = ["(", "  resources: {},", "  entities: {"]
         info = dict(SceneInfo=f'(key: "{self.key}", version: 1)')
@@ -155,6 +159,7 @@ def import_models(source):
     for name, meshes in sorted(parts.items()):
         relative = category(name)+"/"+slug(name.split("/")[1])
         scene = Scene("models."+relative.replace("/", "."))
+        scene.imported_model = True
         path = ASSETS / "3D" / (relative+".glb")
         scale = scales[name]
         vertices = extract(source, meshes, path)*scale
