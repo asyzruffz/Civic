@@ -31,7 +31,7 @@ Begin with the following modules; each owns its related types and systems and ex
 
 | Library | Initial modules | Owns |
 | --- | --- | --- |
-| `civic_game` | `world`, `character`, `movement`; later `session` | Scene collision, character state, movement intent, resolved velocity, and movement rules; later shared session lifecycle. |
+| `civic_game` | `world`, `character`, `physics`, `movement` | Area geometry, collision queries, Avian synchronization, character state, movement intent and movement resolution. |
 | `civic_client` | `input`, `camera`, `character`, `animation`, `assets` | Reusable control mapping, targeted camera, character presentation, rig binding/playback, and typed asset loading. See [runtime](../Implementations/Runtime.md#simulation-and-presentation). |
 | `civic_client` | `flow`, `title_screen`, `loading_screen`, `scene`, `pause_menu`, `settings`, `console` | Screen transitions, loading feedback, scene assembly, gameplay menu, settings dialog, and console. |
 | `civic_client` | [`gameplay`](../../Codes/civic_client/src/gameplay.rs), [`session`](../../Codes/civic_client/src/session/mod.rs), [`interface`](../../Codes/civic_client/src/interface/mod.rs), [`panels`](../../Codes/civic_client/src/panels/mod.rs) | Gameplay composes the features. The session maintains the authoritative snapshot and processes replies. The interface routes shared navigation, confirmations and the HUD. Panels provide page history and view types. |
@@ -40,6 +40,8 @@ Begin with the following modules; each owns its related types and systems and ex
 | `civic_client` | [`quests`](../../Codes/civic_client/src/quests/mod.rs) | Journal, briefings, settlement reports, tracked stories and waypoints. |
 | `civic_client` | [`work`](../../Codes/civic_client/src/work/mod.rs) | Field input, work panels, utility actions, guidance and station props. |
 | `civic_client` | [`atlas`](../../Codes/civic_client/src/atlas/mod.rs) | Map, contacts, place lookup and waypoint arrival. |
+
+`CivicPhysicsPlugin` can be installed independently for spatial queries and area colliders. `MovementPlugin` installs it when needed; when composing both explicitly, install physics first.
 
 Gameplay features use the common client runtime, including the screen state, game data and session services. Career, inventory, work, quest and atlas plugins can be installed without one another. Features that display panels install the shared panel plugin once. Work uses session state directly. `PanelNavigation` holds the current page and return history. Career owns profession selection and visit context, inventory owns storage access and its location check, and the interface owns confirmation state.
 

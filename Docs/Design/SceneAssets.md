@@ -50,7 +50,7 @@ Register the same authored types in the game, editor and server using `Component
 | `VisualKey` | Client and editor resolve a key to a model or procedural builder. Keep GLB paths, scale, pivot corrections and animation handles in presentation code. |
 | `Socket`, `Populate` | Named attachment or placement sites and their generator settings. |
 
-On the server, each scene solid also carries `AreaCollider`. Query this component to include boxes, capsules and spheres together. Avian performs collision and sweep queries for the existing kinematic movement controller. Scene loading and editor layout checks use conservative bounds for placement checks.
+On the server, each scene solid also carries `AreaCollider`. Query this component to include boxes, capsules and spheres together. The shared `CivicPhysicsPlugin` owns Avian setup, area-collider synchronization and collision queries independently of character movement. The fixed-step kinematic controller uses Avian's move-and-slide and spatial-query pipeline. Area colliders are synchronized as world-space Avian proxies, retaining affine box geometry and following the source entity's lifetime. Scene loading and editor layout checks use conservative bounds for placement checks.
 
 Allow only plain authored data with side-effect-free insertion. Keep raw Bevy entity links, rendering handles, networking, mutable state, hierarchy bookkeeping and global resources outside the file. Use stable ID references for links. Resolve links after creating entities. Cross-scene links target named sockets exposed by the child.
 

@@ -1,10 +1,35 @@
 use super::*;
+use crate::physics::BODY_HEIGHT;
 use crate::{
     AreaBox, AreaCapsule, AreaCollider, AreaSphere, Character, Facing, Position, RaisedLanding,
     WorldLanding,
 };
 use bevy::prelude::*;
 use std::{f32::consts::FRAC_PI_4, time::Duration};
+
+fn move_with_shapes<'a>(
+    position: Vec3,
+    delta: Vec3,
+    radius: f32,
+    colliders: impl IntoIterator<Item = &'a AreaCollider>,
+) -> Vec3 {
+    fn apply(
+        In((position, delta, radius)): In<(Vec3, Vec3, f32)>,
+        controller: avian3d::prelude::MoveAndSlide,
+    ) -> Vec3 {
+        super::move_with_shapes(&controller, position, delta, radius)
+    }
+    let mut app = App::new();
+    app.insert_resource(Time::<Fixed>::from_seconds(0.1))
+        .add_plugins(MovementPlugin);
+    for collider in colliders {
+        app.world_mut().spawn(*collider);
+    }
+    app.world_mut().run_schedule(FixedUpdate);
+    app.world_mut()
+        .run_system_cached_with(apply, (position, delta, radius))
+        .unwrap()
+}
 
 #[test]
 fn capsule_collision_has_rounded_corners_and_stops_swept_motion() {
@@ -67,6 +92,72 @@ fn movement_queries_every_area_collider_shape() {
         let position = app.world().get::<Position>(player).unwrap().0;
         assert!(position.x < 0.7, "{shape:?}: {position:?}");
     }
+}
+
+#[test]
+fn changing_or_removing_area_colliders_updates_avian_before_movement() {
+    let mut app = App::new();
+    app.insert_resource(Time::<Fixed>::from_seconds(0.1))
+        .add_plugins(MovementPlugin);
+    let wall = app
+        .world_mut()
+        .spawn(AreaCollider::Box(AreaBox::axis_aligned(
+            Vec3::new(2., 1., 0.),
+            Vec3::splat(0.5),
+        )))
+        .id();
+    let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
+    app.world_mut()
+        .resource_mut::<Time<Fixed>>()
+        .advance_by(Duration::from_millis(100));
+    for _ in 0..8 {
+        app.world_mut().run_schedule(FixedUpdate);
+    }
+    assert!(app.world().get::<Position>(player).unwrap().0.x < 0.7);
+
+    app.world_mut()
+        .entity_mut(wall)
+        .insert(AreaCollider::Sphere(AreaSphere {
+            center: Vec3::new(20., 1., 0.),
+            radius: 0.5,
+        }));
+    app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::ZERO;
+    for _ in 0..5 {
+        app.world_mut().run_schedule(FixedUpdate);
+    }
+    assert!(app.world().get::<Position>(player).unwrap().0.x > 1.);
+
+    app.world_mut().entity_mut(wall).remove::<AreaCollider>();
+    app.world_mut().run_schedule(FixedUpdate);
+    assert_eq!(
+        app.world_mut()
+            .query::<&avian3d::prelude::RigidBody>()
+            .iter(app.world())
+            .count(),
+        0
+    );
+    assert!(app.world().get_entity(wall).is_ok());
+
+    app.world_mut()
+        .entity_mut(wall)
+        .insert(AreaCollider::Box(AreaBox::axis_aligned(
+            Vec3::new(2., 1., 0.),
+            Vec3::splat(0.5),
+        )));
+    app.world_mut().get_mut::<Position>(player).unwrap().0 = Vec3::ZERO;
+    for _ in 0..8 {
+        app.world_mut().run_schedule(FixedUpdate);
+    }
+    assert!(app.world().get::<Position>(player).unwrap().0.x < 0.7);
+    app.world_mut().entity_mut(wall).despawn();
+    app.world_mut().run_schedule(FixedUpdate);
+    assert_eq!(
+        app.world_mut()
+            .query::<&avian3d::prelude::RigidBody>()
+            .iter(app.world())
+            .count(),
+        0
+    );
 }
 
 #[test]
@@ -266,6 +357,16 @@ fn rotated_box_has_clear_corners_inside_its_world_bounds() {
         &[AreaCollider::Box(wall)],
     );
     assert!(end.x < 0. && end.z < 0.);
+}
+
+#[test]
+fn avian_sweep_preserves_sheared_box_geometry() {
+    let shape = AreaCollider::Box(AreaBox {
+        center: Vec3::Y,
+        half_axes: Mat3::from_cols(Vec3::X, Vec3::Y, Vec3::new(1., 0., 1.)),
+    });
+    let end = move_with_shapes(Vec3::new(-3., 0., 0.9), Vec3::X * 3., 0.1, [&shape]);
+    assert!(end.x > -0.4 && end.x < 0., "{end:?}");
 }
 
 #[test]

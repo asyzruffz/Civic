@@ -1,8 +1,8 @@
-use crate::{AreaBox, AreaCapsule, AreaCollider, AreaSphere};
+use crate::{AreaBox, AreaCapsule, AreaSphere};
 use avian3d::{collision::collider::contact_query, prelude::Collider};
 use bevy::prelude::*;
 
-pub(crate) const BODY_HEIGHT: f32 = 1.81;
+use super::BODY_HEIGHT;
 const EPSILON: f32 = 1e-5;
 
 impl AreaCapsule {
@@ -137,14 +137,8 @@ impl AreaBox {
         self.sweep(feet, end - feet, 0.).is_some()
     }
 
-    // Build the affine box as an Avian convex collider, preserving parent shear.
-    fn sweep(&self, feet: Vec3, delta: Vec3, radius: f32) -> Option<(f32, Vec3)> {
-        let body = Vec3::new(radius, BODY_HEIGHT * 0.5, radius);
-        let relative = feet + Vec3::Y * body.y - self.center;
-        let bounds = self.bounds() + body;
-        if (relative.abs() - delta.abs()).cmpge(bounds).any() {
-            return None;
-        }
+    // Preserve rotation and shear when constructing the Avian shape.
+    pub(super) fn collider(&self) -> Option<Collider> {
         let mut vertices = Vec::with_capacity(8);
         for x in [-1., 1.] {
             for y in [-1., 1.] {
@@ -153,7 +147,17 @@ impl AreaBox {
                 }
             }
         }
-        let collider = Collider::convex_hull(&vertices)?;
+        Collider::convex_hull(&vertices)
+    }
+
+    fn sweep(&self, feet: Vec3, delta: Vec3, radius: f32) -> Option<(f32, Vec3)> {
+        let body = Vec3::new(radius, BODY_HEIGHT * 0.5, radius);
+        let relative = feet + Vec3::Y * body.y - self.center;
+        let bounds = self.bounds() + body;
+        if (relative.abs() - delta.abs()).cmpge(bounds).any() {
+            return None;
+        }
+        let collider = self.collider()?;
         let character = Collider::cuboid(radius * 2., BODY_HEIGHT, radius * 2.);
         let character_pos = feet + Vec3::Y * body.y;
         if delta == Vec3::ZERO {
@@ -186,35 +190,4 @@ impl AreaBox {
         .filter(|hit| hit.time_of_impact > EPSILON || delta.dot(hit.normal1) < 0.)
         .map(|hit| (hit.time_of_impact, hit.normal1))
     }
-}
-
-pub(super) fn move_with_shapes<'a>(
-    mut position: Vec3,
-    delta: Vec3,
-    radius: f32,
-    colliders: impl IntoIterator<Item = &'a AreaCollider> + Clone,
-) -> Vec3 {
-    let mut remaining = delta;
-    for _ in 0..4 {
-        if remaining.length_squared() < 1e-12 {
-            break;
-        }
-        let hit = colliders
-            .clone()
-            .into_iter()
-            .filter_map(|solid| match solid {
-                AreaCollider::Box(shape) => shape.sweep(position, remaining, radius),
-                AreaCollider::Capsule(shape) => shape.sweep(position, remaining, radius),
-                AreaCollider::Sphere(shape) => shape.sweep(position, remaining, radius),
-            })
-            .min_by(|a, b| a.0.total_cmp(&b.0));
-        let Some((time, normal)) = hit else {
-            position += remaining;
-            break;
-        };
-        position += remaining * time;
-        remaining *= 1. - time;
-        remaining -= normal * remaining.dot(normal);
-    }
-    position
 }

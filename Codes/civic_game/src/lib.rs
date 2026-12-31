@@ -6,6 +6,7 @@ mod data;
 mod interaction;
 mod inventory;
 mod movement;
+mod physics;
 mod quests;
 mod scene;
 mod simulation;
@@ -24,6 +25,7 @@ pub use inventory::*;
 pub use movement::{
     MoveIntent, MovementPlugin, MovementResolution, MovementSettings, RunIntent, Velocity,
 };
+pub use physics::CivicPhysicsPlugin;
 pub use quests::{Brief, QuestLog, Record, Story};
 pub use scene::*;
 pub use simulation::SimulationPlugin;

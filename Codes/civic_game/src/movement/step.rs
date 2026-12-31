@@ -1,6 +1,11 @@
 use super::*;
-use crate::{AreaCollider, Character, CharacterCollision, Facing, Position, Terrain, WorldLanding};
+use crate::physics::BODY_HEIGHT;
+use crate::{Character, CharacterCollision, Facing, Position, Terrain, WorldLanding};
+use avian3d::prelude::{
+    Collider, MoveAndSlide, MoveAndSlideConfig, MoveAndSlideHitResponse, SpatialQueryFilter,
+};
 use bevy::{ecs::system::SystemParam, prelude::*};
+use std::time::Duration;
 
 #[derive(SystemParam)]
 pub(super) struct Ground<'w, 's> {
@@ -11,7 +16,7 @@ pub(super) struct Ground<'w, 's> {
 pub(super) fn move_characters(
     time: Res<Time<Fixed>>,
     body: Res<CharacterCollision>,
-    colliders: Query<&AreaCollider>,
+    controller: MoveAndSlide,
     settings: Res<MovementSettings>,
     Ground {
         terrain,
@@ -53,7 +58,7 @@ pub(super) fn move_characters(
                 motion.y = next_floor - feet.y;
                 fall = 0.;
             }
-            let moved = move_with_shapes(feet, motion, body.clearance_radius, &colliders);
+            let moved = move_with_shapes(&controller, feet, motion, body.clearance_radius);
             let ground = height(moved);
             if moved.y + 1e-4 < ground && next_floor > floor {
                 break;
@@ -62,11 +67,37 @@ pub(super) fn move_characters(
             let step = dt / steps as f32;
             fall -= 9.81 * step;
             let drop = (fall * step).max(ground - feet.y);
-            feet = move_with_shapes(feet, Vec3::Y * drop, body.clearance_radius, &colliders);
+            feet = move_with_shapes(&controller, feet, Vec3::Y * drop, body.clearance_radius);
         }
         position.0 = feet;
         velocity.0 = (feet - previous) / dt;
     }
+}
+
+pub(super) fn move_with_shapes(
+    controller: &MoveAndSlide,
+    position: Vec3,
+    delta: Vec3,
+    radius: f32,
+) -> Vec3 {
+    let shape = Collider::cuboid(radius * 2., BODY_HEIGHT, radius * 2.);
+    let config = MoveAndSlideConfig {
+        skin_width: 0.,
+        ..default()
+    };
+    controller
+        .move_and_slide(
+            &shape,
+            position + Vec3::Y * BODY_HEIGHT * 0.5,
+            Quat::IDENTITY,
+            delta,
+            Duration::from_secs(1),
+            &config,
+            &SpatialQueryFilter::default(),
+            |_| MoveAndSlideHitResponse::Accept,
+        )
+        .position
+        - Vec3::Y * BODY_HEIGHT * 0.5
 }
 
 /// Face the resolved travel direction, or the requested direction when blocked.

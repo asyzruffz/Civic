@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     AreaCollider, Character, Interactable, Interaction, Position, RaisedLanding, WorldLanding,
-    movement,
+    physics,
 };
 use bevy::{
     ecs::entity::EntityHashMap, prelude::*, reflect::TypeRegistry,
@@ -273,7 +273,7 @@ pub fn select_scene_spawn(
         if colliders.iter().any(|obstacle| obstacle.blocks(p, radius))
             || occupied.iter().any(|other| {
                 let d = (p - *other).abs();
-                d.x < radius * 2. && d.z < radius * 2. && d.y < movement::BODY_HEIGHT
+                d.x < radius * 2. && d.z < radius * 2. && d.y < physics::BODY_HEIGHT
             })
         {
             continue;

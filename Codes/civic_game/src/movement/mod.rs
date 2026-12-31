@@ -1,4 +1,3 @@
-mod collision;
 mod intent;
 mod resolution;
 mod settings;
@@ -12,23 +11,26 @@ pub use resolution::MovementResolution;
 pub use settings::MovementSettings;
 pub use velocity::Velocity;
 
-use crate::SimulationPlugin;
+use crate::{CivicPhysicsPlugin, SimulationPlugin};
+use avian3d::prelude::PhysicsSystems;
 use bevy::prelude::*;
-pub(crate) use collision::BODY_HEIGHT;
-use collision::move_with_shapes;
 use step::*;
 
 pub struct MovementPlugin;
 
 impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<CivicPhysicsPlugin>() {
+            app.add_plugins(CivicPhysicsPlugin);
+        }
         app.add_plugins(SimulationPlugin)
             .init_resource::<MovementSettings>()
             .add_systems(
                 FixedUpdate,
                 (move_characters, resolve_facing)
                     .chain()
-                    .in_set(MovementResolution),
+                    .in_set(MovementResolution)
+                    .after(PhysicsSystems::Last),
             );
     }
 }
