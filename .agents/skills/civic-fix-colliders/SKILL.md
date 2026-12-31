@@ -27,6 +27,8 @@ Open the returned `review` PNG. Compare clean and overlaid front, side, top and 
 
 Read the measured vertex planes and height ranges. They include visual scale in placement-local coordinates. Calculate center as `(min + max) / 2` and half-size as `(max - min) / 2`. Apply the center once. For a new box cloned from a mesh, use a local offset to retain the mesh placement, rotation and scale. Keep passageways clear for the 1.7-wide, 1.81-tall character.
 
+Approximate the shape with as few solid boxes as practical. Start with a simple fit, merge nearby boxes where the combined volume preserves gameplay, and add boxes only when they make a meaningful difference. Small decorative details and inaccessible surfaces may remain uncovered when this does not affect movement, interactions, support or other gameplay. Avoid filling usable openings or creating obstacles in walkable space. Check representative placements and approaches with the player dimensions, then review the approximation from multiple angles. Record any intentional gaps or simplified coverage.
+
 Resize existing boxes first. Group changes with repeated `--then 'ID FLAGS'` arguments in one undo step. Adapt the IDs and measurements in this example to the actual model.
 
 ```powershell
@@ -35,7 +37,7 @@ $edit = & $editor send $session edit seat --revision $state.revision --half-size
 & $editor send $session views
 ```
 
-For a mesh whose broad box obscures openings, use `edit mesh --revision $state.revision --remove-box` with one `--then 'mesh --add-collider --rename leg --offset 0.15 0.18 0.15 --half-size 0.04 0.18 0.04'` per measured part, choosing unique descriptive IDs. Check that the source actually owns a box before removing it.
+For a mesh whose broad box obscures a gameplay-relevant opening, use `edit mesh --revision $state.revision --remove-box` with `--then 'mesh --add-collider --rename leg --offset 0.15 0.18 0.15 --half-size 0.04 0.18 0.04'` for each box needed, choosing unique descriptive IDs. Check that the source actually owns a box before removing it.
 
 Inspect the new comparison image and correct mismatches before saving. Use `undo --revision $edit.revision` to reverse a batch. After a timeout, stale revision or capture failure, inspect the live state before retrying. Confirm the scene and revision still match the reviewed edit.
 
