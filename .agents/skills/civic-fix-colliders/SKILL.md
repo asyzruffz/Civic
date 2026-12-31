@@ -39,7 +39,11 @@ $edit = & $editor send $session edit seat --revision $state.revision --half-size
 & $editor send $session views
 ```
 
-For a mesh whose broad box obscures a gameplay-relevant opening, use `edit mesh --revision $state.revision --remove-box` with `--then 'mesh --add-collider --rename leg --offset 0.15 0.18 0.15 --half-size 0.04 0.18 0.04'` for each box needed, choosing unique descriptive IDs. Check that the source actually owns a box before removing it.
+For a mesh whose broad box obscures a gameplay-relevant opening, use `edit mesh --revision $state.revision --remove-box` with `--then 'mesh --add-box --rename leg --offset 0.15 0.18 0.15 --half-size 0.04 0.18 0.04'` for each box needed, choosing unique descriptive IDs. Check that the source actually owns a box before removing it.
+
+Use a capsule for a rounded main body when it improves the fit. Create one with `--add-capsule --radius R --half-segment H --offset X Y Z`. The half segment is the distance from the center to a cap center. Use `--remove-capsule` to remove it. Capsules follow rotation and require uniform scale after parent transforms. Boxes follow the complete composed transform, including rotation and shear. Review the resulting outline from multiple angles and check gameplay clearance.
+
+For a spherical body, use `--add-sphere --radius R --offset X Y Z`. Remove it with `--remove-sphere`. Spheres require uniform scale after parent transforms. The editor's layout checks use conservative bounds for curved shapes, so inspect their outlines and nearby objects before interpreting a reported contact.
 
 Inspect the new comparison image and correct mismatches before saving. Use `undo --revision $edit.revision` to reverse a batch. After a timeout, stale revision or capture failure, inspect the live state before retrying. Confirm the scene and revision still match the reviewed edit.
 
