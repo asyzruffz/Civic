@@ -96,6 +96,12 @@ def build():
             if "shipping-container" in model and z == 36 and -106 < x < -102:
                 x -= 9.5
                 z = 34.8
+            if district.key == "districts.foundry-row" and "shipping-container" in model:
+                positions = {(-22.2, 87): (-17, 77), (-25, 87): (-19.8, 77),
+                             (-131, 66): (-139, 68.8), (-128.2, 66): (-136.2, 68.8),
+                             (-57.2, 28): (-58.2, 28), (-60, 28): (-61, 28),
+                             (-57.2, 37): (-58.2, 37), (-60, 37): (-61, 37)}
+                x, z = positions.get((round(x, 2), round(z, 2)), (x, z))
             if model.startswith("N/tree") and x >= 106:
                 y -= .1
             components = {}

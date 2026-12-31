@@ -20,6 +20,8 @@ def furnished(source, parent):
     blocks, items = split(source[0], parent)
     path = ASSETS / "3D/architecture" / (key+".glb")
     shell.model(path, 1, architecture(source, blocks, path))
+    # Keep editor-authored collision when rebuilding the generated mesh.
+    shell.imported_model = True
     w, _, d = max((b.get("scale", [1]*3) for b in blocks), key=lambda s: s[0]*s[2])
     for b in blocks:
         size = b.get("scale", [1]*3)

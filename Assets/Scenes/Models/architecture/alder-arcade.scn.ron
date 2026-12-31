@@ -49,26 +49,6 @@
       "civic::scene::Placement": (translation: (-2.66, 1.14, 10.65), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
       "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.05, 1.12, 0.055)),
     }),
-    4294967285: (components: {
-      "civic::scene::LocalId": ("solid-9"),
-      "civic::scene::Placement": (translation: (-8.01, 0.73288, -1.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.0475, 0.004, 0.265)),
-    }),
-    4294967284: (components: {
-      "civic::scene::LocalId": ("solid-10"),
-      "civic::scene::Placement": (translation: (-8.01, 0.73288, 9.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.0475, 0.004, 0.265)),
-    }),
-    4294967283: (components: {
-      "civic::scene::LocalId": ("solid-11"),
-      "civic::scene::Placement": (translation: (-2.99, 0.73288, -1.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.0475, 0.004, 0.265)),
-    }),
-    4294967282: (components: {
-      "civic::scene::LocalId": ("solid-12"),
-      "civic::scene::Placement": (translation: (-2.99, 0.73288, 9.2), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
-      "civic::scene::SolidBox": (offset: (0.0, 0.0, 0.0), half_size: (0.0475, 0.004, 0.265)),
-    }),
     4294967281: (components: {
       "civic::scene::LocalId": ("solid-13"),
       "civic::scene::Placement": (translation: (2.7, 1.1, -3.69), rotation_degrees: (0.0, 0.0, 0.0), scale: (1.0, 1.0, 1.0)),
