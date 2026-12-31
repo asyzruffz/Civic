@@ -83,7 +83,7 @@ fn perimeter_solids_stop_movement_at_each_inner_face() {
         ("west", -Vec3::X),
     ] {
         let wall = SceneInstance::find(app.world(), root, name).unwrap();
-        let solid = app.world().get::<AreaObstacle>(wall).unwrap();
+        let solid = app.world().get::<AreaCollider>(wall).unwrap().bounds_box();
         let edge = solid.center.dot(direction) - solid.bounds().dot(direction.abs());
         assert!((edge - 38.).abs() < 1e-4);
         let player = app
@@ -130,7 +130,7 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
         app.world().get::<SceneInstance>(east).unwrap().handle,
         app.world().get::<SceneInstance>(west).unwrap().handle
     );
-    let shape = app.world().get::<AreaObstacle>(left).unwrap();
+    let shape = app.world().get::<AreaCollider>(left).unwrap().bounds_box();
     let local = app.world().get::<SolidBox>(left).unwrap();
     let center =
         Vec3::new(1., 0., 8.4) + Vec3::new(local.offset.z, local.offset.y, -local.offset.x);
@@ -187,7 +187,7 @@ fn linked_copies_share_assets_but_own_their_entities_and_collision() {
     app.world_mut().run_schedule(FixedUpdate);
     assert!(app.world().get::<Position>(player).unwrap().0.x > 1.);
     assert!(app.world().get_entity(left).is_err());
-    assert!(app.world().get::<AreaObstacle>(right).is_some());
+    assert!(app.world().get::<AreaCollider>(right).is_some());
     app.world_mut().entity_mut(root).despawn();
     assert!(app.world().get_entity(right).is_err());
 }
@@ -220,7 +220,7 @@ fn cancelled_request_cannot_spawn_later() {
     assert!(app.world().get::<SceneInstance>(second).is_some());
     assert_eq!(
         app.world_mut()
-            .query::<&AreaObstacle>()
+            .query::<&AreaCollider>()
             .iter(app.world())
             .count(),
         1
@@ -331,6 +331,195 @@ fn document(key: &str) -> (World, Entity) {
         })
         .id();
     (world, id)
+}
+
+#[test]
+fn capsule_scene_round_trips_and_instantiates_in_both_modes() {
+    let (mut app, files) = memory_app();
+    let (mut doc, metadata) = document("test.capsule");
+    let entity = doc
+        .spawn((
+            LocalId("solid".into()),
+            Placement::default(),
+            SolidCapsule {
+                offset: Vec3::Y,
+                radius: 0.5,
+                half_segment: 1.,
+            },
+        ))
+        .id();
+    let source = app
+        .world()
+        .resource::<SceneSchema>()
+        .serialize(&doc, [metadata, entity])
+        .unwrap();
+    files.insert_asset_text("capsule.scn.ron".as_ref(), &source);
+    app.world_mut()
+        .resource_mut::<SceneCatalog>()
+        .register("test.capsule", "capsule.scn.ron")
+        .unwrap();
+    let pose = Placement {
+        translation: Vec3::new(3., 1., 2.),
+        rotation_degrees: Vec3::Z * 90.,
+        scale: Vec3::splat(2.),
+    };
+    let server = spawn(&mut app, "test.capsule", pose);
+    let solid = SceneInstance::find(app.world(), server, "solid").unwrap();
+    let AreaCollider::Capsule(capsule) = app.world().get::<AreaCollider>(solid).unwrap() else {
+        panic!("expected capsule")
+    };
+    assert!((capsule.radius - 1.).abs() < 1e-5);
+    assert!(
+        (capsule.b - capsule.a)
+            .normalize()
+            .abs_diff_eq(-Vec3::X, 1e-5)
+    );
+    assert_eq!(save(&app, server), source);
+    let client = app
+        .world_mut()
+        .spawn(SceneRequest::for_client("test.capsule", pose))
+        .id();
+    wait(&mut app, client).unwrap();
+    let client_solid = SceneInstance::find(app.world(), client, "solid").unwrap();
+    assert!(app.world().get::<SolidCapsule>(client_solid).is_some());
+    assert!(app.world().get::<AreaCollider>(client_solid).is_none());
+    let invalid = app
+        .world_mut()
+        .spawn(SceneRequest::new(
+            "test.capsule",
+            Placement {
+                scale: Vec3::new(1., 2., 1.),
+                ..default()
+            },
+        ))
+        .id();
+    assert!(
+        wait(&mut app, invalid)
+            .unwrap_err()
+            .reason
+            .contains("uniformly scaled")
+    );
+}
+
+#[test]
+fn capsule_validation_rejects_invalid_dimensions_and_multiple_shapes() {
+    let (app, _) = memory_app();
+    let (mut doc, metadata) = document("test.capsule");
+    let entity = doc
+        .spawn((
+            LocalId("solid".into()),
+            Placement::default(),
+            SolidCapsule {
+                offset: Vec3::ZERO,
+                radius: 0.,
+                half_segment: 1.,
+            },
+        ))
+        .id();
+    let schema = app.world().resource::<SceneSchema>();
+    assert!(schema.serialize(&doc, [metadata, entity]).is_err());
+    doc.get_mut::<SolidCapsule>(entity).unwrap().radius = 0.5;
+    doc.get_mut::<SolidCapsule>(entity).unwrap().half_segment = -1.;
+    assert!(schema.serialize(&doc, [metadata, entity]).is_err());
+    doc.get_mut::<SolidCapsule>(entity).unwrap().half_segment = 1.;
+    doc.entity_mut(entity).insert(SolidBox {
+        offset: Vec3::ZERO,
+        half_size: Vec3::ONE,
+    });
+    assert!(schema.serialize(&doc, [metadata, entity]).is_err());
+}
+
+#[test]
+fn scene_collider_query_includes_boxes_capsules_and_spheres() {
+    let (mut app, files) = memory_app();
+    let (mut doc, metadata) = document("test.shapes");
+    let box_id = doc
+        .spawn((
+            LocalId("box".into()),
+            Placement::default(),
+            SolidBox {
+                offset: Vec3::ZERO,
+                half_size: Vec3::ONE,
+            },
+        ))
+        .id();
+    let capsule_id = doc
+        .spawn((
+            LocalId("capsule".into()),
+            Placement {
+                translation: Vec3::X * 5.,
+                ..default()
+            },
+            SolidCapsule {
+                offset: Vec3::Y,
+                radius: 0.5,
+                half_segment: 1.,
+            },
+        ))
+        .id();
+    let sphere_id = doc
+        .spawn((
+            LocalId("sphere".into()),
+            Placement {
+                translation: Vec3::X * 10.,
+                ..default()
+            },
+            SolidSphere {
+                offset: Vec3::Y,
+                radius: 1.,
+            },
+        ))
+        .id();
+    doc.get_mut::<SolidSphere>(sphere_id).unwrap().radius = 0.;
+    assert!(
+        app.world()
+            .resource::<SceneSchema>()
+            .serialize(&doc, [metadata, box_id, capsule_id, sphere_id])
+            .is_err()
+    );
+    doc.get_mut::<SolidSphere>(sphere_id).unwrap().radius = 1.;
+    doc.entity_mut(sphere_id).insert(SolidBox {
+        offset: Vec3::ZERO,
+        half_size: Vec3::ONE,
+    });
+    assert!(
+        app.world()
+            .resource::<SceneSchema>()
+            .serialize(&doc, [metadata, box_id, capsule_id, sphere_id])
+            .is_err()
+    );
+    doc.entity_mut(sphere_id).remove::<SolidBox>();
+    let source = app
+        .world()
+        .resource::<SceneSchema>()
+        .serialize(&doc, [metadata, box_id, capsule_id, sphere_id])
+        .unwrap();
+    files.insert_asset_text("shapes.scn.ron".as_ref(), &source);
+    app.world_mut()
+        .resource_mut::<SceneCatalog>()
+        .register("test.shapes", "shapes.scn.ron")
+        .unwrap();
+    let root = spawn(&mut app, "test.shapes", Placement::default());
+    let mut query = app.world_mut().query::<&AreaCollider>();
+    let colliders = query.iter(app.world()).copied().collect::<Vec<_>>();
+    assert_eq!(colliders.len(), 3);
+    assert!(colliders.iter().any(|c| matches!(c, AreaCollider::Box(_))));
+    assert!(
+        colliders
+            .iter()
+            .any(|c| matches!(c, AreaCollider::Capsule(_)))
+    );
+    assert!(
+        colliders
+            .iter()
+            .any(|c| matches!(c, AreaCollider::Sphere(_)))
+    );
+    assert!(
+        app.world()
+            .get::<AreaCollider>(SceneInstance::find(app.world(), root, "sphere").unwrap())
+            .unwrap()
+            .blocks(Vec3::new(10., 0., 0.), 0.2)
+    );
 }
 
 #[test]
@@ -560,7 +749,7 @@ fn elevated_scene_can_spawn_over_a_character_and_preserves_its_local_solid() {
     let entity = app.world().entity(id);
     assert_eq!(entity.get::<Position>().unwrap().0, Vec3::Y * 4.);
     let local = entity.get::<SolidBox>().unwrap();
-    let obstacle = entity.get::<AreaObstacle>().unwrap();
+    let obstacle = entity.get::<AreaCollider>().unwrap().bounds_box();
     assert_eq!(obstacle.center, Vec3::Y * 4. + local.offset);
     assert_eq!(obstacle.bounds(), local.half_size);
 }
@@ -648,9 +837,10 @@ fn market_root_loads_scene_owned_gameplay_data_and_selects_spawn() {
             .translation(),
         Vec3::new(0., 0., 1.)
     );
-    let mut colliders = app.world_mut().query::<&AreaObstacle>();
+    let mut colliders = app.world_mut().query::<&AreaCollider>();
     assert!(colliders.iter(app.world()).count() >= 30);
     assert!(colliders.iter(app.world()).any(|collider| {
+        let collider = collider.bounds_box();
         collider
             .center
             .abs_diff_eq(Vec3::new(-6.4, 0.55, -4.6), 1e-5)
@@ -712,13 +902,13 @@ fn client_and_server_instantiate_same_scene_with_distinct_runtime_components() {
                 .to_matrix()
                 .abs_diff_eq(app.world().get::<ScenePose>(b).unwrap().0.to_matrix(), 1e-5)
         );
-        assert!(app.world().get::<AreaObstacle>(b).is_none());
+        assert!(app.world().get::<AreaCollider>(b).is_none());
         assert!(app.world().get::<WorldLanding>(b).is_none());
         assert!(app.world().get::<Interactable>(b).is_none());
     }
     let stall =
         SceneInstance::find(app.world(), server, "stalls/northwest-stall/market-stall").unwrap();
-    assert!(app.world().get::<AreaObstacle>(stall).is_some());
+    assert!(app.world().get::<AreaCollider>(stall).is_some());
     let landing = SceneInstance::find(
         app.world(),
         server,
@@ -784,8 +974,9 @@ fn editing_a_nested_placement_moves_both_client_and_server_instances() {
     );
     assert!(
         app.world()
-            .get::<AreaObstacle>(server_item)
+            .get::<AreaCollider>(server_item)
             .unwrap()
+            .bounds_box()
             .center
             .abs_diff_eq(expected, 1e-5)
     );

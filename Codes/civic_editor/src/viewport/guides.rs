@@ -6,7 +6,8 @@ use crate::{
 };
 use bevy::prelude::*;
 use civic_game::{
-    InteractionPoint, Placement, PlayerSpawn, SceneDialogue, SceneRef, Socket, SolidBox, VisualKey,
+    AreaCapsule, InteractionPoint, Placement, PlayerSpawn, SceneDialogue, SceneRef, Socket,
+    SolidBox, SolidCapsule, SolidSphere, VisualKey,
 };
 
 pub fn guides(
@@ -120,6 +121,57 @@ pub fn guides(
                 }
             }
         }
+        if (view.solids || (selected && !view.review))
+            && let Some(solid) = e
+                .get::<SolidCapsule>()
+                .and_then(|shape| shape.obstacle(pose))
+                .or_else(|| {
+                    e.get::<SolidSphere>()
+                        .and_then(|shape| shape.obstacle(pose))
+                        .map(|sphere| AreaCapsule {
+                            a: sphere.center,
+                            b: sphere.center,
+                            radius: sphere.radius,
+                        })
+                })
+        {
+            let axis = (solid.b - solid.a).try_normalize().unwrap_or(Vec3::Y);
+            let u = axis.any_orthonormal_vector();
+            let v = axis.cross(u);
+            let color = if selected {
+                teal
+            } else {
+                Color::srgb(1., 0.69, 0.26)
+            };
+            for i in 0..24 {
+                let a = i as f32 * std::f32::consts::TAU / 24.;
+                let b = (i + 1) as f32 * std::f32::consts::TAU / 24.;
+                let radial = |t: f32| u * t.cos() + v * t.sin();
+                for center in [solid.a, solid.b] {
+                    handles.line(
+                        center + radial(a) * solid.radius,
+                        center + radial(b) * solid.radius,
+                        color,
+                    );
+                }
+                if i % 6 == 0 {
+                    handles.line(
+                        solid.a + radial(a) * solid.radius,
+                        solid.b + radial(a) * solid.radius,
+                        color,
+                    );
+                }
+                for radial in [u, v] {
+                    let t0 = i as f32 * std::f32::consts::PI / 24.;
+                    let t1 = (i + 1) as f32 * std::f32::consts::PI / 24.;
+                    let cap = |center: Vec3, sign: f32, t: f32| {
+                        center + (radial * t.cos() + axis * sign * t.sin()) * solid.radius
+                    };
+                    handles.line(cap(solid.a, -1., t0), cap(solid.a, -1., t1), color);
+                    handles.line(cap(solid.b, 1., t0), cap(solid.b, 1., t1), color);
+                }
+            }
+        }
         if view.review {
             continue;
         }
@@ -150,7 +202,9 @@ pub fn guides(
             || e.contains::<PlayerSpawn>()
             || (!e.contains::<VisualKey>()
                 && !e.contains::<SceneRef>()
-                && !e.contains::<SolidBox>())
+                && !e.contains::<SolidBox>()
+                && !e.contains::<SolidCapsule>()
+                && !e.contains::<SolidSphere>())
         {
             gizmos.sphere(Isometry3d::from_translation(pos), 0.16, teal);
             gizmos.arrow(pos, pose.transform_point(Vec3::Z * 0.8), teal);

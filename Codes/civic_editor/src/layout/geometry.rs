@@ -1,10 +1,10 @@
 //! Separating axes for arbitrary transformed boxes, including inherited shear.
 use bevy::prelude::*;
-use civic_game::AreaObstacle;
+use civic_game::AreaBox;
 
 const CONTACT: f32 = 0.001;
 
-pub(super) fn intersection(a: AreaObstacle, b: AreaObstacle) -> Option<Vec3> {
+pub(super) fn intersection(a: AreaBox, b: AreaBox) -> Option<Vec3> {
     let lo = (a.center - a.bounds()).max(b.center - b.bounds());
     let hi = (a.center + a.bounds()).min(b.center + b.bounds());
     if (hi - lo).min_element() <= CONTACT {
@@ -14,7 +14,7 @@ pub(super) fn intersection(a: AreaObstacle, b: AreaObstacle) -> Option<Vec3> {
         let Some(n) = axis.try_normalize() else {
             return false;
         };
-        let radius = |shape: AreaObstacle| (shape.half_axes.transpose() * n).abs().element_sum();
+        let radius = |shape: AreaBox| (shape.half_axes.transpose() * n).abs().element_sum();
         (a.center - b.center).dot(n).abs() + CONTACT >= radius(a) + radius(b)
     };
     for i in 0..3 {

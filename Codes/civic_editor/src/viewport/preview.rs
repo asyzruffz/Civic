@@ -2,7 +2,8 @@ use super::View;
 use crate::document::Library;
 use bevy::prelude::*;
 use civic_game::{
-    OcclusionBounds, Placement, SceneLanding, SceneRef, SolidBox, VisualKey, compile_scene_graph,
+    OcclusionBounds, Placement, SceneLanding, SceneRef, SolidBox, SolidCapsule, SolidSphere,
+    VisualKey, compile_scene_graph,
 };
 use std::{collections::HashMap, collections::HashSet};
 
@@ -20,6 +21,12 @@ fn attach_visual_data(obj: &mut EntityCommands, source: EntityRef) {
         obj.insert(key.clone());
     }
     if let Some(shape) = source.get::<SolidBox>() {
+        obj.insert(*shape);
+    }
+    if let Some(shape) = source.get::<SolidCapsule>() {
+        obj.insert(*shape);
+    }
+    if let Some(shape) = source.get::<SolidSphere>() {
         obj.insert(*shape);
     }
     if let Some(bounds) = source.get::<OcclusionBounds>() {

@@ -3,7 +3,7 @@ use crate::tests::Fixture;
 
 #[test]
 fn sheared_boxes_respect_gaps_and_touching_faces() {
-    let mut a = AreaObstacle::axis_aligned(Vec3::ZERO, Vec3::new(3., 1., 0.2));
+    let mut a = AreaBox::axis_aligned(Vec3::ZERO, Vec3::new(3., 1., 0.2));
     a.half_axes = Mat3::from_rotation_y(0.8) * a.half_axes;
     a.half_axes.y_axis += a.half_axes.x_axis * 0.3;
     let mut b = a;
@@ -64,7 +64,7 @@ fn permission_matches_only_one_group_and_does_not_suppress_object_collisions() {
     for owner in ["a", "b"] {
         report.parts.push(Part {
             owner: owner.into(),
-            shape: AreaObstacle::axis_aligned(Vec3::Y * 0.5, Vec3::splat(0.25)),
+            shape: AreaBox::axis_aligned(Vec3::Y * 0.5, Vec3::splat(0.25)),
             permit: Some("queue".into()),
         });
     }

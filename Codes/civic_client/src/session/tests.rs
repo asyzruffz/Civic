@@ -58,7 +58,7 @@ mod scenes_tests {
     use crate::scene::{ClientScene, LoadingFootprints};
     use bevy::asset::AssetPlugin;
     use bevy::prelude::*;
-    use civic_game::{AreaObstacle, AssetRoot, CivicScenePlugin};
+    use civic_game::{AreaCollider, AssetRoot, CivicScenePlugin};
     use civic_game::{Placement, SceneContent, SceneRequest};
     use civic_protocol::SceneFootprint;
     use civic_protocol::{ScenePlacement, SceneSnapshot};
@@ -160,7 +160,7 @@ mod scenes_tests {
         assert_ne!(first, second);
         assert_eq!(
             app.world_mut()
-                .query::<&AreaObstacle>()
+                .query::<&AreaCollider>()
                 .iter(app.world())
                 .count(),
             0

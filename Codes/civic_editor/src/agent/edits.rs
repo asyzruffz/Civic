@@ -4,7 +4,9 @@ use crate::{
     inspector::{Edit, Field},
 };
 use bevy::prelude::*;
-use civic_game::{LayoutGuide, LayoutRole, LocalId, Placement, SolidBox};
+use civic_game::{
+    LayoutGuide, LayoutRole, LocalId, Placement, SolidBox, SolidCapsule, SolidSphere,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, clap::ValueEnum, Deserialize, Serialize)]
@@ -34,15 +36,25 @@ pub(super) struct Change {
     pub(super) relative_to: Option<String>,
     pub(super) move_by: Option<[f32; 3]>,
     #[serde(default)]
-    pub(super) add_collider: bool,
+    pub(super) add_box: bool,
+    #[serde(default)]
+    pub(super) add_capsule: bool,
+    #[serde(default)]
+    pub(super) add_sphere: bool,
     #[serde(default)]
     pub(super) remove_box: bool,
+    #[serde(default)]
+    pub(super) remove_capsule: bool,
+    #[serde(default)]
+    pub(super) remove_sphere: bool,
     pub(super) rename: Option<String>,
     pub(super) translation: Option<[f32; 3]>,
     pub(super) rotation_degrees: Option<[f32; 3]>,
     pub(super) scale: Option<[f32; 3]>,
     pub(super) offset: Option<[f32; 3]>,
     pub(super) half_size: Option<[f32; 3]>,
+    pub(super) radius: Option<f32>,
+    pub(super) half_segment: Option<f32>,
 }
 
 impl Change {
@@ -61,7 +73,7 @@ impl Change {
             Edit::Fields(vec![(Field::Id, name)]).apply(doc, selection)?;
         }
         if self.remove_box {
-            if self.add_collider || self.half_size.is_some() || self.offset.is_some() {
+            if self.add_box || self.half_size.is_some() || self.offset.is_some() {
                 return Err("Cannot add or resize a box during removal".into());
             }
             if !doc.entities.iter().any(|&id| {
@@ -74,8 +86,36 @@ impl Change {
             }
             Edit::ToggleBox.apply(doc, selection)?;
         }
-        if self.add_collider {
-            Edit::AddCollider.apply(doc, selection)?;
+        if self.add_box {
+            Edit::AddBox.apply(doc, selection)?;
+        }
+        if self.add_capsule {
+            Edit::AddCapsule.apply(doc, selection)?;
+        }
+        if self.add_sphere {
+            Edit::AddSphere.apply(doc, selection)?;
+        }
+        if self.remove_capsule {
+            if !doc.entities.iter().any(|&id| {
+                doc.world
+                    .get::<LocalId>(id)
+                    .is_some_and(|v| v.0 == *selection)
+                    && doc.world.get::<SolidCapsule>(id).is_some()
+            }) {
+                return Err("Expected a local entity with a solid capsule".into());
+            }
+            Edit::ToggleCapsule.apply(doc, selection)?;
+        }
+        if self.remove_sphere {
+            if !doc.entities.iter().any(|&id| {
+                doc.world
+                    .get::<LocalId>(id)
+                    .is_some_and(|v| v.0 == *selection)
+                    && doc.world.get::<SolidSphere>(id).is_some()
+            }) {
+                return Err("Expected a local entity with a solid sphere".into());
+            }
+            Edit::ToggleSphere.apply(doc, selection)?;
         }
         if let Some(choice) = self.guide {
             let role = match choice {
@@ -131,8 +171,42 @@ impl Change {
         vector(position, Field::Translation);
         vector(angles, Field::Rotation);
         vector(self.scale, Field::Scale);
-        vector(self.offset, Field::Offset);
+        let has_capsule = doc.entities.iter().any(|&id| {
+            doc.world
+                .get::<LocalId>(id)
+                .is_some_and(|v| v.0 == *selection)
+                && doc.world.get::<SolidCapsule>(id).is_some()
+        });
+        let has_sphere = doc.entities.iter().any(|&id| {
+            doc.world
+                .get::<LocalId>(id)
+                .is_some_and(|v| v.0 == *selection)
+                && doc.world.get::<SolidSphere>(id).is_some()
+        });
+        vector(
+            self.offset,
+            if has_sphere {
+                Field::SphereOffset
+            } else if has_capsule {
+                Field::CapsuleOffset
+            } else {
+                Field::Offset
+            },
+        );
         vector(self.half_size, Field::Half);
+        if let Some(v) = self.radius {
+            fields.push((
+                if has_sphere {
+                    Field::SphereRadius
+                } else {
+                    Field::CapsuleRadius
+                },
+                v.to_string(),
+            ));
+        }
+        if let Some(v) = self.half_segment {
+            fields.push((Field::CapsuleHalfSegment, v.to_string()));
+        }
         if let Some(key) = self.link {
             fields.push((Field::Link, key));
         }

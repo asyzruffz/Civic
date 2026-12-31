@@ -7,8 +7,8 @@ mod tests;
 use crate::document::{Library, Result};
 use bevy::prelude::*;
 use civic_game::{
-    AreaObstacle, LayoutGuide, LayoutRole, Placement, SceneDocument, SceneRef, SolidBox, VisualKey,
-    compile_scene_graph,
+    AreaBox, LayoutGuide, LayoutRole, Placement, SceneDocument, SceneRef, SolidBox, SolidCapsule,
+    SolidSphere, VisualKey, compile_scene_graph,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -18,12 +18,12 @@ pub struct Conflict {
     pub path: String,
     pub other: String,
     pub center: Vec3,
-    pub shapes: Vec<AreaObstacle>,
+    pub shapes: Vec<AreaBox>,
 }
 
 struct Part {
     owner: String,
-    shape: AreaObstacle,
+    shape: AreaBox,
     permit: Option<String>,
 }
 
@@ -35,7 +35,7 @@ pub struct Guide {
 }
 
 impl Guide {
-    pub fn volume(&self) -> AreaObstacle {
+    pub fn volume(&self) -> AreaBox {
         SolidBox {
             offset: Vec3::Y * 0.5,
             half_size: Vec3::splat(0.5),
@@ -103,7 +103,19 @@ impl Report {
                         },
                     );
                 }
-                let mut shape = e.get::<SolidBox>().map(|s| s.obstacle(pose));
+                let mut shape = e
+                    .get::<SolidBox>()
+                    .map(|s| s.obstacle(pose))
+                    .or_else(|| {
+                        e.get::<SolidCapsule>()
+                            .and_then(|s| s.obstacle(pose))
+                            .map(|s| s.bounds_box())
+                    })
+                    .or_else(|| {
+                        e.get::<SolidSphere>()
+                            .and_then(|s| s.obstacle(pose))
+                            .map(|s| s.bounds_box())
+                    });
                 if let Some(g) = e.get::<LayoutGuide>() {
                     let guide = Guide {
                         path: path.clone(),

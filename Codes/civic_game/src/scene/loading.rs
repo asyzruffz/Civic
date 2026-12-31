@@ -6,7 +6,7 @@ use super::{
     instance::{self, SceneInstance, ScenePose},
     serialization::{Document, SceneSchema},
 };
-use crate::{AreaObstacle, AreaObstacles, Character, CharacterCollision, Position};
+use crate::{AreaBox, AreaCollider, Character, CharacterCollision, Position};
 use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
 use std::{collections::HashMap, mem};
 
@@ -91,7 +91,7 @@ struct Resolver<'a> {
 
 #[derive(Default)]
 struct Layout {
-    solids: Vec<(String, AreaObstacle)>,
+    solids: Vec<(String, AreaBox)>,
 }
 
 impl Layout {
@@ -100,7 +100,7 @@ impl Layout {
         world: &mut World,
         replacing: Option<Entity>,
     ) -> Result<(), SceneError> {
-        let mut query = world.query::<(Entity, &AreaObstacle)>();
+        let mut collider_query = world.query::<(Entity, &AreaCollider)>();
         let belongs_to_replacement = |mut entity: Entity| {
             while let Ok(current) = world.get_entity(entity) {
                 if Some(entity) == replacing {
@@ -113,16 +113,10 @@ impl Layout {
             }
             false
         };
-        let solids: Vec<_> = query
+        let solids: Vec<_> = collider_query
             .iter(world)
             .filter(|(entity, _)| !belongs_to_replacement(*entity))
-            .map(|(_, solid)| *solid)
-            .chain(
-                world
-                    .get_resource::<AreaObstacles>()
-                    .into_iter()
-                    .flat_map(|v| v.0.iter().copied()),
-            )
+            .map(|(_, collider)| collider.bounds_box())
             .collect();
         let mut query = world.query_filtered::<&Position, With<Character>>();
         let characters: Vec<_> = query.iter(world).map(|p| p.0).collect();
@@ -236,6 +230,20 @@ impl Resolver<'_> {
                     return Err(SceneError::new(id, "invalid world-space solid"));
                 }
                 self.layout.solids.push((id, obstacle));
+            }
+            if let Some(shape) = item.capsule {
+                let id = format!("{path}/{}", item.id);
+                let capsule = shape.obstacle(composed).ok_or_else(|| {
+                    SceneError::new(&id, "capsule requires a finite uniformly scaled transform")
+                })?;
+                self.layout.solids.push((id, capsule.bounds_box()));
+            }
+            if let Some(shape) = item.sphere {
+                let id = format!("{path}/{}", item.id);
+                let sphere = shape.obstacle(composed).ok_or_else(|| {
+                    SceneError::new(&id, "sphere requires a finite uniformly scaled transform")
+                })?;
+                self.layout.solids.push((id, sphere.bounds_box()));
             }
             if let Some(child) = &item.reference {
                 links.push((

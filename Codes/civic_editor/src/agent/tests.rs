@@ -71,7 +71,7 @@ mod cli {
     fn invalid_batches_fail_before_reaching_the_session() {
         let edit = ["edit", "counter", "--revision", "7", "--remove-box"];
         for extra in [
-            vec!["--add-collider"],
+            vec!["--add-box"],
             vec!["--then", "mesh --scale 1 2"],
             vec!["--then", "mesh --translation NaN 1 1"],
         ] {
@@ -88,13 +88,46 @@ mod cli {
         );
     }
 
+    #[test]
+    fn box_and_capsule_commands_are_shape_specific() {
+        let new_box = parse(&["edit", "mesh", "--revision", "1", "--add-box"]).unwrap();
+        assert!(parse(&["edit", "mesh", "--revision", "1", "--add-collider"]).is_err());
+        assert_eq!(new_box["changes"][0]["add_box"], true);
+        let capsule = parse(&[
+            "edit",
+            "mesh",
+            "--revision",
+            "1",
+            "--add-capsule",
+            "--radius",
+            "0.5",
+            "--half-segment",
+            "1.0",
+        ])
+        .unwrap();
+        assert_eq!(capsule["changes"][0]["add_capsule"], true);
+        assert_eq!(capsule["changes"][0]["radius"], 0.5);
+        let sphere = parse(&[
+            "edit",
+            "mesh",
+            "--revision",
+            "1",
+            "--add-sphere",
+            "--radius",
+            "0.7",
+        ])
+        .unwrap();
+        assert_eq!(sphere["changes"][0]["add_sphere"], true);
+        assert!((sphere["changes"][0]["radius"].as_f64().unwrap() - 0.7).abs() < 1e-6);
+    }
+
     pub(super) fn replacement(revision: u64) -> Value {
         parse(&[
             "edit",
             "counter",
             "--revision",
             &revision.to_string(),
-            "--add-collider",
+            "--add-box",
             "--rename",
             "upper",
             "--offset",
@@ -207,7 +240,7 @@ fn collider_batch_is_atomic_revision_checked_and_undoable() {
             &VisualCatalog::default(),
         )
     };
-    let add = json!({"id":"counter","add_collider":true,"rename":"upper","offset":[0,0.3,0],"half_size":[0.2,0.3,0.1]});
+    let add = json!({"id":"counter","add_box":true,"rename":"upper","offset":[0,0.3,0],"half_size":[0.2,0.3,0.1]});
     for bad in [
         json!({"id":"counter","half_size":[1,-1,1]}),
         json!({"id":"nested/counter","translation":[1,2,3]}),

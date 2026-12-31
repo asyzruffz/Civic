@@ -4,7 +4,7 @@ use crate::{
     panels::{FOOTER, HEADER, LEFT, RIGHT},
 };
 use bevy::{camera::ScalingMode, prelude::*};
-use civic_game::{LayoutGuide, LayoutRole, SolidBox};
+use civic_game::{LayoutGuide, LayoutRole, SolidBox, SolidCapsule, SolidSphere};
 
 pub fn setup(
     mut commands: Commands,
@@ -60,6 +60,22 @@ pub fn camera(
                 let solid = shape.obstacle(item.pose);
                 min = min.min(solid.center - solid.bounds());
                 max = max.max(solid.center + solid.bounds());
+            }
+            if let Some(solid) = entity
+                .get::<SolidCapsule>()
+                .and_then(|s| s.obstacle(item.pose))
+            {
+                let bounds = solid.bounds_box();
+                min = min.min(bounds.center - bounds.bounds());
+                max = max.max(bounds.center + bounds.bounds());
+            }
+            if let Some(solid) = entity
+                .get::<SolidSphere>()
+                .and_then(|s| s.obstacle(item.pose))
+            {
+                let bounds = solid.bounds_box();
+                min = min.min(bounds.center - bounds.bounds());
+                max = max.max(bounds.center + bounds.bounds());
             }
         }
         if library.members.is_empty() {

@@ -1,7 +1,7 @@
 use super::edits::{Edit, LiveScene, Pending, SceneEditStatus, SceneEdits};
 use crate::scene::{SessionSceneStatus, venue::instantiated_root};
 use bevy::prelude::*;
-use civic_game::{AreaObstacle, SceneError, SceneInstance, SceneRequest, valid_key};
+use civic_game::{AreaCollider, SceneError, SceneInstance, SceneRequest, valid_key};
 use civic_protocol::{GeneratedChoice, SceneFootprint, ScenePlacement};
 
 pub(super) fn process(world: &mut World) {
@@ -45,7 +45,8 @@ pub(super) fn process(world: &mut World) {
                     let mut i = 0;
                     while i < descendants.len() {
                         let entity = descendants[i];
-                        if let Some(solid) = world.get::<AreaObstacle>(entity) {
+                        if let Some(collider) = world.get::<AreaCollider>(entity) {
+                            let solid = collider.bounds_box();
                             pending.placement.footprints.push(SceneFootprint {
                                 center: solid.center.to_array(),
                                 half_size: solid.bounds().to_array(),

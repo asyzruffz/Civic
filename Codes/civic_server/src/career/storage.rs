@@ -1,7 +1,7 @@
 //! Server-owned access to one reachable locker or work surface.
 use super::requests::reachable;
 use bevy::prelude::*;
-use civic_game::{AreaObstacle, Career, Character, GameData, Interactable, Interaction, Position};
+use civic_game::{AreaCollider, Career, Character, GameData, Interactable, Interaction, Position};
 use civic_protocol::SessionResult;
 
 #[derive(Component)]
@@ -12,7 +12,7 @@ pub(crate) fn open_storage(
     mut commands: Commands,
     data: Res<GameData>,
     players: Query<(Entity, &Position, &Career), With<Character>>,
-    obstacles: Query<&AreaObstacle>,
+    obstacles: Query<&AreaCollider>,
     targets: Query<(&Position, &Interactable)>,
 ) -> SessionResult {
     let Ok((player, pos, career)) = players.single() else {

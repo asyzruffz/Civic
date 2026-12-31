@@ -8,9 +8,9 @@ use bevy::asset::{
     },
 };
 use civic_game::{
-    AreaObstacle, AssetRoot, Character, CivicScenePlugin, GameData, GameDataPlugin, Interactable,
-    Interaction as GameInteraction, MovementPlugin, Position, SceneError, SceneGenerated,
-    ScenePose, WorldLanding,
+    AreaBox, AreaCollider, AssetRoot, Character, CivicScenePlugin, GameData, GameDataPlugin,
+    Interactable, Interaction as GameInteraction, MovementPlugin, Position, SceneError,
+    SceneGenerated, ScenePose, WorldLanding,
 };
 use std::{
     fs,
@@ -18,6 +18,40 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+
+#[test]
+fn door_clearance_checks_each_scene_collider_shape() {
+    use civic_game::{AreaCapsule, AreaSphere, CharacterCollision, Doorway};
+    let mut app = App::new();
+    app.init_resource::<CharacterCollision>();
+    for (exit, position) in [(false, Vec3::ZERO), (true, Vec3::X * 10.)] {
+        app.world_mut().spawn((
+            Doorway {
+                pair: "test".into(),
+                name: "Test".into(),
+                exit,
+            },
+            Position(position),
+        ));
+    }
+    for collider in [
+        AreaCollider::Box(AreaBox::axis_aligned(Vec3::Y, Vec3::splat(0.5))),
+        AreaCollider::Capsule(AreaCapsule {
+            a: Vec3::Y * 0.5,
+            b: Vec3::Y * 1.5,
+            radius: 0.5,
+        }),
+        AreaCollider::Sphere(AreaSphere {
+            center: Vec3::Y,
+            radius: 0.5,
+        }),
+    ] {
+        let id = app.world_mut().spawn(collider).id();
+        assert!(super::doors::validate(app.world_mut()).is_err());
+        app.world_mut().despawn(id);
+    }
+    assert!(super::doors::validate(app.world_mut()).is_ok());
+}
 
 fn run_scene(text: &str) -> App {
     run_scene_with_overrides(text, None, None)
@@ -205,9 +239,12 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     );
     assert!(
         app.world_mut()
-            .query::<&AreaObstacle>()
+            .query::<&AreaCollider>()
             .iter(app.world())
-            .any(|solid| solid.center.abs_diff_eq(Vec3::new(0., 0.525, 28.), 1e-4))
+            .any(|solid| solid
+                .bounds_box()
+                .center
+                .abs_diff_eq(Vec3::new(0., 0.525, 28.), 1e-4))
     );
     let server_root = app
         .world_mut()
@@ -232,7 +269,7 @@ fn startup_instantiates_saved_generator_recipe_before_selecting_spawn() {
     }
     assert_eq!(SceneInstance::generated(app.world(), client), expected);
     let child = SceneInstance::find(app.world(), client, "generated-event-pitch/counter").unwrap();
-    assert!(app.world().get::<AreaObstacle>(child).is_none());
+    assert!(app.world().get::<AreaCollider>(child).is_none());
 }
 
 #[test]
@@ -298,7 +335,7 @@ fn linked_and_runtime_loaded_scenes_expand_their_own_recipes() {
     }
     let counter =
         SceneInstance::find(app.world(), dynamic, "generated-event-pitch/counter").unwrap();
-    assert!(app.world().get::<AreaObstacle>(counter).is_some());
+    assert!(app.world().get::<AreaCollider>(counter).is_some());
     assert!(
         app.world()
             .get::<ScenePose>(counter)
@@ -360,7 +397,7 @@ fn malformed_root_fails_before_a_player_is_created() {
 
 #[test]
 fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
-    use civic_game::{AreaObstacle, Placement};
+    use civic_game::Placement;
     let mut app = run_scene(include_str!(
         "../../../fixtures/Scenes/Locations/market.scn.ron"
     ));
@@ -392,7 +429,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     assert_eq!(wait(&mut app, id), SceneEditStatus::Applied);
     let before = app
         .world_mut()
-        .query::<&AreaObstacle>()
+        .query::<&AreaCollider>()
         .iter(app.world())
         .count();
     let bad =
@@ -402,7 +439,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     assert!(matches!(wait(&mut app, bad), SceneEditStatus::Failed(_)));
     assert_eq!(
         app.world_mut()
-            .query::<&AreaObstacle>()
+            .query::<&AreaCollider>()
             .iter(app.world())
             .count(),
         before
@@ -418,7 +455,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     assert_eq!(wait(&mut app, replacement), SceneEditStatus::Applied);
     assert_eq!(
         app.world_mut()
-            .query::<&AreaObstacle>()
+            .query::<&AreaCollider>()
             .iter(app.world())
             .count(),
         before
@@ -430,7 +467,7 @@ fn live_scene_changes_keep_old_instance_until_replacement_succeeds() {
     assert_eq!(wait(&mut app, remove), SceneEditStatus::Applied);
     assert!(
         app.world_mut()
-            .query::<&AreaObstacle>()
+            .query::<&AreaCollider>()
             .iter(app.world())
             .count()
             < before
@@ -592,7 +629,7 @@ fn verify_work_sites(world: &mut World, player: Entity) {
         })
         .collect::<Vec<_>>();
     let solids = world
-        .query::<&AreaObstacle>()
+        .query::<&AreaCollider>()
         .iter(world)
         .copied()
         .collect::<Vec<_>>();
@@ -612,9 +649,10 @@ fn verify_work_sites(world: &mut World, player: Entity) {
         let nearby = solids
             .iter()
             .filter(|s| {
-                (pos - s.center)
+                let bounds = s.bounds_box();
+                (pos - bounds.center)
                     .abs()
-                    .cmple(s.bounds() + Vec3::splat(range + 2.))
+                    .cmple(bounds.bounds() + Vec3::splat(range + 2.))
                     .all()
             })
             .collect::<Vec<_>>();
@@ -808,7 +846,7 @@ fn verify_work_sites(world: &mut World, player: Entity) {
     );
 }
 
-fn verify_mentors(world: &mut World, player: Entity, solids: &[AreaObstacle], radius: f32) {
+fn verify_mentors(world: &mut World, player: Entity, solids: &[AreaCollider], radius: f32) {
     use civic_game::{Career, CareerAction};
     use civic_protocol::SessionResult;
     let targets = world
@@ -831,9 +869,10 @@ fn verify_mentors(world: &mut World, player: Entity, solids: &[AreaObstacle], ra
         let nearby = solids
             .iter()
             .filter(|s| {
-                (s.center - *at)
+                let bounds = s.bounds_box();
+                (bounds.center - *at)
                     .abs()
-                    .cmple(s.bounds() + Vec3::splat(5.))
+                    .cmple(bounds.bounds() + Vec3::splat(5.))
                     .all()
             })
             .collect::<Vec<_>>();

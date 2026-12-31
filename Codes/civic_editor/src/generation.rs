@@ -3,7 +3,7 @@ use crate::document::{Codec, Library, Result};
 use bevy::prelude::*;
 use civic_game::{
     GeneratedScene, GenerationResult, GeneratorCandidate, GeneratorPitch, LocalId, Placement,
-    SceneGenerator, ScenePitch, SceneRef, SolidBox, compile_scene_graph,
+    SceneGenerator, ScenePitch, SceneRef, SolidBox, SolidCapsule, SolidSphere, compile_scene_graph,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -109,7 +109,11 @@ pub fn capture(lib: &mut Library) -> Result<String> {
             continue;
         }
         let entity = lib.entity(member);
-        if entity.contains::<SceneRef>() || entity.contains::<SolidBox>() {
+        if entity.contains::<SceneRef>()
+            || entity.contains::<SolidBox>()
+            || entity.contains::<SolidCapsule>()
+            || entity.contains::<SolidSphere>()
+        {
             return Err(
                 "Use local marker entities without scene links or solids as pitches".into(),
             );

@@ -4,13 +4,13 @@ mod tests;
 use bevy::prelude::*;
 
 /// World-space parallelepiped. The columns are transformed half edges, including shear.
-#[derive(Component, Clone, Copy, Debug)]
-pub struct AreaObstacle {
+#[derive(Clone, Copy, Debug)]
+pub struct AreaBox {
     pub center: Vec3,
     pub half_axes: Mat3,
 }
 
-impl AreaObstacle {
+impl AreaBox {
     pub fn axis_aligned(center: Vec3, half_size: Vec3) -> Self {
         Self {
             center,
@@ -23,9 +23,69 @@ impl AreaObstacle {
     }
 }
 
-/// Scene-defined obstacles used by the local movement simulation.
-#[derive(Resource, Default)]
-pub struct AreaObstacles(pub Vec<AreaObstacle>);
+/// A world-space capsule represented by its central line segment and radius.
+#[derive(Clone, Copy, Debug)]
+pub struct AreaCapsule {
+    pub a: Vec3,
+    pub b: Vec3,
+    pub radius: f32,
+}
+
+/// World-space sphere.
+#[derive(Clone, Copy, Debug)]
+pub struct AreaSphere {
+    pub center: Vec3,
+    pub radius: f32,
+}
+
+impl AreaSphere {
+    pub fn bounds_box(self) -> AreaBox {
+        AreaBox::axis_aligned(self.center, Vec3::splat(self.radius))
+    }
+}
+
+/// Runtime component for every area collision shape.
+#[derive(Component, Clone, Copy, Debug)]
+pub enum AreaCollider {
+    Box(AreaBox),
+    Capsule(AreaCapsule),
+    Sphere(AreaSphere),
+}
+
+impl AreaCollider {
+    pub fn bounds_box(self) -> AreaBox {
+        match self {
+            Self::Box(shape) => shape,
+            Self::Capsule(shape) => shape.bounds_box(),
+            Self::Sphere(shape) => shape.bounds_box(),
+        }
+    }
+
+    pub fn blocks(self, feet: Vec3, radius: f32) -> bool {
+        match self {
+            Self::Box(shape) => shape.blocks(feet, radius),
+            Self::Capsule(shape) => shape.blocks(feet, radius),
+            Self::Sphere(shape) => shape.blocks(feet, radius),
+        }
+    }
+
+    pub fn separates(self, feet: Vec3, target: Vec3) -> bool {
+        match self {
+            Self::Box(shape) => shape.separates(feet, target),
+            Self::Capsule(shape) => shape.separates(feet, target),
+            Self::Sphere(shape) => shape.separates(feet, target),
+        }
+    }
+}
+
+impl AreaCapsule {
+    pub fn bounds_box(self) -> AreaBox {
+        AreaBox::axis_aligned(
+            (self.a + self.b) * 0.5,
+            (self.b - self.a).abs() * 0.5 + Vec3::splat(self.radius),
+        )
+    }
+}
 
 /// Raised landing with a straight ramp approaching from positive Z.
 #[derive(Clone, Copy, Debug)]

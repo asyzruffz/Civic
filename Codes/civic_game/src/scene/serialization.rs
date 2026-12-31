@@ -54,6 +54,8 @@ pub(super) struct Item {
     pub placement: Placement,
     pub reference: Option<String>,
     pub solid: Option<SolidBox>,
+    pub capsule: Option<SolidCapsule>,
+    pub sphere: Option<SolidSphere>,
 }
 
 impl SceneSchema {
@@ -96,6 +98,8 @@ impl SceneSchema {
             SceneRef,
             LayoutGuide,
             SolidBox,
+            SolidCapsule,
+            SolidSphere,
             OcclusionBounds,
             Doorway,
             VisualKey,
@@ -254,7 +258,11 @@ impl SceneSchema {
                 if !valid_key(&pitch.id)
                     || !pitch_ids.insert(&pitch.id)
                     || !items.iter().any(|item| {
-                        item.id == pitch.id && item.reference.is_none() && item.solid.is_none()
+                        item.id == pitch.id
+                            && item.reference.is_none()
+                            && item.solid.is_none()
+                            && item.capsule.is_none()
+                            && item.sphere.is_none()
                     })
                     || pitch
                         .pinned
@@ -333,6 +341,26 @@ impl Item {
             return Err(error("invalid layout group"));
         }
         let solid = entity.get::<SolidBox>().copied();
+        let capsule = entity.get::<SolidCapsule>().copied();
+        let sphere = entity.get::<SolidSphere>().copied();
+        if sphere.is_some_and(|v| !v.offset.is_finite() || !v.radius.is_finite() || v.radius <= 0.)
+            || usize::from(solid.is_some())
+                + usize::from(capsule.is_some())
+                + usize::from(sphere.is_some())
+                > 1
+        {
+            return Err(error("invalid SolidSphere or multiple solid shapes"));
+        }
+        if capsule.is_some_and(|v| {
+            !v.offset.is_finite()
+                || !v.radius.is_finite()
+                || v.radius <= 0.
+                || !v.half_segment.is_finite()
+                || v.half_segment < 0.
+        }) || (solid.is_some() && capsule.is_some())
+        {
+            return Err(error("invalid SolidCapsule or multiple solid shapes"));
+        }
         if let Some(shape) = solid
             && (!shape.offset.is_finite()
                 || !shape.half_size.is_finite()
@@ -380,6 +408,8 @@ impl Item {
             placement,
             reference,
             solid,
+            capsule,
+            sphere,
         })
     }
 }

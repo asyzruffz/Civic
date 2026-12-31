@@ -30,5 +30,6 @@ pub use simulation::SimulationPlugin;
 pub use skills::*;
 pub use work::*;
 pub use world::{
-    AreaObstacle, AreaObstacles, CharacterCollision, RaisedLanding, Terrain, WorldLanding,
+    AreaBox, AreaCapsule, AreaCollider, AreaSphere, CharacterCollision, RaisedLanding, Terrain,
+    WorldLanding,
 };

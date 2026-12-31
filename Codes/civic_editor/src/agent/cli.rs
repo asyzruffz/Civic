@@ -154,7 +154,7 @@ impl Area {
 #[derive(Clone, Parser)]
 #[command(name = "edit", group(
     ArgGroup::new("changes").required(true).multiple(true).args([
-        "add_collider", "remove_box", "rename", "translation", "rotation_degrees",
+        "add_box", "add_capsule", "add_sphere", "remove_box", "remove_capsule", "remove_sphere", "radius", "half_segment", "rename", "translation", "rotation_degrees",
         "scale", "offset", "half_size", "place", "new", "link", "delete", "guide", "relative_to", "move_by",
     ])
 ))]
@@ -162,16 +162,16 @@ pub struct EditArgs {
     /// Local entity ID in the active source.
     id: String,
     /// Place a new linked scene with the given local ID.
-    #[arg(long, value_name = "KEY", conflicts_with_all = ["new", "link", "add_collider", "rename"])]
+    #[arg(long, value_name = "KEY", conflicts_with_all = ["new", "link", "add_box", "add_capsule", "add_sphere", "rename"])]
     place: Option<String>,
     /// Create an empty placement, for example a clearance volume.
-    #[arg(long, conflicts_with_all = ["add_collider", "rename"])]
+    #[arg(long, conflicts_with_all = ["add_box", "add_capsule", "add_sphere", "rename"])]
     new: bool,
     /// Set the scene reference on an existing placement.
     #[arg(long, value_name = "KEY")]
     link: Option<String>,
     /// Remove the local placement and all its components.
-    #[arg(long, conflicts_with_all = ["place", "new", "link", "guide", "add_collider", "rename", "translation", "rotation_degrees", "scale", "offset", "half_size", "remove_box"])]
+    #[arg(long, conflicts_with_all = ["place", "new", "link", "guide", "add_box", "add_capsule", "add_sphere", "rename", "translation", "rotation_degrees", "scale", "offset", "half_size", "remove_box", "remove_capsule", "remove_sphere", "radius", "half_segment"])]
     delete: bool,
     /// Assign an authoring role. Volume scale XYZ gives length, height and width.
     #[arg(long, value_enum)]
@@ -187,10 +187,22 @@ pub struct EditArgs {
     move_by: Option<Vec<f32>>,
     /// Create a separate box at this entity's transform and edit that new box.
     #[arg(long)]
-    add_collider: bool,
+    add_box: bool,
+    /// Create a separate capsule at this entity's transform.
+    #[arg(long, conflicts_with = "add_box")]
+    add_capsule: bool,
+    /// Create a separate sphere at this entity's transform.
+    #[arg(long, conflicts_with_all = ["add_box", "add_capsule"])]
+    add_sphere: bool,
     /// Remove only the solid box component.
-    #[arg(long, conflicts_with_all = ["add_collider", "offset", "half_size"])]
+    #[arg(long, conflicts_with_all = ["add_box", "offset", "half_size"])]
     remove_box: bool,
+    /// Remove the solid capsule component.
+    #[arg(long, conflicts_with_all = ["add_capsule", "radius", "half_segment"])]
+    remove_capsule: bool,
+    /// Remove the solid sphere component.
+    #[arg(long, conflicts_with_all = ["add_sphere", "radius"])]
+    remove_sphere: bool,
     /// Set the resulting entity's local ID.
     #[arg(long)]
     rename: Option<String>,
@@ -203,12 +215,18 @@ pub struct EditArgs {
     /// Nonzero scale factors along each local axis.
     #[arg(long, value_names = ["X", "Y", "Z"], allow_negative_numbers = true)]
     scale: Option<Vec<f32>>,
-    /// Box center in entity-local coordinates.
+    /// Collider center in entity-local coordinates.
     #[arg(long, value_names = ["X", "Y", "Z"], allow_negative_numbers = true)]
     offset: Option<Vec<f32>>,
     /// Positive box half-extents.
     #[arg(long, value_names = ["X", "Y", "Z"], allow_negative_numbers = true)]
     half_size: Option<Vec<f32>>,
+    /// Capsule radius in local units.
+    #[arg(long)]
+    radius: Option<f32>,
+    /// Half the length of the capsule's central segment.
+    #[arg(long)]
+    half_segment: Option<f32>,
 }
 
 // Local IDs and numeric fields contain no whitespace. Reuse the same clap
@@ -239,14 +257,20 @@ impl EditArgs {
             group: self.group,
             relative_to: self.relative_to,
             move_by: self.move_by.map(coordinates).transpose()?,
-            add_collider: self.add_collider,
+            add_box: self.add_box,
+            add_capsule: self.add_capsule,
+            add_sphere: self.add_sphere,
             remove_box: self.remove_box,
+            remove_capsule: self.remove_capsule,
+            remove_sphere: self.remove_sphere,
             rename: self.rename,
             translation: self.translation.map(coordinates).transpose()?,
             rotation_degrees: self.rotation_degrees.map(coordinates).transpose()?,
             scale: self.scale.map(coordinates).transpose()?,
             offset: self.offset.map(coordinates).transpose()?,
             half_size: self.half_size.map(coordinates).transpose()?,
+            radius: self.radius,
+            half_segment: self.half_segment,
         })
     }
 }

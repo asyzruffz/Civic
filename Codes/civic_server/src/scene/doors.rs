@@ -1,18 +1,15 @@
 //! Entrances are paired by authored key. Clients only send an interact request.
 use bevy::prelude::*;
-use civic_game::{
-    AreaObstacle, AreaObstacles, Character, CharacterCollision, Doorway, Position, Velocity,
-};
+use civic_game::{AreaCollider, Character, CharacterCollision, Doorway, Position, Velocity};
 use civic_protocol::SessionResult;
 use std::collections::HashMap;
 
 fn clear(world: &mut World, target: Vec3) -> bool {
     let radius = world.resource::<CharacterCollision>().clearance_radius;
-    let mut obstacles = world.query::<&AreaObstacle>();
-    obstacles
+    let mut colliders = world.query::<&AreaCollider>();
+    colliders
         .iter(world)
-        .chain(&world.resource::<AreaObstacles>().0)
-        .all(|obstacle| !obstacle.blocks(target, radius))
+        .all(|collider| !collider.blocks(target, radius))
 }
 
 pub(super) fn validate(world: &mut World) -> Result<(), String> {

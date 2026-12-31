@@ -1,8 +1,5 @@
 use super::*;
-use crate::{
-    AreaObstacle, AreaObstacles, Character, CharacterCollision, Facing, Position, Terrain,
-    WorldLanding,
-};
+use crate::{AreaCollider, Character, CharacterCollision, Facing, Position, Terrain, WorldLanding};
 use bevy::{ecs::system::SystemParam, prelude::*};
 
 #[derive(SystemParam)]
@@ -14,8 +11,7 @@ pub(super) struct Ground<'w, 's> {
 pub(super) fn move_characters(
     time: Res<Time<Fixed>>,
     body: Res<CharacterCollision>,
-    obstacles: Res<AreaObstacles>,
-    scene_obstacles: Query<&AreaObstacle>,
+    colliders: Query<&AreaCollider>,
     settings: Res<MovementSettings>,
     Ground {
         terrain,
@@ -41,7 +37,6 @@ pub(super) fn move_characters(
         let steps = (stride.length() / 0.2).ceil().clamp(1., 256.) as usize;
         let mut fall = velocity.0.y.min(0.);
         let mut feet = previous;
-        let solids = obstacles.0.iter().chain(&scene_obstacles);
         for _ in 0..steps {
             let mut motion = stride / steps as f32;
             let reachable_height = feet.y + 0.2;
@@ -58,7 +53,7 @@ pub(super) fn move_characters(
                 motion.y = next_floor - feet.y;
                 fall = 0.;
             }
-            let moved = move_with_obstacles(feet, motion, body.clearance_radius, solids.clone());
+            let moved = move_with_shapes(feet, motion, body.clearance_radius, &colliders);
             let ground = height(moved);
             if moved.y + 1e-4 < ground && next_floor > floor {
                 break;
@@ -67,7 +62,7 @@ pub(super) fn move_characters(
             let step = dt / steps as f32;
             fall -= 9.81 * step;
             let drop = (fall * step).max(ground - feet.y);
-            feet = move_with_obstacles(feet, Vec3::Y * drop, body.clearance_radius, solids.clone());
+            feet = move_with_shapes(feet, Vec3::Y * drop, body.clearance_radius, &colliders);
         }
         position.0 = feet;
         velocity.0 = (feet - previous) / dt;

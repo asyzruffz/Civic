@@ -3,7 +3,7 @@ use crate::document::Result;
 use bevy::{ecs::component::Mutable, prelude::*};
 use civic_game::{
     InteractionPoint, LayoutGuide, LocalId, Placement, SceneDialogue, SceneLanding, SceneRef,
-    Socket, SolidBox, VisualKey,
+    Socket, SolidBox, SolidCapsule, SolidSphere, VisualKey,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -15,6 +15,11 @@ pub enum Field {
     Scale(usize),
     Offset(usize),
     Half(usize),
+    CapsuleOffset(usize),
+    CapsuleRadius,
+    CapsuleHalfSegment,
+    SphereOffset(usize),
+    SphereRadius,
     Visual,
     Link,
     Socket,
@@ -63,6 +68,11 @@ impl Field {
             Self::Scale(i) => component::<Placement>(entity)?.scale[i] = number()?,
             Self::Offset(i) => component::<SolidBox>(entity)?.offset[i] = number()?,
             Self::Half(i) => component::<SolidBox>(entity)?.half_size[i] = number()?,
+            Self::CapsuleOffset(i) => component::<SolidCapsule>(entity)?.offset[i] = number()?,
+            Self::CapsuleRadius => component::<SolidCapsule>(entity)?.radius = number()?,
+            Self::CapsuleHalfSegment => component::<SolidCapsule>(entity)?.half_segment = number()?,
+            Self::SphereOffset(i) => component::<SolidSphere>(entity)?.offset[i] = number()?,
+            Self::SphereRadius => component::<SolidSphere>(entity)?.radius = number()?,
             // Pickers assign an asset when adding a component or changing its source.
             Self::Visual => {
                 entity.insert(VisualKey(value));

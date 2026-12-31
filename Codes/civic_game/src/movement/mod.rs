@@ -15,7 +15,7 @@ pub use velocity::Velocity;
 use crate::SimulationPlugin;
 use bevy::prelude::*;
 pub(crate) use collision::BODY_HEIGHT;
-use collision::move_with_obstacles;
+use collision::move_with_shapes;
 use step::*;
 
 pub struct MovementPlugin;

@@ -7,7 +7,9 @@ use crate::{
 };
 use bevy::prelude::*;
 use civic_client::VisualCatalog;
-use civic_game::{LayoutGuide, Placement, SceneRef, SolidBox, VisualKey};
+use civic_game::{
+    LayoutGuide, Placement, SceneRef, SolidBox, SolidCapsule, SolidSphere, VisualKey,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -275,6 +277,16 @@ pub(super) fn state(lib: &Library, mut result: Value) -> Value {
                 if let Some(s) = e.get::<SolidBox>() {
                     item["offset"] = json!(s.offset.to_array());
                     item["half_size"] = json!(s.half_size.to_array());
+                }
+                if let Some(s) = e.get::<SolidCapsule>() {
+                    item["offset"] = json!(s.offset.to_array());
+                    item["radius"] = json!(s.radius);
+                    item["half_segment"] = json!(s.half_segment);
+                }
+                if let Some(s) = e.get::<SolidSphere>() {
+                    item["offset"] = json!(s.offset.to_array());
+                    item["radius"] = json!(s.radius);
+                    item["shape"] = json!("sphere");
                 }
                 if let Some(v) = e.get::<VisualKey>() {
                     item["visual"] = json!(v.0);

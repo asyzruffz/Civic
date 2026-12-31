@@ -125,7 +125,7 @@ fn separate_collision_boxes_share_the_model_scene_without_copying_its_visual() {
     };
     let mut selection = String::from("roof");
     for index in 1..=2 {
-        Edit::AddCollider.apply(&mut doc, &mut selection).unwrap();
+        Edit::AddBox.apply(&mut doc, &mut selection).unwrap();
         let part = doc.world.entity(doc.entities[index]);
         assert!(part.contains::<SolidBox>());
         assert!(!part.contains::<VisualKey>());

@@ -10,7 +10,7 @@ use bevy::{
     ecs::system::RunSystemOnce,
 };
 use civic_game::{
-    AreaObstacle, AssetRoot, CivicScenePlugin, Interactable, SceneInstance, VisualKey, WorldLanding,
+    AreaCollider, AssetRoot, CivicScenePlugin, Interactable, SceneInstance, VisualKey, WorldLanding,
 };
 use std::{
     fs,
@@ -92,7 +92,7 @@ fn client_scene_loads_without_gameplay_components_and_cleans_up() {
     let descendant =
         SceneInstance::find(app.world(), root, "stalls/northwest-stall/market-stall").unwrap();
     assert!(app.world().get::<VisualKey>(descendant).is_some());
-    assert!(app.world().get::<AreaObstacle>(descendant).is_none());
+    assert!(app.world().get::<AreaCollider>(descendant).is_none());
     let world = app.world_mut();
     let mut landings = world.query::<&WorldLanding>();
     assert_eq!(landings.iter(world).count(), 0);

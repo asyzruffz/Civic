@@ -1,7 +1,73 @@
 use super::*;
-use crate::{AreaObstacle, Character, Facing, Position, RaisedLanding, WorldLanding};
+use crate::{
+    AreaBox, AreaCapsule, AreaCollider, AreaSphere, Character, Facing, Position, RaisedLanding,
+    WorldLanding,
+};
 use bevy::prelude::*;
 use std::{f32::consts::FRAC_PI_4, time::Duration};
+
+#[test]
+fn capsule_collision_has_rounded_corners_and_stops_swept_motion() {
+    let capsule = AreaCapsule {
+        a: Vec3::Y,
+        b: Vec3::Y * 2.,
+        radius: 1.,
+    };
+    assert!(capsule.blocks(Vec3::new(0.5, 0., 0.5), 0.1));
+    assert!(!capsule.blocks(Vec3::new(0.95, 0., 0.95), 0.01));
+    assert!(capsule.separates(Vec3::new(-3., 0., 0.), Vec3::new(3., 0., 0.)));
+    assert!(!capsule.separates(Vec3::new(-3., 0., 3.), Vec3::new(3., 0., 3.)));
+    let collider = AreaCollider::Capsule(capsule);
+    let result = move_with_shapes(Vec3::new(-4., 0., 0.), Vec3::X * 8., 0.2, [&collider]);
+    assert!(result.x < -1.19 && result.x > -1.3, "{result:?}");
+}
+
+#[test]
+fn sphere_collision_uses_round_volume_and_sweeps() {
+    let sphere = AreaSphere {
+        center: Vec3::Y,
+        radius: 1.,
+    };
+    assert!(sphere.blocks(Vec3::new(0.5, 0., 0.5), 0.1));
+    assert!(!sphere.blocks(Vec3::new(0.95, 0., 0.95), 0.01));
+    let collider = AreaCollider::Sphere(sphere);
+    let result = move_with_shapes(Vec3::new(-4., 0., 0.), Vec3::X * 8., 0.2, [&collider]);
+    assert!(result.x < -1.19 && result.x > -1.3, "{result:?}");
+}
+
+#[test]
+fn movement_queries_every_area_collider_shape() {
+    let shapes = [
+        AreaCollider::Box(AreaBox::axis_aligned(
+            Vec3::new(2., 1., 0.),
+            Vec3::splat(0.5),
+        )),
+        AreaCollider::Capsule(AreaCapsule {
+            a: Vec3::new(2., 0.5, 0.),
+            b: Vec3::new(2., 1.5, 0.),
+            radius: 0.5,
+        }),
+        AreaCollider::Sphere(AreaSphere {
+            center: Vec3::new(2., 1., 0.),
+            radius: 0.5,
+        }),
+    ];
+    for shape in shapes {
+        let mut app = App::new();
+        app.insert_resource(Time::<Fixed>::from_seconds(0.1))
+            .add_plugins(MovementPlugin);
+        app.world_mut().spawn(shape);
+        let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(Duration::from_millis(100));
+        for _ in 0..20 {
+            app.world_mut().run_schedule(FixedUpdate);
+        }
+        let position = app.world().get::<Position>(player).unwrap().0;
+        assert!(position.x < 0.7, "{shape:?}: {position:?}");
+    }
+}
 
 #[test]
 fn character_can_walk_beneath_an_elevated_scene_landing() {
@@ -91,7 +157,10 @@ fn running_uses_tuned_speed_and_stops_at_boundary() {
     app.world_mut().run_schedule(FixedUpdate);
     assert!((app.world().get::<Velocity>(player).unwrap().0.x - 8.0).abs() < 0.001);
     app.world_mut()
-        .spawn(AreaObstacle::axis_aligned(Vec3::X * 11., Vec3::ONE));
+        .spawn(AreaCollider::Box(AreaBox::axis_aligned(
+            Vec3::X * 11.,
+            Vec3::ONE,
+        )));
     app.world_mut().get_mut::<Position>(player).unwrap().0.x = 9.15;
     app.world_mut().run_schedule(FixedUpdate);
     assert_eq!(app.world().get::<Velocity>(player).unwrap().0, Vec3::ZERO);
@@ -102,10 +171,11 @@ fn authoritative_facing_tracks_blocked_input_and_resolved_sliding() {
     let mut app = App::new();
     app.insert_resource(Time::<Fixed>::from_seconds(0.1))
         .add_plugins(MovementPlugin);
-    app.world_mut().spawn(AreaObstacle::axis_aligned(
-        Vec3::new(1.4, 1.0, 0.0),
-        Vec3::new(0.2, 1.0, 10.0),
-    ));
+    app.world_mut()
+        .spawn(AreaCollider::Box(AreaBox::axis_aligned(
+            Vec3::new(1.4, 1.0, 0.0),
+            Vec3::new(0.2, 1.0, 10.0),
+        )));
     let player = app.world_mut().spawn((Character, MoveIntent(Vec3::X))).id();
     app.world_mut()
         .resource_mut::<Time<Fixed>>()
@@ -146,34 +216,34 @@ fn authoritative_facing_tracks_blocked_input_and_resolved_sliding() {
 
 #[test]
 fn obstacles_stop_large_steps_and_allow_sliding() {
-    let obstacle = AreaObstacle::axis_aligned(Vec3::ZERO, Vec3::ONE);
-    let stop = move_with_obstacles(
+    let obstacle = AreaBox::axis_aligned(Vec3::ZERO, Vec3::ONE);
+    let stop = move_with_shapes(
         Vec3::new(-5.0, 0., 0.0),
         Vec3::new(10.0, 0., 0.0),
         0.5,
-        &[obstacle],
+        &[AreaCollider::Box(obstacle)],
     );
     assert!(stop.abs_diff_eq(Vec3::new(-1.5, 0., 0.), 1e-5));
-    let slide = move_with_obstacles(
+    let slide = move_with_shapes(
         Vec3::new(-2.0, 0., 0.0),
         Vec3::new(2.0, 0., 2.0),
         0.5,
-        &[obstacle],
+        &[AreaCollider::Box(obstacle)],
     );
-    assert_eq!(slide, Vec3::new(-1.5, 0., 2.0));
-    let clear = move_with_obstacles(
+    assert!(slide.abs_diff_eq(Vec3::new(-1.5, 0., 2.0), 1e-5));
+    let clear = move_with_shapes(
         Vec3::new(-2.0, 0., 2.0),
         Vec3::new(4.0, 0., 0.0),
         0.5,
-        &[obstacle],
+        &[AreaCollider::Box(obstacle)],
     );
     assert_eq!(clear, Vec3::new(2.0, 0., 2.0));
 }
 
 #[test]
 fn elevated_box_allows_passing_underneath_and_stops_vertical_sweeps() {
-    let bridge = AreaObstacle::axis_aligned(Vec3::new(0., 3., 0.), Vec3::new(1., 0.25, 1.));
-    let sweep = |start, delta| move_with_obstacles(start, delta, 0.5, &[bridge]);
+    let bridge = AreaBox::axis_aligned(Vec3::new(0., 3., 0.), Vec3::new(1., 0.25, 1.));
+    let sweep = |start, delta| move_with_shapes(start, delta, 0.5, &[AreaCollider::Box(bridge)]);
     assert!(!bridge.blocks(Vec3::ZERO, 0.5));
     assert!(bridge.blocks(Vec3::Y, 0.5));
     assert_eq!(sweep(-Vec3::X * 5., Vec3::X * 10.), Vec3::X * 5.);
@@ -183,17 +253,17 @@ fn elevated_box_allows_passing_underneath_and_stops_vertical_sweeps() {
 
 #[test]
 fn rotated_box_has_clear_corners_inside_its_world_bounds() {
-    let wall = AreaObstacle {
+    let wall = AreaBox {
         center: Vec3::Y,
         half_axes: Mat3::from_rotation_y(FRAC_PI_4) * Mat3::from_diagonal(Vec3::new(3., 1., 0.1)),
     };
     assert!(!wall.blocks(Vec3::new(1.5, 0., 1.5), 0.25));
     assert!(wall.blocks(Vec3::new(1.5, 0., -1.5), 0.25));
-    let end = move_with_obstacles(
+    let end = move_with_shapes(
         Vec3::new(-4., 0., -4.),
         Vec3::new(8., 0., 8.),
         0.25,
-        &[wall],
+        &[AreaCollider::Box(wall)],
     );
     assert!(end.x < 0. && end.z < 0.);
 }
@@ -203,10 +273,11 @@ fn falling_character_lands_on_a_platform_then_walks_off() {
     let mut app = App::new();
     app.insert_resource(Time::<Fixed>::from_seconds(0.1))
         .add_plugins(MovementPlugin);
-    app.world_mut().spawn(AreaObstacle::axis_aligned(
-        Vec3::Y * 2.,
-        Vec3::new(1., 0.5, 1.),
-    ));
+    app.world_mut()
+        .spawn(AreaCollider::Box(AreaBox::axis_aligned(
+            Vec3::Y * 2.,
+            Vec3::new(1., 0.5, 1.),
+        )));
     let player = app
         .world_mut()
         .spawn((Character, Position(Vec3::Y * 6.)))

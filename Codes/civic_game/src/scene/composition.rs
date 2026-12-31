@@ -194,6 +194,19 @@ impl Composition {
                     return Err(SceneError::new(&path, "invalid world-space solid"));
                 }
             }
+            if let Some(shape) = item.get::<SolidCapsule>() {
+                shape.obstacle(pose).ok_or_else(|| {
+                    SceneError::new(
+                        &path,
+                        "capsule requires a finite uniformly scaled transform",
+                    )
+                })?;
+            }
+            if let Some(shape) = item.get::<SolidSphere>() {
+                shape.obstacle(pose).ok_or_else(|| {
+                    SceneError::new(&path, "sphere requires a finite uniformly scaled transform")
+                })?;
+            }
 
             self.members.push(SceneMember {
                 source: info.key.clone(),

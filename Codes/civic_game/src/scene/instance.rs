@@ -4,8 +4,8 @@ use super::{
     serialization::FileEntity,
 };
 use crate::{
-    AreaObstacle, AreaObstacles, Character, Interactable, Interaction, Position, RaisedLanding,
-    WorldLanding, movement,
+    AreaCollider, Character, Interactable, Interaction, Position, RaisedLanding, WorldLanding,
+    movement,
 };
 use bevy::{
     ecs::entity::EntityHashMap, prelude::*, reflect::TypeRegistry,
@@ -177,7 +177,24 @@ fn instantiate(
             if mode == SceneInstanceMode::Server
                 && let Some(shape) = entity.get::<SolidBox>().copied()
             {
-                entity.insert(shape.obstacle(pose));
+                let collider = shape.obstacle(pose);
+                entity.insert(AreaCollider::Box(collider));
+            }
+            if mode == SceneInstanceMode::Server
+                && let Some(shape) = entity.get::<SolidCapsule>().copied()
+            {
+                let capsule = shape
+                    .obstacle(pose)
+                    .ok_or_else(|| SceneError::new(&plan.path, "invalid capsule transform"))?;
+                entity.insert(AreaCollider::Capsule(capsule));
+            }
+            if mode == SceneInstanceMode::Server
+                && let Some(shape) = entity.get::<SolidSphere>().copied()
+            {
+                let sphere = shape
+                    .obstacle(pose)
+                    .ok_or_else(|| SceneError::new(&plan.path, "invalid sphere transform"))?;
+                entity.insert(AreaCollider::Sphere(sphere));
             }
         }
     }
@@ -244,25 +261,16 @@ pub fn select_scene_spawn(
             .map(|x| x.0.clone())
             .unwrap_or_default()
     });
-    let mut obstacle_query = world.query::<&AreaObstacle>();
-    let solids = obstacle_query
-        .iter(world)
-        .copied()
-        .chain(
-            world
-                .get_resource::<AreaObstacles>()
-                .into_iter()
-                .flat_map(|v| v.0.iter().copied()),
-        )
-        .collect::<Vec<_>>();
     let mut characters = world.query_filtered::<&Position, With<Character>>();
     let occupied = characters.iter(world).map(|v| v.0).collect::<Vec<_>>();
+    let mut colliders_query = world.query::<&AreaCollider>();
+    let colliders = colliders_query.iter(world).copied().collect::<Vec<_>>();
     for id in spawns {
         let Some(pose) = world.get::<ScenePose>(id) else {
             continue;
         };
         let p = pose.0.translation();
-        if solids.iter().any(|obstacle| obstacle.blocks(p, radius))
+        if colliders.iter().any(|obstacle| obstacle.blocks(p, radius))
             || occupied.iter().any(|other| {
                 let d = (p - *other).abs();
                 d.x < radius * 2. && d.z < radius * 2. && d.y < movement::BODY_HEIGHT

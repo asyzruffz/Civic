@@ -1,10 +1,10 @@
 //! Compile authored generator graphs for runtime and editor previews.
 use super::{
     GenerationResult, Placement, SceneCandidate, SceneDocument, SceneGenerator, ScenePitch,
-    SceneRecipe, SceneRef, SolidBox, definition::valid_pose, generate_scenes, loading::MAX_DEPTH,
-    loading::MAX_ENTITIES,
+    SceneRecipe, SceneRef, SolidBox, SolidCapsule, SolidSphere, definition::valid_pose,
+    generate_scenes, loading::MAX_DEPTH, loading::MAX_ENTITIES,
 };
-use crate::AreaObstacle;
+use crate::AreaBox;
 use bevy::prelude::*;
 use std::collections::{BTreeMap, HashSet};
 
@@ -79,7 +79,7 @@ pub fn compile_scene_generators(
         parent: GlobalTransform,
         depth: usize,
         remaining: &mut usize,
-        output: &mut Vec<AreaObstacle>,
+        output: &mut Vec<AreaBox>,
     ) -> Result<(), String> {
         if depth >= MAX_DEPTH {
             return Err(format!("{key}: nesting limit exceeded"));
@@ -103,6 +103,18 @@ pub fn compile_scene_generators(
                     return Err(format!("{key}: invalid generated footprint"));
                 }
                 output.push(obstacle);
+            }
+            if let Some(shape) = doc.world.get::<SolidCapsule>(entity) {
+                let capsule = shape
+                    .obstacle(pose)
+                    .ok_or_else(|| format!("{key}: invalid capsule transform"))?;
+                output.push(capsule.bounds_box());
+            }
+            if let Some(shape) = doc.world.get::<SolidSphere>(entity) {
+                let sphere = shape
+                    .obstacle(pose)
+                    .ok_or_else(|| format!("{key}: invalid sphere transform"))?;
+                output.push(sphere.bounds_box());
             }
             if let Some(reference) = doc.world.get::<SceneRef>(entity) {
                 solids(

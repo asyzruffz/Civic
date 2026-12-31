@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use civic_client::VisualCatalog;
 use civic_game::{
     InteractionPoint, LayoutGuide, LayoutRole, LocalId, Placement, PlayerSpawn, SceneDialogue,
-    SceneLanding, SceneRef, Socket, SolidBox, VisualKey,
+    SceneLanding, SceneRef, Socket, SolidBox, SolidCapsule, SolidSphere, VisualKey,
 };
 
 impl Fonts {
@@ -19,7 +19,7 @@ impl Fonts {
         lib: &Library,
         visuals: &VisualCatalog,
     ) {
-        self.section(p, "Entity properties");
+        self.section(p, "Entity Properties");
         let Some(member) = lib.member() else {
             self.label(p, "Select an entity to edit its components.", 13., MUTED);
             if let Some(file) = lib.active() {
@@ -66,7 +66,7 @@ impl Fonts {
             return;
         }
 
-        self.field(p, "Local ID", Field::Id, id);
+        self.field(p, "ID", Field::Id, id);
         p.spawn(row()).with_children(|p| {
             self.button(p, "Duplicate", Action::Change(Edit::Duplicate), false);
             self.button(p, "Delete", Action::Change(Edit::Delete), false);
@@ -134,7 +134,7 @@ impl Fonts {
             );
         }
         if let Some(link) = entity.get::<SceneRef>() {
-            self.card(p, "Scene reference", Some(Edit::RemoveLink), |p| {
+            self.card(p, "Scene Reference", Some(Edit::RemoveLink), |p| {
                 self.input(p, Field::Link, link.key.clone(), 280.);
                 p.spawn(row()).with_children(|p| {
                     self.button(p, "Open source", Action::Source, false);
@@ -174,9 +174,27 @@ impl Fonts {
             });
         }
         if let Some(shape) = entity.get::<SolidBox>() {
-            self.card(p, "Solid box", Some(Edit::ToggleBox), |p| {
+            self.card(p, "Solid Box", Some(Edit::ToggleBox), |p| {
                 self.vector(p, "Offset", Field::Offset, shape.offset);
                 self.vector(p, "Half size", Field::Half, shape.half_size);
+            });
+        }
+        if let Some(shape) = entity.get::<SolidCapsule>() {
+            self.card(p, "Solid Capsule", Some(Edit::ToggleCapsule), |p| {
+                self.vector(p, "Offset", Field::CapsuleOffset, shape.offset);
+                self.field(p, "Radius", Field::CapsuleRadius, shape.radius);
+                self.field(
+                    p,
+                    "Half segment",
+                    Field::CapsuleHalfSegment,
+                    shape.half_segment,
+                );
+            });
+        }
+        if let Some(shape) = entity.get::<SolidSphere>() {
+            self.card(p, "Solid Sphere", Some(Edit::ToggleSphere), |p| {
+                self.vector(p, "Offset", Field::SphereOffset, shape.offset);
+                self.field(p, "Radius", Field::SphereRadius, shape.radius);
             });
         }
         if let Some(dialogue) = entity.get::<SceneDialogue>() {
@@ -198,13 +216,13 @@ impl Fonts {
             });
         }
         if let Some(point) = entity.get::<InteractionPoint>() {
-            self.card(p, "Interaction key", Some(Edit::ToggleInteraction), |p| {
+            self.card(p, "Interaction Key", Some(Edit::ToggleInteraction), |p| {
                 self.field(p, "Key", Field::InteractionKey, &point.dialogue);
                 self.field(p, "Range", Field::InteractionRange, point.range);
             });
         }
         if entity.contains::<PlayerSpawn>() {
-            self.card(p, "Player spawn", Some(Edit::ToggleSpawn), |p| {
+            self.card(p, "Player Spawn", Some(Edit::ToggleSpawn), |p| {
                 self.label(p, "Uses the entity position.", 12., MUTED);
             });
         }
@@ -293,11 +311,29 @@ impl Fonts {
                 entity.contains::<SceneRef>(),
                 Choose(InspectorMenu::Scenes(0)),
             ),
-            ("Separate collision box", false, Change(Edit::AddCollider)),
+            ("Separate box collider", false, Change(Edit::AddBox)),
+            ("Separate capsule collider", false, Change(Edit::AddCapsule)),
+            ("Separate sphere collider", false, Change(Edit::AddSphere)),
             (
-                "Solid box",
-                entity.contains::<SolidBox>(),
+                "Solid Box",
+                entity.contains::<SolidBox>()
+                    || entity.contains::<SolidCapsule>()
+                    || entity.contains::<SolidSphere>(),
                 Change(Edit::ToggleBox),
+            ),
+            (
+                "Solid Capsule",
+                entity.contains::<SolidBox>()
+                    || entity.contains::<SolidCapsule>()
+                    || entity.contains::<SolidSphere>(),
+                Change(Edit::ToggleCapsule),
+            ),
+            (
+                "Solid Sphere",
+                entity.contains::<SolidBox>()
+                    || entity.contains::<SolidCapsule>()
+                    || entity.contains::<SolidSphere>(),
+                Change(Edit::ToggleSphere),
             ),
             (
                 "Dialogue",
@@ -320,7 +356,7 @@ impl Fonts {
                 Change(Edit::ToggleSocket),
             ),
             (
-                "Interaction key",
+                "Interaction Key",
                 entity.contains::<InteractionPoint>(),
                 Change(Edit::ToggleInteraction),
             ),

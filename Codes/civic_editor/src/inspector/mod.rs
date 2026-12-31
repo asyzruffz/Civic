@@ -9,7 +9,7 @@ use crate::document::Result;
 use bevy::prelude::*;
 use civic_game::{
     InteractionPoint, LayoutGuide, LocalId, Placement, PlayerSpawn, SceneDialogue, SceneDocument,
-    SceneLanding, SceneRef, Socket, SolidBox, VisualKey,
+    SceneLanding, SceneRef, Socket, SolidBox, SolidCapsule, SolidSphere, VisualKey,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -31,7 +31,11 @@ pub enum Edit {
     Guide(Option<LayoutGuide>),
     ToggleSpawn,
     ToggleBox,
-    AddCollider,
+    ToggleCapsule,
+    ToggleSphere,
+    AddBox,
+    AddCapsule,
+    AddSphere,
     RemoveVisual,
     RemoveLink,
     ToggleSocket,
@@ -84,14 +88,28 @@ impl Edit {
                     .is_some_and(|v| v.0 == *selection)
             })
             .ok_or("Select a local entity to edit")?;
-        if matches!(self, Self::AddCollider) {
+        if matches!(self, Self::AddBox | Self::AddCapsule | Self::AddSphere) {
             let pose = *doc.world.get::<Placement>(id).unwrap();
             *selection = unique(doc, "collider");
             let shape = SolidBox {
                 offset: Vec3::Y * 0.5,
                 half_size: Vec3::splat(0.5),
             };
-            let part = doc.world.spawn((LocalId(selection.clone()), pose, shape));
+            let mut part = doc.world.spawn((LocalId(selection.clone()), pose));
+            if matches!(self, Self::AddSphere) {
+                part.insert(SolidSphere {
+                    offset: Vec3::Y * 0.5,
+                    radius: 0.5,
+                });
+            } else if matches!(self, Self::AddCapsule) {
+                part.insert(SolidCapsule {
+                    offset: Vec3::Y * 0.5,
+                    radius: 0.5,
+                    half_segment: 0.5,
+                });
+            } else {
+                part.insert(shape);
+            }
             doc.entities.push(part.id());
             return Ok(());
         }
@@ -135,6 +153,21 @@ impl Edit {
                 SolidBox {
                     offset: Vec3::Y * 0.5,
                     half_size: Vec3::splat(0.5),
+                },
+            ),
+            Self::ToggleCapsule => toggle(
+                &mut entity,
+                SolidCapsule {
+                    offset: Vec3::Y * 0.5,
+                    radius: 0.5,
+                    half_segment: 0.5,
+                },
+            ),
+            Self::ToggleSphere => toggle(
+                &mut entity,
+                SolidSphere {
+                    offset: Vec3::Y * 0.5,
+                    radius: 0.5,
                 },
             ),
             Self::RemoveVisual => {
@@ -190,7 +223,9 @@ impl Edit {
                     height: 0.5,
                 },
             ),
-            Self::New(_) | Self::Duplicate | Self::AddCollider => unreachable!(),
+            Self::New(_) | Self::Duplicate | Self::AddBox | Self::AddCapsule | Self::AddSphere => {
+                unreachable!()
+            }
         }
         Ok(())
     }

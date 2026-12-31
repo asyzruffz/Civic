@@ -37,7 +37,7 @@ During `PreUpdate`, the [loader](../../Codes/civic_game/src/scene/loading.rs) fo
 
 [Activation](../../Codes/civic_game/src/scene/instance.rs) composes each local `Placement` with its parent. `Transform` and `GlobalTransform` supply the rendering hierarchy. `ScenePose` records the full affine world transform at activation, and `Position` holds the world XYZ translation.
 
-The server derives `AreaObstacle` from `SolidBox`, `WorldLanding` from `SceneLanding` and an interaction from `SceneDialogue`. The gameplay catalog binds board, site and contact keys after scene loading. Client entities carry `ClientSceneEntity` so presentation systems can build visuals and markers from the same authored hierarchy.
+The server derives an `AreaCollider` from each `SolidBox`, `SolidCapsule` or `SolidSphere`, `WorldLanding` from `SceneLanding` and an interaction from `SceneDialogue`. The gameplay catalog binds board, site and contact keys after scene loading. Client entities carry `ClientSceneEntity` so presentation systems can build visuals and markers from the same authored hierarchy.
 
 To attach a scene, resolve the socket with `SceneInstance::find(world, root, "west/vendor")`. Each path segment is a local ID. Spawn a fresh request with `ChildOf(socket)` on it. A socket holds one live attachment.
 

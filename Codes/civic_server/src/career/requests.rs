@@ -2,7 +2,7 @@
 use super::storage::OpenStorage;
 use bevy::prelude::*;
 use civic_game::{
-    Access, AreaObstacle, Career, CareerAction, Character, Facing, GameData, Interactable,
+    Access, AreaCollider, Career, CareerAction, Character, Facing, GameData, Interactable,
     Interaction, InteractionPoint, Move, Position, SceneDialogue, nearest_interaction, now_seconds,
 };
 use civic_protocol::SessionResult;
@@ -11,7 +11,7 @@ pub(super) fn reachable(
     pos: &Position,
     at: &Position,
     target: &Interactable,
-    obstacles: &Query<&AreaObstacle>,
+    obstacles: &Query<&AreaCollider>,
 ) -> bool {
     at.0.distance(pos.0) <= target.range
         && !obstacles.iter().any(|wall| wall.separates(pos.0, at.0))
@@ -20,7 +20,7 @@ pub(super) fn reachable(
 fn nearby<'a>(
     position: &Position,
     targets: &'a Query<(&Position, &Interactable)>,
-    obstacles: &Query<&AreaObstacle>,
+    obstacles: &Query<&AreaCollider>,
 ) -> Option<&'a Interaction> {
     nearest_interaction(
         position.0,
@@ -36,7 +36,7 @@ pub(crate) fn execute(
     opened: Query<&OpenStorage, With<Character>>,
     data: Res<GameData>,
     mut players: Query<(&Position, &mut Career, &mut Facing), With<Character>>,
-    obstacles: Query<&AreaObstacle>,
+    obstacles: Query<&AreaCollider>,
     targets: Query<(&Position, &Interactable)>,
 ) -> SessionResult {
     let Ok((pos, mut career, mut facing)) = players.single_mut() else {
@@ -138,7 +138,7 @@ pub(crate) fn execute(
 pub(crate) fn interact(
     data: Res<GameData>,
     players: Query<(&Position, &Career), With<Character>>,
-    obstacles: Query<&AreaObstacle>,
+    obstacles: Query<&AreaCollider>,
     residents: Query<(&InteractionPoint, &SceneDialogue)>,
     targets: Query<(&Position, &Interactable)>,
 ) -> SessionResult {

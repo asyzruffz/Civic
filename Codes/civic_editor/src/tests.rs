@@ -58,9 +58,9 @@ use crate::{
 use bevy::{asset::AssetPlugin, input_focus::InputFocus, prelude::*, window::WindowCloseRequested};
 use civic_client::VisualCatalog;
 use civic_game::{
-    AreaObstacle, AssetRoot, CivicScenePlugin, LocalId, Placement, PlayerSpawn, SceneDialogue,
+    AreaCollider, AssetRoot, CivicScenePlugin, LocalId, Placement, PlayerSpawn, SceneDialogue,
     SceneError, SceneInstance, SceneLanding, ScenePose, SceneRef, SceneRequest, SceneSchemaPlugin,
-    SolidBox, VisualKey,
+    SolidBox, SolidCapsule, SolidSphere, VisualKey,
 };
 use std::{
     env,
@@ -241,7 +241,7 @@ fn nested_generator_preview_matches_runtime_and_baked_scene() {
             format!("generated-{}/counter", item.pitch)
         };
         let entity = SceneInstance::find(runtime.world(), ticket, &path).unwrap();
-        assert!(runtime.world().get::<AreaObstacle>(entity).is_some());
+        assert!(runtime.world().get::<AreaCollider>(entity).is_some());
         assert!(
             runtime
                 .world()
@@ -953,6 +953,58 @@ fn scene_accepts_multiple_spawn_components() {
             .count(),
         2
     );
+}
+
+#[test]
+fn capsule_round_trips_in_the_scene_editor() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let path = f.row().with_file_name("capsule.scn.ron");
+    lib.create(&f.codec(), &path).unwrap();
+    f.edit(&mut lib, Edit::New(None)).unwrap();
+    f.edit(&mut lib, Edit::ToggleCapsule).unwrap();
+    f.edit(
+        &mut lib,
+        Edit::Fields(vec![
+            (Field::CapsuleRadius, "0.3".into()),
+            (Field::CapsuleHalfSegment, "1.2".into()),
+        ]),
+    )
+    .unwrap();
+    lib.save(&f.codec()).unwrap();
+    let mut opened = Library::default();
+    opened.open_path(&f.codec(), &path).unwrap();
+    let capsule = opened
+        .members
+        .iter()
+        .find_map(|m| opened.entity(m).get::<SolidCapsule>())
+        .unwrap();
+    assert_eq!(capsule.radius, 0.3);
+    assert_eq!(capsule.half_segment, 1.2);
+}
+
+#[test]
+fn sphere_round_trips_in_the_scene_editor() {
+    let f = Fixture::new();
+    let mut lib = f.load();
+    let path = f.row().with_file_name("sphere.scn.ron");
+    lib.create(&f.codec(), &path).unwrap();
+    f.edit(&mut lib, Edit::New(None)).unwrap();
+    f.edit(&mut lib, Edit::ToggleSphere).unwrap();
+    f.edit(
+        &mut lib,
+        Edit::Fields(vec![(Field::SphereRadius, "0.7".into())]),
+    )
+    .unwrap();
+    lib.save(&f.codec()).unwrap();
+    let mut opened = Library::default();
+    opened.open_path(&f.codec(), &path).unwrap();
+    let sphere = opened
+        .members
+        .iter()
+        .find_map(|m| opened.entity(m).get::<SolidSphere>())
+        .unwrap();
+    assert_eq!(sphere.radius, 0.7);
 }
 
 #[test]

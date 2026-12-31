@@ -2687,6 +2687,7 @@ dependencies = [
 name = "civic_game"
 version = "0.4.0"
 dependencies = [
+ "avian3d",
  "bevy",
  "blake3",
  "ron",

@@ -7,8 +7,7 @@ use crate::{
 };
 use bevy::{input_focus::InputFocus, prelude::*};
 use civic_game::{
-    AreaObstacles, Placement, SceneCatalog, SceneContent, SceneError, SceneInstance, SceneRequest,
-    Terrain,
+    Placement, SceneCatalog, SceneContent, SceneError, SceneInstance, SceneRequest, Terrain,
 };
 
 #[derive(Resource, Default)]
@@ -112,12 +111,10 @@ pub(super) fn cleanup(
     mut commands: Commands,
     entities: Query<Entity, With<SandboxEntity>>,
     mut focus: ResMut<InputFocus>,
-    mut obstacles: ResMut<AreaObstacles>,
     mut terrain: ResMut<Terrain>,
     mut scene: ResMut<ClientScene>,
 ) {
     focus.clear();
-    obstacles.0.clear();
     terrain.0.clear();
     if let Some(root) = scene.root.take() {
         commands.entity(root).try_despawn();

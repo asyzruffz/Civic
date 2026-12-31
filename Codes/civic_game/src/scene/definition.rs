@@ -1,4 +1,4 @@
-use crate::AreaObstacle;
+use crate::{AreaBox, AreaCapsule, AreaSphere};
 use bevy::prelude::*;
 use std::{error::Error as StdError, fmt};
 
@@ -101,9 +101,71 @@ pub struct SolidBox {
     pub half_size: Vec3,
 }
 
+/// A capsule aligned with local Y. `half_segment` excludes the hemispherical ends.
+#[derive(Component, Reflect, Debug, Clone, Copy)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct SolidCapsule {
+    pub offset: Vec3,
+    pub radius: f32,
+    pub half_segment: f32,
+}
+
+/// A sphere in placement-local coordinates.
+#[derive(Component, Reflect, Debug, Clone, Copy)]
+#[reflect(Component)]
+#[type_path = "civic::scene"]
+pub struct SolidSphere {
+    pub offset: Vec3,
+    pub radius: f32,
+}
+
+impl SolidSphere {
+    pub fn obstacle(self, pose: GlobalTransform) -> Option<AreaSphere> {
+        let capsule = SolidCapsule {
+            offset: self.offset,
+            radius: self.radius,
+            half_segment: 0.,
+        }
+        .obstacle(pose)?;
+        Some(AreaSphere {
+            center: capsule.a,
+            radius: capsule.radius,
+        })
+    }
+}
+
+impl SolidCapsule {
+    /// Capsules require a uniformly scaled, orthogonal composed transform.
+    pub fn obstacle(self, pose: GlobalTransform) -> Option<AreaCapsule> {
+        let matrix = Mat3::from(pose.affine().matrix3);
+        let [x, y, z] = [matrix.x_axis, matrix.y_axis, matrix.z_axis];
+        let scale = x.length();
+        if !scale.is_finite()
+            || scale <= 0.
+            || (y.length() - scale).abs() > scale * 1e-4
+            || (z.length() - scale).abs() > scale * 1e-4
+            || x.dot(y).abs() > scale * scale * 1e-4
+            || y.dot(z).abs() > scale * scale * 1e-4
+            || z.dot(x).abs() > scale * scale * 1e-4
+        {
+            return None;
+        }
+        let center = pose.transform_point(self.offset);
+        let axis = y * self.half_segment;
+        let capsule = AreaCapsule {
+            a: center - axis,
+            b: center + axis,
+            radius: self.radius * scale,
+        };
+        (capsule.a.is_finite() && capsule.b.is_finite() && capsule.radius.is_finite())
+            .then_some(capsule)
+    }
+}
+
 impl SolidBox {
-    pub fn obstacle(self, pose: GlobalTransform) -> AreaObstacle {
-        AreaObstacle {
+    pub fn obstacle(self, pose: GlobalTransform) -> AreaBox {
+        AreaBox {
             center: pose.transform_point(self.offset),
             half_axes: Mat3::from(pose.affine().matrix3) * Mat3::from_diagonal(self.half_size),
         }

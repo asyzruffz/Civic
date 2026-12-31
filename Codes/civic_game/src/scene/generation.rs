@@ -1,6 +1,6 @@
 //! Deterministic, graphics-independent scene placement.
 use super::definition::{Placement, SceneError, SolidBox, valid_key};
-use crate::AreaObstacle;
+use crate::AreaBox;
 use bevy::prelude::*;
 use std::collections::HashSet;
 
@@ -50,7 +50,7 @@ pub struct SceneRecipe {
     pub seed: u64,
     pub pitches: Vec<ScenePitch>,
     pub candidates: Vec<SceneCandidate>,
-    pub reserved: Vec<AreaObstacle>,
+    pub reserved: Vec<AreaBox>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -95,7 +95,7 @@ fn next_random(state: &mut u64) -> u64 {
     value ^ (value >> 31)
 }
 
-fn overlaps(a: &AreaObstacle, b: &AreaObstacle) -> bool {
+fn overlaps(a: &AreaBox, b: &AreaBox) -> bool {
     (a.center - b.center)
         .abs()
         .cmplt(a.bounds() + b.bounds())

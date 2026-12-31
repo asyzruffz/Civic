@@ -1,8 +1,38 @@
+mod capsule_tests {
+    use super::super::SolidCapsule;
+    use bevy::prelude::*;
+
+    #[test]
+    fn capsule_follows_rotation_and_uniform_scale() {
+        let shape = SolidCapsule {
+            offset: Vec3::ZERO,
+            radius: 0.5,
+            half_segment: 1.,
+        };
+        let pose = GlobalTransform::from(
+            Transform::from_xyz(1., 2., 3.)
+                .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_2))
+                .with_scale(Vec3::splat(2.)),
+        );
+        let world = shape.obstacle(pose).unwrap();
+        assert!((world.a - Vec3::new(3., 2., 3.)).length() < 1e-5);
+        assert!((world.b - Vec3::new(-1., 2., 3.)).length() < 1e-5);
+        assert!((world.radius - 1.).abs() < 1e-5);
+        assert!(
+            shape
+                .obstacle(GlobalTransform::from(Transform::from_scale(Vec3::new(
+                    1., 2., 1.
+                ))))
+                .is_none()
+        );
+    }
+}
+
 mod agreement_tests {
     use super::super::agreement::*;
     use super::super::{SceneCatalog, SceneSchema};
     use crate::{
-        AreaObstacle, AssetRoot, CivicScenePlugin, SceneError, SceneInstance, SceneRequest,
+        AreaCollider, AssetRoot, CivicScenePlugin, SceneError, SceneInstance, SceneRequest,
         generate_scenes,
     };
     use bevy::asset::{
@@ -156,7 +186,7 @@ mod agreement_tests {
         }
         let counter =
             SceneInstance::find(app.world(), ticket, "generated-a/generated-b/counter").unwrap();
-        assert!(app.world().get::<AreaObstacle>(counter).is_some());
+        assert!(app.world().get::<AreaCollider>(counter).is_some());
         assert_eq!(SceneInstance::generated(app.world(), ticket).len(), 2);
         let client = app
             .world_mut()
@@ -179,7 +209,7 @@ mod agreement_tests {
         );
         let client_counter =
             SceneInstance::find(app.world(), client, "generated-a/generated-b/counter").unwrap();
-        assert!(app.world().get::<AreaObstacle>(client_counter).is_none());
+        assert!(app.world().get::<AreaCollider>(client_counter).is_none());
         let saved = app
             .world()
             .resource::<SceneSchema>()
@@ -253,7 +283,7 @@ mod agreement_tests {
 mod generation_tests {
     use super::super::definition::{Placement, SolidBox};
     use super::super::generation::*;
-    use crate::AreaObstacle;
+    use crate::AreaBox;
     use bevy::prelude::*;
 
     fn recipe() -> SceneRecipe {
@@ -321,7 +351,7 @@ mod generation_tests {
         let mut input = recipe();
         input
             .reserved
-            .push(AreaObstacle::axis_aligned(Vec3::ZERO, Vec3::splat(2.)));
+            .push(AreaBox::axis_aligned(Vec3::ZERO, Vec3::splat(2.)));
         let result = generate_scenes(&input).unwrap();
         assert_eq!(result.placements.len(), 3);
         assert_eq!(result.diagnostics[0].pitch, "pitch-0");

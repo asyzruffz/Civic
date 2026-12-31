@@ -12,7 +12,7 @@ A designer can place four copies of a stall, a generator can fill a row of pitch
 
 Use the [Bevy 0.20.1 world serialization API](https://docs.rs/bevy_world_serialization/0.20.1/bevy_world_serialization/). The built-in loader reads `.scn.ron` into `Handle<DynamicWorld>`. A Bevy resource can track active instances and their handles. Keep the file's own `resources` map empty because [writing a dynamic world](https://github.com/bevyengine/bevy/blob/v0.20.1/crates/bevy_world_serialization/src/dynamic_world.rs) can overwrite destination resources.
 
-Each document contains one metadata entity with `SceneInfo` (stable key and format version) and entities with local IDs. Place solid boxes along edges that should block movement. Scenes may have any number of spawn points. Each scene describes entities relative to its own origin. The following single-placement example comes from a Bevy serialization experiment, with the district metadata outside the excerpt.
+Each document contains one metadata entity with `SceneInfo` (stable key and format version) and entities with local IDs. Place solid boxes, capsules or spheres where movement should be blocked. Boxes follow their composed transforms, including rotation and shear. Capsules and spheres follow translation and rotation and require uniform scale in the composed transform. Scenes may have any number of spawn points. Each scene describes entities relative to its own origin. The following single-placement example comes from a Bevy serialization experiment, with the district metadata outside the excerpt.
 
 ```ron
 (
@@ -45,10 +45,12 @@ Register the same authored types in the game, editor and server using `Component
 | --- | --- |
 | `LocalId`, `Placement` | Identity and local XYZ translation, Euler angles in degrees and per-axis scale. Use world units and Y up. |
 | `SceneRef` | Linked child with its own identity and lifetime. Its placement specifies the child origin. |
-| `SolidBox`, `Landing`, `Doorway` | Derive collision, heights, ramps, railings, paths and camera occlusion from shared dimensions. |
+| `SolidBox`, `SolidCapsule`, `SolidSphere`, `Landing`, `Doorway` | Derive collision, heights, ramps, railings, paths and camera occlusion from shared dimensions. |
 | `PlayerSpawn`, `InteractionPoint` | Arrival and interaction parameters. The server owns character creation, target selection and dialogue resolution. |
 | `VisualKey` | Client and editor resolve a key to a model or procedural builder. Keep GLB paths, scale, pivot corrections and animation handles in presentation code. |
 | `Socket`, `Populate` | Named attachment or placement sites and their generator settings. |
+
+On the server, each scene solid also carries `AreaCollider`. Query this component to include boxes, capsules and spheres together. Avian performs collision and sweep queries for the existing kinematic movement controller. Scene loading and editor layout checks use conservative bounds for placement checks.
 
 Allow only plain authored data with side-effect-free insertion. Keep raw Bevy entity links, rendering handles, networking, mutable state, hierarchy bookkeeping and global resources outside the file. Use stable ID references for links. Resolve links after creating entities. Cross-scene links target named sockets exposed by the child.
 
@@ -108,7 +110,7 @@ A write can fail after creating entities. Restrict preparation to inert authored
 
 ### Simulation and session integration
 
-Keep obstacle and terrain contributions scoped to their instance. The [movement step](../../Codes/civic_game/src/movement/step.rs) queries entity-owned `AreaObstacle` components alongside the static `AreaObstacles` resource. A released hierarchy takes its obstacles with it. Keep one active district per simulation world until spatial queries are scoped to district copies. Session rules can check placement clearance before activation.
+Keep obstacle and terrain contributions scoped to their instance. The [movement step](../../Codes/civic_game/src/movement/step.rs) queries entity-owned `AreaCollider` components for boxes, capsules and spheres. A released hierarchy takes its obstacles with it. Keep one active district per simulation world until spatial queries are scoped to district copies. Session rules can check placement clearance before activation.
 
 Configure the headless executable with asset loading and world serialization alongside its minimal plugins. Keep rendering, UI, glTF loading and window setup in graphical executables. The serialization crate itself depends on camera and transform types. Check the headless dependency tree separately and test startup with gameplay files alone.
 
