@@ -11,7 +11,7 @@ use bevy::{asset::LoadState, prelude::*, world_serialization::DynamicWorld};
 use std::{collections::HashMap, mem};
 
 pub(super) const MAX_DEPTH: usize = 32;
-pub(super) const MAX_ENTITIES: usize = 16_384;
+pub(super) const MAX_ENTITIES: usize = 32_768;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SceneInstanceMode {
