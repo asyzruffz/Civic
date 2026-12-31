@@ -1,0 +1,15 @@
+---
+name: civic-compose-scenes
+description: Compose and improve Civic 3D environments, rooms and linked scene assemblies. Use Civic Editor to find misplaced objects, blocked space, orientation errors and unintended overlaps, edit placements, and review the result from multiple angles.
+---
+
+# Compose Civic scenes
+
+Use [the bundled commands and conventions](references/editor.md) for setup, authoring and verification. All instructions are local to this skill. Match the requested scope. For a review, inspect and report findings without editing. For composition work, limit changes to the requested area and inspect the current revision first.
+
+1. Identify the common parent of all layers that share the space. Record existing changes. Check the parent with `--check-layout` and inspect the affected neighborhoods from above and obliquely. Separate instances from model sources. Group repeated hits by source, type and position. An issue count alone cannot distinguish a book inside a shelf collider from a tree growing through a building.
+2. Decide how someone would enter, use and leave the space. Preserve landmarks, clear paths, sightlines, working distances and plausible support. Align furniture with the activity, repeat spacing intentionally, vary natural clusters, keep silhouettes legible and give doors and approach paths room. Inspect overlooked areas even when the checker reports no conflict.
+3. Work at the narrowest useful scope. Move a misplaced link in its owner. Change a shared source only when every copy needs the correction and the change is in scope. Keep companions together, including interaction targets, devices, thresholds, return positions and supported props. Check nearby uses of each changed source. Keep local IDs, gameplay rules and transforms outside the change intact.
+4. Use revision-checked editor batches with `--check-in` against the common parent. Inspect each rejected candidate before choosing another. Preserve 3D scale and orientation unless the design calls for changing them. Use measured geometry when the visible shape and the collision volume disagree. Allow decorative objects to overlap when the result looks intentional from multiple angles, such as interlocking stones or layered foliage. Keep functional clearances, navigation, interaction targets and visible supports intact. Never shrink clearance, remove needed collision, add exemptions or hide objects to reduce a warning count.
+5. Reopen the composed parent, review the comparison PNGs and correct placement errors before saving. Compare front, side, top and angled views for each affected area or repeated assembly. Check scale, support, orientation, gaps and clearance with and without guides. For crowded spaces vary camera depth and inspect the reverse angle. Check isolated examples and the whole composition. Open the images and evaluate them.
+6. Validate saved files, rescan the same parent, compare the actual conflict pairs and test affected gameplay. Report the changed places, concrete checks, intentional contacts and unresolved cases. Include paths to visual evidence.

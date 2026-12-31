@@ -1,0 +1,4 @@
+interface:
+  display_name: "Civic Scene Composition"
+  short_description: "Arrange linked scenes and verify layouts from multiple angles"
+  default_prompt: "Use $civic-compose-scenes to review and improve this area in Civic Editor, then verify the composition from multiple angles."

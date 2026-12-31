@@ -1,10 +1,10 @@
 # Civic domain patterns
 
-These are illustrative Rust patterns, not existing Civic APIs. Confirm the current feature design, dependency versions, and persistence boundary before adapting them. They are inspired by [Emergence manifests](https://github.com/Leafwing-Studios/Emergence/blob/1dc8ab5050739f8047f24c7a3f60ab091cd46888/emergence_lib/src/asset_management/manifest/mod.rs), [Emergence item slots](https://github.com/Leafwing-Studios/Emergence/blob/1dc8ab5050739f8047f24c7a3f60ab091cd46888/emergence_lib/src/items/slot.rs), and [Shanty Quest stages](https://github.com/jabuwu/shanty-quest/blob/d1fcd2749d87c45afda19242d98c42f164962b55/src/game/quests/ringo/mod.rs).
+These are illustrative Rust patterns, not existing Civic APIs. Confirm the current feature design, dependency versions, and persistence boundary before adapting them. These local examples adapt typed manifests and item slots from Emergence and quest stages from Shanty Quest.
 
 ## Typed definitions and validation
 
-Use different ID types to prevent mixing domains, and validate references before constructing runtime-ready definitions:
+Use different ID types to prevent mixing domains, and validate references before constructing runtime-ready definitions.
 
 ```rust
 use std::collections::HashSet;
@@ -53,7 +53,7 @@ pub fn validate_jobs(
 }
 ```
 
-Add context such as source file and field when integrating with a loader. Persistent IDs need a migration policy; display names and unstable hashes are not substitutes for stable identity.
+Add context such as source file and field when integrating with a loader. Persistent IDs need a migration policy. Display names and unstable hashes are not substitutes for stable identity.
 
 ## Local mutation with an explicit failure
 
@@ -82,7 +82,7 @@ impl ItemSlot {
 }
 ```
 
-The count is unchanged on failure. This is not a transaction across inventory, wallet, and persistence records; use coordinated durable settlement for those operations.
+The count is unchanged on failure. This is not a transaction across inventory, wallet, and persistence records. Use coordinated durable settlement for those operations.
 
 ## Explicit state transitions
 

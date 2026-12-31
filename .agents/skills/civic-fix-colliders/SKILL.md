@@ -5,7 +5,7 @@ description: Fit or repair SolidBox colliders on Civic 3D model scenes using nat
 
 # Fit Civic scene colliders
 
-Use the [Civic Editor commands](../../../Docs/Implementations/SceneEditor.md#review-and-edit-through-the-command-line) for measurements, edits and visual checks. Find the owning scene and its placements with `rg`. A shared source changes every linked copy. Check for existing edits and preserve the mesh transform, visual key, occlusion bounds, existing IDs and gameplay components.
+Use the native Civic Editor commands below for measurements, edits and visual checks. Find the owning scene and its placements with `rg`. A shared source changes every linked copy. Check for existing edits and preserve the mesh transform, visual key, occlusion bounds, existing IDs and gameplay components.
 
 ## Start a session
 
@@ -45,3 +45,15 @@ Inspect the new comparison image and correct mismatches before saving. Use `undo
 ```
 
 Close only a clean session you launched with `& $editor send $session close`. Check the diff and reload from disk with `& $editor --validate Assets` or the selected project path. For Merebridge buildings or routes run `cargo test --manifest-path Codes/Cargo.toml --locked -p civic_server merebridge_starts_and_all_doors_allow_round_trips`. Report the models changed, review image paths, checks and intentional approximations.
+
+## Placement context and recovery
+
+Civic uses Y up, local XYZ translations, degree rotations and per-axis scales. A slash path in the hierarchy addresses a composed entity. Open the owning scene by key before editing local IDs. `measure` returns per-axis minima, maxima, optional planes and height samples as [Y, minimum X, minimum Z, maximum X, maximum Z]. Check a transformed parent to avoid applying scale twice.
+
+Use `layout --focus PATH --span 8` to inspect nearby volume centers and half axes. Use `views --focus PATH --span 8 --depth 6` to isolate a placement inside a larger composition. Add `--layout` for planning guides instead of solids. Span controls full-window height. Set depth to include the whole object. The editor returns PNG paths with every rendered command. Confirm the images actually show the proposed fit. Where an enclosing volume blocks open storage or leg space, measure separate shelves, rails or supports. Keep touching faces aligned.
+
+For a source edit use `--check-in ROOT_KEY` to reject new conflicting pairs in that parent. Check existing pairs as well. Use `redo --revision N` to replay an undo. Opening a scene changes revision. When you reopen the edited source, inspect its current state before saving. `save --require-clear --revision N` checks the active composition. `--check-layout PATH` reads a saved parent and reports conflicts with a failing exit status. Distinguish intended contact from penetration.
+
+## Local verification
+
+Use the existing CARGO_HOME or set it to C:\ExtLib\rust\.cargo when missing. From Codes, use `cargo fmt --all -- --check` and `cargo test --locked -p civic_editor` for the relevant work. Include other affected crates. For independent endpoint checks build with `cargo build --locked -p civic_headless`, then run `cargo test --locked -p civic_client --test standalone_server -- --ignored`.
